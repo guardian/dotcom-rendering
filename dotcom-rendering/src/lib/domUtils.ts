@@ -1,6 +1,4 @@
-import jsdom from 'jsdom';
-
-const { JSDOM } = jsdom;
+import { JSDOM } from 'jsdom';
 
 /*
  * On module load, pre-warms the underlying setup that happens lazily on the
