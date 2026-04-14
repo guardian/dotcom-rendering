@@ -1,8 +1,6 @@
 import type { Configuration, LoggingEvent } from 'log4js';
-import log4js from 'log4js';
+import { addLayout, configure, getLogger, shutdown } from 'log4js';
 import { type DCRLoggingStore, loggingStore } from './logging-store';
-
-const { addLayout, configure, getLogger, shutdown } = log4js; // TODO: why
 
 type LogFields = Partial<DCRLoggingStore> &
 	Record<string | number | symbol, unknown>;
