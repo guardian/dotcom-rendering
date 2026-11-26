@@ -58,7 +58,13 @@ export const CrosswordAccessGate = ({
 	});
 
 	if (view === 'board') {
-		return <CrosswordComponent data={data} canRenderAds={false} />;
+		return (
+			<CrosswordComponent
+				data={data}
+				canRenderAds={false}
+				restoreCompletion
+			/>
+		);
 	}
 
 	return (
