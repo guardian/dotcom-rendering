@@ -135,6 +135,19 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: false,
 	},
 	{
+		name: "puzzles-crosswords-maxi",
+		description:
+			"Internal opt-in testing of the Maxi crossword in Puzzles & Games",
+		owners: ["puzzles.team@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2026-12-31",
+		type: "server",
+		audienceSize: 0 / 100,
+		audienceSpace: "B",
+		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
+	},
+	{
 		name: "fronts-and-curation-card-mini-nav",
 		description: "Opt-in preview of mini subnavs on front cards",
 		owners: ["fronts.and.curation@guardian.co.uk"],
@@ -143,6 +156,17 @@ const ABTests: ABTest[] = [
 		type: "server",
 		audienceSize: 0 / 100,
 		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
+	},
+	{
+		name: "fronts-and-curation-card-naza-thrasher",
+		description: "Opt-in preview of NAZA thrasher on fronts",
+		owners: ["fronts.and.curation@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2026-12-16",
+		type: "server",
+		audienceSize: 0 / 100,
+		groups: ["show-thrasher"],
 		shouldForceMetricsCollection: false,
 	},
 	{

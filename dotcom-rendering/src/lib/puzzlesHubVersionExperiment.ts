@@ -26,3 +26,18 @@ export const puzzlesHubV3Participation = (
 ): Record<string, string> => ({
 	[puzzlesHubV3Experiment.name]: group,
 });
+
+export const maxiCrosswordExperiment = {
+	name: 'puzzles-crosswords-maxi',
+	variant: 'variant',
+	control: 'control',
+} as const;
+
+/** Maxi's rollout is independent of V3 premium access. */
+export const isMaxiCrosswordEnabled = (
+	config: PuzzlesVersionExperimentConfig,
+): boolean =>
+	isPuzzlesHubAvailable(config) &&
+	(config.serverSideABTests[maxiCrosswordExperiment.name] ===
+		maxiCrosswordExperiment.variant ||
+		process.env.NODE_ENV === 'development');
