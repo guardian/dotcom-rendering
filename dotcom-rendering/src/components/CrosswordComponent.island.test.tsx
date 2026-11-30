@@ -50,7 +50,7 @@ it('restores only a matching completed game and indicates completion if the solu
 	render(
 		<CrosswordComponent
 			data={{ ...data, solutionAvailable: false }}
-			restoreCompletion
+			restoreCompletion={true}
 		/>,
 	);
 	await screen.findByText('Solved grid');
@@ -68,7 +68,7 @@ it('skips the lookup outside v3 and for signed-out readers', async () => {
 	jest.mocked(getAuthStatus).mockResolvedValue({ kind: 'SignedOut' });
 	const { rerender } = render(<CrosswordComponent data={data} />);
 	expect(getAuthStatus).not.toHaveBeenCalled();
-	rerender(<CrosswordComponent data={data} restoreCompletion />);
+	rerender(<CrosswordComponent data={data} restoreCompletion={true} />);
 	await waitFor(() => expect(getAuthStatus).toHaveBeenCalled());
 	expect(fetchGame).not.toHaveBeenCalled();
 	expect(screen.getByText('Local grid')).toBeTruthy();

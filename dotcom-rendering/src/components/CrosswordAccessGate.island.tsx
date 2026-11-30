@@ -62,7 +62,7 @@ export const CrosswordAccessGate = ({
 			<CrosswordComponent
 				data={data}
 				canRenderAds={false}
-				restoreCompletion
+				restoreCompletion={true}
 			/>
 		);
 	}

@@ -278,8 +278,9 @@ export const CrosswordComponent = ({
 			setCompletedId(undefined);
 			void (async () => {
 				const auth = await getAuthStatus();
-				if (controller.signal.aborted || auth.kind !== 'SignedIn')
+				if (controller.signal.aborted || auth.kind !== 'SignedIn') {
 					return;
+				}
 				const response = await fetch(
 					`${window.guardian.config.page.ajaxUrl}/puzzles-and-games/game/crossword-${crosswordType}/${puzzleDate}.json`,
 					{
