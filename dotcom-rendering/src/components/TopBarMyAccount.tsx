@@ -256,6 +256,10 @@ const desktopSignInLabelStyles = css`
 	}
 `;
 
+const myAccountLabelStyles = css`
+	margin-left: 5px;
+`;
+
 interface SignedInWithNotificationsProps {
 	mmaUrl: string;
 	idUrl: string;
@@ -297,7 +301,8 @@ const SignedInWithNotifications = ({
 			<Dropdown
 				label={
 					<>
-						<ProfileIcon /> My account
+						<ProfileIcon />
+						<span css={myAccountLabelStyles}>My account</span>
 					</>
 				}
 				ariaLabel="My account"

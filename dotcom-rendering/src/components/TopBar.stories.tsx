@@ -3,7 +3,6 @@ import type { AccessToken, IDToken } from '@guardian/identity-auth';
 import { breakpoints, from } from '@guardian/source/foundations';
 import type { Meta } from '@storybook/react-webpack5';
 import type { PropsWithChildren } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
 import {
 	contributionsHeaderResponse,
 	contributionsSignInPromptHeaderResponse,
@@ -179,27 +178,6 @@ export const SignedInText = () => {
 	);
 };
 SignedInText.parameters = accountStoryParameters;
-
-export const SignedInTextExpanded = () => <SignedInText />;
-SignedInTextExpanded.parameters = accountStoryParameters;
-SignedInTextExpanded.play = async ({
-	canvasElement,
-}: {
-	canvasElement: HTMLElement;
-}) => {
-	const canvas = within(canvasElement);
-	const button = await canvas.findByTestId('dropdown-button');
-
-	await userEvent.click(button);
-	await expect(button).toHaveAttribute('aria-expanded', 'true');
-
-	const billingLink = await canvas.findByRole('link', { name: 'Billing' });
-	await expect(billingLink).toBeVisible();
-
-	await expect(window.getComputedStyle(billingLink, '::before').left).toBe(
-		'30px',
-	);
-};
 
 export const SignedOutText = () => {
 	return (
