@@ -61,7 +61,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Pass hashed email to Ozone via pubProvidedId for audience matching",
 		owners: ["commercial.dev@guardian.co.uk"],
-		status: "OFF",
+		status: "ON",
 		expirationDate: "2027-01-19",
 		type: "client",
 		audienceSize: 0,
