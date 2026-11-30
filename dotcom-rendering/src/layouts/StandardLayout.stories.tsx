@@ -665,7 +665,14 @@ export const WebImmersivePortraitWeekendRead: Story = {
 		...WebImmersivePortrait.parameters,
 		formats: [immersiveWeekendReadFormat],
 		chromatic: {
-			modes: allLightBreakpointModes,
+			modes: {
+				...allLightBreakpointModes,
+				'dark desktop': {
+					...allModes.dark,
+					colorScheme: 'dark',
+					viewport: breakpoints.desktop,
+				},
+			},
 		},
 	},
 };
