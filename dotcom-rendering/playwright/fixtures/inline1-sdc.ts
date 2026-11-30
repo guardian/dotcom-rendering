@@ -3,6 +3,7 @@ import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shar
 export const inline1SupportMessageProps = {
 	variant: {
 		name: 'CONTROL',
+		uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 		message: {
 			type: 'Inline1SupportMessage',
 			heading:
@@ -40,6 +41,7 @@ export const inline1SupportMessageProps = {
 export const inline1PuzzlesMessageProps = {
 	variant: {
 		name: 'CONTROL',
+		uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 		message: { type: 'Inline1PuzzlesMessage' },
 		bidScore: 0,
 	},
@@ -58,6 +60,7 @@ export const inline1PuzzlesMessageProps = {
 export const inline1NewsletterMessageProps = {
 	variant: {
 		name: 'CONTROL',
+		uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 		message: {
 			type: 'Inline1NewsletterMessage',
 			newsletterId: 'saturday-edition',
