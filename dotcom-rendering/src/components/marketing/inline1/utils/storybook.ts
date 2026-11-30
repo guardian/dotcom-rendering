@@ -1,8 +1,9 @@
 import type { Inline1Variant } from '@guardian/support-dotcom-components/dist/shared/types';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types/props/inline1';
 
-const supportVariant = {
+const supportVariant: Inline1Variant = {
 	name: 'CONTROL',
+	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 	message: {
 		type: 'Inline1SupportMessage' as const,
 		heading: 'Headline - 48 characters, including spaces and punctuation.',
@@ -26,6 +27,7 @@ const supportVariant = {
 
 const newsletterVariant: Inline1Variant = {
 	name: 'Inline1NewsletterMessage',
+	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 	message: {
 		type: 'Inline1NewsletterMessage' as const,
 		newsletterName: 'Saturday Edition',

@@ -434,6 +434,7 @@ export const createEventFromTracking = (action: TAction) => {
 			products = [],
 			labels = [],
 			campaignCode,
+			uuid,
 		} = tracking;
 		const abTest =
 			abTestName && abTestVariant
@@ -461,6 +462,7 @@ export const createEventFromTracking = (action: TAction) => {
 			...(abTest ? { abTest } : {}),
 			...(targetingAbTest ? { targetingAbTest } : {}),
 			action,
+			...(!isUndefined(uuid) ? { id: uuid } : {}),
 		};
 	};
 };
