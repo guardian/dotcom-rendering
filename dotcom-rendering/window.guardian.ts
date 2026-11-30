@@ -37,7 +37,13 @@ declare global {
 			 * into ad slots.
 			 */
 			commercial?: {
-				sdc?: { inline1?: { slotId: string; props: Inline1Props } };
+				sdc?: {
+					inline1?: {
+						slotId: string;
+						props: Inline1Props;
+						bid?: string;
+					};
+				};
 			};
 			// Olly N 10/01/2022:
 			// The 'emotionCache' property would better live as a singleton package/chunk, but we're currently limited
@@ -74,7 +80,10 @@ declare global {
 		onYouTubeIframeAPIReady?: () => void;
 	}
 	interface WindowEventMap {
-		'commercial.sdc-render': CustomEvent<{ props: Inline1Props }>;
+		'commercial.sdc-render': CustomEvent<{
+			props: Inline1Props;
+			bid?: string;
+		}>;
 	}
 }
 /* ~ this line is required as per TypeScript's global-modifying-module.d.ts instructions */
