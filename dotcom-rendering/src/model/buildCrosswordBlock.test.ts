@@ -40,6 +40,7 @@ describe('buildCrosswordBlock', () => {
 			_type: 'model.dotcomrendering.pageElements.CrosswordElement',
 			crossword,
 			requiresSubscription: true,
+			restoreCompletion: true,
 		});
 	});
 
