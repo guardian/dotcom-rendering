@@ -70,7 +70,17 @@ const updateAds = (positions: BridgetAdSlot[]) =>
 		.updateAdverts(positions)
 		.catch(() => console.error('Error updating adverts'));
 
-const debounceUpdateAds = libDebounce(updateAds, 100, { leading: true });
+/**
+ * How long ad slot positions must stay unchanged before we treat the layout as
+ * settled and tell the native layer where the ads should be.
+ */
+const SETTLE_DURATION_MS = 150;
+
+/**
+ * The longest we'll wait for positions to settle after a layout change before
+ * sending them anyway, e.g. if an interactive runs a continuous animation.
+ */
+const MAX_SETTLE_WAIT_MS = 3000;
 
 /* ********* AD PORTALS ********* \
  * AD POSITIONS IN RIGHT COLUMN
@@ -169,38 +179,87 @@ export const AdPortals = ({
 	 *
 	 * Update Ads
 	 *
-	 * Ask the native layer to update the positions of the adverts whenever the
-	 * body element's height changes, because this typically means the ad slot
-	 * positions will have changed. To minimise the number of calls to the
-	 * native layer we:
-	 * - Check the new ad positions against the previous ones to make sure
-	 * they've changed.
-	 * - Debounce any calls to the Bridget `updateAdverts` method.
+	 * The native layer paints adverts over the ad slots at the positions we
+	 * give it, so whenever the slots move we need to send it new positions.
+	 * Slots can move for many reasons, especially in interactives, which can
+	 * manipulate layout arbitrarily (animations, transitions, transforms,
+	 * dynamic content). Several of these don't change the body height, and
+	 * may still be in progress for some time after the event that caused them.
 	 *
-	 * We also listen for scroll events. Interactive atoms on the page can
-	 * manipulate layout in arbitrary ways — animations, style changes, dynamic
-	 * content — which may shift ad slot positions. Scroll is the most reliable
-	 * signal that positions need rechecking, since it is the event that causes
-	 * the user to encounter those shifts. The handler is debounced to avoid
-	 * forcing layout recalculation on every scroll tick.
+	 * So rather than measuring once when something happens, any of the
+	 * following starts watching the ad slot positions on each animation frame
+	 * until they have stayed still for `SETTLE_DURATION_MS`:
+	 * - the body (or right ad column) is resized
+	 * - the user stops scrolling
+	 * - a CSS transition or animation ends anywhere on the page
+	 *
+	 * Once positions have settled, we send them to the native layer if they
+	 * differ from the last positions we sent. After the user stops scrolling
+	 * we also send them if they haven't changed. The native layer doesn't tell
+	 * us where its adverts actually are and an update it ignored (for example,
+	 * one that arrived before it had finished inserting the adverts) would
+	 * otherwise never be corrected. Native updates are idempotent, so re-sending
+	 * positions once per scroll gesture keeps the two in sync cheaply.
 	 */
 	useEffect(() => {
 		let resizeObserver: ResizeObserver | undefined = undefined;
 		let idleCallbackHandle: number | undefined = undefined;
 		let timeoutHandle: ReturnType<typeof setTimeout> | undefined =
 			undefined;
+		let frameHandle: number | undefined = undefined;
+		let hasInserted = false;
+		let watchStartedAt = 0;
+		let stableSince = 0;
+		let lastMeasured: BridgetAdSlot[] | undefined = undefined;
+		let resyncWhenSettled = false;
 
-		const handleScroll = libDebounce(
-			() => {
-				const newAdPositions = calculateAdPositions(adSlots.current);
-				if (adsHaveMoved(adPositions.current, newAdPositions)) {
-					void debounceUpdateAds(newAdPositions);
-					adPositions.current = newAdPositions;
-				}
-			},
+		const checkPositions = (now: number) => {
+			const measured = calculateAdPositions(adSlots.current);
+
+			if (
+				isUndefined(lastMeasured) ||
+				adsHaveMoved(lastMeasured, measured)
+			) {
+				lastMeasured = measured;
+				stableSince = now;
+			}
+
+			const settled = now - stableSince >= SETTLE_DURATION_MS;
+			const waitedTooLong = now - watchStartedAt >= MAX_SETTLE_WAIT_MS;
+
+			if (!settled && !waitedTooLong) {
+				frameHandle = requestAnimationFrame(checkPositions);
+				return;
+			}
+
+			frameHandle = undefined;
+			lastMeasured = undefined;
+
+			if (
+				resyncWhenSettled ||
+				adsHaveMoved(adPositions.current, measured)
+			) {
+				resyncWhenSettled = false;
+				adPositions.current = measured;
+				void updateAds(measured);
+			}
+		};
+
+		const watchPositions = ({ resync }: { resync: boolean }) => {
+			if (!hasInserted) return;
+			if (resync) resyncWhenSettled = true;
+			watchStartedAt = performance.now();
+			if (frameHandle === undefined) {
+				stableSince = watchStartedAt;
+				frameHandle = requestAnimationFrame(checkPositions);
+			}
+		};
+
+		const handleScrollEnd = libDebounce(
+			() => watchPositions({ resync: true }),
 			100,
-			{ leading: true },
 		);
+		const handleAnimationEnd = () => watchPositions({ resync: false });
 
 		if (
 			adPlaceholders.length !== 0 &&
@@ -209,9 +268,12 @@ export const AdPortals = ({
 			const insertAds = () => {
 				adPositions.current = calculateAdPositions(adSlots.current);
 				bodyHeight.current = document.body.clientHeight;
+				hasInserted = true;
 				void getCommercialClient()
 					.insertAdverts(adPositions.current)
 					.catch(() => console.error('Error inserting ads'));
+				// Layout may still be changing (e.g. fonts or animations)
+				watchPositions({ resync: false });
 			};
 
 			if ('requestIdleCallback' in window) {
@@ -222,7 +284,15 @@ export const AdPortals = ({
 				timeoutHandle = setTimeout(insertAds, 200);
 			}
 
-			document.addEventListener('scroll', handleScroll, {
+			document.addEventListener('scroll', handleScrollEnd, {
+				passive: true,
+			});
+			document.addEventListener('transitionend', handleAnimationEnd, {
+				capture: true,
+				passive: true,
+			});
+			document.addEventListener('animationend', handleAnimationEnd, {
+				capture: true,
 				passive: true,
 			});
 
@@ -232,14 +302,7 @@ export const AdPortals = ({
 					entries[0].target.clientHeight !== bodyHeight.current
 				) {
 					bodyHeight.current = entries[0].target.clientHeight;
-					const newAdPositions = calculateAdPositions(
-						adSlots.current,
-					);
-
-					if (adsHaveMoved(adPositions.current, newAdPositions)) {
-						void debounceUpdateAds(newAdPositions);
-						adPositions.current = newAdPositions;
-					}
+					watchPositions({ resync: false });
 				}
 			});
 
@@ -256,8 +319,17 @@ export const AdPortals = ({
 
 		return () => {
 			resizeObserver?.disconnect();
-			document.removeEventListener('scroll', handleScroll);
-			handleScroll.cancel();
+			document.removeEventListener('scroll', handleScrollEnd);
+			document.removeEventListener('transitionend', handleAnimationEnd, {
+				capture: true,
+			});
+			document.removeEventListener('animationend', handleAnimationEnd, {
+				capture: true,
+			});
+			handleScrollEnd.cancel();
+			if (frameHandle !== undefined) {
+				cancelAnimationFrame(frameHandle);
+			}
 			if (idleCallbackHandle !== undefined) {
 				cancelIdleCallback(idleCallbackHandle);
 			}
