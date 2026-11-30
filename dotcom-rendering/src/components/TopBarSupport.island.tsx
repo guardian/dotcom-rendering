@@ -118,6 +118,8 @@ const ReaderRevenueLinksRemote = ({
 				}
 
 				if (!response.data) {
+					setSupportHeader(null);
+					setSupportHeaderResponse(null);
 					onShowSignInTextOnMobileChange(true);
 					return null;
 				}
@@ -158,6 +160,8 @@ const ReaderRevenueLinksRemote = ({
 				if (cancelled) {
 					return;
 				}
+				setSupportHeader(null);
+				setSupportHeaderResponse(null);
 				onShowSignInTextOnMobileChange(true);
 				const msg = `Error importing RR header links: ${String(error)}`;
 				console.log(msg);
