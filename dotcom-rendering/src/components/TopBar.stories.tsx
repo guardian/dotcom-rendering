@@ -180,29 +180,9 @@ export const SignedInText = () => {
 };
 SignedInText.parameters = accountStoryParameters;
 
-export const SignedInNoText = () => {
-	return (
-		<AccountStoryFrame>
-			<TopBarMyAccount
-				mmaUrl={''}
-				idUrl={''}
-				discussionApiUrl={''}
-				idApiUrl={''}
-				authStatus={{
-					kind: 'SignedIn',
-					accessToken: mockAccessToken as AccessToken<never>,
-					idToken: mockIdToken,
-				}}
-				showSignInTextOnMobile={false}
-			/>
-		</AccountStoryFrame>
-	);
-};
-SignedInNoText.parameters = accountStoryParameters;
-
-export const SignedInNoTextExpanded = () => <SignedInNoText />;
-SignedInNoTextExpanded.parameters = accountStoryParameters;
-SignedInNoTextExpanded.play = async ({
+export const SignedInTextExpanded = () => <SignedInText />;
+SignedInTextExpanded.parameters = accountStoryParameters;
+SignedInTextExpanded.play = async ({
 	canvasElement,
 }: {
 	canvasElement: HTMLElement;
@@ -216,10 +196,8 @@ SignedInNoTextExpanded.play = async ({
 	const billingLink = await canvas.findByRole('link', { name: 'Billing' });
 	await expect(billingLink).toBeVisible();
 
-	const expectedDividerLeft =
-		window.innerWidth < breakpoints.tablet ? '24px' : '30px';
 	await expect(window.getComputedStyle(billingLink, '::before').left).toBe(
-		expectedDividerLeft,
+		'30px',
 	);
 };
 
