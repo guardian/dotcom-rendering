@@ -19,6 +19,7 @@ type InProgressDisplayKey = PuzzleType | 'CROSSWORD_GENIUS';
 export const inProgressDisplay: Record<InProgressDisplayKey, boolean> = {
 	CROSSWORD_QUICK: false,
 	CROSSWORD_MINI: false,
+	CROSSWORD_MAXI: false,
 	CROSSWORD_CRYPTIC: false,
 	CROSSWORD_QUICKCRYPTIC: false,
 	CROSSWORD_WEEKEND: false,

@@ -409,6 +409,8 @@ const publicationSubtitle = (category: string, set: string): string => {
 				return 'This puzzle is published from Monday to Saturday.';
 			case 'cryptic':
 				return 'This puzzle is published from Monday to Friday.';
+			case 'maxi':
+				return 'This puzzle is published every Monday.';
 			case 'quick-cryptic':
 			case 'weekend':
 			case 'prize':
