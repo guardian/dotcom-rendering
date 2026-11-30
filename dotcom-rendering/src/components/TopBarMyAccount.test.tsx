@@ -55,7 +55,43 @@ describe('TopBarMyAccount', () => {
 		expect(signInLink).toHaveAttribute('aria-label', 'Sign in');
 	});
 
-	it('opens the signed-in dropdown and preserves its analytics name', () => {
+	it('hides the sign-in control until it is ready', () => {
+		const { queryByRole } = renderWithConfig(
+			<TopBarMyAccount
+				mmaUrl="https://manage.example.com"
+				idUrl="https://profile.example.com"
+				discussionApiUrl="https://discussion.example.com"
+				idApiUrl="https://id.example.com"
+				authStatus={{ kind: 'SignedOut' }}
+				showSignInTextOnMobile={false}
+				isSignInReady={false}
+			/>,
+		);
+
+		expect(
+			queryByRole('link', { name: 'Sign in' }),
+		).not.toBeInTheDocument();
+	});
+
+	it('shows the sign-in text when the fallback is enabled', () => {
+		const { getByRole } = renderWithConfig(
+			<TopBarMyAccount
+				mmaUrl="https://manage.example.com"
+				idUrl="https://profile.example.com"
+				discussionApiUrl="https://discussion.example.com"
+				idApiUrl="https://id.example.com"
+				authStatus={{ kind: 'SignedOut' }}
+				showSignInTextOnMobile={true}
+				isSignInReady={true}
+			/>,
+		);
+
+		expect(getByRole('link', { name: 'Sign in' })).toHaveTextContent(
+			'Sign in',
+		);
+	});
+
+	it('shows the signed-in label on mobile and preserves its analytics name', () => {
 		const { getByRole } = renderWithConfig(
 			<TopBarMyAccount
 				mmaUrl="https://manage.example.com"
@@ -75,6 +111,8 @@ describe('TopBarMyAccount', () => {
 			'data-link-name',
 			'header : topbar : my account',
 		);
+		expect(accountButton).toHaveTextContent('My account');
+		expect(accountButton.querySelectorAll('svg')).toHaveLength(0);
 
 		fireEvent.click(accountButton);
 

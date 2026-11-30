@@ -34,6 +34,7 @@ type Props = {
 	tagIds?: string[];
 	sectionId?: string;
 	contentType?: string;
+	onShowSignInTextOnMobileChange: (show: boolean) => void;
 };
 
 const headerStyles = css`
@@ -51,6 +52,7 @@ type ReaderRevenueLinksRemoteProps = {
 	tagIds?: string[];
 	sectionId?: string;
 	contentType?: string;
+	onShowSignInTextOnMobileChange: (show: boolean) => void;
 };
 
 const ReaderRevenueLinksRemote = ({
@@ -61,6 +63,7 @@ const ReaderRevenueLinksRemote = ({
 	tagIds,
 	sectionId,
 	contentType,
+	onShowSignInTextOnMobileChange,
 }: ReaderRevenueLinksRemoteProps) => {
 	const [supportHeaderResponse, setSupportHeaderResponse] =
 		useState<ModuleData<HeaderProps> | null>(null);
@@ -71,7 +74,7 @@ const ReaderRevenueLinksRemote = ({
 	const { renderingTarget } = useConfig();
 	const abTests = useAB();
 
-	useEffect((): void => {
+	useEffect(() => {
 		if (isUndefined(countryCode) || isSignedIn === 'Pending') {
 			return;
 		}
@@ -104,16 +107,30 @@ const ReaderRevenueLinksRemote = ({
 			},
 		};
 
+		let cancelled = false;
 		getAuthHeaders()
 			.then((headers) =>
 				getHeader(contributionsServiceUrl, requestData, headers),
 			)
 			.then((response: ModuleDataResponse<HeaderProps>) => {
+				if (cancelled) {
+					return null;
+				}
+
 				if (!response.data) {
+					onShowSignInTextOnMobileChange(true);
 					return null;
 				}
 
 				const { module } = response.data;
+				const { abTestName, abTestVariant } = module.props.tracking;
+				onShowSignInTextOnMobileChange(
+					!(
+						abTestName.startsWith('HEADER_MOBILE_SIGN_IN') &&
+						abTestVariant &&
+						abTestVariant !== 'CONTROL'
+					),
+				);
 				setSupportHeaderResponse(module);
 
 				return (
@@ -129,13 +146,19 @@ const ReaderRevenueLinksRemote = ({
 							React.ElementType<HeaderProps>
 						>,
 					) => {
-						setSupportHeader(
-							() => headerModule[module.name] ?? null,
-						);
+						if (!cancelled) {
+							setSupportHeader(
+								() => headerModule[module.name] ?? null,
+							);
+						}
 					},
 				);
 			})
 			.catch((error) => {
+				if (cancelled) {
+					return;
+				}
+				onShowSignInTextOnMobileChange(true);
 				const msg = `Error importing RR header links: ${String(error)}`;
 				console.log(msg);
 				window.guardian.modules.sentry.reportError(
@@ -143,6 +166,9 @@ const ReaderRevenueLinksRemote = ({
 					'rr-header-links',
 				);
 			});
+		return () => {
+			cancelled = true;
+		};
 	}, [
 		countryCode,
 		isSignedIn,
@@ -153,6 +179,7 @@ const ReaderRevenueLinksRemote = ({
 		tagIds,
 		sectionId,
 		contentType,
+		onShowSignInTextOnMobileChange,
 	]);
 
 	if (SupportHeader !== null && supportHeaderResponse) {
@@ -201,6 +228,7 @@ export const TopBarSupport = ({
 	tagIds,
 	sectionId,
 	contentType,
+	onShowSignInTextOnMobileChange,
 }: Props) => {
 	const { renderingTarget } = useConfig();
 	const countryCode = useCountryCode('support-the-Guardian');
@@ -219,6 +247,7 @@ export const TopBarSupport = ({
 			tagIds={tagIds}
 			sectionId={sectionId}
 			contentType={contentType}
+			onShowSignInTextOnMobileChange={onShowSignInTextOnMobileChange}
 		/>
 	);
 };

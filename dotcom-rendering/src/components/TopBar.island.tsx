@@ -137,6 +137,9 @@ export const TopBar = ({
 	const pageViewId = usePageViewId(renderingTarget);
 
 	const [referrerUrl, setReferrerUrl] = useState('');
+	const [showSignInTextOnMobile, setShowSignInTextOnMobile] = useState<
+		boolean | undefined
+	>();
 	const hasHydrated = useHydrated();
 
 	useEffect(() => {
@@ -173,6 +176,9 @@ export const TopBar = ({
 							tagIds={tagIds}
 							sectionId={sectionId}
 							contentType={contentType}
+							onShowSignInTextOnMobileChange={
+								setShowSignInTextOnMobile
+							}
 						/>
 					</TopBarLinkContainer>
 				)}
@@ -216,7 +222,11 @@ export const TopBar = ({
 						discussionApiUrl={discussionApiUrl}
 						idApiUrl={idApiUrl}
 						authStatus={authStatus}
-						showSignInTextOnMobile={true}
+						showSignInTextOnMobile={showSignInTextOnMobile ?? false}
+						isSignInReady={
+							!showReaderRevenueLinks ||
+							showSignInTextOnMobile !== undefined
+						}
 					/>
 				</TopBarLinkContainer>
 			</div>
