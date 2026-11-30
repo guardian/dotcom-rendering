@@ -36,6 +36,8 @@ interface Props {
 	showReaderRevenueLinks?: boolean;
 }
 
+const SIGN_IN_FALLBACK_TIMEOUT_MS = 2000;
+
 const topBarStyles = css`
 	grid-column: content-start / main-column-end;
 	background-color: ${themePalette('--masthead-top-bar-background')};
@@ -147,6 +149,19 @@ export const TopBar = ({
 	}, []);
 
 	useEffect(() => {
+		if (!showReaderRevenueLinks || showSignInTextOnMobile !== undefined) {
+			return;
+		}
+
+		const timeout = window.setTimeout(() => {
+			console.warn('Support header timed out; showing sign-in text.');
+			setShowSignInTextOnMobile((current) => current ?? true);
+		}, SIGN_IN_FALLBACK_TIMEOUT_MS);
+
+		return () => window.clearTimeout(timeout);
+	}, [showReaderRevenueLinks, showSignInTextOnMobile]);
+
+	useEffect(() => {
 		if (authStatus.kind === 'SignedOut') {
 			clearSubscriptionCache();
 		}
@@ -222,7 +237,7 @@ export const TopBar = ({
 						discussionApiUrl={discussionApiUrl}
 						idApiUrl={idApiUrl}
 						authStatus={authStatus}
-						showSignInTextOnMobile={showSignInTextOnMobile ?? false}
+						showSignInTextOnMobile={showSignInTextOnMobile ?? true}
 						isSignInReady={
 							!showReaderRevenueLinks ||
 							showSignInTextOnMobile !== undefined

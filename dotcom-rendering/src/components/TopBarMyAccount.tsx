@@ -294,9 +294,12 @@ const SignedInWithNotifications = ({
 
 	return (
 		<div css={myAccountLinkStyles}>
-			<ProfileIcon />
 			<Dropdown
-				label="My account"
+				label={
+					<>
+						<ProfileIcon /> My account
+					</>
+				}
 				ariaLabel="My account"
 				links={identityLinksWithNotifications}
 				id="topbar-my-account"
