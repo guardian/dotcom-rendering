@@ -266,7 +266,10 @@ export const CrosswordComponent = ({
 	const puzzleId = identity?.puzzleId;
 	const puzzleDate = identity?.puzzleDate;
 	const { crosswordType } = data;
-	const [completedId, setCompletedId] = useState<string>();
+	const [completion, setCompletion] = useState<{
+		puzzleId: string;
+		readerId: string;
+	}>();
 
 	useEffect(() => {
 		if (!restoreCompletion || !puzzleId || !puzzleDate) return;
@@ -275,12 +278,19 @@ export const CrosswordComponent = ({
 			pending?.abort();
 			const controller = new AbortController();
 			pending = controller;
-			setCompletedId(undefined);
 			void (async () => {
 				const auth = await getAuthStatus();
-				if (controller.signal.aborted || auth.kind !== 'SignedIn') {
+				if (controller.signal.aborted) {
 					return;
 				}
+				if (auth.kind !== 'SignedIn') {
+					setCompletion(undefined);
+					return;
+				}
+				const readerId = auth.idToken.claims.sub;
+				setCompletion((previous) =>
+					previous?.readerId === readerId ? previous : undefined,
+				);
 				const response = await fetch(
 					`${window.guardian.config.page.ajaxUrl}/puzzles-and-games/game/crossword-${crosswordType}/${puzzleDate}.json`,
 					{
@@ -300,10 +310,16 @@ export const CrosswordComponent = ({
 					game !== null &&
 					'puzzleId' in game &&
 					game.puzzleId === puzzleId &&
-					'gameStatus' in game &&
-					game.gameStatus === 'completed'
+					'gameStatus' in game
 				) {
-					setCompletedId(puzzleId);
+					if (game.gameStatus === 'completed') {
+						setCompletion({ puzzleId, readerId });
+					} else if (
+						game.gameStatus === 'in-progress' ||
+						game.gameStatus === 'not-started'
+					) {
+						setCompletion(undefined);
+					}
 				}
 			})().catch(() => {
 				/* Keep local progress when the lookup is unavailable. */
@@ -318,7 +334,7 @@ export const CrosswordComponent = ({
 	}, [restoreCompletion, puzzleId, puzzleDate, crosswordType]);
 
 	const completed =
-		!!restoreCompletion && !!puzzleId && completedId === puzzleId;
+		!!restoreCompletion && !!puzzleId && completion?.puzzleId === puzzleId;
 	return (
 		<>
 			{completed && !data.solutionAvailable && (
