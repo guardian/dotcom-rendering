@@ -48,7 +48,7 @@ const ABTests: ABTest[] = [
 		name: "growth-auxia-banner",
 		description: "Use Auxia API for deciding when to show a RR banner",
 		owners: ["martech.dev@guardian.co.uk"],
-		expirationDate: "2026-12-01",
+		expirationDate: "2027-01-31",
 		type: "client",
 		status: "ON",
 		audienceSize: 1,
@@ -61,7 +61,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Pass hashed email to Ozone via pubProvidedId for audience matching",
 		owners: ["commercial.dev@guardian.co.uk"],
-		status: "OFF",
+		status: "ON",
 		expirationDate: "2027-01-19",
 		type: "client",
 		audienceSize: 0,
@@ -135,6 +135,19 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: false,
 	},
 	{
+		name: "puzzles-crosswords-maxi",
+		description:
+			"Internal opt-in testing of the Maxi crossword in Puzzles & Games",
+		owners: ["puzzles.team@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2026-12-31",
+		type: "server",
+		audienceSize: 0 / 100,
+		audienceSpace: "B",
+		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
+	},
+	{
 		name: "fronts-and-curation-card-mini-nav",
 		description: "Opt-in preview of mini subnavs on front cards",
 		owners: ["fronts.and.curation@guardian.co.uk"],
@@ -143,6 +156,17 @@ const ABTests: ABTest[] = [
 		type: "server",
 		audienceSize: 0 / 100,
 		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
+	},
+	{
+		name: "fronts-and-curation-card-naza-thrasher",
+		description: "Opt-in preview of NAZA thrasher on fronts",
+		owners: ["fronts.and.curation@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2026-12-16",
+		type: "server",
+		audienceSize: 0 / 100,
+		groups: ["show-thrasher"],
 		shouldForceMetricsCollection: false,
 	},
 	{
@@ -199,26 +223,6 @@ const ABTests: ABTest[] = [
 		audienceSize: 0 / 100,
 		audienceSpace: "A",
 		groups: ["control", "variant"],
-		shouldForceMetricsCollection: true,
-	},
-	{
-		name: "commercial-header-bidder-timeouts",
-		description:
-			"Test to measure the impact of changing the Prebid and APS timeout value.",
-		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2027-01-19",
-		type: "client",
-		status: "OFF",
-		audienceSize: 2.1 / 100, // 0.35% in each variant
-		audienceSpace: "A",
-		groups: [
-			"variant-500",
-			"variant-750",
-			"variant-1000",
-			"variant-1250",
-			"control", // 1500ms timeout
-			"variant-1650",
-		],
 		shouldForceMetricsCollection: true,
 	},
 	{

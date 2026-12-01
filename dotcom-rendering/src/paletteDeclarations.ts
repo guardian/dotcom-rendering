@@ -9039,6 +9039,10 @@ const paletteColours = {
 		light: () => sourcePalette.neutral[100],
 		dark: () => sourcePalette.neutral[100],
 	},
+	'--weekend-read-frame-filter': {
+		light: () => 'none',
+		dark: () => 'invert(1)',
+	},
 	'--witness-title-author': {
 		light: witnessTitleAuthor,
 		dark: witnessTitleAuthor,

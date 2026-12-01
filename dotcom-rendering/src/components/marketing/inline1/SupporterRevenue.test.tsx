@@ -17,6 +17,7 @@ const makeProps = (baseUrl: string): Inline1Props => ({
 	},
 	variant: {
 		name: 'control',
+		uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 		message: {
 			type: 'Inline1SupportMessage',
 			heading: 'Support the Guardian',

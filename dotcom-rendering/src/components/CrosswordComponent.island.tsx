@@ -15,6 +15,8 @@ import { Hide } from '@guardian/source/react-components';
 import libDebounce from 'lodash.debounce';
 import type { ReactNode } from 'react';
 import { memo, useEffect, useRef, useState } from 'react';
+import { getAuthStatus, subscribeToAuthStateChange } from '../lib/identity';
+import { getCrosswordAccessIdentity } from '../lib/puzzleProgress/adapters/crossword';
 import { useCrosswordProgressReporting } from '../lib/puzzleProgress/useCrosswordProgressReporting';
 import { removeMediaRulePrefix, useMatchMedia } from '../lib/useMatchMedia';
 import { palette } from '../palette';
@@ -252,22 +254,106 @@ const Layout: CrosswordProps['Layout'] = ({
 export const CrosswordComponent = ({
 	data,
 	canRenderAds,
+	restoreCompletion,
 }: {
 	data: CrosswordProps['data'];
 	canRenderAds?: boolean;
+	restoreCompletion?: boolean;
 }) => {
 	const onProgressChange = useCrosswordProgressReporting(data);
 
+	const identity = getCrosswordAccessIdentity(data);
+	const puzzleId = identity?.puzzleId;
+	const puzzleDate = identity?.puzzleDate;
+	const { crosswordType } = data;
+	const [completion, setCompletion] = useState<{
+		puzzleId: string;
+		readerId: string;
+	}>();
+
+	useEffect(() => {
+		if (!restoreCompletion || !puzzleId || !puzzleDate) return;
+		let pending: AbortController | undefined;
+		const refresh = () => {
+			pending?.abort();
+			const controller = new AbortController();
+			pending = controller;
+			void (async () => {
+				const auth = await getAuthStatus();
+				if (controller.signal.aborted) {
+					return;
+				}
+				if (auth.kind !== 'SignedIn') {
+					setCompletion(undefined);
+					return;
+				}
+				const readerId = auth.idToken.claims.sub;
+				setCompletion((previous) =>
+					previous?.readerId === readerId ? previous : undefined,
+				);
+				const response = await fetch(
+					`${window.guardian.config.page.ajaxUrl}/puzzles-and-games/game/crossword-${crosswordType}/${puzzleDate}.json`,
+					{
+						headers: {
+							Authorization: `Bearer ${auth.accessToken.accessToken}`,
+						},
+						credentials: 'include',
+						cache: 'no-store',
+						signal: controller.signal,
+					},
+				);
+				if (!response.ok) return;
+				const game: unknown = await response.json();
+				if (
+					!controller.signal.aborted &&
+					typeof game === 'object' &&
+					game !== null &&
+					'puzzleId' in game &&
+					game.puzzleId === puzzleId &&
+					'gameStatus' in game
+				) {
+					if (game.gameStatus === 'completed') {
+						setCompletion({ puzzleId, readerId });
+					} else if (
+						game.gameStatus === 'in-progress' ||
+						game.gameStatus === 'not-started'
+					) {
+						setCompletion(undefined);
+					}
+				}
+			})().catch(() => {
+				/* Keep local progress when the lookup is unavailable. */
+			});
+		};
+		refresh();
+		const unsubscribe = subscribeToAuthStateChange(refresh);
+		return () => {
+			pending?.abort();
+			unsubscribe();
+		};
+	}, [restoreCompletion, puzzleId, puzzleDate, crosswordType]);
+
+	const completed =
+		!!restoreCompletion && !!puzzleId && completion?.puzzleId === puzzleId;
 	return (
-		<ReactCrossword
-			data={data}
-			Layout={Layout}
-			MobileBannerAd={canRenderAds ? MobileBannerAdComponent : undefined}
-			onProgressChange={onProgressChange}
-			textColor={palette('--crossword-text')}
-			anagramHelperBackgroundColor={palette(
-				'--crossword-anagram-helper-background',
+		<>
+			{completed && !data.solutionAvailable && (
+				<p role="status">Completed</p>
 			)}
-		/>
+			<ReactCrossword
+				key={data.id}
+				restoreCompleted={completed}
+				data={data}
+				Layout={Layout}
+				MobileBannerAd={
+					canRenderAds ? MobileBannerAdComponent : undefined
+				}
+				onProgressChange={onProgressChange}
+				textColor={palette('--crossword-text')}
+				anagramHelperBackgroundColor={palette(
+					'--crossword-anagram-helper-background',
+				)}
+			/>
+		</>
 	);
 };
