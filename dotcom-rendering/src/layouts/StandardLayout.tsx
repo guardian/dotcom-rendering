@@ -240,7 +240,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 			>
 				{isApps && renderAds && (
 					<Island priority="critical">
-						<AdPortals />
+						<AdPortals isInteractive={isInteractive} />
 					</Island>
 				)}
 
