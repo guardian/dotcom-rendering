@@ -1,16 +1,21 @@
 import { render, waitFor } from '@testing-library/react';
 import { getAlreadyVisitedCount } from '../lib/alreadyVisited';
-import * as forceBrazeMessage from '../lib/braze/forceBrazeMessage';
+import { getBrazeMetaFromUrlFragment } from '../lib/braze/forceBrazeMessage';
 import { pickMessage } from '../lib/messagePicker';
 import { useAB } from '../lib/useAB';
 import { ConfigProvider } from './ConfigContext';
 import { isInUsStateForAbTest } from './marketing/lib/consentBannerTest';
+import type * as BrazeBannerModule from './StickyBottomBanner/BrazeBanner';
 import { canShowBrazeBanner } from './StickyBottomBanner/BrazeBanner';
 import { canShowSignInGatePortal } from './StickyBottomBanner/SignInGatePortal';
 import { StickyBottomBanner } from './StickyBottomBanner.island';
 
 jest.mock('../lib/messagePicker', () => ({
 	pickMessage: jest.fn(),
+}));
+
+jest.mock('../lib/braze/forceBrazeMessage', () => ({
+	getBrazeMetaFromUrlFragment: jest.fn(),
 }));
 
 jest.mock('../lib/useAuthStatus', () => ({
@@ -120,7 +125,6 @@ const mockGetAlreadyVisitedCount = jest.mocked(getAlreadyVisitedCount);
 describe('StickyBottomBanner', () => {
 	afterEach(() => {
 		jest.clearAllMocks();
-		jest.restoreAllMocks();
 	});
 
 	it.each([
@@ -129,16 +133,15 @@ describe('StickyBottomBanner', () => {
 	])(
 		'checks page ID $pageId before showing a forced Braze banner',
 		async ({ pageId, show }) => {
-			const forceMessage = jest
-				.spyOn(forceBrazeMessage, 'getBrazeMetaFromUrlFragment')
-				.mockReturnValue({
-					dataFromBraze: {},
-					logImpressionWithBraze: jest.fn(),
-					logButtonClickWithBraze: jest.fn(),
-				});
-			const actualBanner = jest.requireActual<
-				typeof import('./StickyBottomBanner/BrazeBanner')
-			>('./StickyBottomBanner/BrazeBanner');
+			const forceMessage = jest.mocked(getBrazeMetaFromUrlFragment);
+			forceMessage.mockReturnValue({
+				dataFromBraze: {},
+				logImpressionWithBraze: jest.fn(),
+				logButtonClickWithBraze: jest.fn(),
+			});
+			const actualBanner = jest.requireActual<typeof BrazeBannerModule>(
+				'./StickyBottomBanner/BrazeBanner',
+			);
 			jest.mocked(canShowBrazeBanner).mockImplementationOnce(
 				actualBanner.canShowBrazeBanner,
 			);
