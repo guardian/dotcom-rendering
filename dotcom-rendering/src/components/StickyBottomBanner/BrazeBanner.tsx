@@ -52,8 +52,9 @@ export const canShowBrazeBanner = async (
 	brazeArticleContext: BrazeArticleContext,
 	tags: TagType[],
 	shouldHideReaderRevenue: boolean,
+	pageId: string,
 ): Promise<CanShowResult<Meta>> => {
-	if (shouldSuppressBrazeContent({ tags })) {
+	if (shouldSuppressBrazeContent({ tags, pageId })) {
 		return { show: false };
 	}
 

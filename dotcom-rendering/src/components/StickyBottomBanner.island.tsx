@@ -237,6 +237,7 @@ const buildBrazeBanner = (
 	idApiUrl: string,
 	tags: TagType[],
 	shouldHideReaderRevenue: boolean,
+	pageId: string,
 ): CandidateConfig<BrazeMeta> => ({
 	candidate: {
 		id: 'braze-banner',
@@ -246,6 +247,7 @@ const buildBrazeBanner = (
 				brazeArticleContext,
 				tags,
 				shouldHideReaderRevenue,
+				pageId,
 			),
 		show: (meta: BrazeMeta) => (
 			<BrazeBanner meta={meta} idApiUrl={idApiUrl} />
@@ -362,6 +364,7 @@ export const StickyBottomBanner = ({
 			idApiUrl,
 			tags,
 			shouldHideReaderRevenue,
+			pageId,
 		);
 		const brazeBannersSystem = buildBrazeBannersSystemConfig(
 			'braze-banners-system_StickyBottomBanner',

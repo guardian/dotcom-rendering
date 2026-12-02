@@ -1,9 +1,11 @@
 import { render, waitFor } from '@testing-library/react';
 import { getAlreadyVisitedCount } from '../lib/alreadyVisited';
+import * as forceBrazeMessage from '../lib/braze/forceBrazeMessage';
 import { pickMessage } from '../lib/messagePicker';
 import { useAB } from '../lib/useAB';
 import { ConfigProvider } from './ConfigContext';
 import { isInUsStateForAbTest } from './marketing/lib/consentBannerTest';
+import { canShowBrazeBanner } from './StickyBottomBanner/BrazeBanner';
 import { canShowSignInGatePortal } from './StickyBottomBanner/SignInGatePortal';
 import { StickyBottomBanner } from './StickyBottomBanner.island';
 
@@ -118,7 +120,45 @@ const mockGetAlreadyVisitedCount = jest.mocked(getAlreadyVisitedCount);
 describe('StickyBottomBanner', () => {
 	afterEach(() => {
 		jest.clearAllMocks();
+		jest.restoreAllMocks();
 	});
+
+	it.each([
+		{ pageId: 'film/naza', show: false },
+		{ pageId: 'film/naza-other', show: true },
+	])(
+		'checks page ID $pageId before showing a forced Braze banner',
+		async ({ pageId, show }) => {
+			const forceMessage = jest
+				.spyOn(forceBrazeMessage, 'getBrazeMetaFromUrlFragment')
+				.mockReturnValue({
+					dataFromBraze: {},
+					logImpressionWithBraze: jest.fn(),
+					logButtonClickWithBraze: jest.fn(),
+				});
+			const actualBanner = jest.requireActual<
+				typeof import('./StickyBottomBanner/BrazeBanner')
+			>('./StickyBottomBanner/BrazeBanner');
+			jest.mocked(canShowBrazeBanner).mockImplementationOnce(
+				actualBanner.canShowBrazeBanner,
+			);
+			mockPickMessage.mockResolvedValue({ type: 'NoMessageSelected' });
+
+			renderStickyBottomBanner({ pageId });
+			await waitFor(() => expect(mockPickMessage).toHaveBeenCalled());
+
+			const candidate = mockPickMessage.mock.calls[0]![0].candidates.find(
+				(config) => config.candidate.id === 'braze-banner',
+			);
+			expect(candidate).toBeDefined();
+			await expect(candidate!.candidate.canShow()).resolves.toMatchObject(
+				{
+					show,
+				},
+			);
+			expect(forceMessage).toHaveBeenCalledTimes(show ? 1 : 0);
+		},
+	);
 
 	it('renders the SelectedMessage component when pickMessage resolves with MessageSelected', async () => {
 		mockPickMessage.mockResolvedValue({
