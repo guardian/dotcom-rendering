@@ -189,7 +189,7 @@ export const TagPageRenderingPropsCODE: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
 			maximumTasks: 3,
@@ -199,11 +199,7 @@ export const TagPageRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.*'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 
@@ -220,7 +216,7 @@ export const TagPageRenderingPropsPROD: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 18,
 			maximumTasks: 30,
@@ -232,11 +228,7 @@ export const TagPageRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.*'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 

@@ -14724,7 +14724,7 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering CODE 
           ],
         },
         "Family": "TagPageRenderingCODEEcsTaskDefinition616FF027",
-        "Memory": "2048",
+        "Memory": "1280",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "MANAGED_INSTANCES",
@@ -15365,7 +15365,7 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering CODE 
             },
             "InstanceRequirements": {
               "AllowedInstanceTypes": [
-                "c8g.*",
+                "c8g.medium",
               ],
               "MemoryMiB": {
                 "Min": 2048,
@@ -16396,7 +16396,7 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering PROD 
           ],
         },
         "Family": "TagPageRenderingPRODEcsTaskDefinition12224835",
-        "Memory": "2048",
+        "Memory": "1280",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "MANAGED_INSTANCES",
@@ -17162,7 +17162,7 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering PROD 
             },
             "InstanceRequirements": {
               "AllowedInstanceTypes": [
-                "c8g.*",
+                "c8g.medium",
               ],
               "MemoryMiB": {
                 "Min": 2048,
