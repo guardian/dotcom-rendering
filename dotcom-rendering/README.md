@@ -28,7 +28,21 @@ Change directory to the repository root:
 $ cd dotcom-rendering
 ```
 
-### Install mise
+### Running the project
+
+We reccomend running the project using a [devcontianer](.devcontainer), alternatively you can run it locally following the steps further down.
+
+### In a devcontainer
+
+Ensure you have docker (or an alternative container runtime) installed and running on your machine.
+
+See documentation available at https://github.com/guardian/devenv for extra information and help with development containers.
+
+After starting the development container, your environment will be set up with the correct versions of Node.js, pnpm, and other required tools. You can then proceed with installing dependencies and running the project with `make dev` in the `dotcom-rendering` directory.
+
+### On your machine
+
+#### Install mise
 
 To install the correct versions of tools required to run dotcom-rendering, we _only_ support [mise](https://mise.jdx.dev/).
 
@@ -57,7 +71,7 @@ $ mise settings set self_update.minimum_release_age 48h
 > [!IMPORTANT]
 > If you have previously used fnm, nvm or asdf please disable any configuration that automatically sets tool versions on directory changes. This ensures any previous version management tool does not conflict with mise.
 
-### Install tools
+#### Install tools
 
 Ensure you're at the root directory of the project:
 
@@ -91,7 +105,7 @@ Confirm the active pnpm version matches the `packageManager` property in [../pac
 $ pnpm -v
 ```
 
-### Install dependencies
+#### Install dependencies
 
 Change from the project root directory to the inner `dotcom-rendering` directory:
 
