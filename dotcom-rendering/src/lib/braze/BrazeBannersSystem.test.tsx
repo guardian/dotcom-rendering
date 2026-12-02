@@ -192,7 +192,14 @@ describe('Braze Banner eligibility suppression', () => {
 		'suppresses the %s placement without reading a banner when article has suppressed tag',
 		async (placement) => {
 			const getBanner = jest.fn(() => makeBanner(placement));
-			const braze = { ...makeBraze(), getBanner } as BrazeInstance;
+			const braze = {
+				...makeBraze(
+					jest.fn((_ids: string[], success: () => void) => success()),
+				),
+				getBanner,
+			} as BrazeInstance;
+			await refreshBanners(braze, [placement]);
+			expect(isPlacementStale(placement)).toBe(false);
 			const tags = [
 				{ id: 'film/film', type: 'Keyword', title: 'Film' },
 				{ id: 'film/naza', type: 'Keyword', title: 'Naza' },
@@ -218,7 +225,14 @@ describe('Braze Banner eligibility suppression', () => {
 		'suppresses the %s placement without reading a banner when pageId is suppressed',
 		async (placement) => {
 			const getBanner = jest.fn(() => makeBanner(placement));
-			const braze = { ...makeBraze(), getBanner } as BrazeInstance;
+			const braze = {
+				...makeBraze(
+					jest.fn((_ids: string[], success: () => void) => success()),
+				),
+				getBanner,
+			} as BrazeInstance;
+			await refreshBanners(braze, [placement]);
+			expect(isPlacementStale(placement)).toBe(false);
 			const tags = [
 				{
 					id: 'film/documentary',
