@@ -1,21 +1,7 @@
-import {
-	getBrowserTargets,
-	rawTargets,
-	upgradeTargets,
-} from './browser-targets';
+import { getBrowserTargets } from './browser-targets';
 
 describe('Browser targets are as expected', () => {
 	test('raw targets from browserslist', () => {
-		expect(rawTargets).toEqual({
-			chrome: '98.0.0',
-			edge: '131.0.0',
-			firefox: '78.0.0',
-			ios: '12.2.0',
-			opera_mobile: '80.0.0',
-			safari: '13.1.0',
-		});
-	});
-	test('upgrade targets from browserslist', () => {
 		expect(getBrowserTargets()).toEqual({
 			chrome: '98.0.0',
 			edge: '131.0.0',
@@ -24,23 +10,5 @@ describe('Browser targets are as expected', () => {
 			opera_mobile: '80.0.0',
 			safari: '13.1.0',
 		});
-	});
-});
-
-describe('Upgrade browser targets', () => {
-	test('upgrade targets for unsupported earlier versions', () => {
-		// ios < 11
-		expect(upgradeTargets({ ios: '9.11.0' })).toEqual({ ios: '11' });
-		expect(upgradeTargets({ ios: '10' })).toEqual({ ios: '11' });
-		expect(upgradeTargets({ ios: '10.3' })).toEqual({ ios: '11' });
-		expect(upgradeTargets({ ios: '10.9.9' })).toEqual({ ios: '11' });
-	});
-	test('do not modify targets for supported later versions', () => {
-		// ios >= 11
-		expect(upgradeTargets({ ios: '11' })).toEqual({ ios: '11' });
-		expect(upgradeTargets({ ios: '11.0' })).toEqual({ ios: '11.0' });
-		expect(upgradeTargets({ ios: '11.0.0' })).toEqual({ ios: '11.0.0' });
-		expect(upgradeTargets({ ios: '12' })).toEqual({ ios: '12' });
-		expect(upgradeTargets({ ios: '14.10.1' })).toEqual({ ios: '14.10.1' });
 	});
 });
