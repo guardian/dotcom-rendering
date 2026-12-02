@@ -11,41 +11,41 @@ const BRAZE_SUPPRESSION_CONFIG = {
 	contentTypes: [] as string[],
 };
 
-type BrazeContentSuppressionParams = {
-	tags?: TagType[];
-	pageId?: string;
-	sectionId?: string;
-	contentType?: string;
+export type BrazeContentContext = {
+	tags: TagType[];
+	pageId: string;
+	sectionId: string;
+	contentType: string;
 };
 
 /**
  * Checks if Braze content should be suppressed for the given article or page.
- * @param params Suppression parameters: tags, pageId, sectionId, contentType
+ * @param context Tags, page ID, section ID and content type of the current page
  * @returns true if Braze content should be suppressed, false otherwise
  */
-export const shouldSuppressBrazeContent = (
-	params: BrazeContentSuppressionParams,
-): boolean => {
-	const { tags = [], pageId, sectionId, contentType } = params;
-
+export const shouldSuppressBrazeContent = ({
+	tags,
+	pageId,
+	sectionId,
+	contentType,
+}: BrazeContentContext): boolean => {
 	// Check if any article tag matches the suppression list
 	if (tags.some((tag) => BRAZE_SUPPRESSION_CONFIG.tagIds.includes(tag.id))) {
 		return true;
 	}
 
 	// Check if the page ID matches the suppression list
-	if (pageId && BRAZE_SUPPRESSION_CONFIG.pageIds.includes(pageId)) {
+	if (BRAZE_SUPPRESSION_CONFIG.pageIds.includes(pageId)) {
 		return true;
 	}
 
 	// Check if the section ID matches the suppression list
-	if (sectionId && BRAZE_SUPPRESSION_CONFIG.sectionIds.includes(sectionId)) {
+	if (BRAZE_SUPPRESSION_CONFIG.sectionIds.includes(sectionId)) {
 		return true;
 	}
 
 	// Check if the content type matches the suppression list
 	if (
-		contentType &&
 		BRAZE_SUPPRESSION_CONFIG.contentTypes.some((ct) =>
 			contentType.toLowerCase().includes(ct.toLowerCase()),
 		)

@@ -18,6 +18,7 @@ import {
 	BrazeBannersSystemPlacementId,
 	buildBrazeBannersSystemConfig,
 } from '../lib/braze/BrazeBannersSystem';
+import type { BrazeContentContext } from '../lib/braze/suppressBrazeContent';
 import type {
 	CandidateConfig,
 	PickMessageResult,
@@ -78,10 +79,9 @@ const buildBrazeEpicConfig = (
 	brazeMessages: BrazeMessagesInterface,
 	countryCode: CountryCode,
 	idApiUrl: string,
-	contentType: string,
 	brazeArticleContext: BrazeArticleContext,
-	tags: TagType[],
 	shouldHideReaderRevenue: boolean,
+	contentContext: BrazeContentContext,
 ): CandidateConfig<any> => {
 	return {
 		candidate: {
@@ -90,9 +90,8 @@ const buildBrazeEpicConfig = (
 				canShowBrazeEpic(
 					brazeMessages,
 					brazeArticleContext,
-					contentType,
-					tags,
 					shouldHideReaderRevenue,
+					contentContext,
 				),
 			show: (meta: any) => (
 				<MaybeBrazeEpic
@@ -187,24 +186,27 @@ export const SlotBodyEnd = ({
 		const brazeArticleContext: BrazeArticleContext = {
 			section: sectionId,
 		};
+		const brazeContentContext: BrazeContentContext = {
+			contentType,
+			tags,
+			pageId,
+			sectionId,
+		};
 		const brazeEpic = buildBrazeEpicConfig(
 			brazeMessages,
 			countryCode,
 			idApiUrl,
-			contentType,
 			brazeArticleContext,
-			tags,
 			shouldHideReaderRevenue,
+			brazeContentContext,
 		);
 		const brazeBannersSystem = buildBrazeBannersSystemConfig(
 			'braze-banners-system_SlotBodyEnd',
 			BrazeBannersSystemPlacementId.EndOfArticle,
 			braze,
 			idApiUrl,
-			contentType,
 			shouldHideReaderRevenue,
-			tags,
-			pageId,
+			brazeContentContext,
 			window.guardian.config.stage,
 		);
 

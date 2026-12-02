@@ -11,13 +11,13 @@ import { submitComponentEvent } from '../../client/ophan/ophan';
 import { useConfig } from '../../components/ConfigContext';
 import { isProd } from '../../components/marketing/lib/stage';
 import type { StageType } from '../../types/config';
-import type { TagType } from '../../types/tag';
 import { addFeastRecipeToSavedFromWebList } from '../feast/savedFromWeb';
 import { getAuthState, getOptionsHeaders } from '../identity';
 import type { CandidateConfig, CanShowResult } from '../messagePicker';
 import { useAuthStatus } from '../useAuthStatus';
 import { useIsInView } from '../useIsInView';
 import type { BrazeInstance } from './initialiseBraze';
+import type { BrazeContentContext } from './suppressBrazeContent';
 import { shouldSuppressBrazeContent } from './suppressBrazeContent';
 import { suppressForTaylorReport } from './taylorReport';
 
@@ -349,22 +349,20 @@ export type BrazeBannersSystemMeta = {
  * @param id Unique ID for the message candidate, used for logging and debugging
  * @param braze Braze instance
  * @param placementId Placement ID to check for a banner
- * @param contentType Content type of the article
  * @param shouldHideReaderRevenue Whether to hide reader revenue components
- * @param tags Tags associated with the article
- * @param pageId Page ID of the current page (article or front)
+ * @param contentContext Content type, tags, page ID and section ID of the current page
  * @returns CanShowResult with the Banner meta if it can be shown
  */
 export const canShowBrazeBannersSystem = async (
 	id: string,
 	braze: BrazeInstance | null,
 	placementId: BrazeBannersSystemPlacementId,
-	contentType: string,
 	shouldHideReaderRevenue: boolean,
-	tags: TagType[],
-	pageId?: string,
+	contentContext: BrazeContentContext,
 ): Promise<CanShowResult<BrazeBannersSystemMeta>> => {
-	if (shouldSuppressBrazeContent({ tags, pageId, contentType })) {
+	const { contentType, tags } = contentContext;
+
+	if (shouldSuppressBrazeContent(contentContext)) {
 		brazeBannersSystemLogger.info(
 			'Braze content suppressed for this article/page. Not showing banner.',
 		);
@@ -462,10 +460,8 @@ export const canShowBrazeBannersSystem = async (
  * @param placementId Placement ID to check for a banner
  * @param braze The Braze instance
  * @param idApiUrl Identity API URL for newsletter subscriptions
- * @param contentType Content type of the article
  * @param shouldHideReaderRevenue Whether to hide reader revenue components
- * @param tags Tags associated with the article
- * @param pageId Page ID of the current page (article or front)
+ * @param contentContext Content type, tags, page ID and section ID of the current page
  * @returns CandidateConfig for the Braze Banners System
  */
 export const buildBrazeBannersSystemConfig = (
@@ -473,10 +469,8 @@ export const buildBrazeBannersSystemConfig = (
 	placementId: BrazeBannersSystemPlacementId,
 	braze: BrazeInstance | null,
 	idApiUrl: string,
-	contentType: string,
 	shouldHideReaderRevenue: boolean,
-	tags: TagType[],
-	pageId: string,
+	contentContext: BrazeContentContext,
 	stage: StageType,
 ): CandidateConfig<BrazeBannersSystemMeta> => {
 	return {
@@ -487,10 +481,8 @@ export const buildBrazeBannersSystemConfig = (
 					id,
 					braze,
 					placementId,
-					contentType,
 					shouldHideReaderRevenue,
-					tags,
-					pageId,
+					contentContext,
 				);
 			},
 			show: (meta: BrazeBannersSystemMeta) => (

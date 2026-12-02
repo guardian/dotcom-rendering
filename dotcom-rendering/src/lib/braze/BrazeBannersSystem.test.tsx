@@ -10,6 +10,17 @@ import {
 	refreshBanners,
 } from './BrazeBannersSystem';
 import type { BrazeInstance } from './initialiseBraze';
+import type { BrazeContentContext } from './suppressBrazeContent';
+
+const makeContentContext = (
+	overrides: Partial<BrazeContentContext> = {},
+): BrazeContentContext => ({
+	contentType: 'Article',
+	tags: [],
+	pageId: 'test/article',
+	sectionId: 'news',
+	...overrides,
+});
 
 jest.mock('../useAuthStatus', () => ({
 	useAuthStatus: () => ({ kind: 'SignedOut' }),
@@ -165,9 +176,8 @@ describe('Braze Banner placement refreshes', () => {
 				'test-banner',
 				braze,
 				placement,
-				'Article',
 				false,
-				[],
+				makeContentContext(),
 			),
 		).resolves.toEqual({ show: false });
 		expect(getBanner).not.toHaveBeenCalled();
@@ -193,9 +203,8 @@ describe('Braze Banner eligibility suppression', () => {
 					'test',
 					braze,
 					placement,
-					'Article',
 					false,
-					tags,
+					makeContentContext({ tags }),
 				),
 			).resolves.toEqual({ show: false });
 			expect(getBanner).not.toHaveBeenCalled();
@@ -223,10 +232,8 @@ describe('Braze Banner eligibility suppression', () => {
 					'test',
 					braze,
 					placement,
-					'Article',
 					false,
-					tags,
-					'film/naza',
+					makeContentContext({ tags, pageId: 'film/naza' }),
 				),
 			).resolves.toEqual({ show: false });
 			expect(getBanner).not.toHaveBeenCalled();
@@ -250,16 +257,17 @@ describe('Braze Banner eligibility suppression', () => {
 				'test',
 				braze,
 				placement,
-				'Article',
 				false,
-				[
-					{
-						id: 'film/documentary',
-						type: 'Keyword',
-						title: 'Documentary',
-					},
-				],
-				'uk',
+				makeContentContext({
+					tags: [
+						{
+							id: 'film/documentary',
+							type: 'Keyword',
+							title: 'Documentary',
+						},
+					],
+					pageId: 'uk',
+				}),
 			),
 		).resolves.toMatchObject({ show: true, meta: { banner } });
 		expect(getBanner).toHaveBeenCalledWith(placement);

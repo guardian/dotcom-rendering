@@ -7,6 +7,7 @@ import type {
 import { useEffect, useState } from 'react';
 import { submitComponentEvent } from '../../client/ophan/ophan';
 import { getBrazeMetaFromUrlFragment } from '../../lib/braze/forceBrazeMessage';
+import type { BrazeContentContext } from '../../lib/braze/suppressBrazeContent';
 import { shouldSuppressBrazeContent } from '../../lib/braze/suppressBrazeContent';
 import { suppressForTaylorReport } from '../../lib/braze/taylorReport';
 import { lazyFetchEmailWithTimeout } from '../../lib/fetchEmail';
@@ -15,7 +16,6 @@ import { getOptionsHeaders } from '../../lib/identity';
 import type { CanShowResult } from '../../lib/messagePicker';
 import { useAuthStatus } from '../../lib/useAuthStatus';
 import { useIsInView } from '../../lib/useIsInView';
-import type { TagType } from '../../types/tag';
 import { useConfig } from '../ConfigContext';
 
 type Meta = {
@@ -50,11 +50,12 @@ const containerStyles = css`
 export const canShowBrazeBanner = async (
 	brazeMessages: BrazeMessagesInterface,
 	brazeArticleContext: BrazeArticleContext,
-	tags: TagType[],
 	shouldHideReaderRevenue: boolean,
-	pageId: string,
+	contentContext: BrazeContentContext,
 ): Promise<CanShowResult<Meta>> => {
-	if (shouldSuppressBrazeContent({ tags, pageId })) {
+	const { tags } = contentContext;
+
+	if (shouldSuppressBrazeContent(contentContext)) {
 		return { show: false };
 	}
 
