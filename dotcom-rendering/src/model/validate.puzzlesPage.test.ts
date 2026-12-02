@@ -8,7 +8,7 @@ const validPage = () => ({
 	editionId: 'UK',
 	canonicalUrl: 'https://www.theguardian.com/puzzles-and-games',
 	isAdFreeUser: false,
-	config: { serverSideABTests: { 'puzzles-new-hub-v1': 'variant' } },
+	config: { edition: 'INT' },
 	nav: {},
 	pageFooter: {},
 	layout: {
@@ -41,29 +41,89 @@ const validPage = () => ({
 });
 
 describe('validateAsPuzzlesPageType', () => {
-	it('accepts archive data without the retired dataUrl field', () => {
-		const puzzle = {
-			id: 'archive-weekend',
-			title: 'Weekend',
-			puzzleType: 'CROSSWORD_WEEKEND',
-			set: 'weekend',
-		};
-		const archive = {
-			category: 'crosswords',
-			title: 'Crosswords',
-			description: 'Archive',
-			selectedPuzzle: puzzle,
-			puzzles: [puzzle],
-			year: 2026,
-			month: 10,
-			items: [],
-			hasError: false,
-			moreFrom: [],
-		};
-		expect(
-			validateAsPuzzlesPageType({ ...validPage(), archive }).archive,
-		).toEqual(archive);
-	});
+	it.each([
+		[true, false, true],
+		[false, true, true],
+		[false, false, true],
+		[undefined, undefined, true],
+		['false', false, false],
+		[false, 'true', false],
+	])(
+		'validates archive access indicators (%s, %s)',
+		(isWithinFreeWindow, hasPremiumEntitlement, valid) => {
+			const puzzle = {
+				id: 'quick',
+				title: 'Quick',
+				puzzleType: 'CROSSWORD_QUICK',
+				set: 'quick',
+				path: '/puzzles-and-games/crosswords/quick/archive',
+			};
+			const item = {
+				puzzleType: puzzle.puzzleType,
+				date: '2026-10-01',
+				progress: 0,
+				url: '/crosswords/quick/123',
+				isWithinFreeWindow,
+				hasPremiumEntitlement,
+			};
+			const page = {
+				...validPage(),
+				archive: {
+					category: 'crosswords',
+					title: 'Crosswords',
+					description: 'Archive',
+					selectedPuzzle: puzzle,
+					puzzles: [puzzle],
+					year: 2026,
+					month: 10,
+					items: [item],
+					recentItems: [item],
+					hasError: false,
+					moreFrom: [],
+				},
+			};
+
+			if (valid) {
+				expect(validateAsPuzzlesPageType(page).archive).toEqual(
+					page.archive,
+				);
+			} else {
+				expect(() => validateAsPuzzlesPageType(page)).toThrow();
+			}
+		},
+	);
+
+	it.each([
+		['crosswords', 'Weekend', 'CROSSWORD_WEEKEND', 'weekend'],
+		['trivia-and-quizzes', 'Film reveal', 'FILMREVEAL', 'all'],
+		['trivia-and-quizzes', 'On the ball', 'ONTHEBALL', 'all'],
+	])(
+		'accepts %s archive data for %s without the retired dataUrl field',
+		(category, title, puzzleType, set) => {
+			const puzzle = {
+				id: `archive-${puzzleType.toLowerCase()}`,
+				title,
+				puzzleType,
+				set,
+				path: `/puzzles-and-games/${category}/${set}/archive`,
+			};
+			const archive = {
+				category,
+				title: 'Crosswords',
+				description: 'Archive',
+				selectedPuzzle: puzzle,
+				puzzles: [puzzle],
+				year: 2026,
+				month: 10,
+				items: [],
+				hasError: false,
+				moreFrom: [],
+			};
+			expect(
+				validateAsPuzzlesPageType({ ...validPage(), archive }).archive,
+			).toEqual(archive);
+		},
+	);
 
 	it('accepts artwork descriptions and crossword setter names', () => {
 		const page = validPage();

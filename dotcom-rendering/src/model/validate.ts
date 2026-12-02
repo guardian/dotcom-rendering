@@ -84,7 +84,7 @@ export const validateAsEditionsCrosswordType = (
 	}
 	throw new TypeError(
 		`Unable to validate request body for editions crosswords.\n
-		${JSON.stringify(validateEditionsCrossword.errors, null, 2)}`,
+    ${JSON.stringify(validateEditionsCrossword.errors, null, 2)}`,
 	);
 };
 
@@ -118,7 +118,7 @@ export const validateAsAllEditorialNewslettersPageType = (
 	if (validateAllEditorialNewslettersPage(data)) return data;
 	throw new TypeError(
 		`Unable to validate request body for newsletters page.\n
-		${JSON.stringify(validateAllEditorialNewslettersPage.errors, null, 2)}`,
+    ${JSON.stringify(validateAllEditorialNewslettersPage.errors, null, 2)}`,
 	);
 };
 
@@ -360,21 +360,29 @@ const isArchivePuzzle = (value: unknown): boolean =>
 	isString(value.title) &&
 	isString(value.puzzleType) &&
 	(value.slug === undefined || isString(value.slug)) &&
-	isString(value.set);
+	isString(value.set) &&
+	isString(value.path);
 
 const isArchiveItem = (value: unknown): boolean =>
 	isObject(value) &&
 	isString(value.puzzleType) &&
 	/^\d{4}-\d{2}-\d{2}$/.test(String(value.date)) &&
 	typeof value.progress === 'number' &&
+	(value.isWithinFreeWindow === undefined ||
+		typeof value.isWithinFreeWindow === 'boolean') &&
+	(value.hasPremiumEntitlement === undefined ||
+		typeof value.hasPremiumEntitlement === 'boolean') &&
 	(value.setterName === undefined || isString(value.setterName)) &&
 	isString(value.url);
 
 const isPuzzlesArchive = (value: unknown): boolean =>
 	isObject(value) &&
-	['crosswords', 'word-games', 'logic-puzzles'].includes(
-		String(value.category),
-	) &&
+	[
+		'crosswords',
+		'word-games',
+		'logic-puzzles',
+		'trivia-and-quizzes',
+	].includes(String(value.category)) &&
 	isString(value.title) &&
 	isString(value.description) &&
 	isArchivePuzzle(value.selectedPuzzle) &&

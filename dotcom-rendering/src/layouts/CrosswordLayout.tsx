@@ -14,6 +14,8 @@ import { ArticleContainer } from '../components/ArticleContainer';
 import { ArticleHeadline } from '../components/ArticleHeadline';
 import { ArticleMeta } from '../components/ArticleMeta.web';
 import { ArticleTitle } from '../components/ArticleTitle';
+import { useConfig } from '../components/ConfigContext';
+import { CrosswordAccessGate } from '../components/CrosswordAccessGate.island';
 import { CrosswordInstructions } from '../components/CrosswordInstructions';
 import { CrosswordLinks } from '../components/CrosswordLinks';
 import { DecideLines } from '../components/DecideLines';
@@ -30,19 +32,19 @@ import { Section } from '../components/Section';
 import { Standfirst } from '../components/Standfirst';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
 import { SubMeta } from '../components/SubMeta';
-import { SubNav } from '../components/SubNav.island';
 import { type ArticleFormat, ArticleSpecial } from '../lib/articleFormat';
 import { canRenderAds } from '../lib/canRenderAds';
 import { shouldShowMobileAboveNavSlot } from '../lib/commercialMobileAboveNavTest';
 import { getContributionsServiceUrl } from '../lib/contributions';
-import {
-	isPuzzlesHubV1Enabled,
-	isPuzzlesHubV2Enabled,
-} from '../lib/puzzlesHubVersionExperiment';
+import { PUZZLE_MODAL_ROOT_ID } from '../lib/puzzleAccess';
+import { crosswordActionContext } from '../lib/puzzleActionTracking';
+import { getCrosswordAccessIdentity } from '../lib/puzzleProgress/adapters/crossword';
+import { isPuzzlesHubAvailable } from '../lib/puzzlesHubAccess';
 import {
 	getPuzzlesSubNavLinks,
 	PUZZLES_SUBNAV_PARENT,
 } from '../lib/puzzlesSubNav';
+import { puzzleAccentStyles } from '../lib/puzzlesTheme';
 import type { NavType } from '../model/extract-nav';
 import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
@@ -99,6 +101,17 @@ const CrosswordGrid = ({ children }: { children: React.ReactNode }) => (
 	</div>
 );
 
+/**
+ * Positioned so the unlock modal, which `CrosswordAccessGate` renders into it
+ * (see `PUZZLE_MODAL_ROOT_ID`), covers exactly the page content and leaves the
+ * header and the footer reachable. `isolation: isolate` keeps the modal's
+ * stacking inside `<main>`. Same as `PuzzlePageLayout`.
+ */
+const premiumMainStyles = css`
+	position: relative;
+	isolation: isolate;
+`;
+
 const maxWidth = css`
 	${from.desktop} {
 		max-width: 620px;
@@ -124,17 +137,43 @@ interface Props {
 
 export const CrosswordLayout = (props: Props) => {
 	const { article, format } = props;
+	const { darkModeAvailable } = useConfig();
 	const {
 		config: { isPaidContent, host, hasSurveyAd },
 	} = article;
 
-	const showComments = article.isCommentable && !isPaidContent;
+	/**
+	 * Set by `buildCrosswordBlock` only for a premium crossword while puzzles
+	 * hub v3 is on (which needs v1 and v2). Otherwise false and this page is
+	 * exactly what it was: nothing below changes.
+	 *
+	 * frontend flags every crossword older than the free window, including
+	 * series the Puzzles API does not know (for example `everyman`). The gate
+	 * never gates those, so they must not take the premium path either: they
+	 * keep the article body, the ads and the comments. The same identity helper
+	 * as the gate decides, so the two can never disagree.
+	 */
+	const isFlaggedPremium = article.blocks.some((block) =>
+		block.elements.some(
+			(element) =>
+				element._type ===
+					'model.dotcomrendering.pageElements.CrosswordElement' &&
+				element.requiresSubscription === true,
+		),
+	);
+	const isPremium =
+		isFlaggedPremium &&
+		article.crossword !== undefined &&
+		getCrosswordAccessIdentity(article.crossword) !== undefined;
+
+	// Premium crosswords have no comments and no ads, like the Puzzle Page.
+	const showComments = article.isCommentable && !isPaidContent && !isPremium;
 
 	const { branding } = article.commercialProperties[article.editionId];
 
 	const contributionsServiceUrl = getContributionsServiceUrl(article);
 
-	const renderAds = canRenderAds(article);
+	const renderAds = canRenderAds(article) && !isPremium;
 
 	/**
 	 * With the puzzles hub v0 and v1 tiers both on, this page takes on the
@@ -143,7 +182,7 @@ export const CrosswordLayout = (props: Props) => {
 	 * content") and no second sub-nav above the footer. Independent of
 	 * whether the rail has data, so the page design never depends on CAPI.
 	 */
-	const isPuzzlesHubV1 = isPuzzlesHubV1Enabled(article.config);
+	const isPuzzlesHubV1 = isPuzzlesHubAvailable(article.config);
 
 	/**
 	 * With v1 on, the title's series ("Quick") and section ("Crosswords")
@@ -152,22 +191,25 @@ export const CrosswordLayout = (props: Props) => {
 	 * & games crosswords archive ("Quick" filtered to its crossword type, see
 	 * `titleTags`). Without v1 both are unchanged.
 	 */
-	const PUZZLES_CROSSWORDS_ARCHIVE_PATH =
-		'puzzles-and-games/crosswords/archive';
+	const PUZZLES_CROSSWORDS_PATH = 'puzzles-and-games/crosswords';
+	const PUZZLES_CROSSWORDS_ARCHIVE_PATH = `${PUZZLES_CROSSWORDS_PATH}/archive`;
 
 	/**
 	 * The series tag ("Quick") links to that crossword type's archive page,
 	 * `SeriesSectionLink` builds the href as `${guardianBaseURL}/${tag.id}`.
+	 * `frontend` sends the path only for types that have their own archive
+	 * page (a path for any other type, e.g. "genius", would 404), so the rest
+	 * link to the crosswords archive instead.
 	 */
 	const crosswordType = article.crossword?.crosswordType;
+	const seriesArchivePath =
+		article.puzzleArchivePath?.replace(/^\//, '') ??
+		PUZZLES_CROSSWORDS_ARCHIVE_PATH;
 	const titleTags =
 		isPuzzlesHubV1 && crosswordType
 			? article.tags.map((tag) =>
 					tag.type === 'Series'
-						? {
-								...tag,
-								id: `${PUZZLES_CROSSWORDS_ARCHIVE_PATH}?puzzle=${crosswordType}`,
-							}
+						? { ...tag, id: seriesArchivePath }
 						: tag,
 				)
 			: article.tags;
@@ -180,10 +222,7 @@ export const CrosswordLayout = (props: Props) => {
 				...props.NAV,
 				subNavSections: {
 					parent: PUZZLES_SUBNAV_PARENT,
-					links: getPuzzlesSubNavLinks(
-						true,
-						isPuzzlesHubV2Enabled(article.config),
-					),
+					links: getPuzzlesSubNavLinks(true),
 				},
 				currentNavLink: 'Crosswords',
 			}
@@ -230,6 +269,7 @@ export const CrosswordLayout = (props: Props) => {
 					tagIds={article.tags.map((tag) => tag.id)}
 					sectionId={article.config.section}
 					contentType={article.contentType}
+					canonicalUrl={article.canonicalUrl}
 				/>
 			</div>
 
@@ -237,7 +277,15 @@ export const CrosswordLayout = (props: Props) => {
 				<AdSlot position="survey" display={format.display} />
 			)}
 
-			<main data-layout="InteractiveLayout">
+			<main
+				id={isPremium ? PUZZLE_MODAL_ROOT_ID : undefined}
+				data-layout="InteractiveLayout"
+				css={[
+					isPuzzlesHubV1 &&
+						puzzleAccentStyles('crosswords', darkModeAvailable),
+					isPremium && premiumMainStyles,
+				]}
+			>
 				<Section
 					fullWidth={true}
 					showTopBorder={false}
@@ -251,6 +299,7 @@ export const CrosswordLayout = (props: Props) => {
 								<div data-print-layout="hide">
 									<ArticleTitle
 										format={format}
+										ophanComponentLink="puzzles | in-page-nav | crossword-page"
 										tags={titleTags}
 										sectionLabel={article.sectionLabel}
 										sectionUrl={
@@ -332,7 +381,9 @@ export const CrosswordLayout = (props: Props) => {
 										secondaryDateline={
 											article.webPublicationSecondaryDateDisplay
 										}
-										isCommentable={article.isCommentable}
+										isCommentable={
+											article.isCommentable && !isPremium
+										}
 										discussionApiUrl={
 											article.config.discussionApiUrl
 										}
@@ -354,64 +405,101 @@ export const CrosswordLayout = (props: Props) => {
 								<>
 									<GridItem area="body" element="article">
 										<ArticleContainer format={format}>
-											<ArticleBody
-												format={format}
-												blocks={article.blocks}
-												host={host}
-												pageId={article.pageId}
-												webTitle={article.webTitle}
-												ajaxUrl={article.config.ajaxUrl}
-												switches={
-													article.config.switches
-												}
-												isSensitive={
-													article.config.isSensitive
-												}
-												isAdFreeUser={
-													article.isAdFreeUser
-												}
-												sectionId={
-													article.config.section
-												}
-												shouldHideReaderRevenue={
-													article.shouldHideReaderRevenue
-												}
-												tags={article.tags}
-												isPaidContent={
-													!!article.config
-														.isPaidContent
-												}
-												contributionsServiceUrl={
-													contributionsServiceUrl
-												}
-												contentType={
-													article.contentType
-												}
-												isPreview={
-													article.config.isPreview
-												}
-												idUrl={
-													article.config.idUrl ?? ''
-												}
-												isDev={!!article.config.isDev}
-												keywordIds={
-													article.config.keywordIds
-												}
-												tableOfContents={
-													article.tableOfContents
-												}
-												lang={article.lang}
-												isRightToLeftLang={
-													article.isRightToLeftLang
-												}
-												editionId={article.editionId}
-												shouldHideAds={
-													article.shouldHideAds
-												}
-												idApiUrl={
-													article.config.idApiUrl
-												}
-											/>
+											{isPremium && article.crossword ? (
+												// The skip link target `ArticleBody` provides, kept
+												// because the gate replaces `ArticleBody`.
+												<div id="maincontent">
+													<Island
+														priority="critical"
+														defer={{
+															until: 'visible',
+														}}
+													>
+														<CrosswordAccessGate
+															data={
+																article.crossword
+															}
+															ajaxUrl={
+																article.config
+																	.ajaxUrl
+															}
+															idUrl={
+																article.config
+																	.idUrl
+															}
+															returnToArchivePath={`/${seriesArchivePath}`}
+														/>
+													</Island>
+												</div>
+											) : (
+												<ArticleBody
+													format={format}
+													blocks={article.blocks}
+													host={host}
+													pageId={article.pageId}
+													webTitle={article.webTitle}
+													ajaxUrl={
+														article.config.ajaxUrl
+													}
+													switches={
+														article.config.switches
+													}
+													isSensitive={
+														article.config
+															.isSensitive
+													}
+													isAdFreeUser={
+														article.isAdFreeUser
+													}
+													sectionId={
+														article.config.section
+													}
+													shouldHideReaderRevenue={
+														article.shouldHideReaderRevenue
+													}
+													tags={article.tags}
+													isPaidContent={
+														!!article.config
+															.isPaidContent
+													}
+													contributionsServiceUrl={
+														contributionsServiceUrl
+													}
+													contentType={
+														article.contentType
+													}
+													isPreview={
+														article.config.isPreview
+													}
+													idUrl={
+														article.config.idUrl ??
+														''
+													}
+													isDev={
+														!!article.config.isDev
+													}
+													keywordIds={
+														article.config
+															.keywordIds
+													}
+													tableOfContents={
+														article.tableOfContents
+													}
+													lang={article.lang}
+													isRightToLeftLang={
+														article.isRightToLeftLang
+													}
+													editionId={
+														article.editionId
+													}
+													shouldHideAds={
+														article.shouldHideAds
+													}
+													idApiUrl={
+														article.config.idApiUrl
+													}
+												/>
+											)}
 										</ArticleContainer>
 									</GridItem>
 									<GridItem area="right-column">
@@ -472,6 +560,7 @@ export const CrosswordLayout = (props: Props) => {
 								defer={{ until: 'visible' }}
 							>
 								<RelatedPuzzlesRailEnhanced
+									source="crossword-page"
 									items={article.moreFromPuzzlesAndGames}
 								/>
 							</Island>
@@ -487,6 +576,10 @@ export const CrosswordLayout = (props: Props) => {
 					>
 						<SubMeta
 							format={format}
+							puzzleTrackingSource="crossword-page"
+							puzzleTrackingContext={crosswordActionContext(
+								article.crossword,
+							)}
 							subMetaKeywordLinks={article.subMetaKeywordLinks}
 							subMetaSectionLinks={article.subMetaSectionLinks}
 							pageId={article.pageId}
@@ -565,6 +658,7 @@ export const CrosswordLayout = (props: Props) => {
 					<div data-print-layout="hide">
 						<PuzzlesUsefulLinks
 							id="crossword"
+							ophanComponentName="puzzles-useful-links:crossword-page"
 							title="Useful links"
 							links={article.puzzlesSupporting.usefulLinks}
 							newsletter={article.puzzlesSupporting.newsletter}
@@ -572,18 +666,6 @@ export const CrosswordLayout = (props: Props) => {
 					</div>
 				)}
 			</main>
-
-			{!isPuzzlesHubV1 && props.NAV.subNavSections && (
-				<Section fullWidth={true} padSides={false} element="aside">
-					<Island priority="enhancement" defer={{ until: 'visible' }}>
-						<SubNav
-							subNavSections={props.NAV.subNavSections}
-							currentNavLink={props.NAV.currentNavLink}
-							position="footer"
-						/>
-					</Island>
-				</Section>
-			)}
 
 			<Section
 				fullWidth={true}

@@ -1,7 +1,14 @@
 import { css, Global } from '@emotion/react';
 import { breakpoints, palette } from '@guardian/source/foundations';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
+import { mocked, spyOn } from 'storybook/test';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
+import { getAuthStatus, type SignedIn } from '../lib/identity';
+import {
+	puzzlesHubV3Experiment,
+	puzzlesHubV3Participation,
+} from '../lib/puzzlesHubVersionExperiment';
+import { useIsSignedIn } from '../lib/useAuthStatus';
 import { extractNAV } from '../model/extract-nav';
 import type { PuzzlesArchive } from '../types/puzzlesPage';
 import { PuzzlesArchiveLayout } from './PuzzlesArchiveLayout';
@@ -15,6 +22,7 @@ const puzzles = ['Quick', 'Mini', 'Cryptic', 'Quick cryptic', 'Quiptic'].map(
 			puzzleType: id.toUpperCase(),
 			slug: `crosswords/${id}`,
 			set: id,
+			path: `/puzzles-and-games/crosswords/${id}/archive`,
 		};
 	},
 );
@@ -33,6 +41,8 @@ const archive: PuzzlesArchive = {
 		return {
 			puzzleType: mini.puzzleType,
 			date: `2026-08-${day}`,
+			isWithinFreeWindow: index + 1 >= 20,
+			hasPremiumEntitlement: false,
 			progress: [15, 21, 24, 25].includes(index + 1)
 				? 100
 				: index + 1 === 11
@@ -74,7 +84,14 @@ const archive: PuzzlesArchive = {
 	],
 };
 
-const puzzlesPage = createPuzzlesPage({ archive });
+const config = {
+	...createPuzzlesPage().config,
+	edition: 'INT' as const,
+	serverSideABTests: {
+		...puzzlesHubV3Participation(puzzlesHubV3Experiment.variant),
+	},
+};
+const puzzlesPage = createPuzzlesPage({ archive, config });
 
 const meta = {
 	title: 'Layouts/Puzzles Archive',
@@ -138,9 +155,71 @@ export const WithAds = {
 	parameters: lightParameters,
 } satisfies Story;
 
+export const WithoutPremiumExperiment = {
+	args: {
+		puzzlesPage: createPuzzlesPage({
+			archive,
+			config: {
+				...config,
+				serverSideABTests: {
+					...puzzlesHubV3Participation(
+						puzzlesHubV3Experiment.control,
+					),
+				},
+			},
+		}),
+	},
+	parameters: lightParameters,
+} satisfies Story;
+
 export const AdFree = {
 	args: {
 		puzzlesPage: { ...puzzlesPage, isAdFreeUser: true },
+	},
+	parameters: lightParameters,
+} satisfies Story;
+
+export const PremiumSubscriber = {
+	beforeEach: ({ args }) => {
+		mocked(getAuthStatus).mockResolvedValue({
+			kind: 'SignedIn',
+			accessToken: { accessToken: 'storybook-access-token' },
+			idToken: {},
+		} as SignedIn);
+		mocked(useIsSignedIn).mockReturnValue(true);
+		const originalFetch = globalThis.fetch;
+		const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(
+			(input, init) => {
+				const url =
+					input instanceof Request ? input.url : input.toString();
+				if (url.includes('/archive-data/')) {
+					return Promise.resolve(
+						new Response(JSON.stringify(args.puzzlesPage.archive), {
+							status: 200,
+							headers: { 'Content-Type': 'application/json' },
+						}),
+					);
+				}
+				return originalFetch(input, init);
+			},
+		);
+		return () => {
+			fetchSpy.mockRestore();
+			mocked(getAuthStatus).mockReset();
+			mocked(useIsSignedIn).mockReset();
+		};
+	},
+	args: {
+		puzzlesPage: createPuzzlesPage({
+			archive: {
+				...archive,
+				items: archive.items.map((item) => ({
+					...item,
+					hasPremiumEntitlement: true,
+				})),
+			},
+			config,
+		}),
 	},
 	parameters: lightParameters,
 } satisfies Story;
@@ -154,6 +233,8 @@ const archiveItems = (
 		return {
 			puzzleType: puzzle.puzzleType,
 			date: `2026-08-${day}`,
+			isWithinFreeWindow: index + 1 >= 20,
+			hasPremiumEntitlement: false,
 			progress: [15, 21, 24, 25].includes(index + 1) ? 100 : 0,
 			...(setterName && { setterName }),
 			url: `/puzzles-and-games/${puzzle.slug}/2026-08-${day}`,
@@ -166,6 +247,7 @@ const wordWheel = {
 	puzzleType: 'WORD_WHEEL',
 	slug: 'word-games/word-wheel',
 	set: 'word-wheel',
+	path: '/puzzles-and-games/word-games/word-wheel/archive',
 };
 
 const wordGamesArchive: PuzzlesArchive = {
@@ -186,6 +268,7 @@ const sudokuPuzzles = ['Easy', 'Medium', 'Hard', 'Killer'].map((title) => {
 		puzzleType: id.toUpperCase().replace('-', '_'),
 		slug: `logic-puzzles/${id}`,
 		set: id,
+		path: `/puzzles-and-games/logic-puzzles/${id}/archive`,
 	};
 });
 const sudokuMedium = sudokuPuzzles[1]!;
@@ -202,14 +285,17 @@ const logicPuzzlesArchive: PuzzlesArchive = {
 
 export const WordGames = {
 	args: {
-		puzzlesPage: createPuzzlesPage({ archive: wordGamesArchive }),
+		puzzlesPage: createPuzzlesPage({ archive: wordGamesArchive, config }),
 	},
 	parameters: lightParameters,
 } satisfies Story;
 
 export const LogicPuzzles = {
 	args: {
-		puzzlesPage: createPuzzlesPage({ archive: logicPuzzlesArchive }),
+		puzzlesPage: createPuzzlesPage({
+			archive: logicPuzzlesArchive,
+			config,
+		}),
 	},
 	parameters: lightParameters,
 } satisfies Story;
@@ -224,6 +310,7 @@ const manyCrosswords = [
 			puzzleType: id.toUpperCase(),
 			slug: `crosswords/${id}`,
 			set: id,
+			path: `/puzzles-and-games/crosswords/${id}/archive`,
 		};
 	}),
 ];
@@ -236,6 +323,7 @@ export const ManyPuzzleTypes = {
 	args: {
 		puzzlesPage: createPuzzlesPage({
 			archive: { ...archive, puzzles: manyCrosswords },
+			config,
 		}),
 	},
 	parameters: lightParameters,
@@ -249,7 +337,7 @@ export const CrosswordsDark = {
 export const WordGamesDark = {
 	args: {
 		darkModeAvailable: true,
-		puzzlesPage: createPuzzlesPage({ archive: wordGamesArchive }),
+		puzzlesPage: createPuzzlesPage({ archive: wordGamesArchive, config }),
 	},
 	parameters: darkParameters,
 } satisfies Story;
@@ -257,7 +345,10 @@ export const WordGamesDark = {
 export const LogicPuzzlesDark = {
 	args: {
 		darkModeAvailable: true,
-		puzzlesPage: createPuzzlesPage({ archive: logicPuzzlesArchive }),
+		puzzlesPage: createPuzzlesPage({
+			archive: logicPuzzlesArchive,
+			config,
+		}),
 	},
 	parameters: darkParameters,
 } satisfies Story;

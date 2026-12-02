@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { breakpoints, space, until } from '@guardian/source/foundations';
+import { breakpoints, from, space, until } from '@guardian/source/foundations';
 import type { LayoutType } from '../layouts/lib/articleArrangements';
 import {
 	ArticleDesign,
@@ -8,6 +8,7 @@ import {
 } from '../lib/articleFormat';
 import type { EditionId } from '../lib/edition';
 import { RenderArticleElement } from '../lib/renderElement';
+import { palette } from '../palette';
 import type { Switches } from '../types/config';
 import type { FEElement } from '../types/content';
 
@@ -52,7 +53,13 @@ const immersiveWrapper = css`
 	overflow: hidden;
 `;
 
-const chooseWrapper = (format: ArticleFormat) => {
+const chooseWrapper = (
+	format: ArticleFormat,
+	articleArrangement?: LayoutType,
+) => {
+	if (articleArrangement === 'interactiveTopHat') {
+		return '';
+	}
 	switch (format.display) {
 		case ArticleDisplay.Immersive:
 			return immersiveWrapper;
@@ -85,6 +92,24 @@ const chooseWrapper = (format: ArticleFormat) => {
 			return noGutters;
 	}
 };
+
+const weekendReadFrame = css`
+	position: relative;
+	padding: 10px;
+	${from.wide} {
+		padding: 15px;
+	}
+	&::before {
+		content: '';
+		display: block;
+		background: url('https://uploads.guim.co.uk/2026/11/05/weekend-read-frame.png')
+			center / contain no-repeat;
+		filter: ${palette('--weekend-read-frame-filter')};
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+`;
 
 type Props = {
 	format: ArticleFormat;
@@ -122,7 +147,15 @@ export const MainMedia = ({
 	articleArrangement,
 }: Props) => {
 	return (
-		<div css={[mainMedia, chooseWrapper(format)]}>
+		<div
+			css={[
+				mainMedia,
+				chooseWrapper(format, articleArrangement),
+				articleArrangement === 'immersivePortrait' &&
+					format.design === ArticleDesign.WeekendEssay &&
+					weekendReadFrame,
+			]}
+		>
 			{elements.map((element, index) => (
 				<RenderArticleElement
 					key={index}

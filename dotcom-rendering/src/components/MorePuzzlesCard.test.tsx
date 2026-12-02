@@ -96,6 +96,81 @@ describe('MorePuzzlesCard dark mode title colours', () => {
 	});
 });
 
+describe('MorePuzzlesCard click tracking', () => {
+	const rows = (cards: PuzzleItem[], tracked = true) => (
+		<ConfigProvider
+			value={{
+				renderingTarget: 'Web',
+				darkModeAvailable: false,
+				assetOrigin: '/',
+				editionId: 'UK',
+			}}
+		>
+			<MorePuzzlesRows
+				items={cards}
+				ophanComponentName={
+					tracked ? 'puzzles-more-from:puzzle-page' : undefined
+				}
+			/>
+		</ConfigProvider>
+	);
+
+	it('uses displayed position and card identity without changing internal or external destinations', () => {
+		const cards = [
+			{ ...items[0]!, index: 99 },
+			{ ...items[0]!, id: 'unavailable', url: undefined },
+			{ ...items[1]!, url: 'https://www.wordiply.com/' },
+		];
+		const { container } = render(rows(cards));
+		const links = screen.getAllByRole('link');
+		expect(
+			links.map((link) => link.getAttribute('data-link-name')),
+		).toEqual([
+			'puzzles | group-0 | card-@1 | card-sudoku-easy',
+			'puzzles | group-0 | card-@3 | card-crossword-quick',
+		]);
+		expect(links[0]).toHaveAttribute('href', cards[0]!.url);
+		expect(links[0]).not.toHaveAttribute('target');
+		expect(links[1]).toHaveAttribute('href', 'https://www.wordiply.com/');
+		expect(links[1]).toHaveAttribute('target', '_blank');
+		expect(links[1]).toHaveAttribute('rel', 'noopener noreferrer');
+		expect(container.querySelector('article')).not.toHaveAttribute(
+			'data-link-name',
+		);
+	});
+
+	it('recalculates positions after reordering or removing recommendations', () => {
+		const { rerender } = render(rows(items));
+		expect(
+			screen.getByRole('link', { name: 'Quick crossword No 17,599' }),
+		).toHaveAttribute(
+			'data-link-name',
+			'puzzles | group-0 | card-@2 | card-crossword-quick',
+		);
+		rerender(rows([items[1]!, items[0]!]));
+		expect(
+			screen.getByRole('link', { name: 'Quick crossword No 17,599' }),
+		).toHaveAttribute(
+			'data-link-name',
+			'puzzles | group-0 | card-@1 | card-crossword-quick',
+		);
+		rerender(rows([items[1]!]));
+		expect(screen.getAllByRole('link')).toHaveLength(1);
+		expect(screen.getByRole('link')).toHaveAttribute(
+			'data-link-name',
+			'puzzles | group-0 | card-@1 | card-crossword-quick',
+		);
+	});
+
+	it('leaves standalone rows untracked unless a component context is supplied', () => {
+		const { container } = render(rows(items, false));
+		expect(container.querySelector('[data-component]')).toBeNull();
+		for (const link of screen.getAllByRole('link')) {
+			expect(link).not.toHaveAttribute('data-link-name');
+		}
+	});
+});
+
 describe('MorePuzzlesCard progress', () => {
 	// The progress value is deliberately misleading: only the status counts.
 	const renderWithStatus = (gameStatus: GameStatus | undefined) =>
@@ -126,10 +201,75 @@ describe('MorePuzzlesCard progress', () => {
 	});
 
 	it.each([undefined, 'not-started' as const, 'in-progress' as const])(
-		'shows nothing for status %s',
+		'shows no Played for status %s',
 		(status) => {
 			renderWithStatus(status);
 			expect(screen.queryByText('Played')).not.toBeInTheDocument();
+		},
+	);
+
+	it('shows In progress for a game in progress, but never for a crossword', () => {
+		renderWithStatus('in-progress');
+		const labels = screen.getAllByText('In progress');
+		expect(labels).toHaveLength(1);
+		expect(labels[0]?.closest('a')).toHaveTextContent('Easy sudoku');
+		expect(
+			screen.getByRole('link', { name: /Quick crossword/ }),
+		).not.toHaveTextContent('In progress');
+	});
+
+	describe('progress bar', () => {
+		const renderWithProgress = (progress: number | undefined) =>
+			render(
+				<ConfigProvider
+					value={{
+						renderingTarget: 'Web',
+						darkModeAvailable: false,
+						assetOrigin: '/',
+						editionId: 'UK',
+					}}
+				>
+					<MorePuzzlesRows
+						items={items.map((item) => ({
+							...item,
+							progress,
+							gameStatus: 'in-progress' as const,
+						}))}
+					/>
+				</ConfigProvider>,
+			);
+		const bar = () =>
+			screen
+				.getByText('In progress')
+				.querySelector<HTMLElement>('span[aria-hidden="true"] > span');
+
+		it.each([undefined, Number.NaN, -5, 0, 10, 50, 90, 100, 150])(
+			'is always half full, whatever the API progress value (%s)',
+			(progress) => {
+				renderWithProgress(progress);
+				expect(bar()?.style.width).toBe('50%');
+				expect(bar()?.parentElement).toHaveAttribute(
+					'aria-hidden',
+					'true',
+				);
+			},
+		);
+
+		it('is not drawn for a crossword', () => {
+			renderWithProgress(40);
+			expect(
+				screen
+					.getByRole('link', { name: /Quick crossword/ })
+					.querySelector('span[aria-hidden="true"] > span'),
+			).toBeNull();
+		});
+	});
+
+	it.each([undefined, 'not-started' as const, 'completed' as const])(
+		'shows no In progress for status %s',
+		(status) => {
+			renderWithStatus(status);
+			expect(screen.queryByText('In progress')).not.toBeInTheDocument();
 		},
 	);
 });

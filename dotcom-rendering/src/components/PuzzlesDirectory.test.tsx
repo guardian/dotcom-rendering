@@ -1,13 +1,19 @@
 import '@testing-library/jest-dom';
+import { palette } from '@guardian/source/foundations';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
+import {
+	featuredTriviaPuzzlesContainer,
+	triviaPuzzlesContainer,
+} from '../../fixtures/manual/puzzlesPage';
 import type {
 	PuzzleContainer,
 	PuzzleItem,
 	PuzzlesLayoutType,
 } from '../types/puzzlesPage';
 import { Island } from './Island';
+import { PuzzleCard, Rows } from './PuzzleCard';
 import { getPuzzleUrl, PuzzlesDirectory } from './PuzzlesDirectory';
 
 jest.mock('./Island', () => ({
@@ -34,7 +40,299 @@ const section = (
 	...overrides,
 });
 
+describe('Maxi crossword card', () => {
+	it.each([
+		['large', true, 'featured'],
+		['primary', false, 'primary'],
+		['compact', false, undefined],
+	] as const)(
+		'renders the %s variant with the appropriate artwork',
+		(cardVariant, isFeatured, artwork) => {
+			const { container } = render(
+				<PuzzleCard
+					isFeatured={isFeatured}
+					item={item({
+						title: 'Maxi',
+						type: 'crossword',
+						set: 'maxi',
+						cardVariant,
+						url: '/crosswords/maxi/1',
+						gameStatus:
+							cardVariant === 'primary' ? 'completed' : undefined,
+					})}
+				/>,
+			);
+			expect(
+				screen.getByRole('link', { name: /Maxi crossword/ }),
+			).toHaveAttribute('href', '/crosswords/maxi/1');
+			expect(screen.getByText('New')).toBeInTheDocument();
+			expect(screen.getByText('Today')).toBeInTheDocument();
+			if (cardVariant === 'primary') {
+				expect(screen.getByText('Played')).toBeInTheDocument();
+			}
+			const image = container.querySelector('img');
+			if (artwork) {
+				expect(image).toHaveAttribute(
+					'src',
+					`https://uploads.guim.co.uk/2026/11/19/maxi-${artwork}.svg`,
+				);
+			} else {
+				expect(image).toBeNull();
+			}
+		},
+	);
+});
+
 describe('PuzzlesDirectory', () => {
+	describe('Hub click tracking', () => {
+		it('numbers rendered cards across non-empty rows independently of puzzle indices', () => {
+			const { container } = render(
+				<PuzzlesDirectory
+					layout={{
+						containers: [
+							section({
+								variant: 'featured',
+								content: {
+									items: [
+										[],
+										[
+											item({
+												id: 'first',
+												index: 99,
+												url: '/crosswords/quick/123',
+											}),
+											item({ id: 'unavailable' }),
+										],
+										[],
+										[
+											item({
+												id: 'third',
+												cardVariant: 'compact',
+												url: 'https://www.wordiply.com/',
+											}),
+										],
+									],
+									nestedContainers: [],
+								},
+							}),
+						],
+					}}
+					renderAds={false}
+				/>,
+			);
+
+			const links = screen.getAllByRole('link');
+			expect(
+				links.map((link) => link.getAttribute('data-link-name')),
+			).toEqual([
+				'puzzles | group-0 | card-@1 | card-first',
+				'puzzles | group-1 | card-@3 | card-third',
+			]);
+			for (const link of links) {
+				expect(link.closest('[data-component]')).toHaveAttribute(
+					'data-component',
+					'puzzles-hub:word-games',
+				);
+			}
+			expect(links[0]).not.toHaveAttribute('target');
+			expect(links[1]).toHaveAttribute(
+				'href',
+				'https://www.wordiply.com/',
+			);
+			expect(links[1]).toHaveAttribute('target', '_blank');
+			expect(links[1]).toHaveAttribute('rel', 'noopener noreferrer');
+			expect(container.querySelector('article')).not.toHaveAttribute(
+				'data-link-name',
+			);
+		});
+
+		it('distinguishes repeated destinations in parent and nested section placements', () => {
+			const shared = item({
+				url: '/puzzles-and-games/word-wheel',
+				title: 'Shared puzzle',
+			});
+			render(
+				<PuzzlesDirectory
+					layout={{
+						containers: ['word-games', 'featured'].map((id) =>
+							section({
+								id,
+								content: {
+									items: [[{ ...shared, id: `${id}-main` }]],
+									nestedContainers: [
+										section({
+											id: `daily-${id}`,
+											content: {
+												items: [
+													[
+														{
+															...shared,
+															id: `${id}-nested`,
+														},
+													],
+												],
+												nestedContainers: [],
+											},
+										}),
+									],
+								},
+							}),
+						),
+					}}
+					renderAds={false}
+				/>,
+			);
+
+			const links = screen.getAllByRole('link', {
+				name: 'Shared puzzle Today',
+			});
+			expect(
+				links.map((link) =>
+					link
+						.closest('[data-component]')
+						?.getAttribute('data-component'),
+				),
+			).toEqual([
+				'puzzles-hub:word-games',
+				'puzzles-hub:word-games:daily-word-games',
+				'puzzles-hub:featured',
+				'puzzles-hub:featured:daily-featured',
+			]);
+			expect(
+				links.map((link) => link.getAttribute('data-link-name')),
+			).toEqual([
+				'puzzles | group-0 | card-@1 | card-word-games-main',
+				'puzzles | group-0 | card-@1 | card-word-games-nested',
+				'puzzles | group-0 | card-@1 | card-featured-main',
+				'puzzles | group-0 | card-@1 | card-featured-nested',
+			]);
+			for (const link of links) {
+				expect(link).toHaveAttribute('href', shared.url);
+			}
+		});
+
+		it('recalculates positions when the rendered cards change', () => {
+			const first = item({
+				id: 'first',
+				title: 'First',
+				url: '/crosswords/quick/123',
+			});
+			const second = item({
+				id: 'second',
+				title: 'Second',
+				url: '/crosswords/quick/124',
+			});
+			const renderLayout = (items: PuzzleItem[]) => (
+				<PuzzlesDirectory
+					layout={{
+						containers: [
+							section({
+								content: {
+									items: [items],
+									nestedContainers: [],
+								},
+							}),
+						],
+					}}
+					renderAds={false}
+				/>
+			);
+			const { rerender } = render(renderLayout([first, second]));
+			expect(
+				screen.getByRole('link', { name: 'Second Today' }),
+			).toHaveAttribute(
+				'data-link-name',
+				'puzzles | group-0 | card-@2 | card-second',
+			);
+
+			rerender(renderLayout([second]));
+			expect(
+				screen.getByRole('link', { name: 'Second Today' }),
+			).toHaveAttribute(
+				'data-link-name',
+				'puzzles | group-0 | card-@1 | card-second',
+			);
+			expect(
+				screen.queryByRole('link', { name: 'First Today' }),
+			).not.toBeInTheDocument();
+		});
+
+		it('does not opt other shared row consumers into Hub tracking', () => {
+			const { container } = render(
+				<Rows rows={[[item({ url: '/crosswords/quick/123' })]]} />,
+			);
+			expect(screen.getByRole('link')).not.toHaveAttribute(
+				'data-link-name',
+			);
+			expect(container.querySelector('[data-component]')).toBeNull();
+		});
+	});
+
+	it.each([false, true])(
+		'renders the supplied MovieGrid artwork (featured: %s)',
+		(isFeatured) => {
+			const { container } = render(
+				<PuzzlesDirectory
+					layout={{
+						containers: [
+							isFeatured
+								? featuredTriviaPuzzlesContainer
+								: triviaPuzzlesContainer,
+						],
+					}}
+					renderAds={false}
+				/>,
+			);
+
+			const images = container.querySelectorAll('img');
+			expect(images).toHaveLength(2);
+			for (const [index, type] of [
+				'film-reveal',
+				'on-the-ball',
+			].entries()) {
+				expect(images[index]).toHaveAttribute(
+					'src',
+					`https://i.guim.co.uk/img/uploads/2026/10/28/${type}-${isFeatured ? 'featured' : 'standard'}.png?width=440&dpr=2&s=none`,
+				);
+				expect(images[index]).toHaveAttribute('aria-hidden', 'true');
+				const link = images[index]?.closest('a');
+				expect(link).toHaveAttribute(
+					'data-link-name',
+					`puzzles | group-0 | card-@${index + 1} | card-${type}-daily`,
+				);
+				expect(link?.closest('[data-component]')).toHaveAttribute(
+					'data-component',
+					`puzzles-hub:${isFeatured ? 'featured-moviegrid' : 'trivia-and-quizzes'}`,
+				);
+			}
+		},
+	);
+
+	it('links both trivia cards to their dated Guardian pages without invented progress', () => {
+		render(
+			<PuzzlesDirectory
+				layout={{ containers: [triviaPuzzlesContainer] }}
+				renderAds={false}
+			/>,
+		);
+
+		expect(
+			screen.getByRole('heading', { level: 2, name: 'Trivia & quizzes' }),
+		).toBeInTheDocument();
+		for (const [slug, title] of [
+			['film-reveal', 'Film reveal'],
+			['on-the-ball', 'On the ball'],
+		]) {
+			expect(
+				screen.getByRole('link', { name: `${title} Daily` }),
+			).toHaveAttribute(
+				'href',
+				`/puzzles-and-games/trivia-and-quizzes/${slug}/2026-10-28`,
+			);
+		}
+		expect(screen.queryByText('Played')).not.toBeInTheDocument();
+	});
+
 	it('shows sponsorship only on the sponsored container', () => {
 		render(
 			<PuzzlesDirectory
@@ -114,6 +412,9 @@ describe('PuzzlesDirectory', () => {
 		['sudoku', '#f1f8fc', '#0077b6'],
 		['wordiply', '#fef9f5', '#c74600'],
 		['word-wheel', '#fef9f5', '#c74600'],
+		['film-reveal', palette.labs[700], palette.labs[200]],
+		['on-the-ball', palette.labs[700], palette.labs[200]],
+		['trivia', palette.labs[700], palette.labs[200]],
 	])(
 		'uses the %s type colours instead of legacy configured colours',
 		(type, background, title) => {
@@ -304,6 +605,144 @@ describe('PuzzlesDirectory', () => {
 		expect(screen.getAllByText('Played')).toHaveLength(1);
 		expect(screen.getAllByText('Daily puzzle')).toHaveLength(2);
 	});
+
+	it('shows In progress for a game in progress, not for a crossword or an unknown game', () => {
+		render(
+			<PuzzlesDirectory
+				layout={{
+					containers: [
+						section({
+							content: {
+								items: [
+									[
+										item({
+											id: 'sudoku-easy',
+											title: 'Easy sudoku',
+											type: 'sudoku',
+											set: 'easy',
+											gameStatus: 'in-progress',
+										}),
+									],
+									[
+										item({
+											id: 'crossword-quick',
+											title: 'Quick crossword',
+											type: 'crossword',
+											set: 'quick',
+											gameStatus: 'in-progress',
+										}),
+									],
+									[
+										item({
+											id: 'unknown',
+											gameStatus: 'in-progress',
+										}),
+									],
+								],
+								nestedContainers: [],
+							},
+						}),
+					],
+				}}
+				renderAds={false}
+			/>,
+		);
+
+		const labels = screen.getAllByText('In progress');
+		expect(labels).toHaveLength(1);
+		expect(labels[0]?.closest('a, div')).toHaveTextContent('Easy sudoku');
+		expect(screen.queryByText('Played')).not.toBeInTheDocument();
+	});
+
+	describe('progress bar', () => {
+		const renderSudoku = (overrides: Partial<PuzzleItem>) =>
+			render(
+				<PuzzlesDirectory
+					layout={{
+						containers: [
+							section({
+								content: {
+									items: [
+										[
+											item({
+												id: 'sudoku-easy',
+												type: 'sudoku',
+												set: 'easy',
+												gameStatus: 'in-progress',
+												...overrides,
+											}),
+										],
+									],
+									nestedContainers: [],
+								},
+							}),
+						],
+					}}
+					renderAds={false}
+				/>,
+			);
+		const bar = () =>
+			screen
+				.getByText('In progress')
+				.querySelector<HTMLElement>('span[aria-hidden="true"] > span');
+
+		it.each([undefined, Number.NaN, -5, 0, 10, 50, 90, 100, 150])(
+			'is always half full, whatever the API progress value (%s)',
+			(progress) => {
+				renderSudoku({ progress });
+				expect(bar()?.style.width).toBe('50%');
+				expect(bar()?.parentElement).toHaveAttribute(
+					'aria-hidden',
+					'true',
+				);
+			},
+		);
+
+		it('is not drawn for a crossword in progress', () => {
+			renderSudoku({
+				id: 'crossword-quick',
+				type: 'crossword',
+				set: 'quick',
+				progress: 40,
+			});
+			expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+			expect(
+				document.querySelector('span[aria-hidden="true"] > span'),
+			).toBeNull();
+		});
+	});
+
+	it.each(['not-started', 'completed'] as const)(
+		'shows no In progress for a game that is %s',
+		(gameStatus) => {
+			render(
+				<PuzzlesDirectory
+					layout={{
+						containers: [
+							section({
+								content: {
+									items: [
+										[
+											item({
+												id: 'sudoku-easy',
+												type: 'sudoku',
+												set: 'easy',
+												gameStatus,
+											}),
+										],
+									],
+									nestedContainers: [],
+								},
+							}),
+						],
+					}}
+					renderAds={false}
+				/>,
+			);
+
+			expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+		},
+	);
 
 	it('shows no state for a card the API reports nothing or not-started on', () => {
 		render(
@@ -577,9 +1016,15 @@ describe('PuzzlesDirectory', () => {
 			'true',
 		);
 		fireEvent.click(summary!);
-		expect(screen.getByRole('link', { name: 'Archive A' })).toHaveAttribute(
-			'href',
-			'/crosswords/series/quick',
+		const archiveLink = screen.getByRole('link', { name: 'Archive A' });
+		expect(archiveLink).toHaveAttribute('href', '/crosswords/series/quick');
+		expect(archiveLink.closest('[data-component]')).toHaveAttribute(
+			'data-component',
+			'puzzles-archive-menu:multiple',
+		);
+		expect(archiveLink).toHaveAttribute(
+			'data-link-name',
+			'archive | select | item-archive-a | position-@1',
 		);
 		await waitFor(() =>
 			expect(summary!.closest('details')).toHaveAttribute('open'),
@@ -603,6 +1048,50 @@ describe('PuzzlesDirectory', () => {
 		expect(summary!.closest('details')).toHaveAttribute('open');
 		fireEvent.pointerDown(document.body);
 		expect(summary!.closest('details')).not.toHaveAttribute('open');
+	});
+
+	it('attributes nested archive menus to their full section path', () => {
+		render(
+			<PuzzlesDirectory
+				layout={{
+					containers: [
+						section({
+							content: {
+								items: [],
+								nestedContainers: [
+									section({
+										id: 'daily',
+										title: 'Daily games',
+										content: {
+											items: [[item()]],
+											nestedContainers: [],
+											archiveChoices: [
+												item({
+													id: 'archive-daily',
+													title: 'Daily archive',
+													url: '/puzzles-and-games/word-games/archive',
+													cardVariant: 'archive',
+												}),
+											],
+										},
+									}),
+								],
+							},
+						}),
+					],
+				}}
+				renderAds={false}
+			/>,
+		);
+		fireEvent.click(screen.getByText('Daily games archive'));
+		expect(
+			screen
+				.getByRole('link', { name: 'Daily archive' })
+				.closest('[data-component]'),
+		).toHaveAttribute(
+			'data-component',
+			'puzzles-archive-menu:word-games:daily',
+		);
 	});
 
 	it('renders a single archive choice as a dropdown', () => {

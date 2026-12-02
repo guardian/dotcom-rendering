@@ -17,6 +17,13 @@ import {
 import { PuzzlesDirectoryProgress } from '../components/PuzzlesDirectoryProgress.island';
 import { Section } from '../components/Section';
 import { has } from '../lib/has-string';
+import { withoutMaxiCards } from '../lib/maxiCrossword';
+import { isPuzzlesHubAvailable } from '../lib/puzzlesHubAccess';
+import { isMaxiCrosswordEnabled } from '../lib/puzzlesHubVersionExperiment';
+import {
+	getPuzzlesSubNavLinks,
+	PUZZLES_SUBNAV_PARENT,
+} from '../lib/puzzlesSubNav';
 import { puzzlesPageTheme } from '../lib/puzzlesTheme';
 import type { NavType } from '../model/extract-nav';
 import type { Branding } from '../types/branding';
@@ -178,16 +185,14 @@ export const PuzzlesLayout = ({
 	const puzzlesNav = {
 		...NAV,
 		currentNavLink: 'Puzzles & games',
-		subNavSections: NAV.subNavSections
-			? {
-					links: [
-						...(NAV.subNavSections.parent
-							? [NAV.subNavSections.parent]
-							: []),
-						...NAV.subNavSections.links,
-					],
-				}
-			: undefined,
+		subNavSections: {
+			links: [
+				PUZZLES_SUBNAV_PARENT,
+				...getPuzzlesSubNavLinks(
+					isPuzzlesHubAvailable(puzzlesPage.config),
+				),
+			],
+		},
 	};
 	return (
 		<>
@@ -219,6 +224,7 @@ export const PuzzlesLayout = ({
 					showSlimNav={false}
 					hasPageSkin={false}
 					hasPageSkinContentSelfConstrain={false}
+					canonicalUrl={puzzlesPage.canonicalUrl}
 				/>
 			</div>
 			<main
@@ -258,7 +264,11 @@ export const PuzzlesLayout = ({
 				)}
 				<Island priority="critical">
 					<PuzzlesDirectoryProgress
-						layout={puzzlesPage.layout}
+						layout={
+							isMaxiCrosswordEnabled(puzzlesPage.config)
+								? puzzlesPage.layout
+								: withoutMaxiCards(puzzlesPage.layout)
+						}
 						renderAds={renderAds}
 						hideTopRule={!!branding}
 						containerBranding={Object.fromEntries(

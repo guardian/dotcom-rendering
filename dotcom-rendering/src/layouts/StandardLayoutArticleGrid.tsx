@@ -1,941 +1,176 @@
 import { css } from '@emotion/react';
-import { log } from '@guardian/libs';
-import { between, from, space, until } from '@guardian/source/foundations';
-import { Hide } from '@guardian/source/react-components';
-import { StraightLines } from '@guardian/source-development-kitchen/react-components';
-import { AffiliateDisclaimer } from '../components/AffiliateProducts/AffiliateDisclaimer';
-import { AppsEpic } from '../components/AppsEpic.island';
-import { ArticleBody } from '../components/ArticleBody';
-import { ArticleContainer } from '../components/ArticleContainer';
-import { ArticleHeadline } from '../components/ArticleHeadline';
-import { ArticleMetaApps } from '../components/ArticleMeta.apps';
-import { ArticleMeta } from '../components/ArticleMeta.web';
-import { ArticleTitle } from '../components/ArticleTitle';
-import { Caption } from '../components/Caption';
-import { ContributorAvatar } from '../components/ContributorAvatar';
-import { DecideLines } from '../components/DecideLines';
-import { FootballMatchInfoWrapper } from '../components/FootballMatchInfoWrapper.island';
-import { GuardianLabsLines } from '../components/GuardianLabsLines';
-import { Island } from '../components/Island';
-import { ListenToArticle } from '../components/ListenToArticle.island';
-import { MainMedia } from '../components/MainMedia';
-import { minHeaderHeightPx } from '../components/Masthead/Titlepiece/constants';
-import { MostViewedRightWithAd } from '../components/MostViewedRightWithAd.island';
-import { SlotBodyEnd } from '../components/SlotBodyEnd.island';
-import { Standfirst } from '../components/Standfirst';
-import { SubMeta } from '../components/SubMeta';
+import { from, until } from '@guardian/source/foundations';
 import { grid } from '../grid';
-import { getAgeWarning } from '../lib/age-warning';
-import {
-	ArticleDesign,
-	ArticleDisplay,
-	type ArticleFormat,
-	ArticleSpecial,
-} from '../lib/articleFormat';
-import { getSoleContributor } from '../lib/byline';
-import { getContributionsServiceUrl } from '../lib/contributions';
-import { decideMainMediaCaption } from '../lib/decide-caption';
+import { ArticleDesign, type ArticleFormat } from '../lib/articleFormat';
 import { getZIndex } from '../lib/getZIndex';
-import { LABS_HEADER_HEIGHT } from '../lib/labs-constants';
-import { safeParseURL } from '../lib/parse';
-import { parse } from '../lib/slot-machine-flags';
-import { hasFilterTag } from '../lib/theFilter';
 import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
 import type { RenderingTarget } from '../types/renderingTarget';
-import {
-	type Area,
-	getLayoutType,
-	gridItemCss,
-	type LayoutType,
-} from './lib/articleArrangements';
-
-const stretchLines = css`
-	${until.phablet} {
-		margin-left: -20px;
-		margin-right: -20px;
-	}
-	${until.mobileLandscape} {
-		margin-left: -10px;
-		margin-right: -10px;
-	}
-`;
-
-const landscapeImmersiveMediaBelowDesktop = css`
-	${until.tablet} {
-		position: relative;
-
-		overflow: hidden;
-
-		> div {
-			height: 100%;
-		}
-
-		&::after {
-			content: '';
-			position: absolute;
-			left: 0;
-			right: 0;
-			bottom: 0;
-			height: 240px;
-			z-index: ${getZIndex('mediaOverlay')};
-			background: ${themePalette('--headline-background-immersive')};
-			backdrop-filter: blur(8px);
-			mask-image: linear-gradient(
-				to bottom,
-				transparent,
-				rgb(0 0 0 / 12%) 25%,
-				rgb(0 0 0 / 50%) 55%,
-				rgb(0 0 0 / 85%) 80%,
-				black
-			);
-			pointer-events: none;
-		}
-	}
-`;
-
-const avatarHeadlineWrapper = css`
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-`;
-
-const avatarPositionStyles = (isPicture: boolean) => css`
-	display: flex;
-	justify-content: flex-end;
-	position: relative;
-	margin-bottom: -29px;
-	pointer-events: none;
-
-	${!isPicture && 'margin-top: -50px;'}
-
-	${from.desktop} {
-		margin-top: -50px;
-	}
-	${until.tablet} {
-		overflow: hidden;
-	}
-
-	${from.mobile} {
-		img {
-			margin-right: -1.85rem;
-		}
-	}
-	${from.mobileLandscape} {
-		img {
-			margin-right: -1.25rem;
-		}
-	}
-`;
-
-interface GridItemProps {
-	area: Area;
-	layoutType: LayoutType;
-	element?: 'div' | 'aside';
-	className?: string;
-	children: React.ReactNode;
-}
-
-const getImageOrientation = (
-	aspectRatio: string,
-): 'portrait' | 'landscape' | 'square' => {
-	const [width, height] = aspectRatio.split(':').map(Number);
-	if (width == null || height == null) return 'landscape';
-	if (height > width) return 'portrait';
-	if (width > height) return 'landscape';
-	return 'square';
-};
-
-const GridItem = ({
-	area,
-	layoutType,
-	element: Element = 'div',
-	className,
-	children,
-}: GridItemProps) => (
-	<Element
-		data-gu-name={area}
-		css={gridItemCss(area, layoutType)}
-		className={className}
-	>
-		{children}
-	</Element>
-);
+import type { LayoutType } from './lib/articleArrangements';
+import { ArticleGridBody } from './StandardLayoutArticleGrid/ArticleGridBody';
+import { ArticleGridCaption } from './StandardLayoutArticleGrid/ArticleGridCaption';
+import { ArticleGridHeadline } from './StandardLayoutArticleGrid/ArticleGridHeadline';
+import { ArticleGridMainMedia } from './StandardLayoutArticleGrid/ArticleGridMainMedia';
+import { ArticleGridMeta } from './StandardLayoutArticleGrid/ArticleGridMeta';
+import { ArticleGridRightRail } from './StandardLayoutArticleGrid/ArticleGridRightRail';
+import { ArticleGridStandfirst } from './StandardLayoutArticleGrid/ArticleGridStandfirst';
+import { ArticleGridTitle } from './StandardLayoutArticleGrid/ArticleGridTitle';
+import { deriveArticleGridLayout } from './StandardLayoutArticleGrid/deriveArticleGridLayout';
 
 export const StandardLayoutArticleGrid = ({
 	article,
 	format,
 	renderingTarget,
+	layoutType,
+	mainMediaAspectRatio,
+	hasPageSkin,
 }: {
 	article: ArticleDeprecated;
 	format: ArticleFormat;
 	renderingTarget: RenderingTarget;
+	layoutType: LayoutType;
+	mainMediaAspectRatio: string | undefined;
+	hasPageSkin: boolean;
 }) => {
+	const layout = deriveArticleGridLayout({
+		article,
+		format,
+		layoutType,
+		mainMediaAspectRatio,
+		hasPageSkin,
+	});
 	const {
-		config: { host },
-	} = article;
-	const isWeb = renderingTarget === 'Web';
-	const isApps = renderingTarget === 'Apps';
-	const renderAds = isWeb && !article.shouldHideAds;
+		ageWarning,
+		isImmersive,
+		isImmersiveLandscape,
+		isImmersivePortrait,
+		isInteractiveTopHat,
+		isLabs,
+	} = layout;
+	const centreRuleStyles = isImmersivePortrait
+		? grid.centreRuleAt('[data-gu-name="standfirst"]')
+		: grid.centreRule(3);
 
-	const contributionsServiceUrl = getContributionsServiceUrl(article);
-
-	const showBodyEndSlot =
-		isWeb &&
-		(parse(article.slotMachineFlags ?? '').showBodyEnd ||
-			article.config.switches.slotBodyEnd);
-
-	const { branding } = article.commercialProperties[article.editionId];
-
-	const footballMatchStatsUrl =
-		article.matchType === 'FootballMatchType'
-			? article.matchStatsUrl
-			: undefined;
-
-	const isLabs = format.theme === ArticleSpecial.Labs;
-
-	const headlineBackgroundImmersive = themePalette(
-		'--headline-background-immersive',
-	);
-
-	const isFootballMatchReport =
-		format.design === ArticleDesign.MatchReport && !!footballMatchStatsUrl;
-
-	const mainMedia = article.mainMediaElements[0];
-	const mainMediaType = mainMedia?._type;
-
-	const captionText = decideMainMediaCaption(mainMedia);
-	const isMainMediaImage =
-		mainMediaType ===
-		'model.dotcomrendering.pageElements.ImageBlockElement';
-	const isMainMediaAtom =
-		mainMediaType ===
-		'model.dotcomrendering.pageElements.MediaAtomBlockElement';
-
-	const mainMediaAspectRatio = isMainMediaImage
-		? mainMedia.media.allImages[0]?.fields.aspectRatio
-		: isMainMediaAtom
-			? mainMedia.assets[0]?.aspectRatio
-			: undefined;
-
-	const mainMediaOrientation =
-		mainMediaAspectRatio != null
-			? getImageOrientation(mainMediaAspectRatio)
-			: 'landscape';
-	const immersiveHeaderHeight =
-		minHeaderHeightPx + (isLabs ? LABS_HEADER_HEIGHT : 0);
-	const immersiveMediaRowHeight = isMainMediaImage
-		? 'auto'
-		: `max(calc(80vh - ${immersiveHeaderHeight}px), calc(25rem - ${immersiveHeaderHeight}px))`;
-
-	const layoutType = getLayoutType(format, mainMediaOrientation);
-
-	const contentLayoutName = `${ArticleDisplay[format.display]}Layout`;
-
-	const isImmersivePortrait = layoutType === 'immersivePortrait';
-	const isImmersiveLandscape = layoutType === 'immersiveLandscape';
-	const isImmersive = isImmersivePortrait || isImmersiveLandscape;
-
-	const isFilterArticle = hasFilterTag(article.tags);
-	const tableOfContentsStyle =
-		isImmersive && isFilterArticle ? 'horizontal' : 'default';
-
-	const hasLabsPortraitImage =
-		isLabs && isImmersivePortrait && isMainMediaImage;
-
-	const ageWarning = getAgeWarning(
-		article.tags,
-		article.webPublicationDateDeprecated,
-	);
-
-	const avatarUrl = getSoleContributor(
-		article.tags,
-		article.byline,
-	)?.bylineLargeImageUrl;
-
-	const displayAvatarUrl = avatarUrl ? true : false;
-
-	const picAndCommentLeftColLines = (avatarDisplayed: boolean) => css`
-		${avatarDisplayed && `display: none;`}
-		margin-bottom: 4px;
-		${from.leftCol} {
-			display: block;
-			${avatarDisplayed && `margin-top: -28px;`}
-		}
-	`;
-
-	// Immersive headlines overlap the bottom of the main media, so the
-	// disclaimer goes above the standfirst instead.
-	const hasImmersiveAffiliateDisclaimer =
-		isImmersive && article.affiliateLinksDisclaimerRequired;
-
-	const hideCaptionBeneathMainMedia =
-		layoutType === 'media' || isImmersiveLandscape || isImmersivePortrait;
-
-	return (
-		<article
-			css={[
-				css`
-					background-color: ${themePalette('--article-background')};
-				`,
-				grid.container,
-				grid.outerRules(),
-				isLabs &&
-					isImmersive &&
+	const articleStyles = [
+		css`
+			background-color: ${themePalette('--article-background')};
+		`,
+		grid.container,
+		hasPageSkin && grid.pageSkinContainer,
+		grid.outerRules(),
+		!isLabs &&
+			layoutType !== 'interactiveStandard' &&
+			!isInteractiveTopHat &&
+			css`
+				${from.leftCol} {
+					${centreRuleStyles}
+					${isImmersiveLandscape &&
 					css`
-						${from.desktop} {
-							&::before,
-							&::after {
-								z-index: ${getZIndex(
-									'immersiveGridOuterRules',
-								)};
-							}
+						& > *:nth-child(3)::before {
+							top: 100%;
 						}
-						grid-template-rows: ${immersiveMediaRowHeight} repeat(
-								6,
-								auto
-							);
-					`,
-				!isLabs &&
-					layoutType !== 'interactive' &&
-					css`
-						${from.leftCol} {
-							${grid.centreRule(isImmersive ? 4 : 3)}
-						}
-					`,
-				isImmersivePortrait &&
-					css`
-						${from.desktop} {
-							grid-template-rows: 0.25fr 1fr auto;
-						}
-					`,
-				isImmersiveLandscape &&
-					css`
-						${until.tablet} {
-							--immersive-headline-overlap: ${ageWarning != null
-								? '96px'
-								: '24px'};
-						}
-
-						${from.desktop} {
-							grid-template-rows: auto auto ${ageWarning != null
-									? '130px'
-									: '90px'} auto auto auto auto auto;
-						}
-					`,
-			]}
-		>
-			<GridItem
-				area="media"
-				layoutType={layoutType}
-				css={[
-					isImmersive
-						? css`
-								${from.tablet} {
-									align-self: start;
-									${(!isImmersiveLandscape ||
-										!isMainMediaImage) &&
-									mainMediaAspectRatio != null &&
-									`aspect-ratio: ${mainMediaAspectRatio.replace(':', ' / ')};`}
-									${isImmersiveLandscape &&
-									`margin-left: -20px;
-									margin-right: -20px;`}
-								}
-
-								${isImmersivePortrait &&
-								css`
-									aspect-ratio: 4 / 5;
-								`}
-								${isImmersiveLandscape &&
-								landscapeImmersiveMediaBelowDesktop}
-
-								${hasLabsPortraitImage &&
-								css`
-									${until.tablet} {
-										position: relative;
-										width: 100%;
-										min-width: 0;
-										aspect-ratio: 4 / 5;
-										overflow: hidden;
-										background-color: ${headlineBackgroundImmersive};
-
-										> div {
-											position: absolute;
-											inset: 0;
-										}
-									}
-								`}
-							`
-						: undefined,
-					isImmersiveLandscape &&
-						isMainMediaImage &&
-						css`
-							position: relative;
-							aspect-ratio: 4 / 5;
-
-							> div {
-								position: absolute;
-								inset: 0;
-							}
-
-							${from.mobileLandscape} {
-								aspect-ratio: 5 / 4;
-							}
-
-							${from.desktop} {
-								aspect-ratio: auto;
-								height: calc(
-									100vh - ${immersiveHeaderHeight}px
-								);
-							}
-						`,
-					displayAvatarUrl && layoutType === 'picture'
-						? css`
-								margin-top: ${space[2]}px;
-							`
-						: undefined,
-				]}
-			>
-				<div>
-					<MainMedia
-						format={format}
-						elements={article.mainMediaElements}
-						host={host}
-						pageId={article.pageId}
-						webTitle={article.webTitle}
-						ajaxUrl={article.config.ajaxUrl}
-						switches={article.config.switches}
-						isAdFreeUser={article.isAdFreeUser}
-						isSensitive={article.config.isSensitive}
-						editionId={article.editionId}
-						hideCaption={hideCaptionBeneathMainMedia}
-						shouldHideAds={article.shouldHideAds}
-						contentType={article.contentType}
-						contentLayout={contentLayoutName}
-						articleArrangement={layoutType}
-					/>
-					{article.affiliateLinksDisclaimerRequired &&
-						!isImmersive && (
-							<AffiliateDisclaimer
-								cssOverrides={css`
-									margin: ${space[4]}px 0;
-								`}
-							/>
-						)}
-				</div>
-			</GridItem>
-			<GridItem
-				area="title"
-				layoutType={layoutType}
-				element="aside"
-				css={[
-					isImmersiveLandscape &&
-						css`
-							z-index: ${getZIndex('articleHeadline')};
-						`,
-					isImmersivePortrait &&
-						css`
-							align-content: flex-start;
-							margin-bottom: 0;
-
-							${until.desktop} {
-								border-bottom: 1px solid
-									${themePalette('--article-border')};
-							}
-
-							${from.desktop} {
-								align-content: flex-end;
-							}
-						`,
-					layoutType === 'picture' &&
-						css`
-							display: flex;
-							flex-direction: column;
-							justify-content: space-between;
-						`,
-				]}
-			>
-				<ArticleTitle
-					format={format}
-					layoutType={layoutType}
-					tags={article.tags}
-					sectionLabel={article.sectionLabel}
-					sectionUrl={article.sectionUrl}
-					guardianBaseURL={article.guardianBaseURL}
-					isMatch={isFootballMatchReport}
-				/>
-			</GridItem>
-			<GridItem
-				area="headline"
-				layoutType={layoutType}
-				css={[
-					isImmersiveLandscape &&
-						css`
-							z-index: ${getZIndex('articleHeadline')};
-
-							${until.tablet} {
-								background: linear-gradient(
-									to bottom,
-									transparent,
-									${headlineBackgroundImmersive}
-										calc(
-											var(--immersive-headline-overlap) -
-												1px
-										)
-								);
-
-								h1 {
-									background-color: transparent;
-								}
-							}
-
-							${until.desktop} {
-								padding-bottom: ${space[8]}px;
-							}
-
-							/* Below tablet this padding is part of the
-							headline's dark background, so keep it there. */
-							${hasImmersiveAffiliateDisclaimer &&
-							`${between.tablet.and.desktop} {
-								padding-bottom: ${space[3]}px;
-							}`}
-						`,
-					isImmersivePortrait &&
-						css`
-							${from.desktop} {
-								border-bottom: 1px solid
-									${themePalette('--article-border')};
-								border-top: 1px solid
-									${themePalette('--article-border')};
-							}
-						`,
-				]}
-			>
-				{layoutType === 'picture' || layoutType === 'comment' ? (
-					<div css={avatarHeadlineWrapper}>
-						<ArticleHeadline
-							format={format}
-							layoutType={layoutType}
-							headlineString={article.headline}
-							tags={article.tags}
-							byline={article.byline}
-							webPublicationDateDeprecated={
-								article.webPublicationDateDeprecated
-							}
-							hasAvatar={!!avatarUrl}
-							starRating={article.starRating}
-						/>
-
-						<>
-							{displayAvatarUrl && !!avatarUrl && (
-								<div
-									css={avatarPositionStyles(
-										layoutType === 'picture',
-									)}
-								>
-									<ContributorAvatar
-										imageSrc={avatarUrl}
-										imageAlt={article.byline ?? ''}
-									/>
-								</div>
-							)}
-							{!(
-								layoutType === 'picture' && !displayAvatarUrl
-							) && (
-								<StraightLines
-									count={8}
-									cssOverrides={css`
-										display: block;
-									`}
-									color={themePalette('--straight-lines')}
-								/>
-							)}
-						</>
-					</div>
-				) : (
-					<ArticleHeadline
-						format={format}
-						layoutType={layoutType}
-						headlineString={article.headline}
-						tags={article.tags}
-						byline={article.byline}
-						webPublicationDateDeprecated={
-							article.webPublicationDateDeprecated
-						}
-						starRating={article.starRating}
-					/>
-				)}
-			</GridItem>
-			<GridItem
-				area="standfirst"
-				layoutType={layoutType}
-				css={[
-					isImmersive &&
-						css`
-							${until.tablet} {
-								padding-top: ${hasImmersiveAffiliateDisclaimer
-									? space[3]
-									: space[2]}px;
-							}
-						`,
-					isImmersiveLandscape &&
-						css`
-							${from.desktop} {
-								padding-top: ${hasImmersiveAffiliateDisclaimer
-									? space[3]
-									: space[8]}px;
-							}
-
-							${from.leftCol} {
-								padding-bottom: 14px;
-							}
-						`,
-				]}
-			>
-				{hasImmersiveAffiliateDisclaimer && (
-					<AffiliateDisclaimer
-						cssOverrides={css`
-							margin: 0 0 ${space[2]}px;
-						`}
-					/>
-				)}
-				<Standfirst
-					format={format}
-					standfirst={article.standfirst}
-					layoutType={layoutType}
-				/>
-			</GridItem>
-			{isImmersive && (
-				<GridItem
-					area="caption"
-					layoutType={layoutType}
-					css={css`
-						padding-top: ${space[2]}px;
 					`}
-				>
-					{isImmersivePortrait ? (
-						<Caption
-							captionText={captionText}
-							format={format}
-							shouldLimitWidth={false}
-							isLeftCol={true}
-							isMainMedia={true}
-							showIconBelowLeftCol={true}
-						/>
-					) : (
-						<Hide from="leftCol">
-							<Caption
-								captionText={captionText}
-								format={format}
-								shouldLimitWidth={false}
-								isLeftCol={true}
-								isMainMedia={true}
-								showIconBelowLeftCol={true}
-							/>
-						</Hide>
-					)}
-				</GridItem>
-			)}
-			<GridItem
-				area="meta"
-				layoutType={layoutType}
-				element="aside"
-				css={[
-					isImmersive &&
-						branding != null &&
-						captionText != null &&
-						css`
-							${until.desktop} {
-								padding-top: ${space[3]}px;
-							}
-						`,
-					isImmersivePortrait
-						? css`
-								${from.leftCol} {
-									margin-right: -10px;
-								}
-							`
-						: undefined,
-					isImmersiveLandscape &&
-						css`
-							${from.leftCol} {
-								padding-top: ${space[8]}px;
-							}
-						`,
-					layoutType === 'interactive' &&
-						css`
-							z-index: ${getZIndex('meta')};
-						`,
-				]}
-			>
-				{format.display !== ArticleDisplay.Immersive &&
-					format.design !== ArticleDesign.Audio &&
-					layoutType !== 'immersivePortrait' && (
-						<div
-							css={[
-								(layoutType === 'picture' ||
-									layoutType === 'comment') &&
-									picAndCommentLeftColLines(
-										displayAvatarUrl ||
-											layoutType === 'comment',
-									),
-								stretchLines,
-							]}
-						>
-							{isWeb &&
-							format.theme === ArticleSpecial.Labs &&
-							format.design !== ArticleDesign.Video ? (
-								<GuardianLabsLines />
-							) : (
-								<DecideLines
-									format={format}
-									color={themePalette('--article-border')}
-									displayingAvatar={
-										displayAvatarUrl &&
-										(layoutType === 'picture' ||
-											layoutType === 'comment')
-									}
-								/>
-							)}
-						</div>
-					)}
-				{isApps ? (
-					<>
-						<Hide from="leftCol">
-							<ArticleMetaApps
-								branding={branding}
-								format={format}
-								layoutType={layoutType}
-								byline={article.byline}
-								tags={article.tags}
-								primaryDateline={
-									article.webPublicationDateDisplay
-								}
-								secondaryDateline={
-									article.webPublicationSecondaryDateDisplay
-								}
-								isCommentable={article.isCommentable}
-								discussionApiUrl={
-									article.config.discussionApiUrl
-								}
-								shortUrlId={article.config.shortUrlId}
-								pageId={article.config.pageId}
-							></ArticleMetaApps>
-						</Hide>
-						<Hide until="leftCol">
-							<ArticleMeta
-								branding={branding}
-								layoutType={layoutType}
-								format={format}
-								pageId={article.pageId}
-								webTitle={article.webTitle}
-								byline={article.byline}
-								source={article.config.source}
-								tags={article.tags}
-								primaryDateline={
-									article.webPublicationDateDisplay
-								}
-								secondaryDateline={
-									article.webPublicationSecondaryDateDisplay
-								}
-								webPublicationDate={article.webPublicationDate}
-								firstPublicationDate={
-									article.firstPublicationDate
-								}
-								isCommentable={article.isCommentable}
-								discussionApiUrl={
-									article.config.discussionApiUrl
-								}
-								shortUrlId={article.config.shortUrlId}
-								mainMediaElements={article.mainMediaElements}
-							/>
-						</Hide>
-					</>
-				) : (
-					<>
-						<ArticleMeta
-							branding={branding}
-							layoutType={layoutType}
-							format={format}
-							pageId={article.pageId}
-							webTitle={article.webTitle}
-							byline={article.byline}
-							source={article.config.source}
-							tags={article.tags}
-							primaryDateline={article.webPublicationDateDisplay}
-							secondaryDateline={
-								article.webPublicationSecondaryDateDisplay
-							}
-							webPublicationDate={article.webPublicationDate}
-							firstPublicationDate={article.firstPublicationDate}
-							isCommentable={article.isCommentable}
-							discussionApiUrl={article.config.discussionApiUrl}
-							shortUrlId={article.config.shortUrlId}
-							mainMediaElements={article.mainMediaElements}
-						/>
-					</>
-				)}
-			</GridItem>
-			<GridItem
-				area="body"
-				layoutType={layoutType}
-				css={css`
-					z-index: ${getZIndex('bodyArea')};
-				`}
-			>
-				{/* Only show Listen to Article button on App landscape views */}
-				{isApps && (
-					<Hide until="leftCol">
-						{layoutType !== 'media' && (
-							<div
-								css={css`
-									margin-top: ${space[2]}px;
-								`}
-							>
-								<Island
-									priority="feature"
-									defer={{ until: 'visible' }}
-								>
-									<ListenToArticle
-										articleId={article.pageId}
-									/>
-								</Island>
-							</div>
-						)}
-					</Hide>
-				)}
-				<ArticleContainer format={format}>
-					<ArticleBody
-						format={format}
-						blocks={article.blocks}
-						pinnedPost={article.pinnedPost}
-						host={host}
-						pageId={article.pageId}
-						webTitle={article.webTitle}
-						ajaxUrl={article.config.ajaxUrl}
-						switches={article.config.switches}
-						isSensitive={article.config.isSensitive}
-						isAdFreeUser={article.isAdFreeUser}
-						sectionId={article.config.section}
-						shouldHideReaderRevenue={
-							article.shouldHideReaderRevenue
-						}
-						tags={article.tags}
-						isPaidContent={!!article.config.isPaidContent}
-						contributionsServiceUrl={contributionsServiceUrl}
-						contentType={article.contentType}
-						isPreview={article.config.isPreview}
-						idUrl={article.config.idUrl ?? ''}
-						isDev={!!article.config.isDev}
-						keywordIds={article.config.keywordIds}
-						tableOfContents={article.tableOfContents}
-						tableOfContentsStyle={tableOfContentsStyle}
-						lang={article.lang}
-						isRightToLeftLang={article.isRightToLeftLang}
-						editionId={article.editionId}
-						shouldHideAds={article.shouldHideAds}
-						articleArrangement={layoutType}
-						idApiUrl={article.config.idApiUrl}
-					/>
-					<MatchInfoContainer
-						isMatchReport={isFootballMatchReport}
-						footballMatchStatsUrl={footballMatchStatsUrl}
-					/>
-
-					{isApps && (
-						<Island
-							priority="critical"
-							defer={{ until: 'visible' }}
-						>
-							<AppsEpic />
-						</Island>
-					)}
-
-					{showBodyEndSlot && (
-						<Island priority="feature" defer={{ until: 'visible' }}>
-							<SlotBodyEnd
-								contentType={article.contentType}
-								contributionsServiceUrl={
-									contributionsServiceUrl
-								}
-								idApiUrl={article.config.idApiUrl}
-								isPaidContent={article.pageType.isPaidContent}
-								pageId={article.pageId}
-								sectionId={article.config.section}
-								shouldHideReaderRevenue={
-									article.shouldHideReaderRevenue
-								}
-								tags={article.tags}
-								renderAds={renderAds}
-								isLabs={isLabs}
-								articleEndSlot={
-									!!article.config.switches.articleEndSlot
-								}
-								isSensitive={article.config.isSensitive}
-							/>
-						</Island>
-					)}
-					<StraightLines
-						data-print-layout="hide"
-						count={4}
-						cssOverrides={css`
-							display: block;
-						`}
-						color={themePalette('--straight-lines')}
-					/>
-					<SubMeta
-						format={format}
-						subMetaKeywordLinks={article.subMetaKeywordLinks}
-						subMetaSectionLinks={article.subMetaSectionLinks}
-						pageId={article.pageId}
-						webUrl={article.webURL}
-						webTitle={article.webTitle}
-						showBottomSocialButtons={
-							article.showBottomSocialButtons &&
-							renderingTarget === 'Web'
-						}
-					/>
-				</ArticleContainer>
-			</GridItem>
-			<GridItem
-				area="right-column"
-				layoutType={layoutType}
-				css={css`
-					padding-top: ${layoutType === 'media' ? 0 : 6}px;
-					${from.desktop} {
-						padding-bottom: ${layoutType === 'media' ? 41 : 0}px;
+				}
+			`,
+		isImmersive &&
+			css`
+				${until.tablet} {
+					--immersive-headline-overlap: ${ageWarning != null
+						? '96px'
+						: '48px'};
+				}
+				${ageWarning != null &&
+				css`
+					${until.mobileMedium} {
+						--immersive-headline-overlap: 6.75rem;
 					}
 				`}
-			>
-				{layoutType !== 'picture' && (
-					<Hide until="desktop">
-						<Island
-							priority="feature"
-							defer={{
-								until: 'visible',
-								// Provide a much higher value for the top margin for the intersection observer
-								// This is because the most viewed would otherwise only be lazy loaded when the
-								// bottom of the container intersects with the viewport
-								rootMargin: '700px 100px',
-							}}
-						>
-							<MostViewedRightWithAd
-								format={format}
-								isPaidContent={article.pageType.isPaidContent}
-								renderAds={isWeb && renderAds}
-								shouldHideReaderRevenue={
-									!!article.config.shouldHideReaderRevenue
-								}
-								shouldHideMostViewed={
-									format.design === ArticleDesign.Audio ||
-									format.design === ArticleDesign.Interactive
-								}
-							/>
-						</Island>
-					</Hide>
-				)}
-			</GridItem>
-			{layoutType === 'interactive' && (
+			`,
+		isImmersiveLandscape &&
+			css`
+				${from.tablet} {
+					/* Two 57.5px headline lines, ending at the second baseline. */
+					grid-template-rows: auto auto ${ageWarning != null
+							? '140px'
+							: '106px'} auto auto auto auto auto;
+				}
+				&::before,
+				&::after {
+					z-index: ${getZIndex('immersiveGridOuterRules')};
+				}
+			`,
+		hasPageSkin &&
+			css`
+				${from.desktop} {
+					&::before {
+						left: 0;
+						grid-column: auto;
+						transform: none;
+					}
+
+					&::after {
+						right: 0;
+						grid-column: auto;
+						transform: none;
+					}
+				}
+			`,
+		isImmersivePortrait &&
+			css`
+				${from.leftCol} {
+					grid-template-rows: 0.25fr 1fr max-content;
+				}
+			`,
+		isInteractiveTopHat &&
+			css`
+				grid-template-rows: 300px auto;
+			`,
+	];
+
+	return (
+		<article css={articleStyles}>
+			<ArticleGridMainMedia
+				article={article}
+				format={format}
+				layout={layout}
+			/>
+			<ArticleGridTitle
+				article={article}
+				format={format}
+				layout={layout}
+			/>
+			<ArticleGridHeadline
+				article={article}
+				format={format}
+				layout={layout}
+			/>
+			{isImmersive && (
+				<ArticleGridCaption format={format} layout={layout} />
+			)}
+			<ArticleGridStandfirst
+				article={article}
+				format={format}
+				layout={layout}
+			/>
+			<ArticleGridMeta
+				article={article}
+				format={format}
+				renderingTarget={renderingTarget}
+				layout={layout}
+			/>
+			<ArticleGridBody
+				article={article}
+				format={format}
+				renderingTarget={renderingTarget}
+				layout={layout}
+			/>
+			<ArticleGridRightRail
+				article={article}
+				format={format}
+				renderingTarget={renderingTarget}
+				layout={layout}
+			/>
+			{format.design === ArticleDesign.Interactive && (
 				<div
 					aria-hidden="true"
 					data-gu-name="centre-rule"
@@ -944,9 +179,10 @@ export const StandardLayoutArticleGrid = ({
 						${from.leftCol} {
 							display: block;
 							grid-column: centre-column-start;
-							grid-row: 1 / 5;
+							grid-row: ${layoutType === 'interactiveStandard'
+								? '1 / 5'
+								: isInteractiveTopHat && '8'};
 							position: relative;
-
 							&::before {
 								position: absolute;
 								top: 0;
@@ -964,35 +200,4 @@ export const StandardLayoutArticleGrid = ({
 			)}
 		</article>
 	);
-};
-
-const MatchInfoContainer = ({
-	isMatchReport,
-	footballMatchStatsUrl,
-}: {
-	isMatchReport: boolean;
-	footballMatchStatsUrl: string | undefined;
-}) => {
-	if (isMatchReport && !!footballMatchStatsUrl) {
-		const parsedUrl = safeParseURL(footballMatchStatsUrl);
-		if (!parsedUrl.ok) {
-			log(
-				'dotcom',
-				new Error(
-					`Failed to parse match stats URL: ${footballMatchStatsUrl}`,
-				),
-			);
-
-			return null;
-		}
-		return (
-			<Island priority="feature" defer={{ until: 'visible' }}>
-				<FootballMatchInfoWrapper
-					matchStatsUrl={footballMatchStatsUrl}
-				/>
-			</Island>
-		);
-	}
-
-	return null;
 };

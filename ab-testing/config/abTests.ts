@@ -35,7 +35,7 @@ const ABTests: ABTest[] = [
 		name: "growth-holdback-group",
 		description:
 			"Test for 5% holdback group that does not qualify for any testing so long as the test is live in the RRCP",
-		owners: ["growth.dev@guardian.co.uk"],
+		owners: ["martech.dev@guardian.co.uk"],
 		expirationDate: "2027-01-01",
 		type: "client",
 		status: "ON",
@@ -47,8 +47,8 @@ const ABTests: ABTest[] = [
 	{
 		name: "growth-auxia-banner",
 		description: "Use Auxia API for deciding when to show a RR banner",
-		owners: ["growth.dev@guardian.co.uk"],
-		expirationDate: "2026-12-01",
+		owners: ["martech.dev@guardian.co.uk"],
+		expirationDate: "2027-01-31",
 		type: "client",
 		status: "ON",
 		audienceSize: 1,
@@ -61,7 +61,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Pass hashed email to Ozone via pubProvidedId for audience matching",
 		owners: ["commercial.dev@guardian.co.uk"],
-		status: "OFF",
+		status: "ON",
 		expirationDate: "2027-01-19",
 		type: "client",
 		audienceSize: 0,
@@ -80,30 +80,6 @@ const ABTests: ABTest[] = [
 		groups: ["control", "variant"],
 	},
 	{
-		name: "fronts-and-curation-loop-click-through",
-		description:
-			"Test impact of click to article via loop videos on fronts",
-		owners: ["fronts.and.curation@guardian.co.uk"],
-		status: "OFF",
-		expirationDate: "2026-09-19",
-		type: "server",
-		audienceSize: 5 / 100,
-		audienceSpace: "A",
-		groups: ["control", "variant"],
-		shouldForceMetricsCollection: false,
-	},
-	{
-		name: "fronts-and-curation-click-to-play",
-		description: "Test click to play longform videos vs autoplay",
-		owners: ["fronts.and.curation@guardian.co.uk"],
-		status: "OFF",
-		expirationDate: "2026-09-28",
-		type: "server",
-		audienceSize: 0 / 100,
-		groups: ["control", "variant"],
-		shouldForceMetricsCollection: false,
-	},
-	{
 		name: "martech-admiral-adblock",
 		description:
 			"Control group for Admiral ad blocker - runs the detection script but does not show the modal",
@@ -117,55 +93,38 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: false,
 	},
 	{
-		name: "webx-monitor-group-contamination-v2",
+		name: "webx-monitor-group-contamination-v3",
 		description:
-			"V2 of test to measure the impact of contamination between groups in ab tests",
+			"V3 of test to measure the impact of contamination between groups in ab tests",
 		owners: ["commercial.dev@theguardian.com"],
 		status: "ON",
-		expirationDate: "2026-11-11",
+		expirationDate: "2026-12-15",
 		type: "client",
 		audienceSize: 10 / 100,
 		audienceSpace: "A",
 		groups: ["control", "variant"],
 		shouldForceMetricsCollection: false,
 	},
-	{
-		name: "martech-header-sign-in-header-optimisation",
-		description: "Test removing the sign in wording from mobile",
-		owners: ["martech.dev@guardian.co.uk"],
-		status: "OFF",
-		expirationDate: "2026-11-10",
-		type: "client",
-		audienceSize: 90 / 100,
-		audienceSpace: "A",
-		groups: ["control", "variant"],
-		shouldForceMetricsCollection: false,
-	},
-
 	/**
-	 * Puzzles & Games rollout, tier v1 (w/c 12 Oct launch).
+	 * Puzzles & Games rollout, tier v3: premium puzzles.
 	 *
-	 * This is the master switch for the Puzzles & Games experience: the new
-	 * Puzzles Hub page, the V0 puzzle pages (sudoku easy/medium/hard/killer,
-	 * word-wheel, wordiply) and everything below. Turning it off (or down to
-	 * 0%) hides all of it, and (by the cumulative design) every later tier
-	 * too.
+	 * Only takes effect when the Puzzles & Games hub is available for the
+	 * reader’s edition.
 	 *
-	 * This tier activates: the full hub sub-nav links (to
-	 * /word-games, /logic-puzzles, /trivia-and-quizzes), a
-	 * sign-in-to-track-progress message, a calendar/archive view for
-	 * crosswords/logic-puzzles/word-games (not Wordiply, which has no
-	 * archive), progress indicators (Available/Completed), the "More from
-	 * Puzzles & Games" related-content rail, newsletter signup, and
-	 * changes to the existing crossword page (print CTA repositioning, a
-	 * "play other puzzles" container).
+	 * This tier activates the premium puzzles access control on
+	 * the Puzzle Page: puzzles older than 7 days need a Supporter Plus or
+	 * Digital Pack subscription, and readers without one see the "unlock
+	 * premium puzzles" modal instead of the game. The access check, the modal,
+	 * and removing ads from premium puzzles all depend on it, so with this
+	 * tier off every puzzle behaves as a free one, whatever `frontend` sends.
 	 *
 	 * To roll back without a deploy: flip this test's `audienceSize` to
 	 * `0 / 100` (or `status` to `"OFF"`).
 	 */
 	{
-		name: "puzzles-new-hub-v1",
-		description: "Rollout of the v1 Puzzles & Games features (w/c 12 Oct)",
+		name: "puzzles-new-hub-v3",
+		description:
+			"Rollout of the premium puzzles access control (modal for puzzles older than 7 days), on top of the edition-gated Puzzles & Games hub",
 		owners: ["puzzles.team@guardian.co.uk"],
 		status: "ON",
 		expirationDate: "2026-12-31",
@@ -175,30 +134,27 @@ const ABTests: ABTest[] = [
 		groups: ["control", "variant"],
 		shouldForceMetricsCollection: false,
 	},
-	/**
-	 * Puzzles & Games rollout, tier v2 (future, no launch date confirmed
-	 * yet as of this writing).
-	 *
-	 * Only takes effect when `puzzles-new-hub-v1` is ALSO enabled for the
-	 * reader, so the rollout can never end up in an inconsistent state.
-	 *
-	 * On top of v1, this tier activates: the On the Ball and Film Reveal
-	 * iframe games (Trivia and Quizzes group), a "Most played" container,
-	 * EventKit-driven navigation, migrating existing crossword pages onto
-	 * the new Puzzle Page template, and search-engine mobile app nudges.
-	 *
-	 * Kept at 0% until that work begins; there is nothing to roll back yet.
-	 */
 	{
-		name: "puzzles-new-hub-v2",
+		name: "puzzles-crosswords-maxi",
 		description:
-			"Rollout of the v2 Puzzles & Games features (no date confirmed yet), on top of the puzzles-new-hub-v1 baseline",
+			"Internal opt-in testing of the Maxi crossword in Puzzles & Games",
 		owners: ["puzzles.team@guardian.co.uk"],
 		status: "ON",
 		expirationDate: "2026-12-31",
 		type: "server",
 		audienceSize: 0 / 100,
-		audienceSpace: "A",
+		audienceSpace: "B",
+		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
+	},
+	{
+		name: "fronts-and-curation-card-mini-nav",
+		description: "Opt-in preview of mini subnavs on front cards",
+		owners: ["fronts.and.curation@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2026-12-16",
+		type: "server",
+		audienceSize: 0 / 100,
 		groups: ["control", "variant"],
 		shouldForceMetricsCollection: false,
 	},
@@ -219,27 +175,19 @@ const ABTests: ABTest[] = [
 	},
 	{
 		name: "commercial-prebid-failsafe-timeout",
-		description: "Gradually roll out the Prebid failsafe timeout feature",
+		description: "Testing wrapping Prebid in a failsafe timeout",
 		owners: ["commercial.dev@guardian.co.uk"],
 		expirationDate: "2027-01-19",
 		type: "client",
-		status: "OFF",
-		audienceSize: 0 / 100,
-		audienceSpace: "B",
-		groups: ["control", "variant"],
-		shouldForceMetricsCollection: true,
-	},
-	{
-		name: "articles-and-publishing-revamped-immersive-layout",
-		description: "New grid-based immersive layout for all articles",
-		owners: ["articles.and.publishing@guardian.co.uk"],
 		status: "ON",
-		expirationDate: "2027-08-31",
-		type: "server",
-		audienceSize: 10 / 100,
+		audienceSize: 15 / 100,
 		audienceSpace: "B",
-		groups: ["control", "variant"],
-		shouldForceMetricsCollection: false,
+		groups: [
+			"control",
+			"variant-one", // Failsafe set at 3_000ms
+			"variant-two", // Failsafe set at 4_000ms
+		],
+		shouldForceMetricsCollection: true,
 	},
 	{
 		name: "commercial-mobile-above-nav-test",
@@ -267,26 +215,6 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: true,
 	},
 	{
-		name: "commercial-header-bidder-timeouts",
-		description:
-			"Test to measure the impact of changing the Prebid and APS timeout value.",
-		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2027-01-19",
-		type: "client",
-		status: "OFF",
-		audienceSize: 2.1 / 100, // 0.35% in each variant
-		audienceSpace: "A",
-		groups: [
-			"variant-500",
-			"variant-750",
-			"variant-1000",
-			"variant-1250",
-			"control", // 1500ms timeout
-			"variant-1650",
-		],
-		shouldForceMetricsCollection: true,
-	},
-	{
 		name: "commercial-article-end-header-bidding",
 		description:
 			"Test opening up the article-end ad slot in the US region for HeaderBidding",
@@ -306,7 +234,7 @@ const ABTests: ABTest[] = [
 		owners: ["commercial.dev@guardian.co.uk"],
 		expirationDate: "2027-01-19",
 		type: "client",
-		status: "ON",
+		status: "OFF",
 		audienceSize: 100 / 100,
 		audienceSpace: "D",
 		groups: ["control", "variant"],
@@ -317,11 +245,11 @@ const ABTests: ABTest[] = [
 		description:
 			"Test the impact on ad density of regionalising Spacefinder for high value sections in Australia and New Zealand",
 		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2027-01-19",
+		expirationDate: "2027-11-19",
 		type: "client",
 		status: "ON",
-		audienceSize: 0,
-		audienceSpace: "C",
+		audienceSize: 10 / 100,
+		audienceSpace: "A",
 		groups: ["control", "variant"],
 		shouldForceMetricsCollection: true,
 	},
@@ -336,6 +264,16 @@ const ABTests: ABTest[] = [
 		groups: ["enable"],
 	},
 	{
+		name: "commercial-doubleVerify-ad-filter",
+		description: "Double Verify Ad filter for the US",
+		owners: ["commercial.dev@guardian.co.uk"],
+		expirationDate: "2026-12-16",
+		type: "client",
+		status: "ON",
+		audienceSize: 5 / 100,
+		groups: ["control", "variant"],
+	},
+	{
 		name: "newsroom-ai-tag-page-storylines",
 		description:
 			"Testing the AI generated storylines component on tag pages",
@@ -347,6 +285,18 @@ const ABTests: ABTest[] = [
 		audienceSpace: "B",
 		groups: ["control", "variant"],
 		shouldForceMetricsCollection: false,
+	},
+	{
+		name: "commercial-iab-taxonomy",
+		description:
+			"Test the impact of using IAB Taxonomy tags for ad targeting",
+		owners: ["commercial.dev@guardian.co.uk"],
+		expirationDate: "2027-01-27",
+		type: "client",
+		status: "ON",
+		audienceSize: 0,
+		audienceSpace: "A",
+		groups: ["control", "variant-primary", "variant-primary-secondary"],
 	},
 ];
 

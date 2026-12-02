@@ -1,3 +1,8 @@
+import {
+	createPuzzlesPage,
+	featuredTriviaPuzzlesContainer,
+	triviaPuzzlesContainer,
+} from '../../fixtures/manual/puzzlesPage';
 import { validateAsPuzzlesPageType } from '../model/validate';
 import { handlePuzzlesPage } from './handler.puzzlesPage.web';
 import { renderPuzzlesPage } from './render.puzzlesPage.web';
@@ -29,9 +34,27 @@ describe('handlePuzzlesPage', () => {
 		});
 	});
 
-	it('renders the exact variant participation outside development', () => {
+	it('passes through featured and trivia hub tiles without experiment participation', () => {
+		const page = createPuzzlesPage({
+			layout: {
+				containers: [
+					featuredTriviaPuzzlesContainer,
+					triviaPuzzlesContainer,
+				],
+			},
+		});
+		page.config = { ...page.config, edition: 'INT', serverSideABTests: {} };
+		validate.mockReturnValue(page);
+		const res = response();
+		handlePuzzlesPage({ body: {} } as never, res as never, jest.fn());
+		expect(res.status).toHaveBeenCalledWith(200);
+		expect(renderPage).toHaveBeenCalledWith({ puzzlesPage: page });
+	});
+
+	it('renders for the International edition outside development', () => {
 		validate.mockReturnValue({
-			config: { serverSideABTests: { 'puzzles-new-hub-v1': 'variant' } },
+			layout: { containers: [] },
+			config: { edition: 'INT', serverSideABTests: {} },
 		} as never);
 		const res = response();
 		handlePuzzlesPage({ body: {} } as never, res as never, jest.fn());
@@ -39,36 +62,28 @@ describe('handlePuzzlesPage', () => {
 		expect(res.status).toHaveBeenCalledWith(200);
 	});
 
-	it('renders an archive payload for the V1 variant', () => {
-		validate.mockReturnValue({
-			archive: {},
-			config: {
-				serverSideABTests: {
-					'puzzles-new-hub-v1': 'variant',
-				},
-			},
-		} as never);
-		const res = response();
-		handlePuzzlesPage({ body: {} } as never, res as never, jest.fn());
-		expect(renderPage).toHaveBeenCalledTimes(1);
-	});
+	it.each(['INT', 'EUR', 'AU', 'US', 'UK'])(
+		'renders the trivia archive without participation in %s',
+		(edition) => {
+			const page = {
+				layout: { containers: [] },
+				archive: { category: 'trivia-and-quizzes' },
+				config: { edition, serverSideABTests: {} },
+			};
+			validate.mockReturnValue(page as never);
+			const res = response();
+			handlePuzzlesPage({ body: {} } as never, res as never, jest.fn());
+			expect(res.status).toHaveBeenCalledWith(200);
+			expect(renderPage).toHaveBeenCalledWith({ puzzlesPage: page });
+		},
+	);
 
-	it('does not render an archive when V1 is absent', () => {
-		validate.mockReturnValue({
-			archive: {},
-			config: { serverSideABTests: {} },
-		} as never);
-		const res = response();
-		handlePuzzlesPage({ body: {} } as never, res as never, jest.fn());
-		expect(res.sendStatus).toHaveBeenCalledWith(404);
-		expect(renderPage).not.toHaveBeenCalled();
-	});
-
-	it('renders without experiment participation in local development', () => {
+	it('renders outside the International edition in local development', () => {
 		const previousNodeEnvironment = process.env.NODE_ENV;
 		process.env.NODE_ENV = 'development';
 		validate.mockReturnValue({
-			config: { serverSideABTests: {} },
+			layout: { containers: [] },
+			config: { edition: 'UK', serverSideABTests: {} },
 		} as never);
 		const res = response();
 
@@ -84,20 +99,5 @@ describe('handlePuzzlesPage', () => {
 				process.env.NODE_ENV = previousNodeEnvironment;
 			}
 		}
-	});
-
-	it.each([
-		['control', { 'puzzles-new-hub-v1': 'control' }],
-		['missing', {}],
-		['unknown group', { 'puzzles-new-hub-v1': 'unknown' }],
-		['unrelated', { unrelated: 'variant' }],
-	])('returns 404 without mounting the renderer for %s', (_, tests) => {
-		validate.mockReturnValue({
-			config: { serverSideABTests: tests },
-		} as never);
-		const res = response();
-		handlePuzzlesPage({ body: {} } as never, res as never, jest.fn());
-		expect(res.sendStatus).toHaveBeenCalledWith(404);
-		expect(renderPage).not.toHaveBeenCalled();
 	});
 });

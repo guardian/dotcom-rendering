@@ -1,30 +1,48 @@
+import type { Inline1Variant } from '@guardian/support-dotcom-components/dist/shared/types';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types/props/inline1';
 
-const variant = {
-	name: 'Inline1SupportMessage',
+const supportVariant: Inline1Variant = {
+	name: 'CONTROL',
+	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 	message: {
 		type: 'Inline1SupportMessage' as const,
-		heading: 'Two-line headline for the primary messaging ',
-		body: 'Lorem ipsum dolor sit amet consectetur adipiscing elit non autem quo est ullamco laboris consequat duis sunt et.',
+		heading: 'Headline - 48 characters, including spaces and punctuation.',
+		body: 'Lorem ipsum dolor sit amet. Supporting copy  should be 136 characters, including spaces and punctuation.',
 		primaryCta: {
-			baseUrl: '#',
-			text: 'Primary md',
+			text: 'Try Feast app',
+			baseUrl:
+				'https://www.theguardian.com/info/2025/jan/02/feast-the-app-to-avoid-boring-cooking',
 		},
 		image: {
-			mainUrl:
-				'https://uploads.guim.co.uk/2025/06/12/not_for_sale_bg_scaled.svg',
 			mobileUrl:
-				'https://uploads.guim.co.uk/2025/06/12/not_for_sale_bg_scaled.svg',
+				'https://i.guim.co.uk/img/media/d5fd46298bb30b3f4779a625df0a1c1054431474/68_428_3058_3819/master/3058.jpg?width=210&dpr=2&s=none',
 			tabletUrl:
-				'https://uploads.guim.co.uk/2025/06/12/not_for_sale_bg_scaled.svg',
+				'https://i.guim.co.uk/img/media/d5fd46298bb30b3f4779a625df0a1c1054431474/68_428_3058_3819/master/3058.jpg?width=157&dpr=2&s=none',
 			desktopUrl:
-				'https://uploads.guim.co.uk/2025/06/12/not_for_sale_bg_scaled.svg',
-			altText: 'Optional img',
+				'https://i.guim.co.uk/img/media/d5fd46298bb30b3f4779a625df0a1c1054431474/68_428_3058_3819/master/3058.jpg?width=157&dpr=2&s=none',
+			altText: 'Feast app download',
 		},
 	},
 };
 
-const tracking = {
+const newsletterVariant: Inline1Variant = {
+	name: 'Inline1NewsletterMessage',
+	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
+	message: {
+		type: 'Inline1NewsletterMessage' as const,
+		newsletterName: 'Saturday Edition',
+		newsletterListId: 6031,
+		newsletterId: 'saturday-edition',
+		frequency: 'Weekly',
+		heading:
+			'Sign up to the Saturday Edition, our free weekend news roundup',
+		body: 'An exclusive look at the week’s best Guardian journalism from the editor-in-chief, Katharine Viner',
+		imageUrl:
+			'https://uploads.guim.co.uk/2023/11/01/SaturdayEdition_-_5-3.jpg',
+	},
+};
+
+export const tracking = {
 	abTestName: '',
 	abTestVariant: '',
 	campaignCode: '',
@@ -34,7 +52,12 @@ const tracking = {
 	referrerUrl: '',
 };
 
-export const props: Inline1Props = {
-	variant,
+export const supportProps: Inline1Props = {
+	variant: supportVariant,
+	tracking,
+};
+
+export const newsletterProps: Inline1Props = {
+	variant: newsletterVariant,
 	tracking,
 };

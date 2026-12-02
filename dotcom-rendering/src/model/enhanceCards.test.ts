@@ -790,7 +790,7 @@ describe('Enhance Cards', () => {
 						] as VariantMeta[],
 						startDate: Date.now() - oneHourInMilliseconds,
 						expiryDate: Date.now() + oneHourInMilliseconds,
-						frontsThisTestCanRunOn: ['us'],
+						frontsThisTestCanRunOn: ['us', 'au', 'uk'],
 						hasManuallyEndedOnThisTrail: false,
 					},
 				],

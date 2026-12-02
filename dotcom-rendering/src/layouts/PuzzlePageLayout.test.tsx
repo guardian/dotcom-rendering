@@ -3,10 +3,8 @@ import { createPuzzlePage } from '../../fixtures/manual/puzzlePage';
 import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
 import { ConfigProvider } from '../components/ConfigContext';
 import {
-	puzzlesHubV1Experiment,
-	puzzlesHubV1Participation,
-	puzzlesHubV2Experiment,
-	puzzlesHubV2Participation,
+	puzzlesHubV3Experiment,
+	puzzlesHubV3Participation,
 } from '../lib/puzzlesHubVersionExperiment';
 import { extractNAV } from '../model/extract-nav';
 import { getPuzzleConfig } from '../model/puzzles/puzzleConfigs';
@@ -51,16 +49,13 @@ jest.mock('../lib/useAB', () => ({
 	useAB: jest.fn().mockReturnValue(null),
 }));
 
-const v1On = puzzlesHubV1Participation(puzzlesHubV1Experiment.variant);
-const v1AndV2On = {
-	...v1On,
-	...puzzlesHubV2Participation(puzzlesHubV2Experiment.variant),
-};
+const v3On = puzzlesHubV3Participation(puzzlesHubV3Experiment.variant);
 
 const renderPuzzlePageLayout = (
 	slug: string,
 	overrides: Parameters<typeof createPuzzlePage>[1] = {},
 	branding?: Branding,
+	darkModeAvailable = false,
 ) => {
 	const puzzlePage = createPuzzlePage(slug, overrides);
 	const puzzleConfig = getPuzzleConfig(slug);
@@ -70,7 +65,7 @@ const renderPuzzlePageLayout = (
 		<ConfigProvider
 			value={{
 				renderingTarget: 'Web',
-				darkModeAvailable: false,
+				darkModeAvailable,
 				assetOrigin: '/',
 				editionId: 'UK',
 			}}
@@ -78,7 +73,7 @@ const renderPuzzlePageLayout = (
 			<PuzzlePageLayout
 				puzzlePage={{ ...puzzlePage, puzzleConfig }}
 				NAV={extractNAV(puzzlePage.nav)}
-				darkModeAvailable={false}
+				darkModeAvailable={darkModeAvailable}
 				branding={branding}
 			/>
 		</ConfigProvider>,
@@ -86,6 +81,68 @@ const renderPuzzlePageLayout = (
 };
 
 describe('PuzzlePageLayout', () => {
+	it('has the target of the "Skip to main content" link, once', () => {
+		const { container } = renderPuzzlePageLayout('film-reveal');
+		expect(container.querySelectorAll('#maincontent')).toHaveLength(1);
+	});
+
+	it('passes the API progress identity into the access gate island for hydration', () => {
+		const page = createPuzzlePage('film-reveal');
+		const progressIdentity = {
+			puzzleId: 'moviegrid-filmreveal-394',
+			puzzleType: 'FILMREVEAL',
+			publishDate: '2026-11-02T00:00:00Z',
+		};
+		const { container } = renderPuzzlePageLayout('film-reveal', {
+			instance: { ...page.instance, progressIdentity },
+		});
+		const props = container
+			.querySelector('gu-island[name="PuzzleAccessGate"]')
+			?.getAttribute('props');
+		expect(JSON.parse(props!)).toEqual(
+			expect.objectContaining({ progressIdentity }),
+		);
+	});
+
+	it.each([
+		['film-reveal', 'Film reveal'],
+		['on-the-ball', 'On the ball'],
+	])(
+		'renders the %s headline and trivia section link without print',
+		(slug, title) => {
+			renderPuzzlePageLayout(slug);
+
+			expect(
+				screen.getByRole('heading', { level: 1, name: title }),
+			).toBeInTheDocument();
+			expect(
+				screen
+					.getAllByRole('link', { name: 'Trivia & quizzes' })
+					.find(
+						(link) =>
+							link.getAttribute('data-component') === 'section',
+					),
+			).toHaveAttribute(
+				'href',
+				'/puzzles-and-games/trivia-and-quizzes/archive',
+			);
+			const preferredSource = screen.getByRole('link', {
+				name: 'Prefer the Guardian on Google',
+			});
+			expect(preferredSource).toHaveAttribute(
+				'href',
+				'https://www.google.com/preferences/source?q=theguardian.com',
+			);
+			expect(preferredSource).toHaveAttribute(
+				'data-print-layout',
+				'hide',
+			);
+			expect(
+				screen.queryByRole('button', { name: /print/i }),
+			).not.toBeInTheDocument();
+		},
+	);
+
 	it.each([
 		{ slug: 'word-wheel', isAdFreeUser: false },
 		{ slug: 'word-wheel', isAdFreeUser: true },
@@ -170,11 +227,26 @@ describe('PuzzlePageLayout', () => {
 			container.querySelector('a[data-component="series"]'),
 		).toHaveAttribute(
 			'href',
-			'/puzzles-and-games/logic-puzzles/sudoku-easy',
+			'/puzzles-and-games/logic-puzzles/sudoku-easy/archive',
 		);
 		expect(
 			container.querySelector('a[data-component="section"]'),
 		).toHaveAttribute('href', '/puzzles-and-games/logic-puzzles/archive');
+		for (const component of ['series', 'section']) {
+			const link = container.querySelector(
+				`a[data-component="${component}"]`,
+			);
+			expect(link).toHaveAttribute(
+				'data-link-name',
+				`article ${component}`,
+			);
+			expect(
+				link?.parentElement?.closest('[data-link-name]'),
+			).toHaveAttribute(
+				'data-link-name',
+				'puzzles | in-page-nav | puzzle-page',
+			);
+		}
 	});
 
 	/**
@@ -190,48 +262,89 @@ describe('PuzzlePageLayout', () => {
 		Crosswords: '/puzzles-and-games/crosswords/archive',
 		'Word games': '/puzzles-and-games/word-games/archive',
 		'Logic puzzles': '/puzzles-and-games/logic-puzzles/archive',
+		'Trivia & quizzes': '/puzzles-and-games/trivia-and-quizzes/archive',
 	};
-	const triviaHref = '/puzzles-and-games/trivia-and-quizzes/archive';
 
-	it('renders only the "Puzzles & games" parent sub-nav link on V0 (default fixture state)', () => {
+	it('tracks the "Puzzles & games" parent sub-nav link', () => {
 		const { container } = renderPuzzlePageLayout('sudoku-easy');
 
 		expect(
-			screen.getAllByRole('link', { name: 'Puzzles & games' }).length,
-		).toBeGreaterThan(0);
-
-		for (const href of Object.values(subNavChildHrefs)) {
-			expect(
-				container.querySelector(
-					`a[href="${href}"]:not([data-component="section"])`,
-				),
-			).not.toBeInTheDocument();
-		}
+			container.querySelector(
+				'[data-testid="sub-nav"] a[href="/puzzles-and-games"]',
+			),
+		).toHaveAttribute(
+			'data-link-name',
+			'header : subnav : Puzzles & games',
+		);
 	});
 
-	describe('sub-nav child links (Crosswords/Word games/Logic puzzles/Trivia & quizzes, v1-scoped feature)', () => {
-		it('does not render when v1 is not enabled', () => {
-			const { container } = renderPuzzlePageLayout('sudoku-easy', {
-				config: {
-					...createPuzzlePage('sudoku-easy').config,
-					serverSideABTests: {},
+	it('attributes Useful links to the puzzle page', () => {
+		const page = createPuzzlePage('sudoku-easy');
+		renderPuzzlePageLayout('sudoku-easy', {
+			config: { ...page.config, edition: 'INT' },
+			instance: {
+				...page.instance,
+				puzzlesSupporting: {
+					usefulLinks: [
+						{
+							title: 'Puzzle help',
+							url: 'https://example.com/help',
+						},
+					],
 				},
-			});
-
-			for (const href of Object.values(subNavChildHrefs)) {
-				expect(
-					container.querySelector(
-						`a[href="${href}"]:not([data-component="section"])`,
-					),
-				).not.toBeInTheDocument();
-			}
+			},
 		});
+		expect(
+			screen.getByRole('link', { name: 'Puzzle help' }),
+		).toHaveAttribute('data-component', 'puzzles-useful-links:puzzle-page');
+	});
 
-		it('renders Crosswords/Word games/Logic puzzles, but not Trivia & quizzes, when only v1 is enabled', () => {
+	describe('Useful links colours', () => {
+		const renderedCss = () =>
+			Array.from(document.styleSheets)
+				.flatMap((sheet) => Array.from(sheet.cssRules))
+				.map((rule) => rule.cssText)
+				.join('\n');
+
+		const renderWithUsefulLinks = (darkModeAvailable: boolean) => {
+			const page = createPuzzlePage('sudoku-easy');
+			renderPuzzlePageLayout(
+				'sudoku-easy',
+				{
+					config: { ...page.config, edition: 'INT' },
+					instance: {
+						...page.instance,
+						puzzlesSupporting: {
+							usefulLinks: [
+								{
+									title: 'Puzzle help',
+									url: 'https://example.com/help',
+								},
+							],
+						},
+					},
+				},
+				undefined,
+				darkModeAvailable,
+			);
+		};
+
+		it('defines the puzzles colours for the links, with dark mode when available', () => {
+			renderWithUsefulLinks(true);
+			const css = renderedCss();
+
+			expect(css).toContain('--puzzles-page-background');
+			expect(css).toContain('prefers-color-scheme: dark');
+			expect(css).toContain('--puzzles-text-colour: #DCDCDC');
+		});
+	});
+
+	describe('puzzles sub-nav child links', () => {
+		it('renders all categories without experiment participation', () => {
 			const { container } = renderPuzzlePageLayout('sudoku-easy', {
 				config: {
 					...createPuzzlePage('sudoku-easy').config,
-					serverSideABTests: v1On,
+					edition: 'INT',
 				},
 			});
 
@@ -242,32 +355,31 @@ describe('PuzzlePageLayout', () => {
 				expect(link).toBeInTheDocument();
 				expect(link).toHaveTextContent(name);
 			}
-			expect(
-				container.querySelector(`a[href="${triviaHref}"]`),
-			).not.toBeInTheDocument();
-		});
-
-		it('also renders Trivia & quizzes when v2 is enabled', () => {
-			const { container } = renderPuzzlePageLayout('sudoku-easy', {
-				config: {
-					...createPuzzlePage('sudoku-easy').config,
-					serverSideABTests: v1AndV2On,
-				},
-			});
-
-			expect(
-				container.querySelector(`a[href="${triviaHref}"]`),
-			).toHaveTextContent('Trivia & quizzes');
 		});
 	});
 
 	describe('print button (Sudoku-only, per PR #16700 review)', () => {
 		it('renders the print button for a sudoku puzzle', () => {
-			renderPuzzlePageLayout('sudoku-easy');
+			const { container } = renderPuzzlePageLayout('sudoku-easy');
 
 			expect(
 				screen.getByRole('button', { name: 'Print version' }),
-			).toBeInTheDocument();
+			).toHaveAttribute(
+				'data-link-name',
+				'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs',
+			);
+			const props = container
+				.querySelector('gu-island[name="ShareButton"]')
+				?.getAttribute('props');
+			expect(JSON.parse(props!)).toEqual(
+				expect.objectContaining({
+					puzzleTrackingContext: {
+						slug: 'sudoku-easy',
+						date: '2026-09-11',
+						provider: 'amuselabs',
+					},
+				}),
+			);
 		});
 
 		it('does not render the print button for word-wheel', () => {
@@ -289,10 +401,10 @@ describe('PuzzlePageLayout', () => {
 
 	describe('"More from Puzzles & Games" rail (v1-scoped feature)', () => {
 		it('renders the rail when data is present AND v1 is enabled', () => {
-			renderPuzzlePageLayout('sudoku-easy', {
+			const { container } = renderPuzzlePageLayout('sudoku-easy', {
 				config: {
 					...createPuzzlePage('sudoku-easy').config,
-					serverSideABTests: v1On,
+					edition: 'INT',
 				},
 			});
 
@@ -301,42 +413,28 @@ describe('PuzzlePageLayout', () => {
 					name: 'More from Puzzles & games',
 				}),
 			).toBeInTheDocument();
+			expect(
+				container.querySelector(
+					'[data-component="puzzles-more-from:puzzle-page"]',
+				),
+			).toBeInTheDocument();
+			const props = container
+				.querySelector('gu-island[name="RelatedPuzzlesRailEnhanced"]')
+				?.getAttribute('props');
+			expect(JSON.parse(props!)).toEqual(
+				expect.objectContaining({ source: 'puzzle-page' }),
+			);
 		});
 
 		it('does not render the rail when moreFromPuzzlesAndGames is empty, even with v1 enabled', () => {
 			renderPuzzlePageLayout('sudoku-easy', {
 				config: {
 					...createPuzzlePage('sudoku-easy').config,
-					serverSideABTests: v1On,
+					edition: 'INT',
 				},
 				instance: {
 					...createPuzzlePage('sudoku-easy').instance,
 					moreFromPuzzlesAndGames: [],
-				},
-			});
-
-			expect(
-				screen.queryByRole('heading', {
-					name: 'More from Puzzles & games',
-				}),
-			).not.toBeInTheDocument();
-		});
-
-		it('does not render the rail when data is present but v1 is not enabled (default fixture state)', () => {
-			renderPuzzlePageLayout('sudoku-easy');
-
-			expect(
-				screen.queryByRole('heading', {
-					name: 'More from Puzzles & games',
-				}),
-			).not.toBeInTheDocument();
-		});
-
-		it('does not render the rail when data is present and v1 is not enabled', () => {
-			renderPuzzlePageLayout('sudoku-easy', {
-				config: {
-					...createPuzzlePage('sudoku-easy').config,
-					serverSideABTests: {},
 				},
 			});
 
@@ -362,8 +460,13 @@ describe('PuzzlePageLayout', () => {
 				headerSlot?.closest('[data-print-layout="hide"]')
 					?.parentElement,
 			).toBe(container);
+			const merchandisingSlot = container.querySelector(
+				'#dfp-ad--merchandising-high',
+			);
+			expect(merchandisingSlot).toBeInTheDocument();
+			expect(merchandisingSlot).not.toHaveAttribute('data-label-show');
 			expect(
-				container.querySelector('#dfp-ad--merchandising-high'),
+				merchandisingSlot?.closest('[data-print-layout="hide"]'),
 			).toBeInTheDocument();
 			const game = container.querySelector(
 				'[data-layout="PuzzlePageLayout"] article',
@@ -403,5 +506,78 @@ describe('PuzzlePageLayout', () => {
 				container.querySelector('#dfp-ad--crossword-banner-mobile'),
 			).not.toBeInTheDocument();
 		});
+
+		const renderPremiumPuzzle = (
+			serverSideABTests: Record<string, string>,
+			requiresSubscription: boolean | undefined = true,
+			edition: 'INT' | 'UK' = 'INT',
+		) => {
+			const base = createPuzzlePage('sudoku-easy');
+			return renderPuzzlePageLayout('sudoku-easy', {
+				isAdFreeUser: false,
+				config: { ...base.config, edition, serverSideABTests },
+				instance: { ...base.instance, requiresSubscription },
+			});
+		};
+
+		const gateProps = (container: HTMLElement) =>
+			JSON.parse(
+				container
+					.querySelector('gu-island[name="PuzzleAccessGate"]')
+					?.getAttribute('props') ?? '{}',
+			) as { requiresSubscription?: boolean };
+
+		it('does not render any ad slots for a premium puzzle, even for a non-ad-free reader', () => {
+			const { container } = renderPremiumPuzzle(v3On);
+
+			expect(
+				container.querySelector('#dfp-ad--top-above-nav'),
+			).not.toBeInTheDocument();
+			expect(
+				container.querySelector('#dfp-ad--merchandising-high'),
+			).not.toBeInTheDocument();
+			expect(
+				container.querySelector('#dfp-ad--merchandising'),
+			).not.toBeInTheDocument();
+			expect(
+				container.querySelector('#dfp-ad--right'),
+			).not.toBeInTheDocument();
+			expect(
+				container.querySelector('#dfp-ad--crossword-banner-mobile'),
+			).not.toBeInTheDocument();
+			expect(gateProps(container).requiresSubscription).toBe(true);
+		});
+
+		it('still renders ad slots when the puzzle is explicitly not premium', () => {
+			const { container } = renderPremiumPuzzle(v3On, false);
+
+			expect(
+				container.querySelector('#dfp-ad--merchandising-high'),
+			).toBeInTheDocument();
+			expect(gateProps(container).requiresSubscription).toBe(false);
+		});
+
+		it.each([
+			['no test participation', {}, 'INT'],
+			[
+				'v3 in control',
+				puzzlesHubV3Participation(puzzlesHubV3Experiment.control),
+				'INT',
+			],
+		] as const)(
+			'treats a premium puzzle as free outside puzzles-new-hub-v3 (%s)',
+			(_label, serverSideABTests, edition) => {
+				const { container } = renderPremiumPuzzle(
+					serverSideABTests,
+					true,
+					edition,
+				);
+
+				expect(
+					container.querySelector('#dfp-ad--merchandising-high'),
+				).toBeInTheDocument();
+				expect(gateProps(container).requiresSubscription).toBe(false);
+			},
+		);
 	});
 });

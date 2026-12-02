@@ -1,12 +1,26 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { Standard } from '../../fixtures/generated/fe-articles/Standard';
 import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
+import { SubNav } from '../components/Masthead/Titlepiece/SubNav';
+import { Sponsored } from '../components/PuzzlesDirectory.stories';
+import { extractNAV, type NavType } from '../model/extract-nav';
 import type { Branding } from '../types/branding';
+import type { PuzzlesLayoutType } from '../types/puzzlesPage';
 import { PuzzlesLayout } from './PuzzlesLayout';
 
 jest.mock('../components/Masthead/Masthead', () => ({
-	Masthead: () => <header data-testid="masthead" />,
+	Masthead: ({ nav }: { nav: NavType }) => (
+		<header data-testid="masthead">
+			{nav.subNavSections && (
+				<SubNav
+					subNavSections={nav.subNavSections}
+					currentNavLink={nav.currentNavLink}
+				/>
+			)}
+		</header>
+	),
 }));
 jest.mock('../components/Footer', () => ({
 	Footer: () => <div data-testid="footer" />,
@@ -15,12 +29,15 @@ jest.mock('../components/PuzzlesDirectoryProgress.island', () => ({
 	PuzzlesDirectoryProgress: ({
 		hideTopRule,
 		containerBranding,
+		layout,
 	}: {
 		hideTopRule?: boolean;
+		layout: PuzzlesLayoutType;
 		containerBranding?: Partial<Record<string, Branding>>;
 	}) => (
 		<div
 			data-testid="directory"
+			data-layout-items={JSON.stringify(layout.containers)}
 			data-hide-top-rule={hideTopRule}
 			data-container-branding={JSON.stringify(containerBranding)}
 		/>
@@ -37,7 +54,7 @@ const page = (isAdFreeUser = false) => ({
 	isAdFreeUser,
 	editionId: 'UK',
 	contributionsServiceUrl: '',
-	config: { switches: {} },
+	config: { switches: {}, serverSideABTests: {} },
 	pageFooter: {},
 	layout: {
 		containers: [],
@@ -45,7 +62,7 @@ const page = (isAdFreeUser = false) => ({
 });
 
 describe('PuzzlesLayout', () => {
-	const nav = { pillars: [], readerRevenueLinks: { footer: [] } } as never;
+	const nav = { ...extractNAV(Standard.nav), subNavSections: undefined };
 	const renderedCss = () =>
 		[
 			...Array.from(document.querySelectorAll('style')).map(
@@ -55,6 +72,71 @@ describe('PuzzlesLayout', () => {
 				Array.from(sheet.cssRules).map((rule) => rule.cssText),
 			),
 		].join('\n');
+
+	it.each([
+		['no assignment', {}, false],
+		['V3 only', { 'puzzles-new-hub-v3': 'variant' }, false],
+		['Maxi control', { 'puzzles-crosswords-maxi': 'control' }, false],
+		[
+			'Maxi opt-in without V3',
+			{ 'puzzles-crosswords-maxi': 'variant' },
+			true,
+		],
+	] as const)('filters Maxi for %s', (_, serverSideABTests, visible) => {
+		const quick = {
+			id: 'quick',
+			title: 'Quick',
+			type: 'crossword',
+			set: 'quick',
+			cardVariant: 'primary',
+		};
+		const maxi = { ...quick, id: 'maxi', title: 'Maxi', set: 'maxi' };
+		render(
+			<PuzzlesLayout
+				NAV={nav}
+				puzzlesPage={
+					{
+						...page(),
+						config: {
+							edition: 'UK',
+							switches: {},
+							serverSideABTests,
+						},
+						layout: {
+							containers: [
+								{
+									id: 'crosswords',
+									title: 'Crosswords',
+									content: {
+										items: [[quick]],
+										nestedContainers: [
+											{
+												id: 'nested',
+												title: 'Nested',
+												content: {
+													items: [[maxi]],
+													nestedContainers: [],
+												},
+											},
+										],
+									},
+								},
+							],
+						},
+					} as never
+				}
+			/>,
+		);
+		const items = screen
+			.getByTestId('directory')
+			.getAttribute('data-layout-items');
+		expect(items).toContain('"id":"quick"');
+		if (visible) {
+			expect(items).toContain('"id":"maxi"');
+		} else {
+			expect(items).not.toContain('"id":"maxi"');
+		}
+	});
 
 	it('renders one branded page title without category filters', () => {
 		render(<PuzzlesLayout NAV={nav} puzzlesPage={page() as never} />);
@@ -68,6 +150,74 @@ describe('PuzzlesLayout', () => {
 		expect(
 			screen.queryByRole('navigation', { name: 'Puzzles categories' }),
 		).not.toBeInTheDocument();
+	});
+
+	it('renders the full hub subnav even when frontend omits trivia', () => {
+		const categoryLinks = (
+			[
+				['Crosswords', '/puzzles-and-games/crosswords/archive'],
+				['Word games', '/puzzles-and-games/word-games/archive'],
+				['Logic puzzles', '/puzzles-and-games/logic-puzzles/archive'],
+			] as const
+		).map(([title, url]) => ({ title, longTitle: title, url }));
+		const parent = {
+			title: 'Puzzles & games',
+			longTitle: 'Puzzles & games',
+			url: '/puzzles-and-games',
+		};
+		render(
+			<PuzzlesLayout
+				NAV={{
+					...nav,
+					subNavSections: { parent, links: categoryLinks },
+				}}
+				puzzlesPage={
+					{
+						...page(),
+						config: {
+							switches: {},
+							edition: 'INT',
+							serverSideABTests: {},
+						},
+					} as never
+				}
+			/>,
+		);
+
+		expect(
+			screen.getAllByRole('link').map((link) => ({
+				title: link.textContent,
+				url: link.getAttribute('href'),
+			})),
+		).toEqual([
+			{ title: parent.title, url: parent.url },
+			...categoryLinks.map(({ title, url }) => ({ title, url })),
+			{
+				title: 'Trivia & quizzes',
+				url: '/puzzles-and-games/trivia-and-quizzes/archive',
+			},
+		]);
+	});
+
+	it('renders the full subnav in the Sponsored story without the development bypass', () => {
+		render(<Sponsored />);
+		const masthead = within(screen.getByTestId('masthead'));
+
+		expect(
+			masthead.getAllByRole('link').map((link) => link.textContent),
+		).toEqual([
+			'Puzzles & games',
+			'Crosswords',
+			'Word games',
+			'Logic puzzles',
+			'Trivia & quizzes',
+		]);
+		expect(
+			masthead.getByRole('link', { name: 'Trivia & quizzes' }),
+		).toHaveAttribute(
+			'href',
+			'/puzzles-and-games/trivia-and-quizzes/archive',
+		);
 	});
 
 	it.each(['AU', 'UK'])(

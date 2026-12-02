@@ -27,7 +27,6 @@ import { Section } from '../components/Section';
 import { Snap } from '../components/Snap';
 import { SnapCssSandbox } from '../components/SnapCssSandbox';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
-import { SubNav } from '../components/SubNav.island';
 import { TrendingTopics } from '../components/TrendingTopics';
 import { ArticleDisplay } from '../lib/articleFormat';
 import { canRenderAds } from '../lib/canRenderAds';
@@ -159,7 +158,6 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 			case 'static/feature/2':
 				return '4:5';
 			case 'flexible/general':
-			case 'flexible/special':
 			case 'scrollable/small':
 			case 'scrollable/medium':
 			case 'static/medium/4':
@@ -197,6 +195,7 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 					frontId={front.pressedPage.id}
 					collectionId={0}
 					hasPageSkin={hasPageSkin}
+					isUserOptedInToMiniNav={false}
 				/>
 			)
 		);
@@ -265,6 +264,7 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 					)}
 					sectionId={front.config.section}
 					contentType={front.config.contentType}
+					canonicalUrl={front.canonicalUrl}
 				/>
 
 				{isPaidContent && (
@@ -316,6 +316,10 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 					} | ${ophanName}`;
 					const mostPopularTitle = 'Most popular';
 
+					const isUserOptedInToMiniNav =
+						front.config.serverSideABTests[
+							'fronts-and-curation-card-mini-nav'
+						] === 'variant';
 					/**
 					 * We only shrink the content of certain sections to place the Most Popular
 					 * content on the right-hand side. Other sections remain full-width.
@@ -554,6 +558,9 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 									sectionId={ophanName}
 									collectionId={index + 1}
 									containerLevel={collection.containerLevel}
+									isUserOptedInToMiniNav={
+										isUserOptedInToMiniNav
+									}
 								/>
 							</FrontSection>
 
@@ -596,27 +603,6 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 				renderAds={renderAds}
 				hasPageSkin={hasPageSkin}
 			/>
-
-			{NAV.subNavSections && (
-				<Section
-					fullWidth={true}
-					showTopBorder={hasPageSkin}
-					padSides={false}
-					element="aside"
-					backgroundColour={schemePalette(
-						'--front-container-background',
-					)}
-				>
-					<Island priority="enhancement" defer={{ until: 'visible' }}>
-						<SubNav
-							subNavSections={NAV.subNavSections}
-							currentNavLink={NAV.currentNavLink}
-							position="footer"
-							currentPillarTitle={front.nav.currentPillarTitle}
-						/>
-					</Island>
-				</Section>
-			)}
 
 			<Section
 				fullWidth={true}
