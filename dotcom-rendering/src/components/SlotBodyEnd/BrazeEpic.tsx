@@ -7,7 +7,7 @@ import type {
 import { useEffect, useRef, useState } from 'react';
 import { submitComponentEvent } from '../../client/ophan/ophan';
 import { getBrazeMetaFromUrlFragment } from '../../lib/braze/forceBrazeMessage';
-import { suppressForNaza } from '../../lib/braze/suppressForNaza';
+import { shouldSuppressBrazeContent } from '../../lib/braze/suppressBrazeContent';
 import { suppressForTaylorReport } from '../../lib/braze/taylorReport';
 import { lazyFetchEmailWithTimeout } from '../../lib/fetchEmail';
 import { getOptionsHeaders } from '../../lib/identity';
@@ -43,7 +43,10 @@ export const canShowBrazeEpic = async (
 	tags: TagType[],
 	shouldHideReaderRevenue: boolean,
 ): Promise<CanShowResult<Meta>> => {
-	if (contentType.toLowerCase() === 'interactive' || suppressForNaza(tags)) {
+	if (
+		contentType.toLowerCase() === 'interactive' ||
+		shouldSuppressBrazeContent({ tags })
+	) {
 		return { show: false };
 	}
 

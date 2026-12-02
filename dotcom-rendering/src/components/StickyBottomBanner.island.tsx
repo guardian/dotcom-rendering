@@ -371,6 +371,7 @@ export const StickyBottomBanner = ({
 			contentType,
 			shouldHideReaderRevenue,
 			tags,
+			pageId,
 			window.guardian.config.stage,
 		);
 

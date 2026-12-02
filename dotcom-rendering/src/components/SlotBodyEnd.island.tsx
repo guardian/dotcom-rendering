@@ -204,6 +204,7 @@ export const SlotBodyEnd = ({
 			contentType,
 			shouldHideReaderRevenue,
 			tags,
+			pageId,
 			window.guardian.config.stage,
 		);
 

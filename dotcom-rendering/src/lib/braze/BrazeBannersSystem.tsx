@@ -18,7 +18,7 @@ import type { CandidateConfig, CanShowResult } from '../messagePicker';
 import { useAuthStatus } from '../useAuthStatus';
 import { useIsInView } from '../useIsInView';
 import type { BrazeInstance } from './initialiseBraze';
-import { suppressForNaza } from './suppressForNaza';
+import { shouldSuppressBrazeContent } from './suppressBrazeContent';
 import { suppressForTaylorReport } from './taylorReport';
 
 /**
@@ -352,6 +352,7 @@ export type BrazeBannersSystemMeta = {
  * @param contentType Content type of the article
  * @param shouldHideReaderRevenue Whether to hide reader revenue components
  * @param tags Tags associated with the article
+ * @param pageId Page ID of the current page (article or front)
  * @returns CanShowResult with the Banner meta if it can be shown
  */
 export const canShowBrazeBannersSystem = async (
@@ -361,10 +362,11 @@ export const canShowBrazeBannersSystem = async (
 	contentType: string,
 	shouldHideReaderRevenue: boolean,
 	tags: TagType[],
+	pageId?: string,
 ): Promise<CanShowResult<BrazeBannersSystemMeta>> => {
-	if (suppressForNaza(tags)) {
+	if (shouldSuppressBrazeContent({ tags, pageId, contentType })) {
 		brazeBannersSystemLogger.info(
-			'Article has the film/naza tag. Not showing banner.',
+			'Braze content suppressed for this article/page. Not showing banner.',
 		);
 		return { show: false };
 	}
@@ -463,6 +465,7 @@ export const canShowBrazeBannersSystem = async (
  * @param contentType Content type of the article
  * @param shouldHideReaderRevenue Whether to hide reader revenue components
  * @param tags Tags associated with the article
+ * @param pageId Page ID of the current page (article or front)
  * @returns CandidateConfig for the Braze Banners System
  */
 export const buildBrazeBannersSystemConfig = (
@@ -473,6 +476,7 @@ export const buildBrazeBannersSystemConfig = (
 	contentType: string,
 	shouldHideReaderRevenue: boolean,
 	tags: TagType[],
+	pageId: string,
 	stage: StageType,
 ): CandidateConfig<BrazeBannersSystemMeta> => {
 	return {
@@ -486,6 +490,7 @@ export const buildBrazeBannersSystemConfig = (
 					contentType,
 					shouldHideReaderRevenue,
 					tags,
+					pageId,
 				);
 			},
 			show: (meta: BrazeBannersSystemMeta) => (

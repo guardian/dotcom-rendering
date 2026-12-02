@@ -7,7 +7,7 @@ import type {
 import { useEffect, useState } from 'react';
 import { submitComponentEvent } from '../../client/ophan/ophan';
 import { getBrazeMetaFromUrlFragment } from '../../lib/braze/forceBrazeMessage';
-import { suppressForNaza } from '../../lib/braze/suppressForNaza';
+import { shouldSuppressBrazeContent } from '../../lib/braze/suppressBrazeContent';
 import { suppressForTaylorReport } from '../../lib/braze/taylorReport';
 import { lazyFetchEmailWithTimeout } from '../../lib/fetchEmail';
 import { getZIndex } from '../../lib/getZIndex';
@@ -53,7 +53,7 @@ export const canShowBrazeBanner = async (
 	tags: TagType[],
 	shouldHideReaderRevenue: boolean,
 ): Promise<CanShowResult<Meta>> => {
-	if (suppressForNaza(tags)) {
+	if (shouldSuppressBrazeContent({ tags })) {
 		return { show: false };
 	}
 

@@ -174,12 +174,12 @@ describe('Braze Banner placement refreshes', () => {
 	});
 });
 
-describe('Braze Banner eligibility for film/naza', () => {
+describe('Braze Banner eligibility suppression', () => {
 	it.each([
 		BrazeBannersSystemPlacementId.Banner,
 		BrazeBannersSystemPlacementId.EndOfArticle,
 	])(
-		'suppresses the %s placement without reading a banner',
+		'suppresses the %s placement without reading a banner when article has suppressed tag',
 		async (placement) => {
 			const getBanner = jest.fn(() => makeBanner(placement));
 			const braze = { ...makeBraze(), getBanner } as BrazeInstance;
@@ -202,7 +202,38 @@ describe('Braze Banner eligibility for film/naza', () => {
 		},
 	);
 
-	it('allows a banner for a different tag', async () => {
+	it.each([
+		BrazeBannersSystemPlacementId.Banner,
+		BrazeBannersSystemPlacementId.EndOfArticle,
+	])(
+		'suppresses the %s placement without reading a banner when pageId is suppressed',
+		async (placement) => {
+			const getBanner = jest.fn(() => makeBanner(placement));
+			const braze = { ...makeBraze(), getBanner } as BrazeInstance;
+			const tags = [
+				{
+					id: 'film/documentary',
+					type: 'Keyword',
+					title: 'Documentary',
+				},
+			];
+
+			await expect(
+				canShowBrazeBannersSystem(
+					'test',
+					braze,
+					placement,
+					'Article',
+					false,
+					tags,
+					'film/naza',
+				),
+			).resolves.toEqual({ show: false });
+			expect(getBanner).not.toHaveBeenCalled();
+		},
+	);
+
+	it('allows a banner when neither tag nor pageId is suppressed', async () => {
 		const placement = BrazeBannersSystemPlacementId.Banner;
 		const banner = makeBanner(placement);
 		const getBanner = jest.fn(() => banner);
@@ -221,7 +252,14 @@ describe('Braze Banner eligibility for film/naza', () => {
 				placement,
 				'Article',
 				false,
-				[{ id: 'film/naza-other', type: 'Keyword', title: 'Other' }],
+				[
+					{
+						id: 'film/documentary',
+						type: 'Keyword',
+						title: 'Documentary',
+					},
+				],
+				'uk',
 			),
 		).resolves.toMatchObject({ show: true, meta: { banner } });
 		expect(getBanner).toHaveBeenCalledWith(placement);
