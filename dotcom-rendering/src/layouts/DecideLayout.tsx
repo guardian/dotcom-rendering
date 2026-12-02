@@ -3,7 +3,6 @@ import type { NavType } from '../model/extract-nav';
 import type { Article } from '../types/article';
 import type { RenderingTarget } from '../types/renderingTarget';
 import { CrosswordLayout } from './CrosswordLayout';
-import { FullPageInteractiveLayout } from './FullPageInteractiveLayout';
 import { GalleryLayout } from './GalleryLayout';
 import { HostedArticleLayout } from './HostedArticleLayout';
 import { HostedGalleryLayout } from './HostedGalleryLayout';
@@ -38,29 +37,6 @@ const DecideLayoutApps = ({ article, renderingTarget }: AppProps) => {
 	const serverTime = article.serverTime;
 
 	switch (article.display) {
-		case ArticleDisplay.Immersive: {
-			switch (article.design) {
-				case ArticleDesign.Interactive: {
-					return (
-						<FullPageInteractiveLayout
-							article={article.frontendData}
-							format={format}
-							renderingTarget={renderingTarget}
-						/>
-					);
-				}
-				default: {
-					return (
-						<StandardLayout
-							article={article.frontendData}
-							format={format}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
-				}
-			}
-		}
 		case ArticleDisplay.NumberedList:
 		case ArticleDisplay.Showcase: {
 			switch (article.design) {
@@ -88,15 +64,6 @@ const DecideLayoutApps = ({ article, renderingTarget }: AppProps) => {
 		case ArticleDisplay.Standard:
 		default: {
 			switch (article.design) {
-				case ArticleDesign.FullPageInteractive: {
-					return (
-						<FullPageInteractiveLayout
-							article={article.frontendData}
-							format={format}
-							renderingTarget={renderingTarget}
-						/>
-					);
-				}
 				case ArticleDesign.LiveBlog:
 				case ArticleDesign.DeadBlog:
 					return (
@@ -172,31 +139,6 @@ const DecideLayoutWeb = ({ article, NAV, renderingTarget }: WebProps) => {
 	const serverTime = article.serverTime;
 
 	switch (article.display) {
-		case ArticleDisplay.Immersive: {
-			switch (article.design) {
-				case ArticleDesign.Interactive: {
-					return (
-						<FullPageInteractiveLayout
-							article={article.frontendData}
-							NAV={NAV}
-							format={format}
-							renderingTarget={renderingTarget}
-						/>
-					);
-				}
-				default: {
-					return (
-						<StandardLayout
-							article={article.frontendData}
-							format={format}
-							NAV={NAV}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
-				}
-			}
-		}
 		case ArticleDisplay.NumberedList:
 		case ArticleDisplay.Showcase: {
 			switch (article.design) {
@@ -226,16 +168,6 @@ const DecideLayoutWeb = ({ article, NAV, renderingTarget }: WebProps) => {
 		case ArticleDisplay.Standard:
 		default: {
 			switch (article.design) {
-				case ArticleDesign.FullPageInteractive: {
-					return (
-						<FullPageInteractiveLayout
-							article={article.frontendData}
-							NAV={NAV}
-							format={format}
-							renderingTarget={renderingTarget}
-						/>
-					);
-				}
 				case ArticleDesign.LiveBlog:
 				case ArticleDesign.DeadBlog:
 					return (

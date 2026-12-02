@@ -1,5 +1,9 @@
 import { css, Global } from '@emotion/react';
-import { palette as sourcePalette } from '@guardian/source/foundations';
+import {
+	from,
+	palette as sourcePalette,
+	until,
+} from '@guardian/source/foundations';
 import { AdPortals } from '../components/AdPortals.island';
 import { AdSlot, MobileStickyContainer } from '../components/AdSlot.web';
 import { AppsFooter } from '../components/AppsFooter.island';
@@ -31,11 +35,15 @@ import {
 import { canRenderAds } from '../lib/canRenderAds';
 import { getContributionsServiceUrl } from '../lib/contributions';
 import { decideStoryPackageTrails } from '../lib/decideTrail';
+import type { EditionId } from '../lib/edition';
+import { renderElement } from '../lib/renderElement';
 import { hasFilterTag } from '../lib/theFilter';
 import { worldCupTagId } from '../lib/worldCup2026';
 import type { NavType } from '../model/extract-nav';
 import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
+import type { Switches } from '../types/config';
+import type { FEElement } from '../types/content';
 import type { RenderingTarget } from '../types/renderingTarget';
 import { InteractiveArticleGridDeprecated } from './interactives/InteractiveArticleGridDeprecated';
 import { getLayoutType, getMainMediaInfo } from './lib/articleArrangements';
@@ -58,6 +66,93 @@ interface WebProps extends Props {
 interface AppProps extends Props {
 	renderingTarget: 'Apps';
 }
+
+type RendererProps = {
+	format: ArticleFormat;
+	elements: FEElement[];
+	host?: string;
+	pageId: string;
+	webTitle: string;
+	ajaxUrl: string;
+	isAdFreeUser: boolean;
+	isSensitive: boolean;
+	switches: Switches;
+	editionId: EditionId;
+	shouldHideAds: boolean;
+};
+
+const Renderer = ({
+	format,
+	elements,
+	host,
+	pageId,
+	webTitle,
+	ajaxUrl,
+	isAdFreeUser,
+	isSensitive,
+	switches,
+	editionId,
+	shouldHideAds,
+}: RendererProps) => {
+	// const cleanedElements = elements.map(element =>
+	//     'html' in element ? { ...element, html: clean(element.html) } : element,
+	// );
+	// ^^ Until we decide where to do the "isomorphism split" in this this code is not safe here.
+	//    But should be soon.
+	const output = elements.map((element, index) => {
+		const el = renderElement({
+			format,
+			element,
+			host,
+			index,
+			isMainMedia: false,
+			pageId,
+			webTitle,
+			ajaxUrl,
+			isAdFreeUser,
+			isSensitive,
+			switches,
+			editionId,
+			shouldHideAds,
+		});
+
+		switch (element._type) {
+			// Here we think it makes sense not to wrap every `p` inside a `figure`
+			case 'model.dotcomrendering.pageElements.InteractiveBlockElement':
+			case 'model.dotcomrendering.pageElements.TextBlockElement':
+				return el;
+
+			default:
+				return (
+					<figure
+						id={
+							'elementId' in element
+								? element.elementId
+								: undefined
+						}
+						key={index}
+					>
+						{el}
+					</figure>
+				);
+		}
+	});
+
+	const adStyles = css`
+		${from.tablet} {
+			.mobile-only .ad-slot {
+				display: none;
+			}
+		}
+		${until.tablet} {
+			.hide-until-tablet .ad-slot {
+				display: none;
+			}
+		}
+	`;
+
+	return <div css={adStyles}>{output}</div>;
+};
 
 export const StandardLayout = (props: WebProps | AppProps) => {
 	const { article, format, renderingTarget, serverTime } = props;
@@ -98,6 +193,8 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 	const isInteractive = format.design === ArticleDesign.Interactive;
 	const isLegacyInteractive =
 		firstPublicationDate < interactiveLayoutSwitchoverDate && isInteractive;
+	const isFullPageInteractive =
+		format.design === ArticleDesign.FullPageInteractive;
 
 	const showComments = article.isCommentable && !isPaidContent;
 
@@ -192,7 +289,8 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						showSlimNav={
 							(format.display === ArticleDisplay.Immersive &&
 								!isFilterArticle) ||
-							isInteractive
+							isInteractive ||
+							isFullPageInteractive
 						}
 						hasPageSkin={hasPageSkin}
 						hasPageSkinContentSelfConstrain={true}
@@ -255,6 +353,24 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				<div id="article">
 					{isLegacyInteractive ? (
 						<InteractiveArticleGridDeprecated {...props} />
+					) : isFullPageInteractive ? (
+						<Renderer
+							format={format}
+							elements={
+								article.blocks[0]
+									? article.blocks[0].elements
+									: []
+							}
+							host={host}
+							pageId={article.pageId}
+							webTitle={article.webTitle}
+							ajaxUrl={article.config.ajaxUrl}
+							switches={article.config.switches}
+							isAdFreeUser={article.isAdFreeUser}
+							isSensitive={article.config.isSensitive}
+							editionId={article.editionId}
+							shouldHideAds={article.shouldHideAds}
+						/>
 					) : (
 						<StandardLayoutArticleGrid
 							article={article}
