@@ -2645,7 +2645,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
           ],
         },
         "Family": "ArticleRenderingCODEEcsTaskDefinitionCFB2AAF0",
-        "Memory": "2048",
+        "Memory": "1280",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "MANAGED_INSTANCES",
@@ -3597,11 +3597,8 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
               ],
             },
             "InstanceRequirements": {
-              "CpuManufacturers": [
-                "amazon-web-services",
-              ],
-              "InstanceGenerations": [
-                "current",
+              "AllowedInstanceTypes": [
+                "c8g.medium",
               ],
               "MemoryMiB": {
                 "Min": 2048,
@@ -4512,7 +4509,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
           },
           {
             "Key": "Name",
-            "Value": "FaciaRendering-PROD/CertificateArticlerendering",
+            "Value": "ArticleRendering-PROD/CertificateArticlerendering",
           },
           {
             "Key": "Stack",
@@ -5137,8 +5134,8 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
             "Arn",
           ],
         },
-        "Family": "FaciaRenderingPRODEcsTaskDefinition9EA5D92F",
-        "Memory": "2048",
+        "Family": "ArticleRenderingPRODEcsTaskDefinition8FB9A853",
+        "Memory": "1280",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "MANAGED_INSTANCES",
@@ -5494,7 +5491,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroup",
     },
-    "GuHttpsEgressSecurityGroupArticlerenderingecsfromFaciaRenderingPRODInternalIngressSecurityGroupArticlerenderingEAAA5CD49000DFADB87C": {
+    "GuHttpsEgressSecurityGroupArticlerenderingecsfromArticleRenderingPRODInternalIngressSecurityGroupArticlerenderingA4AE6D119000BEB860ED": {
       "Properties": {
         "Description": "Load balancer to target",
         "FromPort": 9000,
@@ -5515,7 +5512,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "GuHttpsEgressSecurityGroupArticlerenderingecsfromFaciaRenderingPRODLoadBalancerArticlerenderingSecurityGroupC36B4A769000C13EF818": {
+    "GuHttpsEgressSecurityGroupArticlerenderingecsfromArticleRenderingPRODLoadBalancerArticlerenderingSecurityGroup784AF19A9000B79D295D": {
       "Properties": {
         "Description": "Load balancer to target",
         "FromPort": 9000,
@@ -5536,7 +5533,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "GuHttpsEgressSecurityGroupArticlerenderingfromFaciaRenderingPRODInternalIngressSecurityGroupArticlerenderingEAAA5CD49000824DB265": {
+    "GuHttpsEgressSecurityGroupArticlerenderingfromArticleRenderingPRODInternalIngressSecurityGroupArticlerenderingA4AE6D119000176EFF58": {
       "Properties": {
         "Description": "Load balancer to target",
         "FromPort": 9000,
@@ -5557,7 +5554,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "GuHttpsEgressSecurityGroupArticlerenderingfromFaciaRenderingPRODLoadBalancerArticlerenderingSecurityGroupC36B4A769000AD34CE2D": {
+    "GuHttpsEgressSecurityGroupArticlerenderingfromArticleRenderingPRODLoadBalancerArticlerenderingSecurityGroup784AF19A9000EBF39774": {
       "Properties": {
         "Description": "Load balancer to target",
         "FromPort": 9000,
@@ -5824,7 +5821,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroup",
     },
-    "InternalIngressSecurityGroupArticlerenderingtoFaciaRenderingPRODGuHttpsEgressSecurityGroupArticlerendering09C16FB390004A4B9593": {
+    "InternalIngressSecurityGroupArticlerenderingtoArticleRenderingPRODGuHttpsEgressSecurityGroupArticlerendering7FDE2BE79000ED7D59D6": {
       "Properties": {
         "Description": "Load balancer to target",
         "DestinationSecurityGroupId": {
@@ -5845,7 +5842,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
-    "InternalIngressSecurityGroupArticlerenderingtoFaciaRenderingPRODGuHttpsEgressSecurityGroupArticlerenderingecs1FE45052900012158BE5": {
+    "InternalIngressSecurityGroupArticlerenderingtoArticleRenderingPRODGuHttpsEgressSecurityGroupArticlerenderingecs0388ED219000E090CBED": {
       "Properties": {
         "Description": "Load balancer to target",
         "DestinationSecurityGroupId": {
@@ -6306,7 +6303,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
     },
     "LoadBalancerArticlerenderingSecurityGroupB13618F9": {
       "Properties": {
-        "GroupDescription": "Automatically created Security Group for ELB FaciaRenderingPRODLoadBalancerArticlerendering321EABA3",
+        "GroupDescription": "Automatically created Security Group for ELB ArticleRenderingPRODLoadBalancerArticlerendering97D102ED",
         "Tags": [
           {
             "Key": "App",
@@ -6335,7 +6332,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroup",
     },
-    "LoadBalancerArticlerenderingSecurityGrouptoFaciaRenderingPRODGuHttpsEgressSecurityGroupArticlerendering09C16FB3900014F01B9D": {
+    "LoadBalancerArticlerenderingSecurityGrouptoArticleRenderingPRODGuHttpsEgressSecurityGroupArticlerendering7FDE2BE79000F50F8E53": {
       "Properties": {
         "Description": "Load balancer to target",
         "DestinationSecurityGroupId": {
@@ -6356,7 +6353,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       },
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
-    "LoadBalancerArticlerenderingSecurityGrouptoFaciaRenderingPRODGuHttpsEgressSecurityGroupArticlerenderingecs1FE4505290001E087429": {
+    "LoadBalancerArticlerenderingSecurityGrouptoArticleRenderingPRODGuHttpsEgressSecurityGroupArticlerenderingecs0388ED219000527A8BF0": {
       "Properties": {
         "Description": "Load balancer to target",
         "DestinationSecurityGroupId": {
@@ -6415,7 +6412,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
             },
             "InstanceRequirements": {
               "AllowedInstanceTypes": [
-                "c8g.*",
+                "c8g.medium",
               ],
               "MemoryMiB": {
                 "Min": 2048,
@@ -6741,7 +6738,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
     },
     "articlerenderingCpuScaling661251A9": {
       "Properties": {
-        "PolicyName": "FaciaRenderingPRODarticlerenderingCpuScalingC75CCD8B",
+        "PolicyName": "ArticleRenderingPRODarticlerenderingCpuScalingA87474B3",
         "PolicyType": "TargetTrackingScaling",
         "ScalingTargetId": {
           "Ref": "EcsServiceTaskCountTarget02FCCE22",
@@ -6841,7 +6838,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
                 },
                 {
                   "Key": "Name",
-                  "Value": "FaciaRendering-PROD/frontend-PROD-article-rendering",
+                  "Value": "ArticleRendering-PROD/frontend-PROD-article-rendering",
                 },
                 {
                   "Key": "Stack",
@@ -6870,7 +6867,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
                 },
                 {
                   "Key": "Name",
-                  "Value": "FaciaRendering-PROD/frontend-PROD-article-rendering",
+                  "Value": "ArticleRendering-PROD/frontend-PROD-article-rendering",
                 },
                 {
                   "Key": "Stack",
@@ -6949,7 +6946,7 @@ systemctl start article-rendering",
               },
               {
                 "Key": "Name",
-                "Value": "FaciaRendering-PROD/frontend-PROD-article-rendering",
+                "Value": "ArticleRendering-PROD/frontend-PROD-article-rendering",
               },
               {
                 "Key": "Stack",
