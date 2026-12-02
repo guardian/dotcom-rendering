@@ -18,6 +18,7 @@ import type { CandidateConfig, CanShowResult } from '../messagePicker';
 import { useAuthStatus } from '../useAuthStatus';
 import { useIsInView } from '../useIsInView';
 import type { BrazeInstance } from './initialiseBraze';
+import { suppressForNaza } from './suppressForNaza';
 import { suppressForTaylorReport } from './taylorReport';
 
 /**
@@ -361,6 +362,13 @@ export const canShowBrazeBannersSystem = async (
 	shouldHideReaderRevenue: boolean,
 	tags: TagType[],
 ): Promise<CanShowResult<BrazeBannersSystemMeta>> => {
+	if (suppressForNaza(tags)) {
+		brazeBannersSystemLogger.info(
+			'Article has the film/naza tag. Not showing banner.',
+		);
+		return { show: false };
+	}
+
 	// First, check if Braze dependencies are satisfied
 	if (!braze) {
 		brazeBannersSystemLogger.info(
