@@ -109,8 +109,8 @@ export const ArticleRenderingPropsPROD: RenderingCDKStackProps = {
 		cpu: 1024,
 		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
-			minimumTasks: 1,
-			maximumTasks: 3,
+			minimumTasks: 42,
+			maximumTasks: 240,
 			cpuScaling: {
 				targetValue: 20,
 				// TODO: Tune cooldown values.
