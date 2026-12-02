@@ -98,7 +98,7 @@ const ABTests: ABTest[] = [
 			"V3 of test to measure the impact of contamination between groups in ab tests",
 		owners: ["commercial.dev@theguardian.com"],
 		status: "ON",
-		expirationDate: "2026-12-01",
+		expirationDate: "2026-12-15",
 		type: "client",
 		audienceSize: 10 / 100,
 		audienceSpace: "A",
