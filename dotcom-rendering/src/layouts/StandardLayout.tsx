@@ -1,9 +1,5 @@
 import { css, Global } from '@emotion/react';
-import {
-	from,
-	palette as sourcePalette,
-	until,
-} from '@guardian/source/foundations';
+import { palette as sourcePalette } from '@guardian/source/foundations';
 import { AdPortals } from '../components/AdPortals.island';
 import { AdSlot, MobileStickyContainer } from '../components/AdSlot.web';
 import { AppsFooter } from '../components/AppsFooter.island';
@@ -35,16 +31,13 @@ import {
 import { canRenderAds } from '../lib/canRenderAds';
 import { getContributionsServiceUrl } from '../lib/contributions';
 import { decideStoryPackageTrails } from '../lib/decideTrail';
-import type { EditionId } from '../lib/edition';
-import { renderElement } from '../lib/renderElement';
 import { hasFilterTag } from '../lib/theFilter';
 import { worldCupTagId } from '../lib/worldCup2026';
 import type { NavType } from '../model/extract-nav';
 import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
-import type { Switches } from '../types/config';
-import type { FEElement } from '../types/content';
 import type { RenderingTarget } from '../types/renderingTarget';
+import { FullPageInteractiveArticle } from './interactives/FullPageInteractiveArticle';
 import { InteractiveArticleGridDeprecated } from './interactives/InteractiveArticleGridDeprecated';
 import { getLayoutType, getMainMediaInfo } from './lib/articleArrangements';
 import { pageSkinContainer } from './lib/pageSkin';
@@ -66,93 +59,6 @@ interface WebProps extends Props {
 interface AppProps extends Props {
 	renderingTarget: 'Apps';
 }
-
-type RendererProps = {
-	format: ArticleFormat;
-	elements: FEElement[];
-	host?: string;
-	pageId: string;
-	webTitle: string;
-	ajaxUrl: string;
-	isAdFreeUser: boolean;
-	isSensitive: boolean;
-	switches: Switches;
-	editionId: EditionId;
-	shouldHideAds: boolean;
-};
-
-const Renderer = ({
-	format,
-	elements,
-	host,
-	pageId,
-	webTitle,
-	ajaxUrl,
-	isAdFreeUser,
-	isSensitive,
-	switches,
-	editionId,
-	shouldHideAds,
-}: RendererProps) => {
-	// const cleanedElements = elements.map(element =>
-	//     'html' in element ? { ...element, html: clean(element.html) } : element,
-	// );
-	// ^^ Until we decide where to do the "isomorphism split" in this this code is not safe here.
-	//    But should be soon.
-	const output = elements.map((element, index) => {
-		const el = renderElement({
-			format,
-			element,
-			host,
-			index,
-			isMainMedia: false,
-			pageId,
-			webTitle,
-			ajaxUrl,
-			isAdFreeUser,
-			isSensitive,
-			switches,
-			editionId,
-			shouldHideAds,
-		});
-
-		switch (element._type) {
-			// Here we think it makes sense not to wrap every `p` inside a `figure`
-			case 'model.dotcomrendering.pageElements.InteractiveBlockElement':
-			case 'model.dotcomrendering.pageElements.TextBlockElement':
-				return el;
-
-			default:
-				return (
-					<figure
-						id={
-							'elementId' in element
-								? element.elementId
-								: undefined
-						}
-						key={index}
-					>
-						{el}
-					</figure>
-				);
-		}
-	});
-
-	const adStyles = css`
-		${from.tablet} {
-			.mobile-only .ad-slot {
-				display: none;
-			}
-		}
-		${until.tablet} {
-			.hide-until-tablet .ad-slot {
-				display: none;
-			}
-		}
-	`;
-
-	return <div css={adStyles}>{output}</div>;
-};
 
 export const StandardLayout = (props: WebProps | AppProps) => {
 	const { article, format, renderingTarget, serverTime } = props;
@@ -354,22 +260,9 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					{isLegacyInteractive ? (
 						<InteractiveArticleGridDeprecated {...props} />
 					) : isFullPageInteractive ? (
-						<Renderer
+						<FullPageInteractiveArticle
+							article={article}
 							format={format}
-							elements={
-								article.blocks[0]
-									? article.blocks[0].elements
-									: []
-							}
-							host={host}
-							pageId={article.pageId}
-							webTitle={article.webTitle}
-							ajaxUrl={article.config.ajaxUrl}
-							switches={article.config.switches}
-							isAdFreeUser={article.isAdFreeUser}
-							isSensitive={article.config.isSensitive}
-							editionId={article.editionId}
-							shouldHideAds={article.shouldHideAds}
 						/>
 					) : (
 						<StandardLayoutArticleGrid
@@ -383,7 +276,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					)}
 				</div>
 
-				{isWeb && renderAds && !isLabs && (
+				{isWeb && renderAds && !isLabs && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						padSides={false}
@@ -400,7 +293,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{article.storyPackage && (
+				{article.storyPackage && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						backgroundColour={themePalette(
@@ -428,33 +321,37 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{!(format.design === ArticleDesign.Picture && isApps) && (
-					<Island priority="feature" defer={{ until: 'visible' }}>
-						<OnwardsUpper
-							ajaxUrl={article.config.ajaxUrl}
-							hasRelated={article.hasRelated}
-							hasStoryPackage={article.hasStoryPackage}
-							isAdFreeUser={article.isAdFreeUser}
-							pageId={article.pageId}
-							isPaidContent={!!article.config.isPaidContent}
-							showRelatedContent={
-								article.config.showRelatedContent
-							}
-							keywordIds={article.config.keywordIds}
-							contentType={article.contentType}
-							tags={article.tags}
-							format={format}
-							pillar={format.theme}
-							editionId={article.editionId}
-							shortUrlId={article.config.shortUrlId}
-							discussionApiUrl={article.config.discussionApiUrl}
-							serverTime={serverTime}
-							renderingTarget={renderingTarget}
-							webURL={article.webURL}
-						/>
-					</Island>
-				)}
-				{showComments && (
+				{!(format.design === ArticleDesign.Picture && isApps) &&
+					!isFullPageInteractive && (
+						<Island priority="feature" defer={{ until: 'visible' }}>
+							<OnwardsUpper
+								ajaxUrl={article.config.ajaxUrl}
+								hasRelated={article.hasRelated}
+								hasStoryPackage={article.hasStoryPackage}
+								isAdFreeUser={article.isAdFreeUser}
+								pageId={article.pageId}
+								isPaidContent={!!article.config.isPaidContent}
+								showRelatedContent={
+									article.config.showRelatedContent
+								}
+								keywordIds={article.config.keywordIds}
+								contentType={article.contentType}
+								tags={article.tags}
+								format={format}
+								pillar={format.theme}
+								editionId={article.editionId}
+								shortUrlId={article.config.shortUrlId}
+								discussionApiUrl={
+									article.config.discussionApiUrl
+								}
+								serverTime={serverTime}
+								renderingTarget={renderingTarget}
+								webURL={article.webURL}
+							/>
+						</Island>
+					)}
+
+				{showComments && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						sectionId="comments"
@@ -483,7 +380,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{!isPaidContent && (
+				{!isPaidContent && !isFullPageInteractive && (
 					<Section
 						title="Most viewed"
 						padContent={false}
@@ -511,7 +408,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{isWeb && renderAds && !isLabs && (
+				{isWeb && renderAds && !isLabs && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						padSides={false}
