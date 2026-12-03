@@ -4,21 +4,21 @@ import { cmp } from '@guardian/consent-manager';
 import { getCookie, log } from '@guardian/libs';
 import { useEffect } from 'react';
 import { getOphan } from '../client/ophan/ophan';
-import { useAB } from '../lib/useAB';
 import { useConfig } from './ConfigContext';
 
-const testName = 'martech-admiral-adblock';
+/**
+ * Sent to Admiral via `guAbTest` targeting. Admiral is configured to run
+ * adblock detection for this variant without showing the recovery popup.
+ */
+const variantName = 'variant-detect';
 
 /**
  * Sends component events to Ophan with the componentType of `AD_BLOCK_RECOVERY`
- * as well as sending the AB test participation
  *
- * @param variantName - The AB test variant name
  * @param renderingTarget - The rendering target to get the correct Ophan instance
  * @param overrides allows overriding / setting values for `action` and `value`
  */
 const recordAdmiralOphanEvent = async (
-	variantName: string | undefined,
 	{
 		action,
 		value,
@@ -38,12 +38,6 @@ const recordAdmiralOphanEvent = async (
 				},
 				action,
 				...(value && { value }),
-				...(variantName && {
-					abTest: {
-						name: testName,
-						variant: variantName,
-					},
-				}),
 			},
 		});
 	} catch (e) {
@@ -71,7 +65,6 @@ type CandidateDismissedEvent = {
 
 // Admiral event handlers
 const handleMeasureDetectedEvent = async (
-	variantName: string | undefined,
 	event: AdmiralEvent,
 	renderingTarget: 'Web' | 'Apps',
 ): Promise<void> => {
@@ -96,7 +89,6 @@ const handleMeasureDetectedEvent = async (
 	if (event.adblocking) {
 		log('dotcom', '🛡️ Admiral - user has an adblocker and it is enabled');
 		await recordAdmiralOphanEvent(
-			variantName,
 			{
 				action: 'DETECT',
 				value: 'blocked',
@@ -110,7 +102,6 @@ const handleMeasureDetectedEvent = async (
 			'🛡️ Admiral - user has seen Engage and subsequently disabled their adblocker',
 		);
 		await recordAdmiralOphanEvent(
-			variantName,
 			{
 				action: 'DETECT',
 				value: 'whitelisted',
@@ -127,7 +118,6 @@ const handleMeasureDetectedEvent = async (
 };
 
 const handleCandidateShownEvent = async (
-	variantName: string | undefined,
 	event: AdmiralEvent,
 	renderingTarget: 'Web' | 'Apps',
 ): Promise<void> => {
@@ -140,7 +130,6 @@ const handleCandidateShownEvent = async (
 	if (isCandidateShownEvent(event)) {
 		log('dotcom', `🛡️ Admiral - Launching candidate ${event.candidateID}`);
 		await recordAdmiralOphanEvent(
-			variantName,
 			{
 				action: 'VIEW',
 				value: event.candidateID,
@@ -158,7 +147,6 @@ const handleCandidateShownEvent = async (
 };
 
 const handleCandidateDismissedEvent = async (
-	variantName: string | undefined,
 	event: AdmiralEvent,
 	renderingTarget: 'Web' | 'Apps',
 ): Promise<void> => {
@@ -173,7 +161,6 @@ const handleCandidateDismissedEvent = async (
 			`🛡️ Admiral - Candidate ${event.candidateID} was dismissed`,
 		);
 		await recordAdmiralOphanEvent(
-			variantName,
 			{
 				action: 'CLOSE',
 				value: event.candidateID,
@@ -192,30 +179,23 @@ const handleCandidateDismissedEvent = async (
 
 const setUpAdmiralEventLogger = (
 	admiral: Admiral,
-	variantName: string | undefined,
 	renderingTarget: 'Web' | 'Apps',
 ): void => {
 	admiral('after', 'measure.detected', function (event) {
-		void handleMeasureDetectedEvent(variantName, event, renderingTarget);
+		void handleMeasureDetectedEvent(event, renderingTarget);
 	});
 
 	admiral('after', 'candidate.shown', function (event) {
-		void handleCandidateShownEvent(variantName, event, renderingTarget);
+		void handleCandidateShownEvent(event, renderingTarget);
 	});
 
 	admiral('after', 'candidate.dismissed', function (event) {
-		void handleCandidateDismissedEvent(variantName, event, renderingTarget);
+		void handleCandidateDismissedEvent(event, renderingTarget);
 	});
 };
 
 export const AdmiralScript = () => {
 	const { renderingTarget } = useConfig();
-	const abTests = useAB();
-	const isInVariantDetectGroup =
-		abTests?.isUserInTestGroup(testName, 'control') ?? false;
-	const variantName = isInVariantDetectGroup
-		? 'variant-detect'
-		: 'variant-recover'; //We need to default to 'variant-recover' for users who are not in the AB test in order to show Admiral Modal to all users in the US who are not blocked by the CMP and meet the other criteria.
 
 	useEffect(() => {
 		/**
@@ -270,7 +250,6 @@ export const AdmiralScript = () => {
 				}
 
 				void recordAdmiralOphanEvent(
-					variantName,
 					{
 						action: 'INSERT',
 					},
@@ -294,15 +273,9 @@ export const AdmiralScript = () => {
 				}
 
 				log('dotcom', '🛡️ Setting up Admiral event logger');
-				setUpAdmiralEventLogger(
-					w.admiral,
-					variantName,
-					renderingTarget,
-				);
+				setUpAdmiralEventLogger(w.admiral, renderingTarget);
 
-				if (variantName) {
-					w.admiral('targeting', 'set', 'guAbTest', variantName);
-				}
+				w.admiral('targeting', 'set', 'guAbTest', variantName);
 
 				const BASE_AJAX_URL = window.guardian.config.page.ajaxUrl;
 				admiralScript = document.createElement('script');
@@ -326,7 +299,7 @@ export const AdmiralScript = () => {
 			isCancelled = true;
 			admiralScript?.parentNode?.removeChild(admiralScript);
 		};
-	}, [variantName, renderingTarget]);
+	}, [renderingTarget]);
 
 	return null;
 };
