@@ -100,7 +100,7 @@ describe('GoogleOneTap', () => {
 			replace: locationReplace,
 		});
 
-		await initializeFedCM({ isSignedIn: false, countryCode: 'IE' });
+		await initializeFedCM({ isSignedIn: false });
 
 		expect(navigatorGet).toHaveBeenCalledWith({
 			identity: {
@@ -156,7 +156,7 @@ describe('GoogleOneTap', () => {
 			replace: locationReplace,
 		});
 
-		await initializeFedCM({ isSignedIn: false, countryCode: 'IE' });
+		await initializeFedCM({ isSignedIn: false });
 
 		expect(submitComponentEventMock).toHaveBeenNthCalledWith(
 			1,
@@ -211,9 +211,9 @@ describe('GoogleOneTap', () => {
 			replace: locationReplace,
 		});
 
-		await expect(
-			initializeFedCM({ isSignedIn: false, countryCode: 'IE' }),
-		).rejects.toThrow('window.navigator.credentials.get failed');
+		await expect(initializeFedCM({ isSignedIn: false })).rejects.toThrow(
+			'window.navigator.credentials.get failed',
+		);
 
 		expect(submitComponentEventMock).toHaveBeenNthCalledWith(
 			1,
@@ -255,7 +255,7 @@ describe('GoogleOneTap', () => {
 			enableFedCM: false,
 		});
 
-		await initializeFedCM({ isSignedIn: false, countryCode: 'IE' });
+		await initializeFedCM({ isSignedIn: false });
 
 		expect(submitComponentEventMock).toHaveBeenCalledTimes(1);
 		expect(submitComponentEventMock).toHaveBeenCalledWith(
@@ -284,7 +284,7 @@ describe('GoogleOneTap', () => {
 			matchMedia: false,
 		});
 
-		await initializeFedCM({ isSignedIn: false, countryCode: 'IE' });
+		await initializeFedCM({ isSignedIn: false });
 
 		expect(submitComponentEventMock).toHaveBeenCalledTimes(1);
 		expect(submitComponentEventMock).toHaveBeenCalledWith(
@@ -311,34 +311,7 @@ describe('GoogleOneTap', () => {
 			replace: locationReplace,
 		});
 
-		await initializeFedCM({ isSignedIn: true, countryCode: 'IE' });
-
-		expect(navigatorGet).not.toHaveBeenCalled();
-		expect(locationReplace).not.toHaveBeenCalled();
-	});
-
-	it('should not initializeFedCM when user is not in Ireland', async () => {
-		const navigatorGet = jest.fn();
-		const locationReplace = jest.fn();
-
-		mockWindow({
-			get: navigatorGet,
-			replace: locationReplace,
-		});
-
-		await initializeFedCM({ isSignedIn: false, countryCode: 'GB' });
-
-		expect(submitComponentEventMock).toHaveBeenCalledTimes(1);
-		expect(submitComponentEventMock).toHaveBeenCalledWith(
-			{
-				component: {
-					componentType: 'SIGN_IN_GOOGLE_ONE_TAP',
-				},
-				action: 'DETECT',
-				value: 'SUPPORTED',
-			},
-			'Web',
-		);
+		await initializeFedCM({ isSignedIn: true });
 
 		expect(navigatorGet).not.toHaveBeenCalled();
 		expect(locationReplace).not.toHaveBeenCalled();
