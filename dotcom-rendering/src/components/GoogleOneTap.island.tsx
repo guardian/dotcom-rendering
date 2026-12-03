@@ -1,4 +1,3 @@
-import type { CountryCode } from '@guardian/libs';
 import { isObject, log } from '@guardian/libs';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import type { Result } from '../lib/result';
@@ -122,7 +121,6 @@ export const initializeFedCM = async ({
 	isSignedIn,
 }: {
 	isSignedIn?: boolean;
-	countryCode?: CountryCode;
 }): Promise<void> => {
 	// If the window doesn't support "hover" interactions we assume its a touch only device (e.g. mobile)
 	// and we don't show Google One Tap. This is because mobile browsers render Google One Tap differently
