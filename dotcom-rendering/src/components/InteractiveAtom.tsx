@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { unifyPageContent } from '../lib/unifyPageContent';
+import { palette } from '../palette';
 import { useConfig } from './ConfigContext';
 import { InteractiveAtomMessenger } from './InteractiveAtomMessenger.island';
 import { Island } from './Island';
@@ -13,6 +14,7 @@ const containerStyles = css`
 
 const iframe = css`
 	width: 100%;
+	background-color: ${palette('--article-background')};
 
 	&.scrolly {
 		position: sticky;
