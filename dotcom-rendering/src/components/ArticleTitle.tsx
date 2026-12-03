@@ -20,6 +20,7 @@ type Props = {
 	sectionUrl: string;
 	guardianBaseURL: string;
 	isMatch?: boolean;
+	ophanComponentLink?: string;
 };
 
 const sectionStyles = css`
@@ -52,18 +53,6 @@ const immersivePortraitSeriesRule = css`
 	}
 `;
 
-const legacyImmersiveMargins = css`
-	max-width: 400px;
-	min-width: 200px;
-	margin-bottom: 4px;
-	${from.tablet} {
-		margin-left: 16px;
-	}
-	${from.leftCol} {
-		margin-left: 25px;
-	}
-`;
-
 const galleryStyles = css`
 	${grid.column.all}
 
@@ -85,6 +74,7 @@ export const ArticleTitle = ({
 	sectionUrl,
 	guardianBaseURL,
 	isMatch,
+	ophanComponentLink,
 }: Props) => {
 	const hasImmersivePortraitTitleRule =
 		layoutType === 'immersivePortrait' &&
@@ -92,6 +82,7 @@ export const ArticleTitle = ({
 
 	return (
 		<div
+			data-link-name={ophanComponentLink}
 			css={[
 				[ArticleDesign.Gallery, ArticleDesign.HostedGallery].includes(
 					format.design,
@@ -109,13 +100,14 @@ export const ArticleTitle = ({
 			<div
 				css={[
 					format.display === ArticleDisplay.Immersive &&
-					format.design !== ArticleDesign.WeekendEssay
-						? layoutType == null
-							? legacyImmersiveMargins
-							: immersiveGridMargins
-						: undefined,
+						format.design !== ArticleDesign.WeekendEssay &&
+						immersiveGridMargins,
 					hasImmersivePortraitTitleRule &&
 						immersivePortraitSeriesRule,
+					layoutType === 'interactiveTopHat' &&
+						css`
+							width: 100%;
+						`,
 				]}
 			>
 				<SeriesSectionLink

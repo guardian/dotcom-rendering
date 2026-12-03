@@ -23,6 +23,10 @@ import {
 import { getAudioData } from '../lib/audio-data';
 import { getSoleContributor } from '../lib/byline';
 import { decideMainMediaCaption } from '../lib/decide-caption';
+import {
+	crosswordActionContext,
+	type PuzzleActionContext,
+} from '../lib/puzzleActionTracking';
 import { hasFilterTag, isRepublished } from '../lib/theFilter';
 import { palette as themePalette } from '../palette';
 import { hasPreferredSourceButton } from '../preferredSource';
@@ -63,6 +67,7 @@ type Props = {
 	crossword?: FEArticle['crossword'];
 	hidePreferredSourceOnPrint?: boolean;
 	isPuzzlePage?: boolean;
+	puzzleTrackingContext?: PuzzleActionContext;
 };
 
 const meta = (format: ArticleFormat) => {
@@ -254,8 +259,10 @@ const MetaAvatarContainer = ({ children }: { children: React.ReactNode }) => (
 
 const ImmersiveMetaAvatarContainer = ({
 	children,
+	stackAtLeftCol,
 }: {
 	children: React.ReactNode;
+	stackAtLeftCol: boolean;
 }) => (
 	<div
 		css={css`
@@ -265,6 +272,15 @@ const ImmersiveMetaAvatarContainer = ({
 			margin-right: 10px;
 			margin-bottom: 12px;
 			margin-left: 0px;
+
+			${stackAtLeftCol &&
+			css`
+				${between.leftCol.and.wide} {
+					width: 140px;
+					height: 140px;
+					margin-top: 6px;
+				}
+			`}
 		`}
 	>
 		{children}
@@ -324,14 +340,19 @@ export const ArticleMeta = ({
 	crossword,
 	hidePreferredSourceOnPrint,
 	isPuzzlePage = false,
+	puzzleTrackingContext,
 }: Props) => {
 	const { renderingTarget } = useConfig();
-	const showPreferredSource = hasPreferredSourceButton(
-		renderingTarget,
-		format,
-		isPuzzlePage,
-	);
+
+	const isBrandedTopHat =
+		layoutType === 'interactiveTopHat' && branding != null;
+
+	const showPreferredSource =
+		hasPreferredSourceButton(renderingTarget, format, isPuzzlePage) &&
+		!isBrandedTopHat;
+
 	const isImmersiveGrid = layoutType?.startsWith('immersive') ?? false;
+	const stackImmersiveMetaAtLeftCol = layoutType === 'immersiveLandscape';
 	const soleContributor = getSoleContributor(tags, byline);
 	const authorName = soleContributor?.title ?? 'Author Image';
 
@@ -380,7 +401,7 @@ export const ArticleMeta = ({
 			css={metaContainer(format, layoutType)}
 		>
 			<div css={meta(format)}>
-				{branding && (
+				{branding && layoutType !== 'interactiveTopHat' && (
 					<Island priority="feature" defer={{ until: 'visible' }}>
 						<Branding branding={branding} format={format} />
 					</Island>
@@ -406,10 +427,19 @@ export const ArticleMeta = ({
 						css={css`
 							display: flex;
 							flex-direction: row;
+
+							${stackImmersiveMetaAtLeftCol &&
+							css`
+								${between.leftCol.and.wide} {
+									flex-direction: column;
+								}
+							`}
 						`}
 					>
 						{!!avatarUrl && (
-							<ImmersiveMetaAvatarContainer>
+							<ImmersiveMetaAvatarContainer
+								stackAtLeftCol={stackImmersiveMetaAtLeftCol}
+							>
 								<Avatar src={avatarUrl} alt={authorName} />
 							</ImmersiveMetaAvatarContainer>
 						)}
@@ -535,7 +565,7 @@ export const ArticleMeta = ({
 					css={metaFlex}
 					style={preferredSourceMetaFlex(showPreferredSource)}
 				>
-					{renderingTarget === 'Web' && (
+					{renderingTarget === 'Web' && !isBrandedTopHat && (
 						<div
 							className={
 								isInteractive
@@ -563,6 +593,10 @@ export const ArticleMeta = ({
 									webTitle={webTitle}
 									format={format}
 									context="ArticleMeta"
+									puzzleTrackingContext={
+										puzzleTrackingContext ??
+										crosswordActionContext(crossword)
+									}
 									puzzleTrackingSource={
 										isPuzzlePage
 											? 'puzzle-page'
@@ -651,6 +685,11 @@ export const ArticleMeta = ({
 							</div>
 						</Hide>
 					)}
+				{layoutType === 'interactiveTopHat' && branding && (
+					<Island priority="feature" defer={{ until: 'visible' }}>
+						<Branding branding={branding} format={format} />
+					</Island>
+				)}
 			</div>
 		</div>
 	);

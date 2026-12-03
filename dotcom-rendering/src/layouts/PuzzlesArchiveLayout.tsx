@@ -19,10 +19,8 @@ import { RelatedPuzzlesRailEnhanced } from '../components/RelatedPuzzlesRailEnha
 import { Section } from '../components/Section';
 import { ArticleDisplay } from '../lib/articleFormat';
 import { center } from '../lib/center';
-import {
-	isPuzzlesHubV1Enabled,
-	isPuzzlesHubV2Enabled,
-} from '../lib/puzzlesHubVersionExperiment';
+import { isPuzzlesHubAvailable } from '../lib/puzzlesHubAccess';
+import { isPuzzlesHubV3Enabled } from '../lib/puzzlesHubVersionExperiment';
 import {
 	getPuzzlesSubNavLinks,
 	PUZZLES_SUBNAV_PARENT,
@@ -209,8 +207,7 @@ export const PuzzlesArchiveLayout = ({
 		subNavSections: {
 			parent: PUZZLES_SUBNAV_PARENT,
 			links: getPuzzlesSubNavLinks(
-				isPuzzlesHubV1Enabled(puzzlesPage.config),
-				isPuzzlesHubV2Enabled(puzzlesPage.config),
+				isPuzzlesHubAvailable(puzzlesPage.config),
 			),
 		},
 	};
@@ -275,6 +272,10 @@ export const PuzzlesArchiveLayout = ({
 								<Island priority="critical">
 									<PuzzlesArchiveCalendar
 										initialArchive={archive}
+										idUrl={puzzlesPage.config.idUrl}
+										showPremiumIndicators={isPuzzlesHubV3Enabled(
+											puzzlesPage.config,
+										)}
 									/>
 								</Island>
 							</div>

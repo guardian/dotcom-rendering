@@ -40,10 +40,7 @@ interface Props {
 	links: DropdownLinkType[];
 	dataLinkName: string;
 	cssOverrides?: SerializedStyles;
-	linkCssOverrides?: SerializedStyles;
-	buttonCssOverrides?: SerializedStyles;
 	children?: React.ReactNode;
-	renderTrigger?: (isExpanded: boolean) => React.ReactNode;
 	ariaLabel?: string;
 }
 
@@ -283,9 +280,8 @@ const NotificationMessage = ({ notification }: NotificationMessageProps) => {
 type DropdownLinkProps = {
 	link: DropdownLinkType;
 	index: number;
-	linkCssOverrides?: SerializedStyles;
 };
-const DropdownLink = ({ link, index, linkCssOverrides }: DropdownLinkProps) => {
+const DropdownLink = ({ link, index }: DropdownLinkProps) => {
 	const ophanComponent = useMemo(
 		() => buildOphanComponentWithNotifications(link),
 		[link],
@@ -362,7 +358,6 @@ const DropdownLink = ({ link, index, linkCssOverrides }: DropdownLinkProps) => {
 				href={url}
 				css={[
 					linkStyles,
-					linkCssOverrides,
 					!!link.isActive && linkActive,
 					index === 0 && linkFirst,
 				]}
@@ -401,10 +396,7 @@ export const Dropdown = ({
 	links,
 	dataLinkName,
 	cssOverrides,
-	linkCssOverrides,
-	buttonCssOverrides,
 	children,
-	renderTrigger,
 	ariaLabel,
 }: Props) => {
 	const [isExpanded, setIsExpanded] = useState(false);
@@ -500,7 +492,6 @@ export const Dropdown = ({
 									href={l.url}
 									css={[
 										linkStyles,
-										linkCssOverrides,
 										!!l.isActive && linkActive,
 										index === 0 && linkFirst,
 									]}
@@ -519,7 +510,6 @@ export const Dropdown = ({
 						css={[
 							buttonStyles,
 							cssOverrides,
-							buttonCssOverrides,
 							isExpanded && buttonExpanded,
 						]}
 						aria-label={ariaLabel}
@@ -529,7 +519,7 @@ export const Dropdown = ({
 						type="button"
 						ref={setButtonRef}
 					>
-						{renderTrigger ? renderTrigger(isExpanded) : label}
+						{label}
 						{notificationCount > 0 && (
 							<div css={dropdownButtonNotificationBadgeStyles}>
 								<NotificationBadge diameter={18} />
@@ -550,7 +540,6 @@ export const Dropdown = ({
 										key={link.id}
 										link={link}
 										index={index}
-										linkCssOverrides={linkCssOverrides}
 									/>
 								))}
 							</ul>

@@ -6,10 +6,9 @@ import {
 	SvgGuardianLogo,
 } from '@guardian/source/react-components';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types';
-import { useEffect } from 'react';
-import { useIsInView } from '../../../../lib/useIsInView';
-import type { ReactComponent } from '../../lib/ReactComponent';
-import { recordInline1View } from '../utils/viewCount';
+import { InlineSkipToWrapper } from '../../InlineSkipToWrapper';
+import type { ReactComponent } from '../lib/ReactComponent';
+import { useInline1Tracking } from './utils/useInline1Tracking';
 
 const outerContainerStyles = css`
 	border-top: 1px solid ${palette.neutral[73]};
@@ -121,18 +120,15 @@ const ctaButtonTheme = {
 };
 
 export const Puzzles: ReactComponent<Inline1Props> = ({
+	submitComponentEvent,
 	variant,
 	tracking,
 }) => {
-	const [hasBeenSeen, setNode] = useIsInView({
-		debounce: true,
-		threshold: 0,
+	const { setNode, sendEvent } = useInline1Tracking({
+		tracking,
+		submitComponentEvent,
+		messageType: variant.message.type,
 	});
-	useEffect(() => {
-		if (hasBeenSeen === true) {
-			recordInline1View(tracking.abTestName);
-		}
-	}, [hasBeenSeen, tracking.abTestName]);
 
 	if (variant.message.type != 'Inline1PuzzlesMessage') {
 		return null;
@@ -149,48 +145,63 @@ export const Puzzles: ReactComponent<Inline1Props> = ({
 	const isAnalysis = page.tones.split(',').includes('Analysis');
 	const isOpinion = page.pillar === 'Opinion';
 	const shouldHaveWhiteBackground = isAnalysis || isOpinion;
+	const puzzleCtaUrl = `https://www.theguardian.com/puzzles-and-games?${new URLSearchParams(
+		{
+			INTCMP: tracking.campaignCode,
+			REFPVID: tracking.ophanPageId,
+		},
+	)}`;
 
 	return (
-		<section
-			css={outerContainerStyles}
-			aria-label="Guardian Puzzles and Games"
-			ref={setNode}
+		<InlineSkipToWrapper
+			id={`Puzzles-skip-link`}
+			blockDescription="puzzles promotion"
 		>
-			<div css={innerContainerStyles(shouldHaveWhiteBackground)}>
-				<div css={guardianLogoContainerStyles}>
-					<SvgGuardianLogo aria-hidden="true" />
-				</div>
-				<div css={mainContentContainerStyles}>
-					<div css={logoAndImageContainerStyles}>
-						<img
-							src="https://media.guim.co.uk/06a5eec896bfae86e67f2faed6de8945d73eb9e7/0_0_1060_448/1060.png"
-							css={puzzlesLogoStyles}
-							alt="Guardian Puzzles and Games Logo"
-						/>
-						<img
-							src="https://media.guim.co.uk/e4888726777698a44873ab6480adb7f24ee90d01/0_0_1398_601/1398.png"
-							css={imageStyles}
-							alt="An octopus leaning against an owl. The owl is attempting a crossword."
-						></img>
+			<aside
+				css={outerContainerStyles}
+				aria-label="Guardian Puzzles and Games"
+				data-message-type={variant.message.type}
+				data-testid={tracking.campaignCode}
+				ref={setNode}
+			>
+				<div css={innerContainerStyles(shouldHaveWhiteBackground)}>
+					<div css={guardianLogoContainerStyles}>
+						<SvgGuardianLogo aria-hidden="true" />
 					</div>
+					<div css={mainContentContainerStyles}>
+						<div css={logoAndImageContainerStyles}>
+							<img
+								src="https://media.guim.co.uk/06a5eec896bfae86e67f2faed6de8945d73eb9e7/0_0_1060_448/1060.png"
+								css={puzzlesLogoStyles}
+								alt=""
+							/>
+							<img
+								src="https://media.guim.co.uk/e4888726777698a44873ab6480adb7f24ee90d01/0_0_1398_601/1398.png"
+								css={imageStyles}
+								alt=""
+							></img>
+						</div>
 
-					<p css={bodyStyles}>
-						Whether you have one minute or all day, our new puzzles
-						and games hub has something you&rsquo;ll love.
-					</p>
-					<LinkButton
-						cssOverrides={ctaButtonStyles}
-						theme={ctaButtonTheme}
-						href={'#'}
-						icon={<SvgArrowRightStraight />}
-						iconSide="right"
-						aria-label="Visit the Guardian puzzles and games hub."
-					>
-						Play now
-					</LinkButton>
+						<p css={bodyStyles}>
+							Whether you have one minute or all day, our new
+							puzzles and games hub has something you&rsquo;ll
+							love.
+						</p>
+						<LinkButton
+							cssOverrides={ctaButtonStyles}
+							theme={ctaButtonTheme}
+							data-ignore="global-link-styling"
+							href={puzzleCtaUrl}
+							icon={<SvgArrowRightStraight />}
+							iconSide="right"
+							onClick={() => sendEvent('CLICK', 'cta')}
+						>
+							Play now
+						</LinkButton>
+					</div>
 				</div>
-			</div>
-		</section>
+			</aside>
+		</InlineSkipToWrapper>
 	);
 };
 

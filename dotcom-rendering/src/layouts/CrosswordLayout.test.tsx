@@ -2,11 +2,11 @@ import { render, screen } from '@testing-library/react';
 import { Standard as StandardFixture } from '../../fixtures/generated/fe-articles/Standard';
 import { ConfigProvider } from '../components/ConfigContext';
 import { ArticleDesign, ArticleDisplay, Pillar } from '../lib/articleFormat';
+import type { EditionId } from '../lib/edition';
+import { PUZZLE_MODAL_ROOT_ID } from '../lib/puzzleAccess';
 import {
-	puzzlesHubV1Experiment,
-	puzzlesHubV1Participation,
-	puzzlesHubV2Experiment,
-	puzzlesHubV2Participation,
+	puzzlesHubV3Experiment,
+	puzzlesHubV3Participation,
 } from '../lib/puzzlesHubVersionExperiment';
 import { extractNAV } from '../model/extract-nav';
 import { enhanceArticleType } from '../types/article';
@@ -14,6 +14,12 @@ import type { PuzzleGameSupporting, PuzzleItem } from '../types/puzzlesPage';
 import { CrosswordLayout } from './CrosswordLayout';
 
 jest.mock('../lib/bridgetApi', () => jest.fn());
+jest.mock('../components/CrosswordComponent.island', () => ({
+	CrosswordComponent: () => <div data-testid="crossword" />,
+}));
+jest.mock('../components/CrosswordAccessGate.island', () => ({
+	CrosswordAccessGate: () => <div data-testid="crossword-gate" />,
+}));
 jest.mock('../lib/useMatchMedia', () => ({
 	...jest.requireActual('../lib/useMatchMedia'),
 	useMatchMedia: jest.fn(() => true),
@@ -36,11 +42,7 @@ jest.mock('../lib/useAB', () => ({
 	useAB: jest.fn().mockReturnValue(null),
 }));
 
-const v1On = puzzlesHubV1Participation(puzzlesHubV1Experiment.variant);
-const v1AndV2On = {
-	...v1On,
-	...puzzlesHubV2Participation(puzzlesHubV2Experiment.variant),
-};
+const v3On = puzzlesHubV3Participation(puzzlesHubV3Experiment.variant);
 
 const relatedPuzzles: PuzzleItem[] = [
 	{
@@ -68,21 +70,30 @@ const relatedPuzzles: PuzzleItem[] = [
 const renderCrosswordLayout = ({
 	moreFromPuzzlesAndGames,
 	puzzlesSupporting,
+	edition = 'UK',
 	serverSideABTests = {},
 	withQuickSeries = false,
 	crosswordType = 'quick',
+	puzzleArchivePath,
+	withCrossword = false,
+	crosswordRequiresSubscription,
 }: {
 	moreFromPuzzlesAndGames?: PuzzleItem[];
 	puzzlesSupporting?: PuzzleGameSupporting;
+	edition?: EditionId;
 	serverSideABTests?: Record<string, string>;
 	withQuickSeries?: boolean;
 	crosswordType?: string;
+	puzzleArchivePath?: string;
+	withCrossword?: boolean;
+	crosswordRequiresSubscription?: boolean;
 }) => {
 	const article = enhanceArticleType(
 		{
 			...StandardFixture,
 			moreFromPuzzlesAndGames,
 			puzzlesSupporting,
+			puzzleArchivePath,
 			...(withQuickSeries && {
 				tags: [
 					{
@@ -93,10 +104,23 @@ const renderCrosswordLayout = ({
 				],
 				crossword: {
 					crosswordType,
+					date: Date.UTC(2026, 10, 8),
 					entries: [],
 				} as unknown as typeof StandardFixture.crossword,
 			}),
-			config: { ...StandardFixture.config, serverSideABTests },
+			...(withCrossword && {
+				// A crossword page has no body blocks of its own: the crossword is
+				// the only block, which is the one `ArticleBody` renders.
+				blocks: [],
+				crossword: {
+					crosswordType,
+					number: 28000,
+					date: Date.UTC(2020, 0, 1),
+					entries: [{ id: '1-across' }],
+				} as unknown as typeof StandardFixture.crossword,
+				crosswordRequiresSubscription,
+			}),
+			config: { ...StandardFixture.config, edition, serverSideABTests },
 		},
 		'Web',
 	);
@@ -123,17 +147,36 @@ const renderCrosswordLayout = ({
 	);
 };
 
+it('passes crossword context to the metadata share placement', () => {
+	const { container } = renderCrosswordLayout({ withQuickSeries: true });
+	const shareProps = Array.from(
+		container.querySelectorAll('gu-island[name="ShareButton"]'),
+		(island) =>
+			JSON.parse(island.getAttribute('props')!) as {
+				context: string;
+				puzzleTrackingContext: unknown;
+			},
+	);
+	expect(
+		shareProps.map(({ context, puzzleTrackingContext }) => ({
+			context,
+			puzzleTrackingContext,
+		})),
+	).toEqual(
+		['ArticleMeta'].map((context) => ({
+			context,
+			puzzleTrackingContext: {
+				slug: 'quick',
+				date: '2026-11-08',
+				provider: 'guardian-crossword',
+			},
+		})),
+	);
+});
+
 describe('CrosswordLayout app download link', () => {
-	it('renders the link when v1 is disabled', () => {
-		renderCrosswordLayout({});
-
-		expect(
-			screen.getByRole('link', { name: 'Download the Guardian app' }),
-		).toBeInTheDocument();
-	});
-
-	it('does not render the link when v1 is enabled', () => {
-		renderCrosswordLayout({ serverSideABTests: v1On });
+	it('does not render the link when the hub is available', () => {
+		renderCrosswordLayout({ edition: 'INT' });
 
 		expect(
 			screen.queryByRole('link', { name: 'Download the Guardian app' }),
@@ -160,7 +203,7 @@ describe('CrosswordLayout useful links', () => {
 	it('renders the links and newsletter when frontend sends them and v1 is enabled', () => {
 		renderCrosswordLayout({
 			puzzlesSupporting,
-			serverSideABTests: v1On,
+			edition: 'INT',
 		});
 
 		expect(
@@ -172,19 +215,17 @@ describe('CrosswordLayout useful links', () => {
 			'href',
 			'https://www.theguardian.com/crosswords/crossword-blog',
 		);
+		expect(
+			screen.getByRole('link', { name: 'Crossword blog' }),
+		).toHaveAttribute(
+			'data-component',
+			'puzzles-useful-links:crossword-page',
+		);
 		expect(screen.getByText('Sign up to Cluesletter')).toBeInTheDocument();
 	});
 
 	it('does not render the section when frontend does not send it', () => {
-		renderCrosswordLayout({ serverSideABTests: v1On });
-
-		expect(
-			screen.queryByRole('heading', { name: 'Useful links' }),
-		).not.toBeInTheDocument();
-	});
-
-	it('does not render the section when v1 is disabled, even with data present', () => {
-		renderCrosswordLayout({ puzzlesSupporting });
+		renderCrosswordLayout({ edition: 'INT' });
 
 		expect(
 			screen.queryByRole('heading', { name: 'Useful links' }),
@@ -196,7 +237,7 @@ describe('CrosswordLayout "More from Puzzles & games" rail', () => {
 	it('renders the rail when data is present and v1 is enabled', () => {
 		const { container } = renderCrosswordLayout({
 			moreFromPuzzlesAndGames: relatedPuzzles,
-			serverSideABTests: v1On,
+			edition: 'INT',
 		});
 
 		expect(
@@ -218,7 +259,7 @@ describe('CrosswordLayout "More from Puzzles & games" rail', () => {
 	});
 
 	it('does not render the rail when the data is absent, even with v1 enabled', () => {
-		renderCrosswordLayout({ serverSideABTests: v1On });
+		renderCrosswordLayout({ edition: 'INT' });
 
 		expect(
 			screen.queryByRole('heading', {
@@ -230,20 +271,7 @@ describe('CrosswordLayout "More from Puzzles & games" rail', () => {
 	it('does not render the rail when the data is empty, even with v1 enabled', () => {
 		renderCrosswordLayout({
 			moreFromPuzzlesAndGames: [],
-			serverSideABTests: v1On,
-		});
-
-		expect(
-			screen.queryByRole('heading', {
-				name: 'More from Puzzles & games',
-			}),
-		).not.toBeInTheDocument();
-	});
-
-	it('does not render the rail when v1 is disabled, even with data present', () => {
-		renderCrosswordLayout({
-			moreFromPuzzlesAndGames: relatedPuzzles,
-			serverSideABTests: {},
+			edition: 'INT',
 		});
 
 		expect(
@@ -256,20 +284,14 @@ describe('CrosswordLayout "More from Puzzles & games" rail', () => {
 
 describe('CrosswordLayout Puzzle Page design (v1)', () => {
 	it('uses the puzzles sub-nav instead of the crosswords one', () => {
-		renderCrosswordLayout({ serverSideABTests: v1On });
+		renderCrosswordLayout({ edition: 'INT' });
 
 		expect(screen.getAllByText('Word games').length).toBeGreaterThan(0);
 		expect(screen.getAllByText('Logic puzzles').length).toBeGreaterThan(0);
 	});
 
-	it('shows Trivia & quizzes in the sub-nav only when v2 is enabled', () => {
-		const { unmount } = renderCrosswordLayout({
-			serverSideABTests: v1On,
-		});
-		expect(screen.queryAllByText('Trivia & quizzes')).toHaveLength(0);
-		unmount();
-
-		renderCrosswordLayout({ serverSideABTests: v1AndV2On });
+	it('shows Trivia & quizzes in the sub-nav without experiment participation', () => {
+		renderCrosswordLayout({ edition: 'INT' });
 		expect(screen.getAllByText('Trivia & quizzes').length).toBeGreaterThan(
 			0,
 		);
@@ -277,7 +299,7 @@ describe('CrosswordLayout Puzzle Page design (v1)', () => {
 
 	it('hides SubMeta (topics, share, reuse) and the footer sub-nav', () => {
 		const { container } = renderCrosswordLayout({
-			serverSideABTests: v1On,
+			edition: 'INT',
 		});
 
 		expect(
@@ -289,20 +311,9 @@ describe('CrosswordLayout Puzzle Page design (v1)', () => {
 		expect(container.querySelectorAll('aside nav').length).toBe(0);
 	});
 
-	it('keeps the original design when v1 is disabled', () => {
-		renderCrosswordLayout({
-			serverSideABTests: {},
-		});
-
-		expect(screen.queryAllByText('Word games')).toHaveLength(0);
-		expect(
-			screen.getByText('Explore more on these topics'),
-		).toBeInTheDocument();
-	});
-
 	it('points the title section link at the relative crosswords archive', () => {
 		const { container } = renderCrosswordLayout({
-			serverSideABTests: v1On,
+			edition: 'INT',
 		});
 
 		expect(
@@ -310,10 +321,11 @@ describe('CrosswordLayout Puzzle Page design (v1)', () => {
 		).toHaveAttribute('href', '/puzzles-and-games/crosswords/archive');
 	});
 
-	it('points the title series link at the archive filtered to the crossword type', () => {
+	it('points the title series link at the archive page frontend sends for the crossword type', () => {
 		const { container } = renderCrosswordLayout({
-			serverSideABTests: v1On,
+			edition: 'INT',
 			withQuickSeries: true,
+			puzzleArchivePath: '/puzzles-and-games/crosswords/quick/archive',
 		});
 
 		expect(
@@ -322,11 +334,19 @@ describe('CrosswordLayout Puzzle Page design (v1)', () => {
 			'href',
 			'/puzzles-and-games/crosswords/quick/archive',
 		);
+		const series = container.querySelector('a[data-component="series"]');
+		expect(series).toHaveAttribute('data-link-name', 'article series');
+		expect(
+			series?.parentElement?.closest('[data-link-name]'),
+		).toHaveAttribute(
+			'data-link-name',
+			'puzzles | in-page-nav | crossword-page',
+		);
 	});
 
-	it('points the title series link at the crosswords archive for types without their own archive page', () => {
+	it('points the title series link at the crosswords archive when frontend sends no archive page', () => {
 		const { container } = renderCrosswordLayout({
-			serverSideABTests: v1On,
+			edition: 'INT',
 			withQuickSeries: true,
 			crosswordType: 'genius',
 		});
@@ -336,32 +356,8 @@ describe('CrosswordLayout Puzzle Page design (v1)', () => {
 		).toHaveAttribute('href', '/puzzles-and-games/crosswords/archive');
 	});
 
-	it('keeps the original title series link when v1 is disabled', () => {
-		const { container } = renderCrosswordLayout({
-			serverSideABTests: {},
-			withQuickSeries: true,
-		});
-
-		expect(
-			container.querySelector('a[data-component="series"]'),
-		).toHaveAttribute(
-			'href',
-			expect.stringMatching(/crosswords\/series\/quick$/),
-		);
-	});
-
-	it('keeps the original title section link when v1 is disabled', () => {
-		const { container } = renderCrosswordLayout({
-			serverSideABTests: {},
-		});
-
-		expect(
-			container.querySelector('a[data-component="section"]'),
-		).not.toHaveAttribute('href', '/puzzles-and-games/crosswords/archive');
-	});
-
 	it('applies the new design even when there is no rail data', () => {
-		renderCrosswordLayout({ serverSideABTests: v1On });
+		renderCrosswordLayout({ edition: 'INT' });
 
 		expect(
 			screen.queryByRole('heading', {
@@ -371,5 +367,110 @@ describe('CrosswordLayout Puzzle Page design (v1)', () => {
 		expect(
 			screen.queryByText('Explore more on these topics'),
 		).not.toBeInTheDocument();
+	});
+});
+
+describe('CrosswordLayout premium crosswords', () => {
+	it('gates a premium crossword when puzzles hub v3 is on', () => {
+		const { container } = renderCrosswordLayout({
+			withCrossword: true,
+			crosswordRequiresSubscription: true,
+			edition: 'INT',
+			serverSideABTests: v3On,
+		});
+
+		expect(screen.getByTestId('crossword-gate')).toBeInTheDocument();
+		expect(screen.queryByTestId('crossword')).not.toBeInTheDocument();
+		expect(
+			container.querySelector(`main#${PUZZLE_MODAL_ROOT_ID}`),
+		).not.toBeNull();
+	});
+
+	it.each([
+		['no test is on', {}],
+		[
+			'v3 is in control',
+			puzzlesHubV3Participation(puzzlesHubV3Experiment.control),
+		],
+	])(
+		'renders the crossword exactly as before when %s, even if frontend sent the flag',
+		(_, serverSideABTests) => {
+			const { container } = renderCrosswordLayout({
+				withCrossword: true,
+				crosswordRequiresSubscription: true,
+				edition: 'INT',
+				serverSideABTests,
+			});
+
+			expect(screen.getByTestId('crossword')).toBeInTheDocument();
+			expect(
+				screen.queryByTestId('crossword-gate'),
+			).not.toBeInTheDocument();
+			expect(container.querySelector('main[id]')).toBeNull();
+		},
+	);
+
+	it('does not gate a crossword frontend did not flag, with v3 on', () => {
+		const { container } = renderCrosswordLayout({
+			withCrossword: true,
+			edition: 'INT',
+			serverSideABTests: v3On,
+		});
+
+		expect(screen.getByTestId('crossword')).toBeInTheDocument();
+		expect(screen.queryByTestId('crossword-gate')).not.toBeInTheDocument();
+		expect(container.querySelector('main[id]')).toBeNull();
+	});
+
+	it('keeps the skip link target on a gated crossword', () => {
+		const { container } = renderCrosswordLayout({
+			withCrossword: true,
+			crosswordRequiresSubscription: true,
+			edition: 'INT',
+			serverSideABTests: v3On,
+		});
+
+		const targets = container.querySelectorAll('#maincontent');
+		expect(targets).toHaveLength(1);
+		expect(
+			targets[0]?.querySelector('gu-island[name="CrosswordAccessGate"]'),
+		).not.toBeNull();
+	});
+
+	it('shows no comment count on a gated crossword, and keeps it on an ungated one', () => {
+		const commentCount = 'gu-island[name="CommentCount"]';
+
+		const gated = renderCrosswordLayout({
+			withCrossword: true,
+			crosswordRequiresSubscription: true,
+			edition: 'INT',
+			serverSideABTests: v3On,
+		});
+		expect(gated.container.querySelector(commentCount)).toBeNull();
+		gated.unmount();
+
+		const ungated = renderCrosswordLayout({
+			withCrossword: true,
+			edition: 'INT',
+			serverSideABTests: v3On,
+		});
+		expect(ungated.container.querySelector(commentCount)).not.toBeNull();
+	});
+
+	it('keeps everything as before for a flagged crossword of a series the Puzzles API does not know', () => {
+		const commentCount = 'gu-island[name="CommentCount"]';
+		const { container } = renderCrosswordLayout({
+			withCrossword: true,
+			crosswordType: 'everyman',
+			crosswordRequiresSubscription: true,
+			edition: 'INT',
+			serverSideABTests: v3On,
+		});
+
+		expect(screen.getByTestId('crossword')).toBeInTheDocument();
+		expect(screen.queryByTestId('crossword-gate')).not.toBeInTheDocument();
+		expect(container.querySelector('main[id]')).toBeNull();
+		expect(container.querySelector(commentCount)).not.toBeNull();
+		expect(container.querySelectorAll('#maincontent')).toHaveLength(1);
 	});
 });

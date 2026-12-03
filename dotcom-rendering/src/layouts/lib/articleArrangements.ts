@@ -7,6 +7,7 @@ import {
 	type ArticleFormat,
 	isOpinionDesign,
 } from '../../lib/articleFormat';
+import type { ArticleDeprecated } from '../../types/article';
 
 export type LayoutType =
 	| 'standard'
@@ -406,6 +407,7 @@ const layoutCssMaps: Record<LayoutType, LayoutCssMap> = {
  * @param area - The named piece of article furniture to position (e.g. `'headline'`, `'body'`).
  * @param layoutType - See {@link LayoutType}. Determines which CSS map to use for lookups.
  * @param format - Keeps Weekend Read headers above the media below desktop.
+ * @param hasPageSkin - Keeps item placement on the desktop arrangement at wider viewports.
  *
  * @example
  * // In a React component:
@@ -415,6 +417,7 @@ export const gridItemCss = (
 	area: Area,
 	layoutType: LayoutType,
 	format?: ArticleFormat,
+	hasPageSkin = false,
 ): SerializedStyles => {
 	const areaOverrides = layoutCssMaps[layoutType][area] ?? {};
 	const weekendReadStyles =
@@ -423,13 +426,15 @@ export const gridItemCss = (
 			? immersiveWeekendReadBelowDesktop[area]
 			: undefined;
 
-	const breakpointCss = Object.entries(areaOverrides).map(
-		([bp, styles]) => css`
-			${breakpointQueries[bp as Breakpoint]} {
-				${styles}
-			}
-		`,
-	);
+	const breakpointCss = Object.entries(areaOverrides)
+		.filter(([bp]) => !hasPageSkin || (bp !== 'leftCol' && bp !== 'wide'))
+		.map(
+			([bp, styles]) => css`
+				${breakpointQueries[bp as Breakpoint]} {
+					${styles}
+				}
+			`,
+		);
 
 	// All items default to the centre column; breakpoint entries above
 	// override grid-row and grid-column as needed.
@@ -455,31 +460,73 @@ export const getLayoutType = (
 	format: ArticleFormat,
 	mainMediaOrientation: 'portrait' | 'landscape' | 'square',
 ): LayoutType => {
-	// Pending: Display hint for interactive top hat articles, maybe 'Showcase'?
-	// return 'interactiveTopHat';
-	if (format.display === ArticleDisplay.Immersive) {
-		if (
-			mainMediaOrientation === 'portrait' ||
-			format.design === ArticleDesign.WeekendEssay
-		) {
-			return 'immersivePortrait';
-		}
-		// Square images are treated the same as landscape for immersive layouts.
-		return 'immersiveLandscape';
+	switch (format.display) {
+		case ArticleDisplay.Immersive:
+			// Square images are treated the same as landscape for immersive layouts.
+			return mainMediaOrientation === 'portrait' ||
+				format.design === ArticleDesign.WeekendEssay
+				? 'immersivePortrait'
+				: 'immersiveLandscape';
+
+		case ArticleDisplay.Showcase:
+			return format.design === ArticleDesign.Picture
+				? 'picture'
+				: format.design === ArticleDesign.Interactive
+					? 'interactiveTopHat'
+					: 'showcase';
+
+		default:
+			switch (format.design) {
+				case ArticleDesign.Video:
+				case ArticleDesign.Audio:
+					return 'media';
+				case ArticleDesign.Interactive:
+					return 'interactiveStandard';
+				default:
+					return isOpinionDesign(format.design)
+						? 'comment'
+						: 'standard';
+			}
 	}
-	if (
-		format.design === ArticleDesign.Video ||
-		format.design === ArticleDesign.Audio
-	) {
-		return 'media';
-	}
-	if (format.design === ArticleDesign.Picture) return 'picture';
-	if (format.display === ArticleDisplay.Showcase) return 'showcase';
-	if (isOpinionDesign(format.design)) {
-		return 'comment';
-	}
-	if (format.design === ArticleDesign.Interactive) {
-		return 'interactiveStandard';
-	}
-	return 'standard';
+};
+
+const getImageOrientation = (
+	aspectRatio: string,
+): 'portrait' | 'landscape' | 'square' => {
+	const [width, height] = aspectRatio.split(':').map(Number);
+	if (width == null || height == null) return 'landscape';
+	if (height > width) return 'portrait';
+	if (width > height) return 'landscape';
+	return 'square';
+};
+
+export const getMainMediaInfo: {
+	(article: ArticleDeprecated): {
+		mainMediaAspectRatio: string | undefined;
+		mainMediaOrientation: 'portrait' | 'landscape' | 'square';
+	};
+} = (article: ArticleDeprecated) => {
+	const mainMedia = article.mainMediaElements[0];
+	const mainMediaType = mainMedia?._type;
+
+	const isMainMediaImage =
+		mainMediaType ===
+		'model.dotcomrendering.pageElements.ImageBlockElement';
+	const isMainMediaAtom =
+		mainMediaType ===
+		'model.dotcomrendering.pageElements.MediaAtomBlockElement';
+
+	const aspectRatio = isMainMediaImage
+		? mainMedia.media.allImages[0]?.fields.aspectRatio
+		: isMainMediaAtom
+			? mainMedia.assets[0]?.aspectRatio
+			: undefined;
+
+	return {
+		mainMediaAspectRatio: aspectRatio,
+		mainMediaOrientation:
+			aspectRatio != null
+				? getImageOrientation(aspectRatio)
+				: 'landscape',
+	};
 };

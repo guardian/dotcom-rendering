@@ -13,7 +13,7 @@ import type {
 	PuzzlesLayoutType,
 } from '../types/puzzlesPage';
 import { Island } from './Island';
-import { Rows } from './PuzzleCard';
+import { PuzzleCard, Rows } from './PuzzleCard';
 import { getPuzzleUrl, PuzzlesDirectory } from './PuzzlesDirectory';
 
 jest.mock('./Island', () => ({
@@ -38,6 +38,49 @@ const section = (
 	variant: 'standard',
 	content: { items: [[item()]], nestedContainers: [] },
 	...overrides,
+});
+
+describe('Maxi crossword card', () => {
+	it.each([
+		['large', true, 'featured'],
+		['primary', false, 'primary'],
+		['compact', false, undefined],
+	] as const)(
+		'renders the %s variant with the appropriate artwork',
+		(cardVariant, isFeatured, artwork) => {
+			const { container } = render(
+				<PuzzleCard
+					isFeatured={isFeatured}
+					item={item({
+						title: 'Maxi',
+						type: 'crossword',
+						set: 'maxi',
+						cardVariant,
+						url: '/crosswords/maxi/1',
+						gameStatus:
+							cardVariant === 'primary' ? 'completed' : undefined,
+					})}
+				/>,
+			);
+			expect(
+				screen.getByRole('link', { name: /Maxi crossword/ }),
+			).toHaveAttribute('href', '/crosswords/maxi/1');
+			expect(screen.getByText('New')).toBeInTheDocument();
+			expect(screen.getByText('Today')).toBeInTheDocument();
+			if (cardVariant === 'primary') {
+				expect(screen.getByText('Played')).toBeInTheDocument();
+			}
+			const image = container.querySelector('img');
+			if (artwork) {
+				expect(image).toHaveAttribute(
+					'src',
+					`https://uploads.guim.co.uk/2026/11/19/maxi-${artwork}.svg`,
+				);
+			} else {
+				expect(image).toBeNull();
+			}
+		},
+	);
 });
 
 describe('PuzzlesDirectory', () => {
@@ -562,6 +605,144 @@ describe('PuzzlesDirectory', () => {
 		expect(screen.getAllByText('Played')).toHaveLength(1);
 		expect(screen.getAllByText('Daily puzzle')).toHaveLength(2);
 	});
+
+	it('shows In progress for a game in progress, not for a crossword or an unknown game', () => {
+		render(
+			<PuzzlesDirectory
+				layout={{
+					containers: [
+						section({
+							content: {
+								items: [
+									[
+										item({
+											id: 'sudoku-easy',
+											title: 'Easy sudoku',
+											type: 'sudoku',
+											set: 'easy',
+											gameStatus: 'in-progress',
+										}),
+									],
+									[
+										item({
+											id: 'crossword-quick',
+											title: 'Quick crossword',
+											type: 'crossword',
+											set: 'quick',
+											gameStatus: 'in-progress',
+										}),
+									],
+									[
+										item({
+											id: 'unknown',
+											gameStatus: 'in-progress',
+										}),
+									],
+								],
+								nestedContainers: [],
+							},
+						}),
+					],
+				}}
+				renderAds={false}
+			/>,
+		);
+
+		const labels = screen.getAllByText('In progress');
+		expect(labels).toHaveLength(1);
+		expect(labels[0]?.closest('a, div')).toHaveTextContent('Easy sudoku');
+		expect(screen.queryByText('Played')).not.toBeInTheDocument();
+	});
+
+	describe('progress bar', () => {
+		const renderSudoku = (overrides: Partial<PuzzleItem>) =>
+			render(
+				<PuzzlesDirectory
+					layout={{
+						containers: [
+							section({
+								content: {
+									items: [
+										[
+											item({
+												id: 'sudoku-easy',
+												type: 'sudoku',
+												set: 'easy',
+												gameStatus: 'in-progress',
+												...overrides,
+											}),
+										],
+									],
+									nestedContainers: [],
+								},
+							}),
+						],
+					}}
+					renderAds={false}
+				/>,
+			);
+		const bar = () =>
+			screen
+				.getByText('In progress')
+				.querySelector<HTMLElement>('span[aria-hidden="true"] > span');
+
+		it.each([undefined, Number.NaN, -5, 0, 10, 50, 90, 100, 150])(
+			'is always half full, whatever the API progress value (%s)',
+			(progress) => {
+				renderSudoku({ progress });
+				expect(bar()?.style.width).toBe('50%');
+				expect(bar()?.parentElement).toHaveAttribute(
+					'aria-hidden',
+					'true',
+				);
+			},
+		);
+
+		it('is not drawn for a crossword in progress', () => {
+			renderSudoku({
+				id: 'crossword-quick',
+				type: 'crossword',
+				set: 'quick',
+				progress: 40,
+			});
+			expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+			expect(
+				document.querySelector('span[aria-hidden="true"] > span'),
+			).toBeNull();
+		});
+	});
+
+	it.each(['not-started', 'completed'] as const)(
+		'shows no In progress for a game that is %s',
+		(gameStatus) => {
+			render(
+				<PuzzlesDirectory
+					layout={{
+						containers: [
+							section({
+								content: {
+									items: [
+										[
+											item({
+												id: 'sudoku-easy',
+												type: 'sudoku',
+												set: 'easy',
+												gameStatus,
+											}),
+										],
+									],
+									nestedContainers: [],
+								},
+							}),
+						],
+					}}
+					renderAds={false}
+				/>,
+			);
+
+			expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+		},
+	);
 
 	it('shows no state for a card the API reports nothing or not-started on', () => {
 		render(

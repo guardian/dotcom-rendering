@@ -5,18 +5,28 @@ import type { ReactNode } from 'react';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
 import { Island } from '../components/Island';
 import { SubNav } from '../components/Masthead/Titlepiece/SubNav';
+import type * as PuzzlesHubAccess from '../lib/puzzlesHubAccess';
 import {
-	puzzlesHubV1Experiment,
-	puzzlesHubV1Participation,
-	puzzlesHubV2Experiment,
-	puzzlesHubV2Participation,
-} from '../lib/puzzlesHubVersionExperiment';
+	isPuzzlesHubAvailable,
+	PUZZLES_HUB_EDITIONS,
+} from '../lib/puzzlesHubAccess';
+import { puzzlesHubV3Participation } from '../lib/puzzlesHubVersionExperiment';
 import { extractNAV, type NavType } from '../model/extract-nav';
 import { PuzzlesArchiveLayout } from './PuzzlesArchiveLayout';
 import archiveStories, {
 	LogicPuzzles,
 	WordGames,
 } from './PuzzlesArchiveLayout.stories';
+
+jest.mock('../lib/puzzlesHubAccess', () => {
+	const actual = jest.requireActual<typeof PuzzlesHubAccess>(
+		'../lib/puzzlesHubAccess',
+	);
+	return {
+		...actual,
+		isPuzzlesHubAvailable: jest.fn(actual.isPuzzlesHubAvailable),
+	};
+});
 
 jest.mock('../components/Masthead/Masthead', () => ({
 	Masthead: ({ nav }: { nav: NavType }) => (
@@ -66,12 +76,63 @@ const slotIds = () =>
 describe('PuzzlesArchiveLayout', () => {
 	const nav = extractNAV(createPuzzlesPage().nav);
 
+	beforeEach(() => {
+		const actual = jest.requireActual<typeof PuzzlesHubAccess>(
+			'../lib/puzzlesHubAccess',
+		);
+		jest.mocked(isPuzzlesHubAvailable).mockImplementation(
+			actual.isPuzzlesHubAvailable,
+		);
+	});
+
+	it.each([
+		['INT', 'variant', true],
+		['INT', 'control', false],
+		['INT', undefined, false],
+		['UK', 'variant', PUZZLES_HUB_EDITIONS.includes('UK')],
+	] as const)(
+		'gates premium indicators for edition=%s, v3=%s',
+		(edition, v3, expected) => {
+			jest.mocked(Island).mockClear();
+			const { puzzlesPage } = archiveStories.args;
+			render(
+				<PuzzlesArchiveLayout
+					NAV={nav}
+					puzzlesPage={{
+						...puzzlesPage,
+						config: {
+							...puzzlesPage.config,
+							edition,
+							serverSideABTests: {
+								...(v3 === undefined
+									? {}
+									: puzzlesHubV3Participation(v3)),
+							},
+						},
+					}}
+				/>,
+			);
+
+			expect(Island).toHaveBeenCalledWith(
+				expect.objectContaining({
+					children: expect.objectContaining({
+						props: expect.objectContaining({
+							initialArchive: puzzlesPage.archive,
+							showPremiumIndicators: expected,
+						}),
+					}),
+				}),
+				expect.anything(),
+			);
+		},
+	);
+
 	it.each([
 		['Crosswords', archiveStories.args],
 		['Word games', { ...archiveStories.args, ...WordGames.args }],
 		['Logic puzzles', { ...archiveStories.args, ...LogicPuzzles.args }],
 	] as const)(
-		'shows all V2 subnav links and keeps %s selected in the archive story',
+		'shows all subnav links and keeps %s selected in the archive story',
 		(title, args) => {
 			render(<PuzzlesArchiveLayout {...args} />);
 			const masthead = within(screen.getByTestId('masthead'));
@@ -108,47 +169,16 @@ describe('PuzzlesArchiveLayout', () => {
 		},
 	);
 
-	it.each([
-		['V1 only', true, false, 4],
-		['V2 without V1', false, true, 1],
-		['neither tier', false, false, 1],
-	] as const)(
-		'hides trivia for %s',
-		(_description, isV1Enabled, isV2Enabled, expectedLinkCount) => {
-			const { puzzlesPage } = archiveStories.args;
-			render(
-				<PuzzlesArchiveLayout
-					NAV={nav}
-					puzzlesPage={{
-						...puzzlesPage,
-						config: {
-							...puzzlesPage.config,
-							serverSideABTests: {
-								...puzzlesHubV1Participation(
-									isV1Enabled
-										? puzzlesHubV1Experiment.variant
-										: puzzlesHubV1Experiment.control,
-								),
-								...puzzlesHubV2Participation(
-									isV2Enabled
-										? puzzlesHubV2Experiment.variant
-										: puzzlesHubV2Experiment.control,
-								),
-							},
-						},
-					}}
-				/>,
-			);
-			const masthead = within(screen.getByTestId('masthead'));
-
-			expect(
-				masthead.queryByRole('link', { name: 'Trivia & quizzes' }),
-			).not.toBeInTheDocument();
-			expect(masthead.getAllByRole('link')).toHaveLength(
-				expectedLinkCount,
-			);
-		},
-	);
+	it('only shows the parent link when the hub is unavailable', () => {
+		jest.mocked(isPuzzlesHubAvailable).mockReturnValue(false);
+		const { puzzlesPage } = archiveStories.args;
+		render(<PuzzlesArchiveLayout NAV={nav} puzzlesPage={puzzlesPage} />);
+		const masthead = within(screen.getByTestId('masthead'));
+		expect(masthead.getAllByRole('link')).toHaveLength(1);
+		expect(
+			masthead.getByRole('link', { name: 'Puzzles & games' }),
+		).toBeInTheDocument();
+	});
 
 	it('renders the trivia archive with its Labs palette', () => {
 		const puzzlesPage = page(true);

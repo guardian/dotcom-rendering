@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import lzstring from 'lz-string';
 import { SupporterRevenue } from './SupporterRevenue';
-import { props } from './utils/storybook';
+import { supportProps } from './utils/storybook';
 
 const style = css`
 	max-width: 620px;
@@ -13,8 +13,8 @@ type WithJsonProps<T> = T & { json?: string };
 type Props = WithJsonProps<React.ComponentProps<typeof SupporterRevenue>>;
 const meta: Meta<Props> = {
 	component: SupporterRevenue,
-	title: 'Components/marketing/SupporterRevenue',
-	args: props,
+	title: 'Components/marketing/inline1/SupporterRevenue',
+	args: supportProps,
 	render: ({ json, ...args }) => {
 		const jsonProps = json
 			? JSON.parse(lzstring.decompressFromEncodedURIComponent(json))

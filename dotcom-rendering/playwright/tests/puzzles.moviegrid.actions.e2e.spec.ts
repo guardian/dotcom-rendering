@@ -69,10 +69,8 @@ test.describe('MovieGrid completion actions', () => {
 				isAdFreeUser: true,
 				instance: { title, puzzleDate: '2026-11-03', gameUrl },
 			});
-			fixture.config.serverSideABTests = {
-				'puzzles-new-hub-v1': 'variant',
-				'puzzles-new-hub-v2': 'variant',
-			};
+			fixture.config.edition = 'INT';
+			fixture.config.serverSideABTests = {};
 			if (!frontendOrigin) {
 				await page.route(path, (route) =>
 					route.continue({

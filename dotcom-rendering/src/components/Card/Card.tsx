@@ -568,9 +568,7 @@ export const Card = ({
 	};
 
 	/* Whilst we migrate to the new container types, we need to check which container we are in. */
-	const isFlexibleContainer =
-		containerType === 'flexible/special' ||
-		containerType === 'flexible/general';
+	const isFlexibleContainer = containerType === 'flexible/general';
 
 	const isSmallCard = containerType === 'scrollable/small';
 
@@ -820,7 +818,7 @@ export const Card = ({
 
 	return (
 		<CardWrapper
-			topBarPadding={headerContent ? space[1] : undefined}
+			topBarPadding={headerContent ? 0 : undefined}
 			format={format}
 			showTopBarDesktop={showTopBarDesktop}
 			showTopBarMobile={showTopBarMobile}

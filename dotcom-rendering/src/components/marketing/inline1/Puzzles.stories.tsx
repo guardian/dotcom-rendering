@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import lzstring from 'lz-string';
-import { tracking } from '../utils/storybook';
 import Puzzles from './Puzzles';
+import { tracking } from './utils/storybook';
 
 const style = css`
 	margin: 3em auto;
@@ -11,6 +11,7 @@ const style = css`
 const props = {
 	variant: {
 		name: 'Inline1PuzzlesMessage',
+		uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 		message: {
 			type: 'Inline1PuzzlesMessage' as const,
 		},
@@ -28,7 +29,7 @@ type WithJsonProps<T> = T & { json?: string };
 type Props = WithJsonProps<React.ComponentProps<typeof Puzzles>>;
 const meta: Meta<Props> = {
 	component: Puzzles,
-	title: 'Components/marketing/Puzzles',
+	title: 'Components/marketing/inline1/Puzzles',
 	args: props,
 };
 

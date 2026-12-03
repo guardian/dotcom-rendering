@@ -425,7 +425,7 @@ export const buildAmpEpicCampaignCode = (
 	variantName: string,
 ): string => `AMP__${testName}__${variantName}`;
 
-const createEventFromTracking = (action: TAction) => {
+export const createEventFromTracking = (action: TAction) => {
 	return (tracking: Tracking, componentId: string): ComponentEvent => {
 		const {
 			abTestName,
@@ -434,6 +434,7 @@ const createEventFromTracking = (action: TAction) => {
 			products = [],
 			labels = [],
 			campaignCode,
+			uuid,
 		} = tracking;
 		const abTest =
 			abTestName && abTestVariant
@@ -461,6 +462,7 @@ const createEventFromTracking = (action: TAction) => {
 			...(abTest ? { abTest } : {}),
 			...(targetingAbTest ? { targetingAbTest } : {}),
 			action,
+			...(!isUndefined(uuid) ? { id: uuid } : {}),
 		};
 	};
 };

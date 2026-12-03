@@ -1,3 +1,4 @@
+import { css, Global } from '@emotion/react';
 import { palette as sourcePalette } from '@guardian/source/foundations';
 import { AdPortals } from '../components/AdPortals.island';
 import { AdSlot, MobileStickyContainer } from '../components/AdSlot.web';
@@ -9,7 +10,8 @@ import { DiscussionLayout } from '../components/DiscussionLayout';
 import { FootballMatchHeaderWrapper } from '../components/FootballMatchHeaderWrapper.island';
 import { Footer } from '../components/Footer';
 import { HeaderAdSlot } from '../components/HeaderAdSlot';
-import { InteractivesDisableArticleSwipe } from '../components/InteractivesDisableArticleSwipe.island';
+import { InteractivesDisableArticleSwipeInApps } from '../components/InteractivesDisableArticleSwipe.island';
+import { InteractivesNativePlatformWrapper } from '../components/InteractivesNativePlatformWrapper.island';
 import { InteractivesScrollbarWidth } from '../components/InteractivesScrollbarWidth.island';
 import { Island } from '../components/Island';
 import { LabsHeader } from '../components/LabsHeader';
@@ -20,7 +22,6 @@ import { MostViewedFooterLayout } from '../components/MostViewedFooterLayout';
 import { OnwardsUpper } from '../components/OnwardsUpper.island';
 import { Section } from '../components/Section';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
-import { SubNav } from '../components/SubNav.island';
 import {
 	ArticleDesign,
 	ArticleDisplay,
@@ -37,6 +38,8 @@ import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
 import type { RenderingTarget } from '../types/renderingTarget';
 import { InteractiveArticleGridDeprecated } from './interactives/InteractiveArticleGridDeprecated';
+import { getLayoutType, getMainMediaInfo } from './lib/articleArrangements';
+import { pageSkinContainer } from './lib/pageSkin';
 import { BannerWrapper, Stuck } from './lib/stickiness';
 import { StandardLayoutArticleGrid } from './StandardLayoutArticleGrid';
 
@@ -107,21 +110,44 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 	const isFilterArticle = hasFilterTag(article.tags);
 
 	const renderAds = canRenderAds(article);
+	const hasPageSkin =
+		isWeb && renderAds && (article.config.hasPageSkin ?? false);
+
+	const { mainMediaAspectRatio, mainMediaOrientation } =
+		getMainMediaInfo(article);
+	const layoutType = getLayoutType(format, mainMediaOrientation);
 
 	return (
 		<>
+			{hasPageSkin && (
+				<Global
+					styles={css`
+						html,
+						body {
+							overflow-x: clip;
+						}
+					`}
+				/>
+			)}
 			{isInteractive && (
 				<>
 					<InteractivesScrollbarWidth />
-					<Island priority="critical">
-						<InteractivesDisableArticleSwipe />
-					</Island>
+					{isApps && (
+						<>
+							<Island priority="critical">
+								<InteractivesNativePlatformWrapper />
+							</Island>
+							<Island priority="critical">
+								<InteractivesDisableArticleSwipeInApps />
+							</Island>
+						</>
+					)}
 				</>
 			)}
 
 			{isWeb && (
 				<div data-print-layout="hide" id="bannerandheader">
-					{renderAds && (
+					{renderAds && layoutType !== 'immersiveLandscape' && (
 						<Stuck>
 							<Section
 								fullWidth={true}
@@ -133,6 +159,14 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 								<HeaderAdSlot />
 							</Section>
 						</Stuck>
+					)}
+					{hasPageSkin && (
+						<AdSlot
+							data-print-layout="hide"
+							position="pageskin"
+							display={format.display}
+							hasPageskin={hasPageSkin}
+						/>
 					)}
 					<Masthead
 						nav={props.NAV}
@@ -160,6 +194,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 								!isFilterArticle) ||
 							isInteractive
 						}
+						hasPageSkin={hasPageSkin}
 						hasPageSkinContentSelfConstrain={true}
 						pageId={article.pageId}
 						tagIds={article.tags.map((tag) => tag.id)}
@@ -179,6 +214,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						borderColour={sourcePalette.neutral[60]}
 						sectionId="labs-header"
 						element="aside"
+						hasPageSkin={hasPageSkin}
 					>
 						<LabsHeader
 							editionId={editionId}
@@ -205,7 +241,10 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				<AdSlot position="survey" display={format.display} />
 			)}
 
-			<main data-layout={contentLayoutName}>
+			<main
+				data-layout={contentLayoutName}
+				css={hasPageSkin && pageSkinContainer}
+			>
 				{isApps && renderAds && (
 					<Island priority="critical">
 						<AdPortals />
@@ -221,6 +260,9 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 							article={article}
 							format={format}
 							renderingTarget={renderingTarget}
+							layoutType={layoutType}
+							mainMediaAspectRatio={mainMediaAspectRatio}
+							hasPageSkin={hasPageSkin}
 						/>
 					)}
 				</div>
@@ -371,24 +413,6 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 			</main>
 			{isWeb && (
 				<>
-					{props.NAV.subNavSections && (
-						<Section
-							fullWidth={true}
-							padSides={false}
-							element="aside"
-						>
-							<Island
-								priority="enhancement"
-								defer={{ until: 'visible' }}
-							>
-								<SubNav
-									subNavSections={props.NAV.subNavSections}
-									currentNavLink={props.NAV.currentNavLink}
-									position="footer"
-								/>
-							</Island>
-						</Section>
-					)}
 					<Section
 						fullWidth={true}
 						padSides={false}
@@ -396,6 +420,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						borderColour={sourcePalette.brand[600]}
 						showSideBorders={false}
 						element="footer"
+						hasPageSkin={hasPageSkin}
 					>
 						<Footer
 							pageFooter={article.pageFooter}

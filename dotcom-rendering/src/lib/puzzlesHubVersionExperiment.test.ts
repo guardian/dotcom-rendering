@@ -1,69 +1,41 @@
+import type { EditionId } from './edition';
 import {
-	isPuzzlesHubV1Enabled,
-	isPuzzlesHubV2Enabled,
-	puzzlesHubV1Experiment,
-	puzzlesHubV1Participation,
-	puzzlesHubV2Experiment,
-	puzzlesHubV2Participation,
+	isPuzzlesHubV3Enabled,
+	puzzlesHubV3Experiment,
+	puzzlesHubV3Participation,
 } from './puzzlesHubVersionExperiment';
 
-const v1On = puzzlesHubV1Participation(puzzlesHubV1Experiment.variant);
-const v1Off = puzzlesHubV1Participation(puzzlesHubV1Experiment.control);
-const v2On = puzzlesHubV2Participation(puzzlesHubV2Experiment.variant);
-const v2Off = puzzlesHubV2Participation(puzzlesHubV2Experiment.control);
+const v3On = puzzlesHubV3Participation(puzzlesHubV3Experiment.variant);
+const v3Off = puzzlesHubV3Participation(puzzlesHubV3Experiment.control);
 
-describe('isPuzzlesHubV1Enabled', () => {
-	it('is true when v1 is in variant', () => {
-		expect(isPuzzlesHubV1Enabled({ serverSideABTests: { ...v1On } })).toBe(
-			true,
-		);
-	});
+describe('isPuzzlesHubV3Enabled', () => {
+	it.each(['INT', 'UK'] as const)(
+		'requires only the premium variant in %s',
+		(edition) => {
+			expect(
+				isPuzzlesHubV3Enabled({ edition, serverSideABTests: v3On }),
+			).toBe(true);
+		},
+	);
 
-	it('is false when v1 is in control', () => {
-		expect(isPuzzlesHubV1Enabled({ serverSideABTests: { ...v1Off } })).toBe(
-			false,
-		);
-	});
+	it.each([{}, v3Off])(
+		'is false outside the premium variant (%j)',
+		(participations) => {
+			expect(
+				isPuzzlesHubV3Enabled({
+					edition: 'INT',
+					serverSideABTests: participations,
+				}),
+			).toBe(false);
+		},
+	);
 
-	it('is false when v1 has no participation', () => {
-		expect(isPuzzlesHubV1Enabled({ serverSideABTests: {} })).toBe(false);
-	});
-});
-
-describe('isPuzzlesHubV2Enabled', () => {
-	it('is true when v1 and v2 are both in variant', () => {
+	it('is false where the hub is unavailable even in the premium variant', () => {
 		expect(
-			isPuzzlesHubV2Enabled({
-				serverSideABTests: { ...v1On, ...v2On },
-			}),
-		).toBe(true);
-	});
-
-	it('is false when v2 is in variant but v1 is off', () => {
-		expect(
-			isPuzzlesHubV2Enabled({
-				serverSideABTests: { ...v1Off, ...v2On },
+			isPuzzlesHubV3Enabled({
+				edition: 'unknown' as EditionId,
+				serverSideABTests: v3On,
 			}),
 		).toBe(false);
-	});
-
-	it('is false when v1 is on but v2 is off', () => {
-		expect(
-			isPuzzlesHubV2Enabled({
-				serverSideABTests: { ...v1On, ...v2Off },
-			}),
-		).toBe(false);
-	});
-
-	it('is false when both are off', () => {
-		expect(
-			isPuzzlesHubV2Enabled({
-				serverSideABTests: { ...v1Off, ...v2Off },
-			}),
-		).toBe(false);
-	});
-
-	it('is false when no test has any participation', () => {
-		expect(isPuzzlesHubV2Enabled({ serverSideABTests: {} })).toBe(false);
 	});
 });

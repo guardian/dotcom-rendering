@@ -229,8 +229,16 @@ const headlineBackgroundLight: PaletteFunction = ({
 	switch (display) {
 		case ArticleDisplay.Immersive:
 			switch (theme) {
-				case ArticleSpecial.SpecialReport:
-					return sourcePalette.specialReport[300];
+				case Pillar.Lifestyle:
+					return '#310028';
+				case Pillar.Culture:
+					return '#251F15';
+				case Pillar.Sport:
+					return '#00243A';
+				case Pillar.Opinion:
+					return '#3E1302';
+				case Pillar.News:
+					return sourcePalette.neutral[10];
 				default:
 					return sourcePalette.neutral[7];
 			}
@@ -239,7 +247,6 @@ const headlineBackgroundLight: PaletteFunction = ({
 		case ArticleDisplay.Standard:
 			switch (design) {
 				case ArticleDesign.Gallery:
-					return sourcePalette.neutral[7];
 				case ArticleDesign.Interview:
 					return sourcePalette.neutral[7];
 				default:
@@ -255,7 +262,7 @@ const headlineBackgroundDark: PaletteFunction = ({
 	display,
 	theme,
 }) => {
-	if (display === ArticleDisplay.Immersive) return sourcePalette.neutral[7];
+	if (display === ArticleDisplay.Immersive) return sourcePalette.neutral[10];
 
 	switch (design) {
 		case ArticleDesign.DeadBlog:
@@ -300,28 +307,6 @@ const headlineBackgroundDark: PaletteFunction = ({
 			return sourcePalette.neutral[10];
 	}
 };
-
-// Merge this with the above functions once the new immersive grid layouts
-// are fully rolled out and the old layout removed
-const headlineBackgroundImmersiveLight: PaletteFunction = ({ theme }) => {
-	switch (theme) {
-		case Pillar.Lifestyle:
-			return '#310028';
-		case Pillar.Culture:
-			return '#251F15';
-		case Pillar.Sport:
-			return '#00243A';
-		case Pillar.Opinion:
-			return '#3E1302';
-		case Pillar.News:
-			return sourcePalette.neutral[10];
-		default:
-			return sourcePalette.neutral[7];
-	}
-};
-
-const headlineBackgroundImmersiveDark: PaletteFunction = () =>
-	sourcePalette.neutral[10];
 
 const headlineBlogBackgroundLight: PaletteFunction = ({
 	design,
@@ -2188,8 +2173,6 @@ const brandingLabelLight: PaletteFunction = ({ design, theme }) => {
 	switch (design) {
 		case ArticleDesign.Crossword:
 			return sourcePalette.neutral[7];
-		case ArticleDesign.Video:
-		case ArticleDesign.Audio:
 		case ArticleDesign.Picture:
 			switch (theme) {
 				case ArticleSpecial.Labs:
@@ -2197,6 +2180,8 @@ const brandingLabelLight: PaletteFunction = ({ design, theme }) => {
 				default:
 					return sourcePalette.neutral[7];
 			}
+		case ArticleDesign.Video:
+		case ArticleDesign.Audio:
 		case ArticleDesign.Gallery:
 		case ArticleDesign.HostedGallery:
 			return sourcePalette.neutral[86];
@@ -3414,7 +3399,12 @@ const articleBackgroundLight: PaletteFunction = ({
 		}
 		case ArticleDesign.Interactive:
 		case ArticleDesign.FullPageInteractive:
-			return 'transparent';
+			switch (display) {
+				case ArticleDisplay.Showcase:
+					return sourcePalette.neutral[100];
+				default:
+					return 'transparent';
+			}
 		case ArticleDesign.Gallery:
 			return '#0d0d0d';
 		case ArticleDesign.HostedGallery:
@@ -3926,25 +3916,6 @@ const subNavBorder: PaletteFunction = ({ design, theme }) => {
 			}
 	}
 };
-const subNavLinkHeaderLight: PaletteFunction = (format) => {
-	switch (format.design) {
-		case ArticleDesign.Picture:
-		case ArticleDesign.Video:
-		case ArticleDesign.Audio:
-			return sourcePalette.neutral[100];
-		default:
-			return sourcePalette.neutral[7];
-	}
-};
-const subNavLinkHeaderDark: PaletteFunction = () => sourcePalette.neutral[100];
-const subNavLinkFooterLight: PaletteFunction = () => sourcePalette.neutral[7];
-const subNavLinkFooterDark: PaletteFunction = () => sourcePalette.neutral[100];
-const subNavLinkHoverLight: PaletteFunction = (format) =>
-	articleLinkHoverLight(format);
-const subNavLinkHoverDark: PaletteFunction = (format) =>
-	articleLinkHoverDark(format);
-const subNavMoreLight: PaletteFunction = () => sourcePalette.neutral[60];
-const subNavMoreDark: PaletteFunction = () => sourcePalette.neutral[38];
 
 const navReaderRevenueLinkText: PaletteFunction = () =>
 	sourcePalette.brandAlt[400];
@@ -4910,15 +4881,6 @@ const linkKickerTextDark: PaletteFunction = ({ theme }) => {
 	}
 };
 
-const ageWarningWrapperBackground: PaletteFunction = (format) => {
-	switch (format.design) {
-		case ArticleDesign.Interview:
-		case ArticleDesign.Gallery:
-			return 'transparent';
-		default:
-			return headlineBackgroundLight(format);
-	}
-};
 const ageWarningBackgroundLight: PaletteFunction = () =>
 	sourcePalette.brandAlt[400];
 const ageWarningBackgroundDark: PaletteFunction = () =>
@@ -6901,10 +6863,6 @@ const paletteColours = {
 		light: ageWarningText,
 		dark: ageWarningText,
 	},
-	'--age-warning-wrapper-background': {
-		light: ageWarningWrapperBackground,
-		dark: ageWarningWrapperBackground,
-	},
 	'--apps-directory-page-nav-background': {
 		light: () => sourcePalette.neutral[97],
 		dark: () => sourcePalette.neutral[10],
@@ -7801,10 +7759,6 @@ const paletteColours = {
 	'--headline-background': {
 		light: headlineBackgroundLight,
 		dark: headlineBackgroundDark,
-	},
-	'--headline-background-immersive': {
-		light: headlineBackgroundImmersiveLight,
-		dark: headlineBackgroundImmersiveDark,
 	},
 	'--headline-blog-background': {
 		light: headlineBlogBackgroundLight,
@@ -8746,22 +8700,6 @@ const paletteColours = {
 		light: subNavBorder,
 		dark: subNavBorder,
 	},
-	'--sub-nav-link-footer': {
-		light: subNavLinkFooterLight,
-		dark: subNavLinkFooterDark,
-	},
-	'--sub-nav-link-header': {
-		light: subNavLinkHeaderLight,
-		dark: subNavLinkHeaderDark,
-	},
-	'--sub-nav-link-hover': {
-		light: subNavLinkHoverLight,
-		dark: subNavLinkHoverDark,
-	},
-	'--sub-nav-more': {
-		light: subNavMoreLight,
-		dark: subNavMoreDark,
-	},
 	'--subheading-level-3-text': {
 		light: subheadingLevel3TextLight,
 		dark: subheadingLevel3TextDark,
@@ -9065,6 +9003,10 @@ const paletteColours = {
 	'--video-subtitle-text': {
 		light: () => sourcePalette.neutral[100],
 		dark: () => sourcePalette.neutral[100],
+	},
+	'--weekend-read-frame-filter': {
+		light: () => 'none',
+		dark: () => 'invert(1)',
 	},
 	'--witness-title-author': {
 		light: witnessTitleAuthor,

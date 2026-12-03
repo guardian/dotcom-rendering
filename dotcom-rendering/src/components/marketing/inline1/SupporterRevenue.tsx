@@ -10,23 +10,26 @@ import {
 import { SvgGuardianLogo } from '@guardian/source/react-components';
 import { LinkButton } from '@guardian/source/react-components';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types/props/inline1';
-import { useEffect } from 'react';
-import { useIsInView } from '../../../lib/useIsInView';
+import sanitize from 'sanitize-html';
+import { InlineSkipToWrapper } from '../../InlineSkipToWrapper';
 import type { ReactComponent } from '../lib/ReactComponent';
-import { recordInline1View } from './utils/viewCount';
+import { enrichSupportUrl } from '../lib/tracking';
+import type { ImageAttrs } from '../shared/ResponsiveImage';
+import { ResponsiveImage } from '../shared/ResponsiveImage';
+import { useInline1Tracking } from './utils/useInline1Tracking';
 
 const outerContainerStyles = css`
 	border-top: 1px solid ${palette.neutral[73]};
 	padding-top: ${space[2]}px;
 `;
 
-const innerContainerStyles = css`
-	background-color: ${palette.neutral[97]};
+const innerContainerStyles = (backgroundColor: string) => css`
+	background-color: ${backgroundColor};
 	padding-top: ${space[2]}px;
-	padding-left: ${space[3]}px;
+	padding-left: 10px;
 	display: flex;
 	flex-direction: column;
-	gap: ${space[3]}px;
+	gap: ${space[2]}px;
 
 	${until.tablet} {
 		padding-right: ${space[3]}px;
@@ -38,14 +41,17 @@ const innerContainerStyles = css`
 			'heading logo'
 			'body    image'
 			'cta	 image';
-		gap: ${space[3]}px ${space[3]}px;
+		gap: 0px ${space[3]}px;
 	}
 `;
 
-const headingStyles = css`
+const headingStyles = (color: string) => css`
 	${headlineMedium24};
+	color: ${color};
 	${from.tablet} {
 		grid-area: heading;
+		margin-bottom: 8px;
+		max-width: 428px;
 	}
 `;
 
@@ -63,10 +69,17 @@ const guardianLogoContainerStyles = css`
 	}
 `;
 
-const bodyStyles = css`
+const bodyStyles = (color: string) => css`
 	${textSans15};
+	${until.tablet} {
+		margin-bottom: 12px;
+	}
+	color: ${color};
+
 	${from.tablet} {
 		grid-area: body;
+		margin-bottom: 40px;
+		max-width: 428px;
 	}
 `;
 
@@ -79,11 +92,10 @@ const ctaContainerStyles = css`
 	}
 `;
 
-const ctaButtonTheme = {
-	textPrimary: palette.neutral[7],
-	backgroundPrimary: palette.brandAlt[400],
-	backgroundPrimaryHover: palette.brandAlt[300],
-};
+const ctaButtonTheme = (textColor: string, backgroundColor: string) => ({
+	textPrimary: textColor,
+	backgroundPrimary: backgroundColor,
+});
 
 const ctaButtonStyles = css`
 	${until.tablet} {
@@ -94,73 +106,175 @@ const ctaButtonStyles = css`
 const imageWrapperStyles = css`
 	display: flex;
 	align-items: flex-end;
-	height: 144px;
 	${from.tablet} {
 		grid-area: image;
 	}
 `;
 
 const imageStyles = css`
-	height: 131px;
-	width: 164px;
-	object-fit: cover;
+	img {
+		object-fit: cover;
+		height: 126px;
+		width: 158px;
+	}
+
+	${until.tablet} {
+		img {
+			min-width: 210px;
+		}
+	}
 `;
 
+// This is used to sanitize the HTML for the title
+// and description to allow for custom styling in RRCP
+const allowedHTMLTags = ['s', 'em', 'strong', 'a'];
+
+interface HexColourWithStrings {
+	r: string;
+	g: string;
+	b: string;
+	kind: 'hex';
+}
+
+const hexColourToString = (hexColour: HexColourWithStrings): string =>
+	`#${hexColour.r}${hexColour.g}${hexColour.b}`;
+
 export const SupporterRevenue: ReactComponent<Inline1Props> = ({
+	submitComponentEvent,
 	tracking,
 	variant,
+	countryCode,
 }) => {
-	const [hasBeenSeen, setNode] = useIsInView({
-		debounce: true,
-		threshold: 0,
+	const { setNode, sendEvent } = useInline1Tracking({
+		tracking,
+		submitComponentEvent,
+		messageType: variant.message.type,
 	});
-	useEffect(() => {
-		if (hasBeenSeen === true) {
-			recordInline1View(tracking.abTestName);
-		}
-	}, [hasBeenSeen, tracking.abTestName]);
 
 	if (variant.message.type != 'Inline1SupportMessage') {
 		return;
 	}
+
 	const heading = variant.message.heading;
 	const body = variant.message.body;
 	const image = variant.message.image;
 	const cta = variant.message.primaryCta;
+	const hexColours = variant.message.design.colours;
+
+	const colours = {
+		basic: {
+			background: hexColourToString(hexColours.basic.background),
+			logo: hexColourToString(hexColours.basic.logo),
+			bodyText: hexColourToString(hexColours.basic.bodyText),
+			headerText: hexColourToString(hexColours.basic.headerText),
+		},
+		primaryCta: {
+			default: {
+				background: hexColourToString(
+					hexColours.primaryCta.default.background,
+				),
+				text: hexColourToString(hexColours.primaryCta.default.text),
+			},
+		},
+	};
+	const ctaUrl = enrichSupportUrl({
+		baseUrl: cta.baseUrl,
+		tracking,
+		promoCodes: [],
+		countryCode,
+	});
+
+	const images: ImageAttrs[] = [];
+	const baseImage = {
+		url: image?.desktopUrl ?? '',
+		media: '',
+		alt: image?.altText ?? '',
+	};
+
+	if (image) {
+		if (image.mobileUrl !== undefined && image.mobileUrl.length > 0) {
+			images.push({
+				url: image.mobileUrl,
+				media: '(max-width: 739px)',
+			});
+		}
+		if (image.tabletUrl !== undefined && image.tabletUrl.length > 0) {
+			images.push({
+				url: image.tabletUrl,
+				media: '(max-width: 979px)',
+			});
+		}
+		if (image.desktopUrl !== undefined && image.desktopUrl.length > 0) {
+			images.push({
+				url: image.desktopUrl,
+				media: '',
+			});
+		}
+	}
 
 	return (
-		<section
-			css={outerContainerStyles}
-			aria-labelledby="supporter-revenue-heading"
-			ref={setNode}
+		<InlineSkipToWrapper
+			id={`Supporter-Revenue-skip-link`}
+			blockDescription="Guardian promotion"
 		>
-			<div css={innerContainerStyles}>
-				<div css={guardianLogoContainerStyles}>
-					<SvgGuardianLogo width={75} />
-				</div>
-				{image && (
-					<div css={imageWrapperStyles}>
-						<img
-							src={image.desktopUrl}
-							css={imageStyles}
-							alt={image.altText}
+			<aside
+				css={outerContainerStyles}
+				aria-labelledby="supporter-revenue-heading"
+				data-message-type={variant.message.type}
+				data-testid={tracking.campaignCode}
+				ref={setNode}
+			>
+				<div css={innerContainerStyles(colours.basic.background)}>
+					<div css={guardianLogoContainerStyles}>
+						<SvgGuardianLogo
+							textColor={colours.basic.logo}
+							width={75}
+							aria-hidden="true"
 						/>
 					</div>
-				)}
-				<h2 id="supporter-revenue-heading" css={headingStyles}>
-					{heading}
-				</h2>
-				<p css={bodyStyles}>{body}</p>
-				<div css={ctaContainerStyles}>
-					<LinkButton
-						cssOverrides={ctaButtonStyles}
-						theme={ctaButtonTheme}
-						href={cta.baseUrl}
-					>
-						{cta.text}
-					</LinkButton>
+					{image && (
+						<div css={imageWrapperStyles}>
+							<ResponsiveImage
+								cssOverrides={imageStyles}
+								images={images}
+								baseImage={baseImage}
+							></ResponsiveImage>
+						</div>
+					)}
+					<h2
+						id="supporter-revenue-heading"
+						aria-hidden="true"
+						css={headingStyles(colours.basic.headerText)}
+						dangerouslySetInnerHTML={{
+							__html: sanitize(heading, {
+								allowedTags: allowedHTMLTags,
+							}),
+						}}
+					></h2>
+					<p
+						css={bodyStyles(colours.basic.bodyText)}
+						dangerouslySetInnerHTML={{
+							__html: sanitize(body, {
+								allowedTags: allowedHTMLTags,
+							}),
+						}}
+					></p>
+					<div css={ctaContainerStyles}>
+						<LinkButton
+							cssOverrides={ctaButtonStyles}
+							theme={ctaButtonTheme(
+								colours.primaryCta.default.text,
+								colours.primaryCta.default.background,
+							)}
+							href={ctaUrl}
+							data-ignore="global-link-styling"
+							onClick={() => sendEvent('CLICK', 'cta')}
+						>
+							{cta.text}
+						</LinkButton>
+					</div>
 				</div>
-			</div>
-		</section>
+			</aside>
+		</InlineSkipToWrapper>
 	);
 };
