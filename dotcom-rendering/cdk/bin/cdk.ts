@@ -1,5 +1,6 @@
 import { App, Duration, Size } from 'aws-cdk-lib';
 import { InstanceClass, InstanceSize, InstanceType } from 'aws-cdk-lib/aws-ec2';
+import type { InstanceRequirementsConfig } from 'aws-cdk-lib/aws-ec2';
 import type { RenderingCDKStackProps } from '../lib/renderingStack';
 import { RenderingCDKStack } from '../lib/renderingStack';
 
@@ -10,6 +11,18 @@ function getImageIdentifier(): string {
 	}
 	return imageIdentifier;
 }
+
+/** Standard sizes for DCR single task applications - these can be improved later. */
+const singleTaskInstanceMemory = 2048;
+const singleTaskPercentageMemoryAllocation = 62.5;
+const singleTaskC8gMedium: InstanceRequirementsConfig = {
+	memoryMin: Size.mebibytes(singleTaskInstanceMemory),
+	vCpuCountMin: 1,
+	allowedInstanceTypes: ['c8g.medium'],
+};
+const singleTaskMemoryAllocation = Math.round(
+	(singleTaskInstanceMemory * singleTaskPercentageMemoryAllocation) / 100,
+);
 
 const cdkApp = new App();
 
@@ -130,7 +143,7 @@ export const FaciaRenderingPropsCODE: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 1280,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
 			maximumTasks: 3,
@@ -142,11 +155,7 @@ export const FaciaRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.medium'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(cdkApp, 'FaciaRendering-CODE', FaciaRenderingPropsCODE);
@@ -158,7 +167,7 @@ export const FaciaRenderingPropsPROD: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 1280,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 21,
 			maximumTasks: 210,
@@ -170,11 +179,7 @@ export const FaciaRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.medium'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(cdkApp, 'FaciaRendering-PROD', FaciaRenderingPropsPROD);
