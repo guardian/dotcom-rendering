@@ -738,6 +738,11 @@ const premiumCalendarStyles = css`
 	.day {
 		border-radius: 3px;
 	}
+	.day[data-status='unavailable'] {
+		border-radius: 3px;
+		border: 1px solid var(--Neutral-neutral-neutral-93, #ededed);
+		background: var(--Neutral-neutral-neutral-100, #fff);
+	}
 	.day[data-status='available'] {
 		background: var(--puzzles-page-background, ${palette.neutral[100]});
 		border-color: var(--puzzles-border-colour, ${palette.neutral[86]});
