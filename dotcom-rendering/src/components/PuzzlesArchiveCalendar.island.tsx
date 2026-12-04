@@ -51,6 +51,23 @@ const SupporterExclusiveIcon = ({ size = 12 }: { size?: number }) => (
 	</svg>
 );
 
+const SupporterExclusiveLegendIcon = () => (
+	<svg
+		aria-hidden="true"
+		focusable="false"
+		width="14"
+		height="14"
+		viewBox="0 0 14 14"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<path
+			d="M7.005 0.582031C8.92411 0.582247 10.4796 2.13846 10.4796 4.05762V5.29883H10.4806L10.9767 5.79492V11.752L10.4806 12.249H3.52942L3.03333 11.752V5.79492L3.52942 5.29883V4.05762C3.52942 2.13844 5.08587 0.582222 7.005 0.582031ZM7.005 7.28418C6.5939 7.28438 6.25989 7.61814 6.25989 8.0293C6.26007 8.35267 6.46782 8.62485 6.75598 8.72754V9.7666H7.25305V8.72754C7.54144 8.62497 7.74896 8.35284 7.74915 8.0293C7.74915 7.61816 7.41608 7.28441 7.005 7.28418ZM7.005 1.5752C5.63424 1.57539 4.52258 2.68681 4.52258 4.05762V5.29883H9.48645V4.05762C9.48645 2.68683 8.37574 1.57541 7.005 1.5752Z"
+			fill="#545454"
+		/>
+	</svg>
+);
+
 const ProgressInformationIcon = () => (
 	<svg
 		aria-hidden="true"
@@ -1617,7 +1634,7 @@ export const PuzzlesArchiveCalendar = ({
 			>
 				{showPremiumIndicators && !isPremiumSubscriber && (
 					<span className="supporter-exclusive">
-						<SupporterExclusiveIcon size={14} />
+						<SupporterExclusiveLegendIcon />
 						Supporter exclusive
 					</span>
 				)}
