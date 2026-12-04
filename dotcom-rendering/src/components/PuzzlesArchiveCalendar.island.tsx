@@ -759,7 +759,7 @@ const premiumCalendarStyles = css`
 	.day[data-status='available'][data-supporter-exclusive] {
 		border-radius: 3px;
 		border-color: transparent;
-		background: ${palette.neutral[97]};
+		background: var(--puzzles-card-background, ${palette.neutral[97]});
 	}
 	.day[data-status='available']:not([data-supporter-exclusive]) {
 		border: 2px solid ${palette.sport[500]};
@@ -934,11 +934,17 @@ const premiumLegendStyles = css`
 		height: 12px;
 		border-radius: 1px;
 		border: 1px solid ${palette.sport[500]};
-		background: color-mix(
-			in srgb,
-			${palette.sport[500]} 5%,
-			${palette.neutral[100]}
+		background: var(
+			--puzzles-available-day-background,
+			color-mix(
+				in srgb,
+				${palette.sport[500]} 5%,
+				${palette.neutral[100]}
+			)
 		);
+	}
+	.supporter-exclusive svg > path {
+		fill: var(--puzzles-text-colour, ${palette.neutral[38]});
 	}
 	.completed {
 		height: 16px;
