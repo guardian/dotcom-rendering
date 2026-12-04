@@ -12,6 +12,7 @@ import type { SportDataPage } from '../sportDataPage';
 import type { ArticleDeprecated } from '../types/article';
 import type { Front } from '../types/front';
 import type { DCRNewslettersPageType } from '../types/newslettersPage';
+import type { FEPuzzlePageType } from '../types/puzzlePage';
 import type { TagPage } from '../types/tagPage';
 import { getAuthStatus, getOptionsHeaders } from './identity';
 
@@ -202,8 +203,9 @@ export const getContributionsServiceUrl = (
 		| Front
 		| TagPage
 		| DCRNewslettersPageType
-		| SportDataPage,
-): string => process.env.SDC_URL ?? config.contributionsServiceUrl;
+		| SportDataPage
+		| FEPuzzlePageType,
+): string => process.env.SDC_URL ?? config.contributionsServiceUrl ?? '';
 
 type PurchaseInfo = HeaderPayload['targeting']['purchaseInfo'];
 export const getPurchaseInfo = (): PurchaseInfo => {
