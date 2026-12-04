@@ -10,7 +10,6 @@ import {
 	getPathFromManifest,
 } from '../lib/assets';
 import { renderToStringWithEmotion } from '../lib/emotion';
-import { polyfillIO } from '../lib/polyfill.io';
 import { themeToPillar } from '../lib/themeToPillar';
 import type { NavType } from '../model/extract-nav';
 import { extractNAV } from '../model/extract-nav';
@@ -110,7 +109,6 @@ export const renderFront = ({
 	 * Scripts will be executed in the order they appear in this array
 	 */
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ?? front.config.commercialBundleUrl,
@@ -207,7 +205,6 @@ export const renderTagPage = ({
 	 * Scripts will be executed in the order they appear in this array
 	 */
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ?? tagPage.config.commercialBundleUrl,

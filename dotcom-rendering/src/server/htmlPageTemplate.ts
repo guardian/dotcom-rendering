@@ -282,7 +282,7 @@ https://workforus.theguardian.com/careers/product-engineering/
 
                 <script>
                     window.guardian = ${windowGuardian};
-                    window.guardian.queue = []; // Queue for functions to be fired by polyfill.io callback
+                    window.guardian.queue = []; // Queue for functions to be fired by polyfill.io callback - TODO - can delete?
                 </script>
 
                 <script>
