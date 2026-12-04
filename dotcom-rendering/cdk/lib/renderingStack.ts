@@ -2,10 +2,7 @@ import type { Alarms } from '@guardian/cdk';
 import { AccessScope } from '@guardian/cdk/lib/constants';
 import type { NoMonitoring } from '@guardian/cdk/lib/constructs/cloudwatch';
 import type { GuStackProps } from '@guardian/cdk/lib/constructs/core';
-import {
-	GuStack as CDKStack,
-	GuDistributionBucketParameter,
-} from '@guardian/cdk/lib/constructs/core';
+import { GuStack as CDKStack } from '@guardian/cdk/lib/constructs/core';
 import { GuCname } from '@guardian/cdk/lib/constructs/dns/dns-records';
 import { GuAllowPolicy } from '@guardian/cdk/lib/constructs/iam';
 import type {
@@ -13,199 +10,35 @@ import type {
 	GuLoadBalancedAppExperimentalProps,
 } from '@guardian/cdk/lib/experimental/patterns/gu-load-balanced-app';
 import { GuLoadBalancedAppExperimental } from '@guardian/cdk/lib/experimental/patterns/gu-load-balanced-app';
-import type { GuAsgCapacity } from '@guardian/cdk/lib/types';
-import { aws_cloudwatch, type App as CDKApp, Duration } from 'aws-cdk-lib';
-import type { ScalingInterval } from 'aws-cdk-lib/aws-applicationautoscaling';
-import { AdjustmentType, StepScalingPolicy } from 'aws-cdk-lib/aws-autoscaling';
-import { Metric, Unit } from 'aws-cdk-lib/aws-cloudwatch';
-import { SnsAction } from 'aws-cdk-lib/aws-cloudwatch-actions';
-import type { InstanceType } from 'aws-cdk-lib/aws-ec2';
+import { type App as CDKApp, Duration } from 'aws-cdk-lib';
 import { Peer } from 'aws-cdk-lib/aws-ec2';
 import {
 	ContainerDependencyCondition,
 	ContainerImage,
 } from 'aws-cdk-lib/aws-ecs';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
-import { Subscription, SubscriptionProtocol, Topic } from 'aws-cdk-lib/aws-sns';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
-import { getUserData } from './userData';
-
-interface RenderingEc2ScalingProps extends GuAsgCapacity {
-	policies?: {
-		step?: {
-			cpu?: {
-				scalingStepsOut: ScalingInterval[];
-			};
-			latency?: {
-				scalingStepsOut: ScalingInterval[];
-				scalingStepsIn: ScalingInterval[];
-			};
-		};
-	};
-}
 
 export interface RenderingCDKStackProps extends Omit<GuStackProps, 'stack'> {
 	guApp: `${'article' | 'facia' | 'interactive' | 'tag-page'}-rendering`;
 	domainName: string;
 
-	ec2Props?: {
-		instanceType: InstanceType;
-		scaling: RenderingEc2ScalingProps;
-	};
-
 	/**
 	 * ECS configuration including image identifier and instance sizing.
 	 * Optional to control which services run in an EC2-ECS hybrid mode, or EC2-only.
 	 */
-	ecsProps?: Omit<EcsProps, 'repositoryName'>;
+	ecsProps: Omit<EcsProps, 'repositoryName'>;
 
 	targetGroupWeights?: NonNullable<
 		GuLoadBalancedAppExperimentalProps['targetGroupWeights']
 	>;
 }
 
-const addCPUStepScalingPolicy = (
-	context: RenderingCDKStack,
-	app: GuLoadBalancedAppExperimental,
-	props: RenderingEc2ScalingProps,
-	stage: string,
-) => {
-	if (stage === 'PROD' && props.policies?.step?.cpu) {
-		const cpuMetric = new Metric({
-			namespace: 'AWS/EC2',
-			metricName: 'CPUUtilization',
-			unit: Unit.PERCENT,
-			dimensionsMap: {
-				AutoScalingGroupName:
-					app.autoScalingGroup!.autoScalingGroupName,
-			},
-			statistic: aws_cloudwatch.Stats.percentile(90),
-			period: Duration.seconds(30),
-		});
-
-		/** Scaling policies ASCII diagram
-		 *
-		 * Metric value (latency in seconds)
-		 *  0        lower       middle       upper         infinity
-		 * --------------------------------------------------------
-		 *  |   - z    |     0      |   + x%   |     + y%      |
-		 * --------------------------------------------------------
-		 * Instance change
-		 *
-		 * -
-		 * When scaling up, we use percentage change (+x% initially then +y% if particularly high)
-		 * When scaling down, we use absolute change (-z each interval)
-		 * We take no scaling actions when latency is between lower and middle values to avoid flapping
-		 * @see https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html#step-scaling-considerations
-		 */
-
-		const scaleOutPolicy = new StepScalingPolicy(
-			context,
-			'CPUScaleUpPolicy',
-			{
-				autoScalingGroup: app.autoScalingGroup!,
-				metric: cpuMetric,
-				scalingSteps: props.policies.step.cpu.scalingStepsOut,
-				adjustmentType: AdjustmentType.PERCENT_CHANGE_IN_CAPACITY,
-				evaluationPeriods: 2, // 1 minute = 2 × 30 seconds
-			},
-		);
-
-		const scalingAlertsTopic = new Topic(context, 'CPUScalingAlertsTopic');
-		new Subscription(context, 'CPUScalingAlertsSubscriptionEmail', {
-			endpoint: 'dotcom.platform@theguardian.com',
-			protocol: SubscriptionProtocol.EMAIL,
-			topic: scalingAlertsTopic,
-		});
-
-		scaleOutPolicy.upperAlarm?.addAlarmAction(
-			new SnsAction(scalingAlertsTopic),
-		);
-	}
-};
-
-const addLatencyStepScalingPolicy = (
-	context: RenderingCDKStack,
-	app: GuLoadBalancedAppExperimental,
-	props: RenderingEc2ScalingProps,
-	stage: string,
-) => {
-	if (stage === 'PROD' && props.policies?.step?.latency) {
-		const latencyMetric = new Metric({
-			dimensionsMap: {
-				LoadBalancer: app.loadBalancer.loadBalancerFullName,
-				TargetGroup: app.targetGroups.ec2!.targetGroupFullName,
-			},
-			metricName: 'TargetResponseTime',
-			namespace: 'AWS/ApplicationELB',
-			period: Duration.seconds(30),
-			statistic: 'Average', // TODO - should we use p90?
-		});
-
-		/** Scaling policies ASCII diagram
-		 *
-		 * Metric value (latency in seconds)
-		 *  0        lower       middle       upper         infinity
-		 * --------------------------------------------------------
-		 *  |   - z    |     0      |   + x%   |     + y%      |
-		 * --------------------------------------------------------
-		 * Instance change
-		 *
-		 * -
-		 * When scaling up, we use percentage change (+x% initially then +y% if particularly high)
-		 * When scaling down, we use absolute change (-z each interval)
-		 * We take no scaling actions when latency is between lower and middle values to avoid flapping
-		 * @see https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html#step-scaling-considerations
-		 */
-
-		const scaleOutPolicy = new StepScalingPolicy(
-			context,
-			'LatencyScaleUpPolicy',
-			{
-				autoScalingGroup: app.autoScalingGroup!,
-				metric: latencyMetric,
-				scalingSteps: props.policies.step.latency.scalingStepsOut,
-				adjustmentType: AdjustmentType.PERCENT_CHANGE_IN_CAPACITY,
-				evaluationPeriods: 2, // 1 minute = 2 × 30 seconds
-			},
-		);
-
-		const scalingAlertsTopic = new Topic(
-			context,
-			'LatencyScalingAlertsTopic',
-		);
-		new Subscription(context, 'LatencyScalingAlertsSubscriptionEmail', {
-			endpoint: 'dotcom.platform@theguardian.com',
-			protocol: SubscriptionProtocol.EMAIL,
-			topic: scalingAlertsTopic,
-		});
-
-		scaleOutPolicy.upperAlarm?.addAlarmAction(
-			new SnsAction(scalingAlertsTopic),
-		);
-
-		/** Scale in policy */
-		new StepScalingPolicy(context, 'LatencyScaleDownPolicy', {
-			autoScalingGroup: app.autoScalingGroup!,
-			metric: latencyMetric,
-			scalingSteps: props.policies.step.latency.scalingStepsIn,
-			adjustmentType: AdjustmentType.CHANGE_IN_CAPACITY,
-			evaluationPeriods: 10,
-		});
-	}
-};
-
 /** DCR infrastructure provisioning via CDK */
 export class RenderingCDKStack extends CDKStack {
 	constructor(scope: CDKApp, id: string, props: RenderingCDKStackProps) {
-		const {
-			guApp,
-			stage,
-			domainName,
-			ec2Props,
-			ecsProps,
-			targetGroupWeights,
-		} = props;
+		const { guApp, stage, domainName, ecsProps, targetGroupWeights } =
+			props;
 
 		super(scope, id, {
 			// Any version of this app should run in the eu-west-1 region
@@ -217,9 +50,6 @@ export class RenderingCDKStack extends CDKStack {
 		});
 
 		const { stack: guStack, region, account } = this;
-
-		const artifactsBucket =
-			GuDistributionBucketParameter.getInstance(this).valueAsString;
 
 		const monitoringConfiguration =
 			stage === 'PROD'
@@ -269,25 +99,6 @@ export class RenderingCDKStack extends CDKStack {
 					],
 				}),
 			],
-			...(ec2Props == null
-				? {}
-				: {
-						ec2Props: {
-							instanceMetricGranularity: '1Minute',
-							applicationLogging: {
-								enabled: true,
-								systemdUnitName: guApp,
-							},
-							instanceType: ec2Props.instanceType,
-							scaling: ec2Props.scaling,
-							userData: getUserData({
-								guApp,
-								guStack,
-								stage,
-								artifactsBucket,
-							}),
-						},
-					}),
 			...(ecsProps == null
 				? {}
 				: {
@@ -410,14 +221,6 @@ export class RenderingCDKStack extends CDKStack {
 			resourceRecord: app.loadBalancer.loadBalancerDnsName,
 			ttl: Duration.hours(1),
 		});
-
-		if (ec2Props) {
-			/** Add CPU utilisation based STEP scaling policy for PROD only if a policy is defined */
-			addCPUStepScalingPolicy(this, app, ec2Props.scaling, stage);
-
-			/** Add latency-based STEP scaling policy for PROD only if a policy is defined */
-			addLatencyStepScalingPolicy(this, app, ec2Props.scaling, stage);
-		}
 
 		// Saves the value of the rendering base URL to SSM for frontend apps to use
 		new StringParameter(this, 'RenderingBaseURLParam', {
