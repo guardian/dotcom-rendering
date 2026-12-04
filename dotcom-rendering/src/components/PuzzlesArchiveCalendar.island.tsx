@@ -829,8 +829,12 @@ const legendStyles = css`
 
 const premiumLegendStyles = css`
 	.available::before {
-		width: 11px;
-		height: 11px;
+		box-sizing: border-box;
+		width: 12px;
+		height: 12px;
+		border-radius: 1px;
+		border: 1px solid var(--Pillar-sport-sport-500, #00b2ff);
+		background: #f2faff;
 	}
 	.completed {
 		height: 16px;
