@@ -163,8 +163,6 @@ module.exports.transpileExclude = {
 	not: [
 		// Include all @guardian modules
 		/@guardian\//,
-		// Include the dynamic-import-polyfill
-		/dynamic-import-polyfill/,
 		/valibot/,
 	],
 };
