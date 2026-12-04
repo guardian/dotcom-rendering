@@ -34,22 +34,8 @@ export type CalendarCell = {
 	item?: PuzzlesArchiveItem;
 };
 
-const SupporterExclusiveIcon = ({ size = 12 }: { size?: number }) => (
-	<svg
-		aria-hidden="true"
-		focusable="false"
-		width={size}
-		height={size}
-		viewBox="0 0 12 11"
-		fill="none"
-		xmlns="http://www.w3.org/2000/svg"
-	>
-		<path
-			d="M5.70703 0L7.05412 4.1459H11.4134L7.88666 6.7082L9.23374 10.8541L5.70703 8.2918L2.18032 10.8541L3.5274 6.7082L0.000692368 4.1459H4.35995L5.70703 0Z"
-			fill="#F3C100"
-		/>
-	</svg>
-);
+const lockIconPath =
+	'M7.005 0.582031C8.92411 0.582247 10.4796 2.13846 10.4796 4.05762V5.29883H10.4806L10.9767 5.79492V11.752L10.4806 12.249H3.52942L3.03333 11.752V5.79492L3.52942 5.29883V4.05762C3.52942 2.13844 5.08587 0.582222 7.005 0.582031ZM7.005 7.28418C6.5939 7.28438 6.25989 7.61814 6.25989 8.0293C6.26007 8.35267 6.46782 8.62485 6.75598 8.72754V9.7666H7.25305V8.72754C7.54144 8.62497 7.74896 8.35284 7.74915 8.0293C7.74915 7.61816 7.41608 7.28441 7.005 7.28418ZM7.005 1.5752C5.63424 1.57539 4.52258 2.68681 4.52258 4.05762V5.29883H9.48645V4.05762C9.48645 2.68683 8.37574 1.57541 7.005 1.5752Z';
 
 const SupporterExclusiveLegendIcon = () => (
 	<svg
@@ -61,10 +47,24 @@ const SupporterExclusiveLegendIcon = () => (
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"
 	>
-		<path
-			d="M7.005 0.582031C8.92411 0.582247 10.4796 2.13846 10.4796 4.05762V5.29883H10.4806L10.9767 5.79492V11.752L10.4806 12.249H3.52942L3.03333 11.752V5.79492L3.52942 5.29883V4.05762C3.52942 2.13844 5.08587 0.582222 7.005 0.582031ZM7.005 7.28418C6.5939 7.28438 6.25989 7.61814 6.25989 8.0293C6.26007 8.35267 6.46782 8.62485 6.75598 8.72754V9.7666H7.25305V8.72754C7.54144 8.62497 7.74896 8.35284 7.74915 8.0293C7.74915 7.61816 7.41608 7.28441 7.005 7.28418ZM7.005 1.5752C5.63424 1.57539 4.52258 2.68681 4.52258 4.05762V5.29883H9.48645V4.05762C9.48645 2.68683 8.37574 1.57541 7.005 1.5752Z"
-			fill="#545454"
-		/>
+		<path d={lockIconPath} fill={palette.neutral[38]} />
+	</svg>
+);
+
+const SupporterExclusiveCellIcon = () => (
+	<svg
+		aria-hidden="true"
+		focusable="false"
+		width="20"
+		height="20"
+		viewBox="0 0 20 20"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<circle cx="10" cy="10" r="10" fill={palette.neutral[100]} />
+		<g transform="translate(3 3)">
+			<path d={lockIconPath} fill={palette.neutral[38]} />
+		</g>
 	</svg>
 );
 
@@ -761,6 +761,11 @@ const premiumCalendarStyles = css`
 		background: var(--puzzles-page-background, ${palette.neutral[100]});
 		border-color: var(--puzzles-border-colour, ${palette.neutral[86]});
 	}
+	.day[data-status='available'][data-supporter-exclusive] {
+		border-radius: 3px;
+		border-color: transparent;
+		background: ${palette.neutral[97]};
+	}
 	.day[data-status='available']:not([data-supporter-exclusive]) {
 		border: 2px solid ${palette.sport[500]};
 		background: ${palette.sport[800]};
@@ -769,9 +774,15 @@ const premiumCalendarStyles = css`
 		content: none;
 	}
 	.completed-icon,
-	.in-progress-icon {
+	.in-progress-icon,
+	.supporter-exclusive-icon {
 		right: 8px;
 		bottom: 8px;
+	}
+	.supporter-exclusive-icon {
+		top: auto;
+		width: 20px;
+		height: 20px;
 	}
 	.completed-icon {
 		width: 16px;
@@ -789,7 +800,8 @@ const premiumCalendarStyles = css`
 			font-size: 14px;
 		}
 		.completed-icon,
-		.in-progress-icon {
+		.in-progress-icon,
+		.supporter-exclusive-icon {
 			right: 12px;
 			bottom: 12px;
 		}
@@ -1567,7 +1579,7 @@ export const PuzzlesArchiveCalendar = ({
 							<span className="day-number">{cell.day}</span>
 							{supporterExclusive && (
 								<span className="supporter-exclusive-icon">
-									<SupporterExclusiveIcon />
+									<SupporterExclusiveCellIcon />
 								</span>
 							)}
 							{status === 'in-progress' && (
