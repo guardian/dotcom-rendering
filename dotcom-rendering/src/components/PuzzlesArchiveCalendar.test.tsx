@@ -504,10 +504,10 @@ describe('PuzzlesArchiveCalendar', () => {
 			).toBe(showStar);
 			if (showStar) {
 				expect(day).toHaveAttribute('data-supporter-exclusive', 'true');
-				expect(day.querySelector('svg')).toHaveAttribute('width', '12');
+				expect(day.querySelector('svg')).toHaveAttribute('width', '14');
 				expect(day.querySelector('svg')).toHaveAttribute(
 					'height',
-					'12',
+					'14',
 				);
 			} else {
 				expect(day).not.toHaveAttribute('data-supporter-exclusive');

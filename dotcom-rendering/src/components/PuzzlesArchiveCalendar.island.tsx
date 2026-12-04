@@ -55,16 +55,13 @@ const SupporterExclusiveCellIcon = () => (
 	<svg
 		aria-hidden="true"
 		focusable="false"
-		width="20"
-		height="20"
-		viewBox="0 0 20 20"
+		width="14"
+		height="14"
+		viewBox="0 0 14 14"
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"
 	>
-		<circle cx="10" cy="10" r="10" fill={palette.neutral[100]} />
-		<g transform="translate(3 3)">
-			<path d={lockIconPath} fill={palette.neutral[38]} />
-		</g>
+		<path d={lockIconPath} fill={palette.neutral[38]} />
 	</svg>
 );
 
@@ -738,6 +735,9 @@ const premiumCalendarStyles = css`
 	.day {
 		border-radius: 3px;
 	}
+	.day:not([data-status='unavailable']) .day-number {
+		color: ${palette.neutral[0]};
+	}
 	.day[data-status='unavailable'] {
 		border-radius: 3px;
 		border: 1px solid ${palette.neutral[93]};
@@ -774,15 +774,27 @@ const premiumCalendarStyles = css`
 		content: none;
 	}
 	.completed-icon,
-	.in-progress-icon,
-	.supporter-exclusive-icon {
+	.in-progress-icon {
 		right: 8px;
 		bottom: 8px;
 	}
 	.supporter-exclusive-icon {
 		top: auto;
+		right: 4px;
+		bottom: 4px;
+		display: flex;
 		width: 20px;
 		height: 20px;
+		align-items: center;
+		justify-content: center;
+		aspect-ratio: 1 / 1;
+		border-radius: 17.118px;
+		background: ${palette.neutral[100]};
+		svg {
+			width: 12.032px;
+			height: 12.032px;
+			flex-shrink: 0;
+		}
 	}
 	.completed-icon {
 		width: 16px;
@@ -800,10 +812,20 @@ const premiumCalendarStyles = css`
 			font-size: 14px;
 		}
 		.completed-icon,
-		.in-progress-icon,
-		.supporter-exclusive-icon {
+		.in-progress-icon {
 			right: 12px;
 			bottom: 12px;
+		}
+		.supporter-exclusive-icon {
+			right: 8px;
+			bottom: 8px;
+			width: 28.002px;
+			height: 28.002px;
+			border-radius: 23.904px;
+			svg {
+				width: 16.801px;
+				height: 16.801px;
+			}
 		}
 	}
 `;
