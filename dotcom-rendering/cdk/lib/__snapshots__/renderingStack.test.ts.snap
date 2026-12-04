@@ -6079,13 +6079,13 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
                   "TargetGroupArn": {
                     "Ref": "TargetGroupArticlerendering3605E498",
                   },
-                  "Weight": 90,
+                  "Weight": 50,
                 },
                 {
                   "TargetGroupArn": {
                     "Ref": "ArticlerenderingEcsTargetGroupArticlerenderingD522DD78",
                   },
-                  "Weight": 10,
+                  "Weight": 50,
                 },
               ],
             },
