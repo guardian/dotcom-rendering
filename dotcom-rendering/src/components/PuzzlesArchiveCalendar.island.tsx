@@ -797,11 +797,20 @@ const premiumCalendarStyles = css`
 		justify-content: center;
 		aspect-ratio: 1 / 1;
 		border-radius: 17.118px;
-		background: ${palette.neutral[100]};
+		background: var(
+			--puzzles-supporter-exclusive-icon-background,
+			${palette.neutral[100]}
+		);
 		svg {
 			width: 12.032px;
 			height: 12.032px;
 			flex-shrink: 0;
+		}
+		svg > path {
+			fill: var(
+				--puzzles-supporter-exclusive-lock,
+				${palette.neutral[38]}
+			);
 		}
 	}
 	.completed-icon {
