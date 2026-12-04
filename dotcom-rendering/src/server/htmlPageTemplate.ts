@@ -333,15 +333,6 @@ https://workforus.theguardian.com/careers/product-engineering/
                     window.guardian.queue = []; // Queue for functions to be fired by polyfill.io callback
                 </script>
 
-                <script type="module">
-                    window.guardian.mustardCut = true;
-                </script>
-
-                <script nomodule>
-                    // Browser fails mustard check
-                    window.guardian.mustardCut = false;
-                </script>
-
                 <script>
                     // Noop monkey patch perf.mark and perf.measure if not supported
                     if(window.performance !== undefined && window.performance.mark === undefined) {
@@ -357,16 +348,6 @@ https://workforus.theguardian.com/careers/product-engineering/
                 </script>
 
                 <script>
-                    // this is a global that's called at the bottom of the pf.io response,
-                    // once the polyfills have run. This may be useful for debugging.
-                    // mainly to support browsers that don't support async=false or defer
-                    function guardianPolyfilled() {
-                        window.guardian.polyfilled = true;
-                        if (window.guardian.mustardCut === false) {
-                            window.guardian.queue.forEach(function(callback) { callback() })
-                        }
-                    }
-
                     // We've got contracts to abide by with the Ophan tracker
                     // Setting pageViewId here ensures we're not getting race-conditions at all
                     window.guardian.config.ophan = {
