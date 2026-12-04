@@ -17,6 +17,7 @@ import {
 	SvgArrowLeftStraight,
 	SvgArrowRightStraight,
 	SvgCheckmark,
+	SvgChevronDownSingle,
 } from '@guardian/source/react-components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getHeaderSignInUrl } from '../lib/headerSignInUrl';
@@ -766,6 +767,54 @@ const monthLabelStyles = css`
 	text-align: center;
 `;
 
+const dateSelectorsStyles = css`
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: ${space[1]}px;
+	min-width: 0;
+	max-width: 100%;
+	padding: 0 ${space[1]}px;
+	text-align: center;
+	label {
+		${textSans17};
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		min-width: 0;
+		padding-right: 20px;
+		color: var(--puzzles-headline-colour, ${palette.neutral[7]});
+		font-weight: bold;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+		:focus-within {
+			outline: 2px solid ${palette.focus[400]};
+			outline-offset: 2px;
+		}
+		svg {
+			position: absolute;
+			right: 0;
+			top: 50%;
+			transform: translateY(-50%);
+			width: 16px;
+			height: 16px;
+			fill: currentColor;
+			pointer-events: none;
+		}
+	}
+	select {
+		${textSans17};
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+`;
+
 const loadingIndicatorStyles = css`
 	position: absolute;
 	right: 0;
@@ -888,6 +937,11 @@ const signInMessageStyles = css`
 	}
 `;
 
+const calendarMonthName = (year: number, month: number) =>
+	new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
+		new Date(Date.UTC(year, month - 1, 1)),
+	);
+
 const monthName = (year: number, month: number) =>
 	new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(
 		new Date(Date.UTC(year, month - 1, 1)),
@@ -961,6 +1015,29 @@ export const canNavigateToNextMonth = (
 ): boolean =>
 	year < today.getFullYear() ||
 	(year === today.getFullYear() && month < today.getMonth() + 1);
+
+const archiveDateBounds = (
+	puzzle: PuzzlesArchive['selectedPuzzle'],
+	today = new Date(),
+) => {
+	const last = londonDate(today)!.slice(0, 7);
+	return { first: puzzle.startDate?.slice(0, 7) ?? last, last };
+};
+
+const boundedArchiveMonth = (
+	puzzle: PuzzlesArchive['selectedPuzzle'],
+	year: number,
+	month: number,
+) => {
+	const { first, last } = archiveDateBounds(puzzle);
+	const requested = archiveMonth(year, month);
+	const bounded =
+		requested < first ? first : requested > last ? last : requested;
+	return {
+		year: Number(bounded.slice(0, 4)),
+		month: Number(bounded.slice(5, 7)),
+	};
+};
 
 const cacheKey = (puzzleId: string, year: number, month: number): string =>
 	`${puzzleId}-${year}-${month}`;
@@ -1044,24 +1121,52 @@ export const PuzzlesArchiveCalendar = ({
 	const recent = [...(archive.recentItems ?? archive.items)]
 		.sort((left, right) => right.date.localeCompare(left.date))
 		.slice(0, 3);
-	const canSelectNextMonth = canNavigateToNextMonth(
-		archive.year,
-		archive.month,
-	);
+	// Retain the base controls until Frontend supplies this puzzle's date range.
+	const showDateSelectors =
+		showPremiumIndicators && archive.selectedPuzzle.startDate !== undefined;
 	const today = new Date();
 	const todayDate = londonDate(today);
 	const displayedMonth = archiveMonth(archive.year, archive.month);
+	const { first: firstMonth, last: lastMonth } = archiveDateBounds(
+		archive.selectedPuzzle,
+		today,
+	);
+	const canSelectPreviousMonth =
+		!showDateSelectors || displayedMonth > firstMonth;
+	const canSelectNextMonth = showDateSelectors
+		? displayedMonth < lastMonth
+		: canNavigateToNextMonth(archive.year, archive.month);
+	const firstYear = Number(firstMonth.slice(0, 4));
+	const lastYear = Number(lastMonth.slice(0, 4));
+	const years = Array.from(
+		{ length: lastYear - firstYear + 1 },
+		(_, index) => lastYear - index,
+	);
+	const months = Array.from({ length: 12 }, (_, index) => index + 1).filter(
+		(month) => {
+			const value = archiveMonth(archive.year, month);
+			return value >= firstMonth && value <= lastMonth;
+		},
+	);
 	const todayWeekday = todayDate?.startsWith(`${displayedMonth}-`)
 		? currentWeekdayLabel(today)
 		: undefined;
 
 	const loadArchive = useCallback(
 		async (
-			year: number,
-			month: number,
+			requestedYear: number,
+			requestedMonth: number,
 			puzzleId: string,
 			force = false,
 		): Promise<PuzzlesArchive | undefined> => {
+			const puzzle =
+				initialArchive.puzzles.find(
+					(candidate) => candidate.id === puzzleId,
+				) ?? initialArchive.selectedPuzzle;
+			const { year, month } =
+				showPremiumIndicators && puzzle.startDate !== undefined
+					? boundedArchiveMonth(puzzle, requestedYear, requestedMonth)
+					: { year: requestedYear, month: requestedMonth };
 			const currentRequest = ++requests.current.id;
 			const key = cacheKey(puzzleId, year, month);
 			const cached = cache.current.get(key);
@@ -1123,7 +1228,7 @@ export const PuzzlesArchiveCalendar = ({
 				if (currentRequest === requests.current.id) setLoading(false);
 			}
 		},
-		[initialArchive.category, showPremiumIndicators],
+		[initialArchive, showPremiumIndicators],
 	);
 
 	useEffect(() => {
@@ -1183,18 +1288,54 @@ export const PuzzlesArchiveCalendar = ({
 		};
 	}, [initialArchive, loadArchive, showPremiumIndicators]);
 
-	const selectMonth = async (delta: number, pageUrl: string) => {
-		if (delta > 0 && !canSelectNextMonth) return;
+	const selectMonth = async (delta: number) => {
+		if (
+			loading ||
+			(delta > 0 && !canSelectNextMonth) ||
+			(delta < 0 && !canSelectPreviousMonth)
+		) {
+			return;
+		}
 		const next = moveMonth(archive.year, archive.month, delta);
 		const selected = await loadArchive(
 			next.year,
 			next.month,
 			archive.selectedPuzzle.id,
 		);
-		if (selected) window.history.pushState({}, '', pageUrl);
+		if (selected) {
+			window.history.pushState(
+				{},
+				'',
+				archivePageUrl(
+					selected.selectedPuzzle,
+					selected.year,
+					selected.month,
+				),
+			);
+		}
 	};
 
-	const selectPuzzle = async (puzzleId: string, pageUrl: string) => {
+	const selectDate = async (year: number, month: number) => {
+		if (loading) return;
+		const selected = await loadArchive(
+			year,
+			month,
+			archive.selectedPuzzle.id,
+		);
+		if (selected) {
+			window.history.pushState(
+				{},
+				'',
+				archivePageUrl(
+					selected.selectedPuzzle,
+					selected.year,
+					selected.month,
+				),
+			);
+		}
+	};
+
+	const selectPuzzle = async (puzzleId: string) => {
 		if (puzzleId === archive.selectedPuzzle.id && !error && !loading) {
 			return;
 		}
@@ -1203,7 +1344,17 @@ export const PuzzlesArchiveCalendar = ({
 			archive.month,
 			puzzleId,
 		);
-		if (selected) window.history.pushState({}, '', pageUrl);
+		if (selected) {
+			window.history.pushState(
+				{},
+				'',
+				archivePageUrl(
+					selected.selectedPuzzle,
+					selected.year,
+					selected.month,
+				),
+			);
+		}
 	};
 
 	const navigateAfterClick = (navigate: () => Promise<void>) => {
@@ -1277,7 +1428,7 @@ export const PuzzlesArchiveCalendar = ({
 									}
 									event.preventDefault();
 									navigateAfterClick(() =>
-										selectPuzzle(puzzle.id, href),
+										selectPuzzle(puzzle.id),
 									);
 								}}
 							>
@@ -1361,11 +1512,19 @@ export const PuzzlesArchiveCalendar = ({
 					</a>
 				))}
 			</div>
-			<div css={controlsStyles}>
+			<div
+				css={[
+					controlsStyles,
+					showDateSelectors &&
+						css`
+							grid-template-columns: 40px minmax(0, 1fr) 40px;
+						`,
+				]}
+			>
 				<a
 					aria-label="Previous month"
-					aria-disabled={loading}
-					href={previousMonthUrl}
+					aria-disabled={loading || !canSelectPreviousMonth}
+					href={canSelectPreviousMonth ? previousMonthUrl : undefined}
 					data-link-name={
 						loading
 							? undefined
@@ -1376,7 +1535,7 @@ export const PuzzlesArchiveCalendar = ({
 								)
 					}
 					onClick={(event) => {
-						if (loading) {
+						if (loading || !canSelectPreviousMonth) {
 							event.preventDefault();
 							return;
 						}
@@ -1390,18 +1549,94 @@ export const PuzzlesArchiveCalendar = ({
 							return;
 						}
 						event.preventDefault();
-						navigateAfterClick(() =>
-							selectMonth(-1, previousMonthUrl),
-						);
+						navigateAfterClick(() => selectMonth(-1));
 					}}
 				>
 					<SvgArrowLeftStraight />
 				</a>
-				<div css={monthLabelStyles}>
-					<strong aria-live="polite">
+				<div
+					css={[
+						monthLabelStyles,
+						showDateSelectors && dateSelectorsStyles,
+					]}
+				>
+					<strong
+						aria-live="polite"
+						css={
+							showDateSelectors &&
+							css`
+								${visuallyHidden}
+							`
+						}
+					>
 						{monthName(archive.year, archive.month)}
 					</strong>
-					<span css={loadingIndicatorStyles} role="status">
+					{showDateSelectors && (
+						<>
+							<label>
+								<span aria-hidden="true">
+									{calendarMonthName(
+										archive.year,
+										archive.month,
+									)}
+								</span>
+								<select
+									aria-label="Month"
+									value={archive.month}
+									disabled={loading}
+									onChange={(event) =>
+										void selectDate(
+											archive.year,
+											Number(event.target.value),
+										)
+									}
+								>
+									{months.map((month) => (
+										<option key={month} value={month}>
+											{calendarMonthName(
+												archive.year,
+												month,
+											)}
+										</option>
+									))}
+								</select>
+								<SvgChevronDownSingle />
+							</label>
+							<label>
+								<span aria-hidden="true">{archive.year}</span>
+								<select
+									aria-label="Year"
+									value={archive.year}
+									disabled={loading}
+									onChange={(event) =>
+										void selectDate(
+											Number(event.target.value),
+											archive.month,
+										)
+									}
+								>
+									{years.map((year) => (
+										<option key={year} value={year}>
+											{year}
+										</option>
+									))}
+								</select>
+								<SvgChevronDownSingle />
+							</label>
+						</>
+					)}
+					<span
+						css={[
+							loadingIndicatorStyles,
+							showDateSelectors &&
+								css`
+									right: 50%;
+									top: 100%;
+									transform: translateX(50%);
+								`,
+						]}
+						role="status"
+					>
 						<span
 							css={css`
 								${visuallyHidden}
@@ -1445,9 +1680,7 @@ export const PuzzlesArchiveCalendar = ({
 								return;
 							}
 							event.preventDefault();
-							navigateAfterClick(() =>
-								selectMonth(1, nextMonthUrl),
-							);
+							navigateAfterClick(() => selectMonth(1));
 						}}
 					>
 						<SvgArrowRightStraight />
@@ -1574,35 +1807,35 @@ export const PuzzlesArchiveCalendar = ({
 						No {puzzleLabel} are available for{' '}
 						{monthName(archive.year, archive.month)}.
 					</p>
-					<a
-						href={previousMonthUrl}
-						data-link-name={
-							loading
-								? undefined
-								: archiveLinkName(
-										archive,
-										'previous-month-empty',
-										`month-${archiveMonth(previousMonth.year, previousMonth.month)}`,
-									)
-						}
-						onClick={(event) => {
-							if (
-								event.button !== 0 ||
-								event.metaKey ||
-								event.ctrlKey ||
-								event.shiftKey ||
-								event.altKey
-							) {
-								return;
+					{canSelectPreviousMonth && (
+						<a
+							href={previousMonthUrl}
+							data-link-name={
+								loading
+									? undefined
+									: archiveLinkName(
+											archive,
+											'previous-month-empty',
+											`month-${archiveMonth(previousMonth.year, previousMonth.month)}`,
+										)
 							}
-							event.preventDefault();
-							navigateAfterClick(() =>
-								selectMonth(-1, previousMonthUrl),
-							);
-						}}
-					>
-						View previous month
-					</a>
+							onClick={(event) => {
+								if (
+									event.button !== 0 ||
+									event.metaKey ||
+									event.ctrlKey ||
+									event.shiftKey ||
+									event.altKey
+								) {
+									return;
+								}
+								event.preventDefault();
+								navigateAfterClick(() => selectMonth(-1));
+							}}
+						>
+							View previous month
+						</a>
+					)}
 				</div>
 			)}
 			<div

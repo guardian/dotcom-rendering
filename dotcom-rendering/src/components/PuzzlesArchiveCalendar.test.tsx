@@ -37,6 +37,7 @@ const archive: PuzzlesArchive = {
 		slug: 'logic-puzzles/sudoku-easy',
 		set: 'easy',
 		path: '/puzzles-and-games/logic-puzzles/sudoku-easy/archive',
+		startDate: '2025-05-07',
 	},
 	puzzles: [],
 	year: 2026,
@@ -160,6 +161,141 @@ describe('PuzzlesArchiveCalendar', () => {
 		jest.useRealTimers();
 		jest.restoreAllMocks();
 		Reflect.deleteProperty(global, 'fetch');
+	});
+
+	it('loads a selected month through the archive endpoint and updates history', async () => {
+		const fetchMock = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...archive, month: 8 }),
+		});
+		global.fetch = fetchMock;
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.change(screen.getByRole('combobox', { name: 'Month' }), {
+			target: { value: '8' },
+		});
+		await screen.findByText('August 2026');
+		expect(screen.getByText('August', { selector: 'span' })).toBeVisible();
+		expect(screen.getByText('2026', { selector: 'span' })).toBeVisible();
+		expect(fetchMock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathname: expect.stringContaining(
+					'/archive-data/sudoku-easy/2026/8',
+				),
+			}),
+			expect.anything(),
+		);
+		expect(window.location.search).toBe('?year=2026&month=8');
+	});
+
+	it('clamps the month when choosing the first year and stops at the first publication month', async () => {
+		jest.useFakeTimers().setSystemTime(new Date('2026-11-30T12:00:00Z'));
+		const puzzle = { ...archive.selectedPuzzle, startDate: '2025-12-17' };
+		const initial = {
+			...archive,
+			selectedPuzzle: puzzle,
+			puzzles: [puzzle],
+		};
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...initial, year: 2025, month: 12 }),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={initial}
+				showPremiumIndicators={true}
+			/>,
+		);
+		expect(
+			within(screen.getByRole('combobox', { name: 'Year' })).getAllByRole(
+				'option',
+			),
+		).toHaveLength(2);
+		expect(
+			within(screen.getByRole('combobox', { name: 'Month' })).queryByRole(
+				'option',
+				{ name: 'December' },
+			),
+		).not.toBeInTheDocument();
+		fireEvent.change(screen.getByRole('combobox', { name: 'Year' }), {
+			target: { value: '2025' },
+		});
+		await screen.findByText('December 2025');
+		expect(global.fetch).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathname: expect.stringContaining('/2025/12'),
+			}),
+			expect.anything(),
+		);
+		expect(
+			within(
+				screen.getByRole('combobox', { name: 'Month' }),
+			).getAllByRole('option'),
+		).toHaveLength(1);
+		expect(screen.getByLabelText('Previous month')).toHaveAttribute(
+			'aria-disabled',
+			'true',
+		);
+		expect(screen.getByLabelText('Previous month')).not.toHaveAttribute(
+			'href',
+		);
+		expect(window.location.search).toBe('?year=2025&month=12');
+	});
+
+	it('keeps the selected date and history when a dropdown request fails', async () => {
+		global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.change(screen.getByRole('combobox', { name: 'Month' }), {
+			target: { value: '8' },
+		});
+		expect(screen.getByRole('combobox', { name: 'Month' })).toBeDisabled();
+		await screen.findByRole('alert');
+		expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue(
+			'9',
+		);
+		expect(screen.getByRole('combobox', { name: 'Year' })).toBeEnabled();
+		expect(window.location.search).toBe('');
+	});
+
+	it('keeps the base controls for a V3 response without date metadata', async () => {
+		const initial = {
+			...archive,
+			selectedPuzzle: { ...archive.selectedPuzzle, startDate: undefined },
+		};
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={initial}
+				showPremiumIndicators={true}
+			/>,
+		);
+		await act(async () => undefined);
+		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+		expect(screen.getByText('September 2026')).toBeVisible();
+	});
+
+	it('keeps the base calendar without dropdowns or a lower date bound outside V3', async () => {
+		const initial = {
+			...archive,
+			selectedPuzzle: {
+				...archive.selectedPuzzle,
+				startDate: '2026-09-01',
+			},
+		};
+		render(<PuzzlesArchiveCalendar initialArchive={initial} />);
+		await act(async () => undefined);
+		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+		expect(
+			screen.getByRole('link', { name: 'Previous month' }),
+		).toHaveAttribute('href', expect.stringContaining('month=8'));
 	});
 
 	it('distinguishes type, recent-card and calendar-date selection context', () => {

@@ -1,6 +1,7 @@
 import { css, Global } from '@emotion/react';
 import { breakpoints, palette } from '@guardian/source/foundations';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
+import MockDate from 'mockdate';
 import { mocked, spyOn } from 'storybook/test';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
 import { getAuthStatus, type SignedIn } from '../lib/identity';
@@ -23,6 +24,14 @@ const puzzles = ['Quick', 'Mini', 'Cryptic', 'Quick cryptic', 'Quiptic'].map(
 			slug: `crosswords/${id}`,
 			set: id,
 			path: `/puzzles-and-games/crosswords/${id}/archive`,
+			startDate:
+				id === 'mini'
+					? '2025-12-17'
+					: id === 'quick-cryptic'
+						? '2024-04-06'
+						: id === 'quiptic'
+							? '1999-11-23'
+							: '1999-06-24',
 		};
 	},
 );
@@ -95,6 +104,56 @@ const puzzlesPage = createPuzzlesPage({ archive, config });
 
 const meta = {
 	title: 'Layouts/Puzzles Archive',
+	beforeEach: ({ args }) => {
+		const previousDate = Date.now();
+		MockDate.set('2026-11-30T12:00:00Z');
+		mocked(getAuthStatus).mockResolvedValue({ kind: 'SignedOut' });
+		const originalFetch = globalThis.fetch;
+		const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(
+			(input, init) => {
+				const url =
+					input instanceof Request ? input.url : input.toString();
+				const match = /\/archive-data\/([^/]+)\/(\d+)\/(\d+)/.exec(url);
+				const current = args.puzzlesPage.archive;
+				if (match && current) {
+					const year = Number(match[2]);
+					const month = Number(match[3]);
+					const selectedPuzzle =
+						current.puzzles.find(
+							(puzzle) =>
+								puzzle.id === decodeURIComponent(match[1]!),
+						) ?? current.selectedPuzzle;
+					return Promise.resolve(
+						new Response(
+							JSON.stringify({
+								...current,
+								selectedPuzzle,
+								year,
+								month,
+								items: current.items.filter((item) =>
+									item.date.startsWith(
+										`${year}-${String(month).padStart(2, '0')}`,
+									),
+								),
+								recentItems:
+									current.recentItems ??
+									current.items.slice(-3).reverse(),
+							}),
+							{
+								status: 200,
+								headers: { 'Content-Type': 'application/json' },
+							},
+						),
+					);
+				}
+				return originalFetch(input, init);
+			},
+		);
+		return () => {
+			fetchSpy.mockRestore();
+			MockDate.set(previousDate);
+		};
+	},
 	component: PuzzlesArchiveLayout,
 	args: {
 		puzzlesPage,
@@ -128,6 +187,7 @@ type Story = StoryObj<typeof meta>;
 const lightParameters = {
 	chromatic: {
 		viewports: [
+			breakpoints.mobile,
 			breakpoints.mobileMedium,
 			breakpoints.tablet,
 			breakpoints.desktop,
@@ -248,6 +308,7 @@ const wordWheel = {
 	slug: 'word-games/word-wheel',
 	set: 'word-wheel',
 	path: '/puzzles-and-games/word-games/word-wheel/archive',
+	startDate: '2025-05-07',
 };
 
 const wordGamesArchive: PuzzlesArchive = {
@@ -269,6 +330,7 @@ const sudokuPuzzles = ['Easy', 'Medium', 'Hard', 'Killer'].map((title) => {
 		slug: `logic-puzzles/${id}`,
 		set: id,
 		path: `/puzzles-and-games/logic-puzzles/${id}/archive`,
+		startDate: '2025-05-07',
 	};
 });
 const sudokuMedium = sudokuPuzzles[1]!;
