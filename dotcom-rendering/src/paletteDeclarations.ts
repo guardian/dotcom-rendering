@@ -1015,7 +1015,7 @@ export const tabs = {
 	};
 };
 
-const datelineLight: PaletteFunction = ({ design, theme }) => {
+const datelineLight: PaletteFunction = ({ design, theme, display }) => {
 	switch (design) {
 		case ArticleDesign.Gallery:
 		case ArticleDesign.HostedGallery:
@@ -1036,7 +1036,12 @@ const datelineLight: PaletteFunction = ({ design, theme }) => {
 			}
 		case ArticleDesign.FullPageInteractive:
 		case ArticleDesign.Interactive:
-			return sourcePalette.neutral[60];
+			switch (display) {
+				case ArticleDisplay.Immersive:
+					return sourcePalette.neutral[46];
+				default:
+					return sourcePalette.neutral[60];
+			}
 		case ArticleDesign.Picture:
 		case ArticleDesign.Video:
 		case ArticleDesign.Audio:
