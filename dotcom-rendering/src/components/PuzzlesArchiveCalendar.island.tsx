@@ -738,6 +738,12 @@ const premiumCalendarStyles = css`
 	.day:not([data-status='unavailable']) .day-number {
 		color: var(--puzzles-card-text-colour, ${palette.neutral[0]});
 	}
+	.day[data-supporter-exclusive] .day-number {
+		color: var(
+			--puzzles-supporter-exclusive-day-number,
+			${palette.neutral[0]}
+		);
+	}
 	.day[data-status='completed'] {
 		background: var(
 			--puzzles-completed-day-background,
