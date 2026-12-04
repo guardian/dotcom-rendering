@@ -761,11 +761,12 @@ const premiumCalendarStyles = css`
 		background: var(--puzzles-page-background, ${palette.neutral[100]});
 		border-color: var(--puzzles-border-colour, ${palette.neutral[86]});
 	}
+	.day[data-status='available']:not([data-supporter-exclusive]) {
+		border: 2px solid ${palette.sport[500]};
+		background: ${palette.sport[800]};
+	}
 	.day[data-status='available']:not([data-supporter-exclusive])::after {
-		top: 8px;
-		right: 8px;
-		width: 8px;
-		height: 8px;
+		content: none;
 	}
 	.completed-icon,
 	.in-progress-icon {
