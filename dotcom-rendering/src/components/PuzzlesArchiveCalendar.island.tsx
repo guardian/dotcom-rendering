@@ -740,8 +740,8 @@ const premiumCalendarStyles = css`
 	}
 	.day[data-status='unavailable'] {
 		border-radius: 3px;
-		border: 1px solid var(--Neutral-neutral-neutral-93, #ededed);
-		background: var(--Neutral-neutral-neutral-100, #fff);
+		border: 1px solid ${palette.neutral[93]};
+		background: ${palette.neutral[100]};
 	}
 	.day[data-status='available'] {
 		background: var(--puzzles-page-background, ${palette.neutral[100]});
