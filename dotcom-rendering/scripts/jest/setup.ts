@@ -25,8 +25,6 @@ const windowGuardian = {
 		data: {},
 	},
 	config: windowGuardianConfig,
-	polyfilled: false,
-	onPolyfilled: () => undefined,
 	queue: [],
 	ophan: {
 		setEventEmitter: () => null,

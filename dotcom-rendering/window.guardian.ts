@@ -20,7 +20,6 @@ declare global {
 	 */
 	interface Window {
 		guardian: Guardian & {
-			onPolyfilled: () => void;
 			/**
 			 * **Do not edit this property**
 			 *
