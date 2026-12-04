@@ -4845,8 +4845,8 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
         "ManagedInstancesCapacityProviderC2946447",
       ],
       "Properties": {
-        "MaxCapacity": 3,
-        "MinCapacity": 1,
+        "MaxCapacity": 240,
+        "MinCapacity": 42,
         "ResourceId": {
           "Fn::Join": [
             "",
@@ -6079,13 +6079,13 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
                   "TargetGroupArn": {
                     "Ref": "TargetGroupArticlerendering3605E498",
                   },
-                  "Weight": 1,
+                  "Weight": 99,
                 },
                 {
                   "TargetGroupArn": {
                     "Ref": "ArticlerenderingEcsTargetGroupArticlerenderingD522DD78",
                   },
-                  "Weight": 0,
+                  "Weight": 1,
                 },
               ],
             },
@@ -11253,7 +11253,7 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CO
           ],
         },
         "Family": "InteractiveRenderingCODEEcsTaskDefinition0F808565",
-        "Memory": "2048",
+        "Memory": "1280",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "MANAGED_INSTANCES",
@@ -11942,11 +11942,8 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CO
               ],
             },
             "InstanceRequirements": {
-              "CpuManufacturers": [
-                "amazon-web-services",
-              ],
-              "InstanceGenerations": [
-                "current",
+              "AllowedInstanceTypes": [
+                "c8g.medium",
               ],
               "MemoryMiB": {
                 "Min": 2048,
@@ -12928,7 +12925,7 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PR
           ],
         },
         "Family": "InteractiveRenderingPRODEcsTaskDefinition2C4904FB",
-        "Memory": "2048",
+        "Memory": "1280",
         "NetworkMode": "awsvpc",
         "RequiresCompatibilities": [
           "MANAGED_INSTANCES",
@@ -13743,7 +13740,7 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PR
             },
             "InstanceRequirements": {
               "AllowedInstanceTypes": [
-                "c8g.*",
+                "c8g.medium",
               ],
               "MemoryMiB": {
                 "Min": 2048,

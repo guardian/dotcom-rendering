@@ -109,8 +109,8 @@ export const ArticleRenderingPropsPROD: RenderingCDKStackProps = {
 		cpu: 1024,
 		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
-			minimumTasks: 1,
-			maximumTasks: 3,
+			minimumTasks: 42,
+			maximumTasks: 240,
 			cpuScaling: {
 				targetValue: 20,
 				// TODO: Tune cooldown values.
@@ -122,8 +122,8 @@ export const ArticleRenderingPropsPROD: RenderingCDKStackProps = {
 		instancesRequirements: singleTaskC8gMedium,
 	},
 	targetGroupWeights: {
-		ec2: 1,
-		ecs: 0,
+		ec2: 99,
+		ecs: 1,
 	},
 };
 new RenderingCDKStack(
@@ -245,7 +245,7 @@ export const InteractiveRenderingPropsCODE: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
 			maximumTasks: 3,
@@ -257,6 +257,7 @@ export const InteractiveRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 /** Interactive */
@@ -273,7 +274,7 @@ export const InteractiveRenderingPropsPROD: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 3,
 			maximumTasks: 30,
@@ -285,11 +286,7 @@ export const InteractiveRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.*'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(
