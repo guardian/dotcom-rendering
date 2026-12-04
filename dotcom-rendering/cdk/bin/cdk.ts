@@ -122,8 +122,8 @@ export const ArticleRenderingPropsPROD: RenderingCDKStackProps = {
 		instancesRequirements: singleTaskC8gMedium,
 	},
 	targetGroupWeights: {
-		ec2: 90,
-		ecs: 10,
+		ec2: 50,
+		ecs: 50,
 	},
 };
 new RenderingCDKStack(
