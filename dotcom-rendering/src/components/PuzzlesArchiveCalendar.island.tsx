@@ -807,8 +807,13 @@ const premiumCalendarStyles = css`
 		}
 	}
 	.completed-icon {
-		width: 16px;
-		height: 13.35119px;
+		width: 13px;
+		height: 10.833px;
+		aspect-ratio: 6 / 5;
+		svg {
+			width: 13px;
+			height: 10.833px;
+		}
 	}
 	${from.mobileMedium} {
 		--calendar-gap: 8px;
@@ -824,6 +829,13 @@ const premiumCalendarStyles = css`
 		.completed-icon {
 			right: 12px;
 			bottom: 12px;
+			width: 20px;
+			height: 16.689px;
+			aspect-ratio: 20 / 16.69;
+			svg {
+				width: 20px;
+				height: 16.689px;
+			}
 		}
 		.in-progress-icon {
 			right: 10px;
