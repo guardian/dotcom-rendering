@@ -855,8 +855,12 @@ const premiumLegendStyles = css`
 		width: 12px;
 		height: 12px;
 		border-radius: 1px;
-		border: 1px solid var(--Pillar-sport-sport-500, #00b2ff);
-		background: #f2faff;
+		border: 1px solid ${palette.sport[500]};
+		background: color-mix(
+			in srgb,
+			${palette.sport[500]} 5%,
+			${palette.neutral[100]}
+		);
 	}
 	.completed {
 		height: 16px;
