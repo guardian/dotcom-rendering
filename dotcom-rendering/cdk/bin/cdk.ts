@@ -1,5 +1,4 @@
 import { App, Duration, Size } from 'aws-cdk-lib';
-import { InstanceClass, InstanceSize, InstanceType } from 'aws-cdk-lib/aws-ec2';
 import type { InstanceRequirementsConfig } from 'aws-cdk-lib/aws-ec2';
 import type { RenderingCDKStackProps } from '../lib/renderingStack';
 import { RenderingCDKStack } from '../lib/renderingStack';
@@ -25,17 +24,6 @@ const singleTaskMemoryAllocation = Math.round(
 );
 
 const cdkApp = new App();
-
-const cpuScalingSteps = {
-	scalingStepsOut: [
-		// When p90 CPU is lower than 60% no scaling up
-		{ lower: 0, upper: 60, change: 0 },
-		// When p90 CPU is higher than 60% we scale up by 50%
-		{ lower: 60, change: 50 },
-		// When p90 CPU is higher than 80% we scale up by 80%
-		{ lower: 80, change: 80 },
-	],
-};
 
 /** Article */
 export const ArticleRenderingPropsCODE: RenderingCDKStackProps = {
