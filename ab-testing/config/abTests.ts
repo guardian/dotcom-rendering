@@ -275,7 +275,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Testing the AI generated storylines component on tag pages",
 		owners: ["ai.dev@guardian.co.uk"],
-		expirationDate: `2026-11-30`,
+		expirationDate: `2027-01-30`,
 		type: "server",
 		status: "ON",
 		audienceSize: 0 / 100,
