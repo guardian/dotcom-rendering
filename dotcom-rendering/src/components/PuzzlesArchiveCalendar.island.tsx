@@ -736,12 +736,7 @@ const premiumCalendarStyles = css`
 		border-radius: 3px;
 	}
 	.day:not([data-status='unavailable']) .day-number {
-		color: ${palette.neutral[0]};
-	}
-	.day[data-status='unavailable'] {
-		border-radius: 3px;
-		border: 1px solid ${palette.neutral[93]};
-		background: ${palette.neutral[100]};
+		color: var(--puzzles-card-text-colour, ${palette.neutral[0]});
 	}
 	.day[data-status='completed'] {
 		background: var(
@@ -768,7 +763,10 @@ const premiumCalendarStyles = css`
 	}
 	.day[data-status='available']:not([data-supporter-exclusive]) {
 		border: 2px solid ${palette.sport[500]};
-		background: ${palette.sport[800]};
+		background: var(
+			--puzzles-available-day-background,
+			${palette.sport[800]}
+		);
 	}
 	.day[data-status='available']:not([data-supporter-exclusive])::after {
 		content: none;

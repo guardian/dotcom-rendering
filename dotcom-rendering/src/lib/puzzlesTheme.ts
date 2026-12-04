@@ -68,6 +68,7 @@ export const puzzlesPageTheme = (
 					--puzzles-border-colour: ${palette.neutral[46]};
 					--puzzles-unavailable-day-border: ${palette.neutral[20]};
 					--puzzles-unavailable-day-text: ${palette.neutral[60]};
+					--puzzles-available-day-background: ${palette.sport[300]};
 					--puzzles-completed-day-background: ${palette.success[300]};
 					--puzzles-completed-day-icon: ${successTick};
 					--puzzles-in-progress-day-background: ${palette
