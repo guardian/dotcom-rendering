@@ -743,6 +743,20 @@ const premiumCalendarStyles = css`
 		border: 1px solid ${palette.neutral[93]};
 		background: ${palette.neutral[100]};
 	}
+	.day[data-status='completed'] {
+		background: var(
+			--puzzles-completed-day-background,
+			color-mix(
+				in srgb,
+				${palette.success[500]} 9.3%,
+				${palette.neutral[100]}
+			)
+		);
+	}
+	.day[data-status='in-progress'] {
+		border-radius: 3px;
+		border: 2px solid ${palette.opinion[400]};
+	}
 	.day[data-status='available'] {
 		background: var(--puzzles-page-background, ${palette.neutral[100]});
 		border-color: var(--puzzles-border-colour, ${palette.neutral[86]});
