@@ -536,9 +536,6 @@ importers:
       '@guardian/react-crossword':
         specifier: 20.1.0
         version: 20.1.0(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.4.0)(tslib@2.6.2)(typescript@6.0.3))(@guardian/source@12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.6.2)(typescript@6.0.3))(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@6.0.3)
-      '@guardian/shimport':
-        specifier: 1.0.2
-        version: 1.0.2
       '@guardian/source':
         specifier: 12.2.1
         version: 12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.6.2)(typescript@6.0.3)
@@ -2312,9 +2309,6 @@ packages:
         optional: true
       typescript:
         optional: true
-
-  '@guardian/shimport@1.0.2':
-    resolution: {integrity: sha512-o35TxvMFfpQTGL6flW0ggIfU4tPlXp0PqY9vPL2Fx+68qy+s+uX4T0+dN3+JeoBad9QrRZoHfZPALvZlrRWfHw==}
 
   '@guardian/source-development-kitchen@29.1.0':
     resolution: {integrity: sha512-U8AH/Prr6TqJ4g9oUEsPWoaZ+Hl/5n0gJH/R6eFd2IXvfet4hXGHTSrUyZbh80i9xB1Q+IPdyNnq2enoGmIqbw==}
@@ -11578,10 +11572,6 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - react-dom
-
-  '@guardian/shimport@1.0.2':
-    dependencies:
-      tslib: 2.8.1
 
   '@guardian/source-development-kitchen@29.1.0(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.4.0)(tslib@2.6.2)(typescript@6.0.3))(@guardian/source@12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.6.2)(typescript@6.0.3))(@types/react@18.3.1)(react@18.3.1)(tslib@2.6.2)(typescript@6.0.3)':
     dependencies:
