@@ -773,10 +773,20 @@ const premiumCalendarStyles = css`
 	.day[data-status='available']:not([data-supporter-exclusive])::after {
 		content: none;
 	}
-	.completed-icon,
-	.in-progress-icon {
+	.completed-icon {
 		right: 8px;
 		bottom: 8px;
+	}
+	.in-progress-icon {
+		right: 6px;
+		bottom: 6px;
+		width: 13px;
+		height: 13px;
+		aspect-ratio: 1 / 1;
+		svg {
+			width: 13px;
+			height: 13px;
+		}
 	}
 	.supporter-exclusive-icon {
 		top: auto;
@@ -811,10 +821,19 @@ const premiumCalendarStyles = css`
 		.day-number {
 			font-size: 14px;
 		}
-		.completed-icon,
-		.in-progress-icon {
+		.completed-icon {
 			right: 12px;
 			bottom: 12px;
+		}
+		.in-progress-icon {
+			right: 10px;
+			bottom: 10px;
+			width: 20px;
+			height: 20px;
+			svg {
+				width: 20px;
+				height: 20px;
+			}
 		}
 		.supporter-exclusive-icon {
 			right: 8px;
