@@ -634,7 +634,7 @@ export const NewBylineWithTwoTaggedContibutors = () => {
 				},
 				{
 					type: 'FreeText',
-					text: ', Arts and Culture Correspondent and ',
+					text: ' and ',
 				},
 				{
 					type: 'TaggedContributor',

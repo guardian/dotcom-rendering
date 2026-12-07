@@ -2,7 +2,6 @@ import { css } from '@emotion/react';
 import { isString, isUndefined } from '@guardian/libs';
 import {
 	article17,
-	articleBoldItalic15,
 	from,
 	headlineBold20,
 	space,
@@ -10,6 +9,7 @@ import {
 import { palette } from '../palette';
 import type { BylineType } from '../types/byline';
 import { FirstPublished } from './FirstPublished';
+import { StructuredByline } from './StructuredByline';
 
 type BlockContributor = {
 	name: string;
@@ -66,16 +66,14 @@ const BlockTitle = ({ title }: { title: string }) => {
 const BlockByline = ({
 	name,
 	imageUrl,
-	inline = false,
 }: {
 	name: string;
 	imageUrl?: string;
-	inline?: boolean;
 }) => {
 	return (
 		<div
 			css={css`
-				display: ${inline ? 'inline-flex' : 'flex'}};
+				display: flex;
 				flex-direction: row;
 				padding-bottom: ${space[1]}px;
 			`}
@@ -111,55 +109,6 @@ const BlockByline = ({
 			>
 				{name}
 			</span>
-		</div>
-	);
-};
-
-const SentenceStyleByline = ({ byline }: { byline: BylineType }) => {
-	return (
-		<div
-			css={css`
-				padding-bottom: ${space[3]}px;
-			`}
-		>
-			<div>
-				{byline.fragments.map((fragment, index) => (
-					// eslint-disable-next-line react/no-array-index-key -- members have no common unique identifier
-					<span key={index}>
-						{fragment.type === 'FreeText' && (
-							<span>{fragment.text}</span>
-						)}
-						{fragment.type === 'UntaggedContributor' && (
-							<span
-								css={css`
-									${article17};
-								`}
-							>
-								{fragment.name}
-							</span>
-						)}
-						{fragment.type === 'TaggedContributor' && (
-							<BlockByline
-								name={fragment.tag.title}
-								inline={true}
-								imageUrl={
-									fragment.tag.bylineLargeImageUrl ??
-									fragment.tag.bylineImageUrl
-								}
-							/>
-						)}
-					</span>
-				))}
-			</div>
-			{typeof byline.context === 'string' && (
-				<p
-					css={css`
-						${articleBoldItalic15};
-					`}
-				>
-					{byline.context}
-				</p>
-			)}
 		</div>
 	);
 };
@@ -230,7 +179,7 @@ export const LiveBlockContainer = ({
 				)}
 				{blockTitle ? <BlockTitle title={blockTitle} /> : null}
 				{byline ? (
-					<SentenceStyleByline byline={byline} />
+					<StructuredByline byline={byline} />
 				) : (
 					contributors?.map((contributor) => (
 						<BlockByline
