@@ -25,7 +25,6 @@ export interface RenderingCDKStackProps extends Omit<GuStackProps, 'stack'> {
 
 	/**
 	 * ECS configuration including image identifier and instance sizing.
-	 * Optional to control which services run in an EC2-ECS hybrid mode, or EC2-only.
 	 */
 	ecsProps: Omit<EcsProps, 'repositoryName'>;
 
@@ -37,8 +36,7 @@ export interface RenderingCDKStackProps extends Omit<GuStackProps, 'stack'> {
 /** DCR infrastructure provisioning via CDK */
 export class RenderingCDKStack extends CDKStack {
 	constructor(scope: CDKApp, id: string, props: RenderingCDKStackProps) {
-		const { guApp, stage, domainName, ecsProps, targetGroupWeights } =
-			props;
+		const { guApp, stage, domainName, ecsProps } = props;
 
 		super(scope, id, {
 			// Any version of this app should run in the eu-west-1 region
@@ -99,110 +97,91 @@ export class RenderingCDKStack extends CDKStack {
 					],
 				}),
 			],
-			...(ecsProps == null
-				? {}
-				: {
-						ecsProps: {
-							repositoryName:
-								'guardian/dotcom-rendering/dotcom-rendering',
-							imageIdentifier: ecsProps.imageIdentifier,
-
-							memoryLimitMiB: ecsProps.memoryLimitMiB,
-							cpu: ecsProps.cpu,
-							scaling: ecsProps.scaling,
-							provisionManagedSecurityRole:
-								ecsProps.provisionManagedSecurityRole,
-							instancesRequirements:
-								ecsProps.instancesRequirements,
-						},
-					}),
-			...(targetGroupWeights == null ? {} : { targetGroupWeights }),
+			ecsProps: {
+				repositoryName: 'guardian/dotcom-rendering/dotcom-rendering',
+				...ecsProps,
+			},
 		});
 
-		if (app.ecsService) {
-			const { taskDefinition } = app.ecsService;
-			const { fireLensLogDriver } = app;
+		const { taskDefinition } = app.ecsService!;
+		const { fireLensLogDriver } = app;
 
-			const ecsEnvVars: Record<string, string> = {
-				// Custom environment variables needed by the application
-				NODE_ENV: 'production',
-				GU_STAGE: stage,
-				GU_APP: guApp,
-				GU_STACK: guStack,
+		const ecsEnvVars: Record<string, string> = {
+			// Custom environment variables needed by the application
+			NODE_ENV: 'production',
+			GU_STAGE: stage,
+			GU_APP: guApp,
+			GU_STACK: guStack,
 
-				// Controlling where traces ship (AWS X-Ray)
-				OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318',
-				OTEL_SERVICE_NAME: guApp,
-			};
+			// Controlling where traces ship (AWS X-Ray)
+			OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318',
+			OTEL_SERVICE_NAME: guApp,
+		};
 
-			for (const [key, value] of Object.entries(ecsEnvVars)) {
-				taskDefinition.defaultContainer?.addEnvironment(key, value);
-			}
-
-			/**
-			 * The ADOT (AWS Distro for OpenTelemetry) Collector, run as a
-			 * sidecar. The app exports OTLP traces to it over localhost, and it
-			 * forwards them to AWS X-Ray.
-			 *
-			 * @see https://github.com/aws-observability/aws-otel-collector/blob/v0.49.0/deployment-template/ecs/aws-otel-fargate-sidecar-deployment-cfn.yaml
-			 * @see https://aws-otel.github.io/docs/setup/ecs
-			 *
-			 * The default config.yaml used is also available on github
-			 * @see https://github.com/aws-observability/aws-otel-collector/blob/0771477f9db2879afad3ae3ff7811b5264a151a8/config/ecs/ecs-default-config.yaml
-			 */
-			const collector = taskDefinition.addContainer(
-				'aws-otel-collector',
-				{
-					image: ContainerImage.fromRegistry(
-						'public.ecr.aws/aws-observability/aws-otel-collector@sha256:90b3180c21acb9497110480371a413ed91f2836077f8a8fb4507b019d3c481c0',
-					),
-					command: ['--config=/etc/ecs/ecs-default-config.yaml'],
-					cpu: 256,
-					memoryLimitMiB: 512,
-					logging: fireLensLogDriver,
-					healthCheck: {
-						command: ['CMD', '/healthcheck'],
-						interval: Duration.seconds(5),
-						retries: 2,
-						timeout: Duration.seconds(3),
-					},
-					// If resources are constrained this container can be
-					// taken down to give room to the main app
-					essential: false,
-					readonlyRootFilesystem: true,
-				},
-			);
-
-			taskDefinition.defaultContainer?.addContainerDependencies({
-				container: collector,
-				condition: ContainerDependencyCondition.START,
-			});
-
-			/**
-			 * `AWSDistroOpenTelemetryPolicy`, less `ssm:GetParameters`, which
-			 * is only used when `--config` names an SSM parameter.
-			 *
-			 * @see https://aws-otel.github.io/docs/setup/permissions
-			 */
-			taskDefinition.addToTaskRolePolicy(
-				new PolicyStatement({
-					actions: [
-						'logs:PutLogEvents',
-						'logs:CreateLogGroup',
-						'logs:CreateLogStream',
-						'logs:DescribeLogStreams',
-						'logs:DescribeLogGroups',
-						'logs:PutRetentionPolicy',
-						'xray:PutTraceSegments',
-						'xray:PutTelemetryRecords',
-						'xray:GetSamplingRules',
-						'xray:GetSamplingTargets',
-						'xray:GetSamplingStatisticSummaries',
-					],
-					resources: ['*'],
-				}),
-			);
+		for (const [key, value] of Object.entries(ecsEnvVars)) {
+			taskDefinition.defaultContainer?.addEnvironment(key, value);
 		}
+
+		/**
+		 * The ADOT (AWS Distro for OpenTelemetry) Collector, run as a
+		 * sidecar. The app exports OTLP traces to it over localhost, and it
+		 * forwards them to AWS X-Ray.
+		 *
+		 * @see https://github.com/aws-observability/aws-otel-collector/blob/v0.49.0/deployment-template/ecs/aws-otel-fargate-sidecar-deployment-cfn.yaml
+		 * @see https://aws-otel.github.io/docs/setup/ecs
+		 *
+		 * The default config.yaml used is also available on github
+		 * @see https://github.com/aws-observability/aws-otel-collector/blob/0771477f9db2879afad3ae3ff7811b5264a151a8/config/ecs/ecs-default-config.yaml
+		 */
+		const collector = taskDefinition.addContainer('aws-otel-collector', {
+			image: ContainerImage.fromRegistry(
+				'public.ecr.aws/aws-observability/aws-otel-collector@sha256:90b3180c21acb9497110480371a413ed91f2836077f8a8fb4507b019d3c481c0',
+			),
+			command: ['--config=/etc/ecs/ecs-default-config.yaml'],
+			cpu: 256,
+			memoryLimitMiB: 512,
+			logging: fireLensLogDriver,
+			healthCheck: {
+				command: ['CMD', '/healthcheck'],
+				interval: Duration.seconds(5),
+				retries: 2,
+				timeout: Duration.seconds(3),
+			},
+			// If resources are constrained this container can be
+			// taken down to give room to the main app
+			essential: false,
+			readonlyRootFilesystem: true,
+		});
+
+		taskDefinition.defaultContainer?.addContainerDependencies({
+			container: collector,
+			condition: ContainerDependencyCondition.START,
+		});
+
+		/**
+		 * `AWSDistroOpenTelemetryPolicy`, less `ssm:GetParameters`, which
+		 * is only used when `--config` names an SSM parameter.
+		 *
+		 * @see https://aws-otel.github.io/docs/setup/permissions
+		 */
+		taskDefinition.addToTaskRolePolicy(
+			new PolicyStatement({
+				actions: [
+					'logs:PutLogEvents',
+					'logs:CreateLogGroup',
+					'logs:CreateLogStream',
+					'logs:DescribeLogStreams',
+					'logs:DescribeLogGroups',
+					'logs:PutRetentionPolicy',
+					'xray:PutTraceSegments',
+					'xray:PutTelemetryRecords',
+					'xray:GetSamplingRules',
+					'xray:GetSamplingTargets',
+					'xray:GetSamplingStatisticSummaries',
+				],
+				resources: ['*'],
+			}),
+		);
 
 		/**
 		 * The default Node server keep alive timeout is 5 seconds
