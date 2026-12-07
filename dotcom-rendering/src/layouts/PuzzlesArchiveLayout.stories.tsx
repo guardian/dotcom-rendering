@@ -221,7 +221,9 @@ export const PremiumSubscriber = {
 			config,
 		}),
 	},
-	parameters: lightParameters,
+	parameters: {
+		chromatic: { ...lightParameters.chromatic, delay: 3000 },
+	},
 } satisfies Story;
 
 const archiveItems = (

@@ -139,6 +139,9 @@ const meta = {
 export default meta;
 
 export const Default = {
+	parameters: {
+		chromatic: { delay: 3000 },
+	},
 	beforeEach: () => {
 		mocked(useAuthStatus).mockReturnValue({ kind: 'SignedOut' });
 		mocked(useCountryCode).mockReturnValue('GB');
