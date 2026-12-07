@@ -12,28 +12,24 @@ const target = path.resolve(dirname, '../..', 'target');
  * ├── build.json
  * ├── riff-raff.yaml
  * ├── ${copyFrontendStatic()}
- * ├── ${copyApp('article-rendering')}
- * ├── ${copyApp('facia-rendering')}
- * ├── ${copyApp('tag-page-rendering')}
- * └── ${copyApp('interactive-rendering')}
+ * ├── ${copyCloudformation('article-rendering')}
+ * ├── ${copyCloudformation('facia-rendering')}
+ * ├── ${copyCloudformation('tag-page-rendering')}
+ * └── ${copyCloudformation('interactive-rendering')}
  */
 
 /**
  * This method creates a bundle needed to run an app including:
  * - CloudFormation files
- * - .zip artefact comprised of the JS app
  *
  * It generates a folder like this:
- * ├── ${guAppName}-cfn
- * │   ├── ${guAppName}Rendering-CODE.template.json
- * │   └── ${guAppName}Rendering-PROD.template.json
- * └── ${guAppName}
- *     └── dist
- *         └── ${guAppName}.zip
+ * └── ${guAppName}-cfn
+ *     ├── ${guAppName}Rendering-CODE.template.json
+ *     └── ${guAppName}Rendering-PROD.template.json
  *
  * @param guAppName {`${'article' | 'facia' | 'interactive' | 'tag-page'}-rendering`}
  **/
-const copyApp = (guAppName) => {
+const copyCloudformation = (guAppName) => {
 	/**
 	 * @param {string} str
 	 * @returns {string}
@@ -53,39 +49,15 @@ const copyApp = (guAppName) => {
 
 	const cfnFolder = `${guAppName}-cfn`;
 
-	log(` - copying app: ${guAppName}`);
-
 	log(` - ${guAppName}: copying cloudformation config`);
-	const cfnJob = cpy(
+
+	return cpy(
 		[
 			`cdk.out/${cfnTemplateName('CODE')}`,
 			`cdk.out/${cfnTemplateName('PROD')}`,
 		],
 		path.resolve(target, cfnFolder),
 	);
-
-	log(` - ${guAppName}: copying makefile`);
-	const makefileJob = cpy(['makefile'], path.resolve(target, guAppName));
-
-	log(` - ${guAppName}: copying server dist`);
-	const serverDistJob = cpy(
-		path.resolve(dirname, '../../dist/**'),
-		path.resolve(target, guAppName, 'dist'),
-		{
-			nodir: true,
-		},
-	);
-
-	log(` - ${guAppName}: copying scripts`);
-	const scriptsJob = cpy(
-		path.resolve(dirname, '../../scripts/**'),
-		path.resolve(target, guAppName, 'scripts'),
-		{
-			nodir: true,
-		},
-	);
-
-	return [cfnJob, makefileJob, serverDistJob, scriptsJob];
 };
 
 /**
@@ -144,10 +116,10 @@ const copyRiffRaff = () => {
 };
 
 Promise.all([
-	...copyApp('article-rendering'),
-	...copyApp('facia-rendering'),
-	...copyApp('tag-page-rendering'),
-	...copyApp('interactive-rendering'),
+	copyCloudformation('article-rendering'),
+	copyCloudformation('facia-rendering'),
+	copyCloudformation('tag-page-rendering'),
+	copyCloudformation('interactive-rendering'),
 	...copyFrontendStatic(),
 	copyRiffRaff(),
 ]).catch((err) => {
