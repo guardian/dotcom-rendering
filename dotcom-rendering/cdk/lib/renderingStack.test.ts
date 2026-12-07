@@ -10,6 +10,7 @@ import {
 	TagPageRenderingPropsCODE,
 	TagPageRenderingPropsPROD,
 } from '../bin/cdk';
+import type { RenderingCDKStackProps } from './renderingStack';
 import { RenderingCDKStack } from './renderingStack';
 
 /**
@@ -17,95 +18,42 @@ import { RenderingCDKStack } from './renderingStack';
  * from the cloudformation snapshot that has been checked into our repository.
  */
 describe('The RenderingCDKStack', () => {
-	it('matches the snapshot for Tag Page Rendering PROD', () => {
+	function check(id: string, props: RenderingCDKStackProps) {
 		const app = new App();
-		const stack = new RenderingCDKStack(
-			app,
-			'TagPageRendering-PROD',
-			TagPageRenderingPropsPROD,
-		);
+		const stack = new RenderingCDKStack(app, id, props);
 		const template = Template.fromStack(stack);
 		expect(template.toJSON()).toMatchSnapshot();
+	}
+
+	it('matches the snapshot for Tag Page Rendering PROD', () => {
+		check('TagPageRendering-PROD', TagPageRenderingPropsPROD);
 	});
 
 	it('matches the snapshot for Tag Page Rendering CODE', () => {
-		const app = new App();
-
-		const stack = new RenderingCDKStack(
-			app,
-			'TagPageRendering-CODE',
-			TagPageRenderingPropsCODE,
-		);
-		const template = Template.fromStack(stack);
-		expect(template.toJSON()).toMatchSnapshot();
+		check('TagPageRendering-CODE', TagPageRenderingPropsCODE);
 	});
 
-	it('matches the snapshot for Interactive Rendering PROD (uses ECS)', () => {
-		const app = new App();
-		const stack = new RenderingCDKStack(
-			app,
-			'InteractiveRendering-PROD',
-			InteractiveRenderingPropsPROD,
-		);
-		const template = Template.fromStack(stack);
-		expect(template.toJSON()).toMatchSnapshot();
+	it('matches the snapshot for Interactive Rendering PROD', () => {
+		check('InteractiveRendering-PROD', InteractiveRenderingPropsPROD);
 	});
 
-	it('matches the snapshot for Interactive Rendering CODE (uses ECS)', () => {
-		const app = new App();
-
-		const stack = new RenderingCDKStack(
-			app,
-			'InteractiveRendering-CODE',
-			InteractiveRenderingPropsCODE,
-		);
-		const template = Template.fromStack(stack);
-		expect(template.toJSON()).toMatchSnapshot();
+	it('matches the snapshot for Interactive Rendering CODE', () => {
+		check('InteractiveRendering-CODE', InteractiveRenderingPropsCODE);
 	});
 
-	it('matches the snapshot for Facia Rendering PROD (uses ECS)', () => {
-		const app = new App();
-		const stack = new RenderingCDKStack(
-			app,
-			'FaciaRendering-PROD',
-			FaciaRenderingPropsPROD,
-		);
-		const template = Template.fromStack(stack);
-		expect(template.toJSON()).toMatchSnapshot();
+	it('matches the snapshot for Facia Rendering PROD', () => {
+		check('FaciaRendering-PROD', FaciaRenderingPropsPROD);
 	});
 
-	it('matches the snapshot for Facia Rendering CODE (uses ECS)', () => {
-		const app = new App();
-
-		const stack = new RenderingCDKStack(
-			app,
-			'FaciaRendering-CODE',
-			FaciaRenderingPropsCODE,
-		);
-		const template = Template.fromStack(stack);
-		expect(template.toJSON()).toMatchSnapshot();
+	it('matches the snapshot for Facia Rendering CODE', () => {
+		check('FaciaRendering-CODE', FaciaRenderingPropsCODE);
 	});
 
-	it('matches the snapshot for Article Rendering PROD (uses ECS)', () => {
-		const app = new App();
-		const stack = new RenderingCDKStack(
-			app,
-			'ArticleRendering-PROD',
-			ArticleRenderingPropsPROD,
-		);
-		const template = Template.fromStack(stack);
-		expect(template.toJSON()).toMatchSnapshot();
+	it('matches the snapshot for Article Rendering PROD', () => {
+		check('ArticleRendering-PROD', ArticleRenderingPropsPROD);
 	});
 
-	it('matches the snapshot for Article Rendering CODE (uses ECS)', () => {
-		const app = new App();
-
-		const stack = new RenderingCDKStack(
-			app,
-			'ArticleRendering-CODE',
-			ArticleRenderingPropsCODE,
-		);
-		const template = Template.fromStack(stack);
-		expect(template.toJSON()).toMatchSnapshot();
+	it('matches the snapshot for Article Rendering CODE', () => {
+		check('ArticleRendering-CODE', ArticleRenderingPropsCODE);
 	});
 });

@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (uses ECS) 1`] = `
+exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE 1`] = `
 {
   "Metadata": {
     "gu:cdk:constructs": [
@@ -1665,7 +1665,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
 }
 `;
 
-exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (uses ECS) 1`] = `
+exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD 1`] = `
 {
   "Metadata": {
     "gu:cdk:constructs": [
@@ -3456,7 +3456,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
 }
 `;
 
-exports[`The RenderingCDKStack matches the snapshot for Facia Rendering CODE (uses ECS) 1`] = `
+exports[`The RenderingCDKStack matches the snapshot for Facia Rendering CODE 1`] = `
 {
   "Metadata": {
     "gu:cdk:constructs": [
@@ -5121,7 +5121,7 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering CODE (us
 }
 `;
 
-exports[`The RenderingCDKStack matches the snapshot for Facia Rendering PROD (uses ECS) 1`] = `
+exports[`The RenderingCDKStack matches the snapshot for Facia Rendering PROD 1`] = `
 {
   "Metadata": {
     "gu:cdk:constructs": [
@@ -6912,7 +6912,7 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering PROD (us
 }
 `;
 
-exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CODE (uses ECS) 1`] = `
+exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CODE 1`] = `
 {
   "Metadata": {
     "gu:cdk:constructs": [
@@ -8577,7 +8577,7 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CO
 }
 `;
 
-exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PROD (uses ECS) 1`] = `
+exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PROD 1`] = `
 {
   "Metadata": {
     "gu:cdk:constructs": [
