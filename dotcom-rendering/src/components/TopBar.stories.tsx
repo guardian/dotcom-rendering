@@ -3,13 +3,15 @@ import type { AccessToken, IDToken } from '@guardian/identity-auth';
 import { breakpoints, from } from '@guardian/source/foundations';
 import type { Meta } from '@storybook/react-webpack5';
 import type { PropsWithChildren } from 'react';
-import { within } from 'storybook/test';
+import { mocked, waitFor } from 'storybook/test';
 import {
 	contributionsHeaderResponse,
 	contributionsSignInPromptHeaderResponse,
 } from '../../fixtures/manual/contributionsHeader';
 import type { CustomIdTokenClaims } from '../lib/identity';
 import { customMockFetch } from '../lib/mockRESTCalls';
+import { useIsSignedIn } from '../lib/useAuthStatus';
+import { useCountryCode } from '../lib/useCountryCode';
 import { palette as themePalette } from '../palette';
 import { TopBar } from './TopBar.island';
 import { TopBarMyAccount } from './TopBarMyAccount';
@@ -137,10 +139,26 @@ const meta = {
 export default meta;
 
 export const Default = {
+	beforeEach: () => {
+		mocked(useCountryCode).mockReturnValue('GB');
+		mocked(useIsSignedIn).mockReturnValue(false);
+
+		return () => {
+			mocked(useCountryCode).mockReset();
+			mocked(useIsSignedIn).mockReset();
+		};
+	},
 	play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-		await within(canvasElement).findByRole(
-			'link',
-			{ name: 'Sign in' },
+		await waitFor(
+			() => {
+				if (
+					!canvasElement.querySelector(
+						'a[data-link-name="header : topbar : signin"]',
+					)
+				) {
+					throw new Error('Top-bar sign-in link has not rendered');
+				}
+			},
 			{ timeout: 5000 },
 		);
 	},
