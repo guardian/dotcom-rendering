@@ -17,11 +17,66 @@ const makeProps = (baseUrl: string): Inline1Props => ({
 	},
 	variant: {
 		name: 'control',
+		uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 		message: {
 			type: 'Inline1SupportMessage',
 			heading: 'Support the Guardian',
 			body: 'Help us keep reporting',
 			primaryCta: { text: 'Support us', baseUrl },
+			design: {
+				style: 'business-as-usual',
+				colourTheme: 'support-default',
+				colours: {
+					basic: {
+						background: {
+							r: 'F1',
+							g: 'F8',
+							b: 'FC',
+							kind: 'hex' as const,
+						},
+						bodyText: {
+							r: '00',
+							g: '00',
+							b: '00',
+							kind: 'hex' as const,
+						},
+						headerText: {
+							r: '05',
+							g: '29',
+							b: '62',
+							kind: 'hex' as const,
+						},
+						articleCountText: {
+							r: '00',
+							g: '00',
+							b: '00',
+							kind: 'hex' as const,
+						},
+						logo: {
+							r: '00',
+							g: '00',
+							b: '00',
+							kind: 'hex' as const,
+						},
+					},
+					primaryCta: {
+						default: {
+							text: {
+								r: '05',
+								g: '29',
+								b: '62',
+								kind: 'hex' as const,
+							},
+							background: {
+								r: 'FF',
+								g: 'E5',
+								b: '00',
+								kind: 'hex' as const,
+							},
+						},
+					},
+				},
+			},
 		},
 	},
 });

@@ -15,6 +15,7 @@ import {
 	BrazeBannersSystemPlacementId,
 	buildBrazeBannersSystemConfig,
 } from '../lib/braze/BrazeBannersSystem';
+import type { BrazeContentContext } from '../lib/braze/suppressBrazeContent';
 import type {
 	CandidateConfig,
 	PickMessageResult,
@@ -235,8 +236,8 @@ const buildBrazeBanner = (
 	brazeMessages: BrazeMessagesInterface,
 	brazeArticleContext: BrazeArticleContext,
 	idApiUrl: string,
-	tags: TagType[],
 	shouldHideReaderRevenue: boolean,
+	contentContext: BrazeContentContext,
 ): CandidateConfig<BrazeMeta> => ({
 	candidate: {
 		id: 'braze-banner',
@@ -244,8 +245,8 @@ const buildBrazeBanner = (
 			canShowBrazeBanner(
 				brazeMessages,
 				brazeArticleContext,
-				tags,
 				shouldHideReaderRevenue,
+				contentContext,
 			),
 		show: (meta: BrazeMeta) => (
 			<BrazeBanner meta={meta} idApiUrl={idApiUrl} />
@@ -356,21 +357,26 @@ export const StickyBottomBanner = ({
 		const brazeArticleContext: BrazeArticleContext = {
 			section: sectionId,
 		};
+		const brazeContentContext: BrazeContentContext = {
+			contentType,
+			tags,
+			pageId,
+			sectionId,
+		};
 		const brazeBanner = buildBrazeBanner(
 			brazeMessages,
 			brazeArticleContext,
 			idApiUrl,
-			tags,
 			shouldHideReaderRevenue,
+			brazeContentContext,
 		);
 		const brazeBannersSystem = buildBrazeBannersSystemConfig(
 			'braze-banners-system_StickyBottomBanner',
 			BrazeBannersSystemPlacementId.Banner,
 			braze,
 			idApiUrl,
-			contentType,
 			shouldHideReaderRevenue,
-			tags,
+			brazeContentContext,
 			window.guardian.config.stage,
 		);
 

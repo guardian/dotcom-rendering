@@ -11,6 +11,7 @@ import { SvgGuardianLogo } from '@guardian/source/react-components';
 import { LinkButton } from '@guardian/source/react-components';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types/props/inline1';
 import sanitize from 'sanitize-html';
+import { InlineSkipToWrapper } from '../../InlineSkipToWrapper';
 import type { ReactComponent } from '../lib/ReactComponent';
 import { enrichSupportUrl } from '../lib/tracking';
 import type { ImageAttrs } from '../shared/ResponsiveImage';
@@ -22,8 +23,8 @@ const outerContainerStyles = css`
 	padding-top: ${space[2]}px;
 `;
 
-const innerContainerStyles = css`
-	background-color: ${palette.neutral[97]};
+const innerContainerStyles = (backgroundColor: string) => css`
+	background-color: ${backgroundColor};
 	padding-top: ${space[2]}px;
 	padding-left: 10px;
 	display: flex;
@@ -44,8 +45,9 @@ const innerContainerStyles = css`
 	}
 `;
 
-const headingStyles = css`
+const headingStyles = (color: string) => css`
 	${headlineMedium24};
+	color: ${color};
 	${from.tablet} {
 		grid-area: heading;
 		margin-bottom: 8px;
@@ -67,11 +69,13 @@ const guardianLogoContainerStyles = css`
 	}
 `;
 
-const bodyStyles = css`
+const bodyStyles = (color: string) => css`
 	${textSans15};
 	${until.tablet} {
 		margin-bottom: 12px;
 	}
+	color: ${color};
+
 	${from.tablet} {
 		grid-area: body;
 		margin-bottom: 40px;
@@ -88,11 +92,10 @@ const ctaContainerStyles = css`
 	}
 `;
 
-const ctaButtonTheme = {
-	textPrimary: palette.neutral[7],
-	backgroundPrimary: palette.brandAlt[400],
-	backgroundPrimaryHover: palette.brandAlt[300],
-};
+const ctaButtonTheme = (textColor: string, backgroundColor: string) => ({
+	textPrimary: textColor,
+	backgroundPrimary: backgroundColor,
+});
 
 const ctaButtonStyles = css`
 	${until.tablet} {
@@ -126,6 +129,16 @@ const imageStyles = css`
 // and description to allow for custom styling in RRCP
 const allowedHTMLTags = ['s', 'em', 'strong', 'a'];
 
+interface HexColourWithStrings {
+	r: string;
+	g: string;
+	b: string;
+	kind: 'hex';
+}
+
+const hexColourToString = (hexColour: HexColourWithStrings): string =>
+	`#${hexColour.r}${hexColour.g}${hexColour.b}`;
+
 export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 	submitComponentEvent,
 	tracking,
@@ -141,10 +154,29 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 	if (variant.message.type != 'Inline1SupportMessage') {
 		return;
 	}
+
 	const heading = variant.message.heading;
 	const body = variant.message.body;
 	const image = variant.message.image;
 	const cta = variant.message.primaryCta;
+	const hexColours = variant.message.design.colours;
+
+	const colours = {
+		basic: {
+			background: hexColourToString(hexColours.basic.background),
+			logo: hexColourToString(hexColours.basic.logo),
+			bodyText: hexColourToString(hexColours.basic.bodyText),
+			headerText: hexColourToString(hexColours.basic.headerText),
+		},
+		primaryCta: {
+			default: {
+				background: hexColourToString(
+					hexColours.primaryCta.default.background,
+				),
+				text: hexColourToString(hexColours.primaryCta.default.text),
+			},
+		},
+	};
 	const ctaUrl = enrichSupportUrl({
 		baseUrl: cta.baseUrl,
 		tracking,
@@ -181,55 +213,68 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 	}
 
 	return (
-		<section
-			css={outerContainerStyles}
-			aria-labelledby="supporter-revenue-heading"
-			data-message-type={variant.message.type}
-			data-testid={tracking.campaignCode}
-			ref={setNode}
+		<InlineSkipToWrapper
+			id={`Supporter-Revenue-skip-link`}
+			blockDescription="Guardian promotion"
 		>
-			<div css={innerContainerStyles}>
-				<div css={guardianLogoContainerStyles}>
-					<SvgGuardianLogo width={75} />
-				</div>
-				{image && (
-					<div css={imageWrapperStyles}>
-						<ResponsiveImage
-							cssOverrides={imageStyles}
-							images={images}
-							baseImage={baseImage}
-						></ResponsiveImage>
+			<aside
+				css={outerContainerStyles}
+				aria-labelledby="supporter-revenue-heading"
+				data-message-type={variant.message.type}
+				data-testid={tracking.campaignCode}
+				ref={setNode}
+			>
+				<div css={innerContainerStyles(colours.basic.background)}>
+					<div css={guardianLogoContainerStyles}>
+						<SvgGuardianLogo
+							textColor={colours.basic.logo}
+							width={75}
+							aria-hidden="true"
+						/>
 					</div>
-				)}
-				<h2
-					id="supporter-revenue-heading"
-					css={headingStyles}
-					dangerouslySetInnerHTML={{
-						__html: sanitize(heading, {
-							allowedTags: allowedHTMLTags,
-						}),
-					}}
-				></h2>
-				<p
-					css={bodyStyles}
-					dangerouslySetInnerHTML={{
-						__html: sanitize(body, {
-							allowedTags: allowedHTMLTags,
-						}),
-					}}
-				></p>
-				<div css={ctaContainerStyles}>
-					<LinkButton
-						cssOverrides={ctaButtonStyles}
-						theme={ctaButtonTheme}
-						href={ctaUrl}
-						data-ignore="global-link-styling"
-						onClick={() => sendEvent('CLICK', 'cta')}
-					>
-						{cta.text}
-					</LinkButton>
+					{image && (
+						<div css={imageWrapperStyles}>
+							<ResponsiveImage
+								cssOverrides={imageStyles}
+								images={images}
+								baseImage={baseImage}
+							></ResponsiveImage>
+						</div>
+					)}
+					<h2
+						id="supporter-revenue-heading"
+						aria-hidden="true"
+						css={headingStyles(colours.basic.headerText)}
+						dangerouslySetInnerHTML={{
+							__html: sanitize(heading, {
+								allowedTags: allowedHTMLTags,
+							}),
+						}}
+					></h2>
+					<p
+						css={bodyStyles(colours.basic.bodyText)}
+						dangerouslySetInnerHTML={{
+							__html: sanitize(body, {
+								allowedTags: allowedHTMLTags,
+							}),
+						}}
+					></p>
+					<div css={ctaContainerStyles}>
+						<LinkButton
+							cssOverrides={ctaButtonStyles}
+							theme={ctaButtonTheme(
+								colours.primaryCta.default.text,
+								colours.primaryCta.default.background,
+							)}
+							href={ctaUrl}
+							data-ignore="global-link-styling"
+							onClick={() => sendEvent('CLICK', 'cta')}
+						>
+							{cta.text}
+						</LinkButton>
+					</div>
 				</div>
-			</div>
-		</section>
+			</aside>
+		</InlineSkipToWrapper>
 	);
 };

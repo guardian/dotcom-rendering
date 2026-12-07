@@ -1,8 +1,9 @@
 import type { Inline1Variant } from '@guardian/support-dotcom-components/dist/shared/types';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types/props/inline1';
 
-const supportVariant = {
+const supportVariant: Inline1Variant = {
 	name: 'CONTROL',
+	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 	message: {
 		type: 'Inline1SupportMessage' as const,
 		heading: 'Headline - 48 characters, including spaces and punctuation.',
@@ -19,13 +20,67 @@ const supportVariant = {
 				'https://i.guim.co.uk/img/media/d5fd46298bb30b3f4779a625df0a1c1054431474/68_428_3058_3819/master/3058.jpg?width=157&dpr=2&s=none',
 			desktopUrl:
 				'https://i.guim.co.uk/img/media/d5fd46298bb30b3f4779a625df0a1c1054431474/68_428_3058_3819/master/3058.jpg?width=157&dpr=2&s=none',
-			altText: 'Feast app download',
+		},
+		design: {
+			style: 'business-as-usual',
+			colourTheme: 'support-default',
+			colours: {
+				basic: {
+					background: {
+						r: 'F1',
+						g: 'F8',
+						b: 'FC',
+						kind: 'hex' as const,
+					},
+					bodyText: {
+						r: '00',
+						g: '00',
+						b: '00',
+						kind: 'hex' as const,
+					},
+					headerText: {
+						r: '05',
+						g: '29',
+						b: '62',
+						kind: 'hex' as const,
+					},
+					articleCountText: {
+						r: '00',
+						g: '00',
+						b: '00',
+						kind: 'hex' as const,
+					},
+					logo: {
+						r: '00',
+						g: '00',
+						b: '00',
+						kind: 'hex' as const,
+					},
+				},
+				primaryCta: {
+					default: {
+						text: {
+							r: '05',
+							g: '29',
+							b: '62',
+							kind: 'hex' as const,
+						},
+						background: {
+							r: 'FF',
+							g: 'E5',
+							b: '00',
+							kind: 'hex' as const,
+						},
+					},
+				},
+			},
 		},
 	},
 };
 
 const newsletterVariant: Inline1Variant = {
 	name: 'Inline1NewsletterMessage',
+	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 	message: {
 		type: 'Inline1NewsletterMessage' as const,
 		newsletterName: 'Saturday Edition',

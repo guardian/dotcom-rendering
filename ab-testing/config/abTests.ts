@@ -61,7 +61,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Pass hashed email to Ozone via pubProvidedId for audience matching",
 		owners: ["commercial.dev@guardian.co.uk"],
-		status: "OFF",
+		status: "ON",
 		expirationDate: "2027-01-19",
 		type: "client",
 		audienceSize: 0,
@@ -98,7 +98,7 @@ const ABTests: ABTest[] = [
 			"V3 of test to measure the impact of contamination between groups in ab tests",
 		owners: ["commercial.dev@theguardian.com"],
 		status: "ON",
-		expirationDate: "2026-12-01",
+		expirationDate: "2026-12-15",
 		type: "client",
 		audienceSize: 10 / 100,
 		audienceSpace: "A",
@@ -107,9 +107,6 @@ const ABTests: ABTest[] = [
 	},
 	/**
 	 * Puzzles & Games rollout, tier v3: premium puzzles.
-	 *
-	 * Only takes effect when the Puzzles & Games hub is available for the
-	 * reader’s edition.
 	 *
 	 * This tier activates the premium puzzles access control on
 	 * the Puzzle Page: puzzles older than 7 days need a Supporter Plus or
@@ -124,7 +121,7 @@ const ABTests: ABTest[] = [
 	{
 		name: "puzzles-new-hub-v3",
 		description:
-			"Rollout of the premium puzzles access control (modal for puzzles older than 7 days), on top of the edition-gated Puzzles & Games hub",
+			"Rollout of the premium puzzles access control (modal for puzzles older than 7 days)",
 		owners: ["puzzles.team@guardian.co.uk"],
 		status: "ON",
 		expirationDate: "2026-12-31",
@@ -156,17 +153,6 @@ const ABTests: ABTest[] = [
 		type: "server",
 		audienceSize: 0 / 100,
 		groups: ["control", "variant"],
-		shouldForceMetricsCollection: false,
-	},
-	{
-		name: "fronts-and-curation-card-naza-thrasher",
-		description: "Opt-in preview of NAZA thrasher on fronts",
-		owners: ["fronts.and.curation@guardian.co.uk"],
-		status: "ON",
-		expirationDate: "2026-12-16",
-		type: "server",
-		audienceSize: 0 / 100,
-		groups: ["show-thrasher"],
 		shouldForceMetricsCollection: false,
 	},
 	{
@@ -289,7 +275,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Testing the AI generated storylines component on tag pages",
 		owners: ["ai.dev@guardian.co.uk"],
-		expirationDate: `2026-11-30`,
+		expirationDate: `2027-01-30`,
 		type: "server",
 		status: "ON",
 		audienceSize: 0 / 100,
