@@ -190,7 +190,7 @@ const ABTests: ABTest[] = [
 		name: "commercial-mobile-above-nav-test",
 		description: "Test adding the mobile-above-nav ad slot to mobile pages",
 		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2026-11-30",
+		expirationDate: "2027-01-20",
 		type: "server",
 		status: "ON",
 		audienceSize: 0 / 100,

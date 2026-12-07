@@ -499,7 +499,8 @@ export const CustomSubNav = ({
 							subNavStyles,
 							!hasPageSkin && subNavStylesFromLeftCol,
 							articleSubNavStyles,
-							articleDividerStyles,
+							customSubNav.header.showHeaderText &&
+								articleDividerStyles,
 							inlineListSizingStyles,
 						]}
 						role="list"
