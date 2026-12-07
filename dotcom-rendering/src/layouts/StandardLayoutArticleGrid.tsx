@@ -51,6 +51,8 @@ export const StandardLayoutArticleGrid = ({
 		? grid.centreRuleAt('[data-gu-name="standfirst"]')
 		: grid.centreRule(3);
 
+	const isSolemnImmersive = isImmersivePortrait && true;
+
 	const articleStyles = [
 		css`
 			background-color: ${themePalette('--article-background')};
@@ -145,7 +147,20 @@ export const StandardLayoutArticleGrid = ({
 				layout={layout}
 			/>
 			{isImmersive && (
-				<ArticleGridCaption format={format} layout={layout} />
+				<>
+					<ArticleGridCaption format={format} layout={layout} />
+					{isSolemnImmersive && (
+						<div
+							aria-hidden="true"
+							data-gu-name="furniture-background"
+							css={css`
+								grid-column: 1 / -1;
+								grid-row: 1 / span 3;
+								background-color: #1a1a1a;
+							`}
+						/>
+					)}
+				</>
 			)}
 			<ArticleGridStandfirst
 				article={article}
