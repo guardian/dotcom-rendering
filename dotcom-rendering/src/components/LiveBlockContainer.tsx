@@ -2,11 +2,13 @@ import { css } from '@emotion/react';
 import { isString, isUndefined } from '@guardian/libs';
 import {
 	article17,
+	articleBoldItalic15,
 	from,
 	headlineBold20,
 	space,
 } from '@guardian/source/foundations';
 import { palette } from '../palette';
+import type { BylineType } from '../types/byline';
 import { FirstPublished } from './FirstPublished';
 
 type BlockContributor = {
@@ -27,6 +29,7 @@ type Props = {
 	isPinnedPost: boolean;
 	serverTime?: number;
 	isOriginalPinnedPost?: boolean;
+	byline?: BylineType;
 };
 
 const LEFT_MARGIN_DESKTOP = 60;
@@ -63,14 +66,16 @@ const BlockTitle = ({ title }: { title: string }) => {
 const BlockByline = ({
 	name,
 	imageUrl,
+	inline = false,
 }: {
 	name: string;
 	imageUrl?: string;
+	inline?: boolean;
 }) => {
 	return (
 		<div
 			css={css`
-				display: flex;
+				display: ${inline ? 'inline-flex' : 'flex'}};
 				flex-direction: row;
 				padding-bottom: ${space[1]}px;
 			`}
@@ -110,6 +115,55 @@ const BlockByline = ({
 	);
 };
 
+const SentenceStyleByline = ({ byline }: { byline: BylineType }) => {
+	return (
+		<div
+			css={css`
+				padding-bottom: ${space[3]}px;
+			`}
+		>
+			<div>
+				{byline.fragments.map((fragment, index) => (
+					// eslint-disable-next-line react/no-array-index-key -- members have no common unique identifier
+					<span key={index}>
+						{fragment.type === 'FreeText' && (
+							<span>{fragment.text}</span>
+						)}
+						{fragment.type === 'UntaggedContributor' && (
+							<span
+								css={css`
+									${article17};
+								`}
+							>
+								{fragment.name}
+							</span>
+						)}
+						{fragment.type === 'TaggedContributor' && (
+							<BlockByline
+								name={fragment.tag.title}
+								inline={true}
+								imageUrl={
+									fragment.tag.bylineLargeImageUrl ??
+									fragment.tag.bylineImageUrl
+								}
+							/>
+						)}
+					</span>
+				))}
+			</div>
+			{typeof byline.context === 'string' && (
+				<p
+					css={css`
+						${articleBoldItalic15};
+					`}
+				>
+					{byline.context}
+				</p>
+			)}
+		</div>
+	);
+};
+
 const liveBlockContainerStyles = css`
 	padding: ${space[2]}px ${SIDE_MARGIN_MOBILE}px;
 	box-sizing: border-box;
@@ -138,6 +192,7 @@ export const LiveBlockContainer = ({
 	isPinnedPost,
 	isOriginalPinnedPost = false,
 	serverTime,
+	byline,
 }: Props) => {
 	return (
 		<article
@@ -174,17 +229,22 @@ export const LiveBlockContainer = ({
 					/>
 				)}
 				{blockTitle ? <BlockTitle title={blockTitle} /> : null}
-				{contributors?.map((contributor) => (
-					<BlockByline
-						key={[contributor.name, contributor.imageUrl].join(',')}
-						name={contributor.name}
-						imageUrl={
-							contributor.largeImageUrl
-								? contributor.largeImageUrl
-								: contributor.imageUrl
-						}
-					/>
-				))}
+				{byline ? (
+					<SentenceStyleByline byline={byline} />
+				) : (
+					contributors?.map((contributor) => (
+						<BlockByline
+							key={[contributor.name, contributor.imageUrl].join(
+								',',
+							)}
+							name={contributor.name}
+							imageUrl={
+								contributor.largeImageUrl ??
+								contributor.imageUrl
+							}
+						/>
+					))
+				)}
 			</Header>
 			{children}
 		</article>

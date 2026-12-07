@@ -577,3 +577,104 @@ TitleAndContributor.decorators = [
 		},
 	]),
 ];
+
+export const NewBylineWithUntaggedContibutor = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{ type: 'UntaggedContributor', name: 'Joe Blogs' },
+				{ type: 'FreeText', text: ', some unknown person.' },
+			],
+			context: 'Reporting from the moon',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+NewBylineWithUntaggedContibutor.storyName =
+	'new byline model with untagged contributor';
+
+export const NewBylineWithTwoTaggedContibutors = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					type: 'TaggedContributor',
+					tag: {
+						id: 'profile/lanre-bakare',
+						type: 'Contributor',
+						title: 'Lanre Bakare',
+						bylineImageUrl:
+							'https://i.guim.co.uk/img/static/sys-images/Guardian/Pix/contributor/2015/4/9/1428564969498/Lanre-Bakare.jpg?width=300&quality=85&auto=format&fit=max&s=d2d81e96603b807e96fda651ec33828a',
+						bylineLargeImageUrl:
+							'https://i.guim.co.uk/img/uploads/2017/10/06/Lanre-Bakare,-L.png?width=300&quality=85&auto=format&fit=max&s=afa36cd9b80bea5e98f10280aea4d0e4',
+					},
+				},
+				{
+					type: 'FreeText',
+					text: ', Arts and Culture Correspondent and ',
+				},
+				{
+					type: 'TaggedContributor',
+					tag: {
+						id: 'profile/monica-horridge',
+						type: 'Contributor',
+						title: 'Monica Horridge',
+						bylineImageUrl:
+							'https://i.guim.co.uk/img/uploads/2025/05/20/Monica_Horridge.jpg?width=300&quality=85&auto=format&fit=max&s=336b53139e2631adf4ee3d6f0ad06a6c',
+						bylineLargeImageUrl:
+							'https://i.guim.co.uk/img/uploads/2025/05/20/Monica_Horridge,_L.png?width=300&quality=85&auto=format&fit=max&s=903786d8d91b3e7698221103272d707e',
+					},
+				},
+				{ type: 'FreeText', text: ', Deputy Editor' },
+			],
+			context: 'Both reporting from the scene',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+NewBylineWithUntaggedContibutor.storyName =
+	'new byline model with untagged contributor';

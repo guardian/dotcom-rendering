@@ -73,6 +73,7 @@ export const LiveBlock = ({
 			isPinnedPost={isPinnedPost}
 			isOriginalPinnedPost={isOriginalPinnedPost}
 			serverTime={serverTime}
+			byline={block.byline}
 		>
 			{block.elements.map((element, index) => {
 				return (
