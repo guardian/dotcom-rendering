@@ -257,7 +257,7 @@ const ABTests: ABTest[] = [
 		expirationDate: "2027-01-06",
 		type: "client",
 		status: "ON",
-		audienceSize: 5 / 100,
+		audienceSize: 1 / 100,
 		audienceSpace: "B",
 		groups: ["enable"],
 	},
