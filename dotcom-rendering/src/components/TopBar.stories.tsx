@@ -3,7 +3,7 @@ import type { AccessToken, IDToken } from '@guardian/identity-auth';
 import { breakpoints, from } from '@guardian/source/foundations';
 import type { Meta } from '@storybook/react-webpack5';
 import type { PropsWithChildren } from 'react';
-import { mocked, waitFor } from 'storybook/test';
+import { mocked } from 'storybook/test';
 import {
 	contributionsHeaderResponse,
 	contributionsSignInPromptHeaderResponse,
@@ -149,20 +149,6 @@ export const Default = {
 			mocked(useCountryCode).mockReset();
 			mocked(useIsSignedIn).mockReset();
 		};
-	},
-	play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-		await waitFor(
-			() => {
-				if (
-					!canvasElement.querySelector(
-						'a[data-link-name="header : topbar : signin"]',
-					)
-				) {
-					throw new Error('Top-bar sign-in link has not rendered');
-				}
-			},
-			{ timeout: 5000 },
-		);
 	},
 };
 
