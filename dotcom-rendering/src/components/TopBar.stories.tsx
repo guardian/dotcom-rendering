@@ -10,7 +10,7 @@ import {
 } from '../../fixtures/manual/contributionsHeader';
 import type { CustomIdTokenClaims } from '../lib/identity';
 import { customMockFetch } from '../lib/mockRESTCalls';
-import { useIsSignedIn } from '../lib/useAuthStatus';
+import { useAuthStatus, useIsSignedIn } from '../lib/useAuthStatus';
 import { useCountryCode } from '../lib/useCountryCode';
 import { palette as themePalette } from '../palette';
 import { TopBar } from './TopBar.island';
@@ -140,10 +140,12 @@ export default meta;
 
 export const Default = {
 	beforeEach: () => {
+		mocked(useAuthStatus).mockReturnValue({ kind: 'SignedOut' });
 		mocked(useCountryCode).mockReturnValue('GB');
 		mocked(useIsSignedIn).mockReturnValue(false);
 
 		return () => {
+			mocked(useAuthStatus).mockReset();
 			mocked(useCountryCode).mockReset();
 			mocked(useIsSignedIn).mockReset();
 		};
