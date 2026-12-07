@@ -557,7 +557,7 @@ describe('PuzzlesArchiveCalendar', () => {
 		},
 	);
 
-	it('preserves the played indicator on a supporter-exclusive puzzle', () => {
+	it('hides the played indicator on a supporter-exclusive puzzle', () => {
 		render(
 			<PuzzlesArchiveCalendar
 				showPremiumIndicators={true}
@@ -576,9 +576,10 @@ describe('PuzzlesArchiveCalendar', () => {
 		);
 
 		const day = screen.getByRole('link', {
-			name: '2026-09-02, Supporter exclusive, completed',
+			name: '2026-09-02, Supporter exclusive',
 		});
-		expect(day.querySelector('.completed-icon')).toBeInTheDocument();
+		expect(day).toHaveAttribute('data-status', 'available');
+		expect(day.querySelector('.completed-icon')).not.toBeInTheDocument();
 		expect(
 			day.querySelector('.supporter-exclusive-icon'),
 		).toBeInTheDocument();
@@ -1872,7 +1873,7 @@ describe('PuzzlesArchiveCalendar in-progress days', () => {
 		},
 	);
 
-	it('keeps the supporter exclusive star on a day in progress', () => {
+	it('shows only the lock on a supporter exclusive day in progress', () => {
 		render(
 			<PuzzlesArchiveCalendar
 				initialArchive={withItem({
@@ -1885,12 +1886,12 @@ describe('PuzzlesArchiveCalendar in-progress days', () => {
 		);
 
 		const day = screen.getByRole('link', {
-			name: '2026-09-02, Supporter exclusive, in progress',
+			name: '2026-09-02, Supporter exclusive',
 		});
 
-		expect(day).toHaveAttribute('data-status', 'in-progress');
+		expect(day).toHaveAttribute('data-status', 'available');
 		expect(day.querySelector('.supporter-exclusive-icon')).not.toBeNull();
-		expect(day.querySelector('.in-progress-icon')).not.toBeNull();
+		expect(day.querySelector('.in-progress-icon')).toBeNull();
 	});
 
 	it.each(['not-started', 'completed'] as const)(

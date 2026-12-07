@@ -1613,17 +1613,20 @@ export const PuzzlesArchiveCalendar = ({
 							<span className="empty" key={`empty-${index}`} />
 						);
 					}
-					const status = archiveStatus(cell.item);
-					const statusText =
-						status === 'in-progress' ? 'in progress' : status;
 					const supporterExclusive =
 						showPremiumIndicators &&
 						cell.item?.isWithinFreeWindow === false &&
 						cell.item.hasPremiumEntitlement !== true;
+					// A locked day shows no progress state.
+					const status = supporterExclusive
+						? 'available'
+						: archiveStatus(cell.item);
+					const statusText =
+						status === 'in-progress' ? 'in progress' : status;
 					const isToday = cell.date === todayDate;
 					return cell.item ? (
 						<a
-							aria-label={`${cell.date}, ${supporterExclusive ? 'Supporter exclusive' : statusText}${supporterExclusive && (status === 'completed' || status === 'in-progress') ? `, ${statusText}` : ''}`}
+							aria-label={`${cell.date}, ${supporterExclusive ? 'Supporter exclusive' : statusText}`}
 							className={`day${isToday ? ' is-today' : ''}`}
 							data-date={cell.date}
 							data-status={status}
