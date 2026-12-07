@@ -3,6 +3,7 @@ import type { AccessToken, IDToken } from '@guardian/identity-auth';
 import { breakpoints, from } from '@guardian/source/foundations';
 import type { Meta } from '@storybook/react-webpack5';
 import type { PropsWithChildren } from 'react';
+import { within } from 'storybook/test';
 import {
 	contributionsHeaderResponse,
 	contributionsSignInPromptHeaderResponse,
@@ -135,7 +136,15 @@ const meta = {
 } satisfies Meta<typeof TopBar>;
 export default meta;
 
-export const Default = {};
+export const Default = {
+	play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+		await within(canvasElement).findByRole(
+			'link',
+			{ name: 'Sign in' },
+			{ timeout: 5000 },
+		);
+	},
+};
 
 export const WithSignInPrompt = () => {
 	global.fetch = mockContributionsRequestFetch('SignInPromptHeader');
