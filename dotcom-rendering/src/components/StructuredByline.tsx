@@ -29,8 +29,10 @@ export const StructuredByline = ({ byline }: Props) => {
 	return (
 		<section
 			css={css`
-				padding-bottom: ${space[3]}px;
 				display: flex;
+				padding-bottom: ${space[4]}px;
+				border-bottom: 1px solid ${palette('--branding-border')};
+				margin-bottom: ${space[4]}px;
 			`}
 		>
 			{avatars.length > 0 && (
