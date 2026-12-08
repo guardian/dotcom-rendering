@@ -20,7 +20,60 @@ const supportVariant: Inline1Variant = {
 				'https://i.guim.co.uk/img/media/d5fd46298bb30b3f4779a625df0a1c1054431474/68_428_3058_3819/master/3058.jpg?width=157&dpr=2&s=none',
 			desktopUrl:
 				'https://i.guim.co.uk/img/media/d5fd46298bb30b3f4779a625df0a1c1054431474/68_428_3058_3819/master/3058.jpg?width=157&dpr=2&s=none',
-			altText: 'Feast app download',
+		},
+		design: {
+			style: 'business-as-usual',
+			colourTheme: 'support-default',
+			colours: {
+				basic: {
+					background: {
+						r: 'F1',
+						g: 'F8',
+						b: 'FC',
+						kind: 'hex' as const,
+					},
+					bodyText: {
+						r: '00',
+						g: '00',
+						b: '00',
+						kind: 'hex' as const,
+					},
+					headerText: {
+						r: '05',
+						g: '29',
+						b: '62',
+						kind: 'hex' as const,
+					},
+					articleCountText: {
+						r: '00',
+						g: '00',
+						b: '00',
+						kind: 'hex' as const,
+					},
+					logo: {
+						r: '00',
+						g: '00',
+						b: '00',
+						kind: 'hex' as const,
+					},
+				},
+				primaryCta: {
+					default: {
+						text: {
+							r: '05',
+							g: '29',
+							b: '62',
+							kind: 'hex' as const,
+						},
+						background: {
+							r: 'FF',
+							g: 'E5',
+							b: '00',
+							kind: 'hex' as const,
+						},
+					},
+				},
+			},
 		},
 	},
 };

@@ -151,7 +151,7 @@ describe('The RenderingCDKStack', () => {
 		const app = new App();
 		const stack = new RenderingCDKStack(
 			app,
-			'FaciaRendering-PROD',
+			'ArticleRendering-PROD',
 			ArticleRenderingPropsPROD,
 		);
 		const template = Template.fromStack(stack);

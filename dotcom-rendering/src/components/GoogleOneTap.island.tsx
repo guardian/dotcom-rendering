@@ -1,11 +1,9 @@
-import type { CountryCode } from '@guardian/libs';
 import { isObject, log } from '@guardian/libs';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import type { Result } from '../lib/result';
 import { error, ok } from '../lib/result';
 import { useIsSignedIn } from '../lib/useAuthStatus';
 import { useConsent } from '../lib/useConsent';
-import { useCountryCode } from '../lib/useCountryCode';
 import { useOnce } from '../lib/useOnce';
 import type { StageType, Switches } from '../types/config';
 
@@ -119,47 +117,10 @@ const getProviders = (stage: StageType): IdentityProviderConfig[] => {
 	}
 };
 
-const ENABLED_COUNTRIES: CountryCode[] = [
-	'US', // United States
-	'NZ', // New Zealand
-	'AU', // Australia
-	'CA', // Canada
-	// EU27 Countries
-	'AT', // Austria
-	'BE', // Belgium
-	'BG', // Bulgaria
-	'CY', // Cyprus
-	'CZ', // Czechia
-	'DE', // Germany
-	'DK', // Denmark
-	'EE', // Estonia
-	'ES', // Spain
-	'FI', // Finland
-	'FR', // France
-	'GR', // Greece
-	'HR', // Croatia
-	'HU', // Hungary
-	'IE', // Ireland
-	'IT', // Italy
-	'LT', // Lithuania
-	'LU', // Luxembourg
-	'LV', // Latvia
-	'MT', // Malta
-	'NL', // Netherlands
-	'PL', // Poland
-	'PT', // Portugal
-	'RO', // Romania
-	'SE', // Sweden
-	'SI', // Slovenia
-	'SK', // Slovakia
-];
-
 export const initializeFedCM = async ({
 	isSignedIn,
-	countryCode,
 }: {
 	isSignedIn?: boolean;
-	countryCode?: CountryCode;
 }): Promise<void> => {
 	// If the window doesn't support "hover" interactions we assume its a touch only device (e.g. mobile)
 	// and we don't show Google One Tap. This is because mobile browsers render Google One Tap differently
@@ -179,10 +140,6 @@ export const initializeFedCM = async ({
 		'Web',
 	);
 
-	// TODO: Expand Google One Tap to outside Ireland
-	if (!countryCode || !ENABLED_COUNTRIES.includes(countryCode)) {
-		return;
-	}
 	if (isSignedIn) {
 		return;
 	}
@@ -293,7 +250,6 @@ export const GoogleOneTap = () => {
 	// We don't care what consent we get, we just want to make sure Google One Tap is not shown above the consent banner.
 	const consent = useConsent();
 	const isSignedIn = useIsSignedIn();
-	const countryCode = useCountryCode('google-one-tap');
 	// useIsSignedIn returns 'Pending' until the auth status is known.
 	// We don't want to initialize FedCM until we know the auth status, so we pass `undefined` to `useOnce` if it is 'Pending'
 	// to stop it from initializing.
@@ -303,7 +259,6 @@ export const GoogleOneTap = () => {
 	useOnce(() => {
 		void initializeFedCM({
 			isSignedIn: isSignedInWithoutPending,
-			countryCode,
 		});
 	}, [isSignedInWithoutPending, consent]);
 
