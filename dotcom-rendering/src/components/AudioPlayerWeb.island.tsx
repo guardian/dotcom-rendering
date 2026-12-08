@@ -82,6 +82,18 @@ export const AudioPlayerWeb = ({
 		}
 	}, [src, contentIsNotSensitive, isAcastEnabled]);
 
+	/**
+	 * If the source is changed in the useEffect above, we need to reload the
+	 * audio element to pick it up. This must be done in a separate useEffect to
+	 * ensure that the source element's attribute has been updated in the DOM
+	 * before we attempt this reload.
+	 */
+	useEffect(() => {
+		if (finalSrc !== src) {
+			audioRef.current?.load();
+		}
+	}, [src, finalSrc]);
+
 	// ********************* player *********************
 
 	// state for displaying feedback to the user
