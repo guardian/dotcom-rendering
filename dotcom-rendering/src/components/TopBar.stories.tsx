@@ -3,15 +3,12 @@ import type { AccessToken, IDToken } from '@guardian/identity-auth';
 import { breakpoints, from } from '@guardian/source/foundations';
 import type { Meta } from '@storybook/react-webpack5';
 import type { PropsWithChildren } from 'react';
-import { mocked } from 'storybook/test';
 import {
 	contributionsHeaderResponse,
 	contributionsSignInPromptHeaderResponse,
 } from '../../fixtures/manual/contributionsHeader';
 import type { CustomIdTokenClaims } from '../lib/identity';
 import { customMockFetch } from '../lib/mockRESTCalls';
-import { useAuthStatus, useIsSignedIn } from '../lib/useAuthStatus';
-import { useCountryCode } from '../lib/useCountryCode';
 import { palette as themePalette } from '../palette';
 import { TopBar } from './TopBar.island';
 import { TopBarMyAccount } from './TopBarMyAccount';
@@ -138,22 +135,7 @@ const meta = {
 } satisfies Meta<typeof TopBar>;
 export default meta;
 
-export const Default = {
-	parameters: {
-		chromatic: { delay: 3000 },
-	},
-	beforeEach: () => {
-		mocked(useAuthStatus).mockReturnValue({ kind: 'SignedOut' });
-		mocked(useCountryCode).mockReturnValue('GB');
-		mocked(useIsSignedIn).mockReturnValue(false);
-
-		return () => {
-			mocked(useAuthStatus).mockReset();
-			mocked(useCountryCode).mockReset();
-			mocked(useIsSignedIn).mockReset();
-		};
-	},
-};
+export const Default = {};
 
 export const WithSignInPrompt = () => {
 	global.fetch = mockContributionsRequestFetch('SignInPromptHeader');
