@@ -176,7 +176,7 @@ const ABTests: ABTest[] = [
 		owners: ["commercial.dev@guardian.co.uk"],
 		expirationDate: "2027-01-19",
 		type: "client",
-		status: "ON",
+		status: "OFF",
 		audienceSize: 15 / 100,
 		audienceSpace: "B",
 		groups: [
@@ -257,7 +257,7 @@ const ABTests: ABTest[] = [
 		expirationDate: "2027-01-06",
 		type: "client",
 		status: "ON",
-		audienceSize: 10 / 100,
+		audienceSize: 25 / 100,
 		audienceSpace: "B",
 		groups: ["enable"],
 	},
