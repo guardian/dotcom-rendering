@@ -1,4 +1,19 @@
-import type { TagType } from './tag';
+import type { FETagType, TagType } from './tag';
+
+export type FEBylineType = {
+	fragments: Array<
+		| {
+				text: string;
+		  }
+		| {
+				tag: FETagType;
+		  }
+		| {
+				name: string;
+		  }
+	>;
+	context?: string;
+};
 
 type FreeText = {
 	type: 'FreeText';

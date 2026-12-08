@@ -3,9 +3,9 @@ import { breakpoints, from } from '@guardian/source/foundations';
 import { lightDecorator } from '../../.storybook/decorators/themeDecorator';
 import { images } from '../../fixtures/generated/images';
 import { liveBlock } from '../../fixtures/manual/liveBlock';
+import { exampleContributorTags } from '../../fixtures/manual/tags';
 import { ArticleDesign, ArticleDisplay, Pillar } from '../lib/articleFormat';
 import type { Block } from '../types/blocks';
-import type { TagType } from '../types/tag';
 import { LiveBlock } from './LiveBlock';
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => {
@@ -579,34 +579,13 @@ TitleAndContributor.decorators = [
 	]),
 ];
 
-const contributorTags = {
-	monicaHorridge: {
-		id: 'profile/monica-horridge',
-		type: 'Contributor',
-		title: 'Monica Horridge',
-		bylineImageUrl:
-			'https://i.guim.co.uk/img/uploads/2025/05/20/Monica_Horridge.jpg?width=300&quality=85&auto=format&fit=max&s=336b53139e2631adf4ee3d6f0ad06a6c',
-		bylineLargeImageUrl:
-			'https://i.guim.co.uk/img/uploads/2025/05/20/Monica_Horridge,_L.png?width=300&quality=85&auto=format&fit=max&s=903786d8d91b3e7698221103272d707e',
-	},
-	lanreBakare: {
-		id: 'profile/lanre-bakare',
-		type: 'Contributor',
-		title: 'Lanre Bakare',
-		bylineImageUrl:
-			'https://i.guim.co.uk/img/static/sys-images/Guardian/Pix/contributor/2015/4/9/1428564969498/Lanre-Bakare.jpg?width=300&quality=85&auto=format&fit=max&s=d2d81e96603b807e96fda651ec33828a',
-		bylineLargeImageUrl:
-			'https://i.guim.co.uk/img/uploads/2017/10/06/Lanre-Bakare,-L.png?width=300&quality=85&auto=format&fit=max&s=afa36cd9b80bea5e98f10280aea4d0e4',
-	},
-} satisfies Record<string, TagType>;
-
 export const NewBylineWithUntaggedContibutor = () => {
 	const block: Block = {
 		...liveBlock,
 		byline: {
 			fragments: [
-				{ type: 'UntaggedContributor', name: 'Joe Blogs' },
-				{ type: 'FreeText', text: ', some unknown person.' },
+				{ name: 'Joe Blogs' },
+				{ text: ', some unknown person.' },
 			],
 			context: 'Reporting from the moon',
 		},
@@ -643,10 +622,9 @@ export const NewBylineWithTaggedContibutor = () => {
 		byline: {
 			fragments: [
 				{
-					type: 'TaggedContributor',
-					tag: contributorTags.monicaHorridge,
+					tag: exampleContributorTags[0],
 				},
-				{ type: 'FreeText', text: ', Deputy Editor' },
+				{ text: ', Deputy Editor' },
 			],
 			context: 'Reporting from the moon',
 		},
@@ -683,18 +661,15 @@ export const NewBylineWithTwoTaggedContibutors = () => {
 		byline: {
 			fragments: [
 				{
-					type: 'TaggedContributor',
-					tag: contributorTags.lanreBakare,
+					tag: exampleContributorTags[1],
 				},
 				{
-					type: 'FreeText',
 					text: ' and ',
 				},
 				{
-					type: 'TaggedContributor',
-					tag: contributorTags.monicaHorridge,
+					tag: exampleContributorTags[0],
 				},
-				{ type: 'FreeText', text: ', Deputy Editor' },
+				{ text: ', Deputy Editor' },
 			],
 			context: 'Both reporting from the scene',
 		},
@@ -731,19 +706,16 @@ export const NewBylineWithThreeContibutors = () => {
 		byline: {
 			fragments: [
 				{
-					type: 'TaggedContributor',
-					tag: contributorTags.lanreBakare,
+					tag: exampleContributorTags[1],
 				},
 				{
-					type: 'FreeText',
 					text: ', ',
 				},
 				{
-					type: 'TaggedContributor',
-					tag: contributorTags.monicaHorridge,
+					tag: exampleContributorTags[0],
 				},
-				{ type: 'FreeText', text: ' and ' },
-				{ type: 'UntaggedContributor', name: 'Joe Bloggs' },
+				{ text: ' and ' },
+				{ name: 'Joe Bloggs' },
 			],
 			context: 'Taking over from Jane Doe',
 		},
