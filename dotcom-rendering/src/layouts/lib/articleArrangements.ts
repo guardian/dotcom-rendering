@@ -338,11 +338,12 @@ const immersiveLandscapeCss: LayoutCssMap = {
 	caption: {
 		mobile: 'grid-row: 5;',
 		tablet: 'grid-row: 6;',
+		leftCol: `grid-row: 4 / span 2; ${grid.column.left};`,
 	},
 	meta: {
 		mobile: 'grid-row: 6;',
 		tablet: `grid-row: 7;`,
-		leftCol: `grid-row: 5 / span 2; ${grid.column.left};`,
+		leftCol: `grid-row: 6; ${grid.column.left};`,
 	},
 	body: {
 		mobile: 'grid-row: 7;',
