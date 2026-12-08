@@ -6304,10 +6304,6 @@ const endNoteTextSubduedLight: PaletteFunction = () =>
 	sourcePalette.neutral[46];
 const endNoteTextSubduedDark: PaletteFunction = () => sourcePalette.neutral[86];
 
-const interactiveAtomBackgroundLight: PaletteFunction = () => 'transparent';
-const interactiveAtomBackgroundDark: PaletteFunction = () =>
-	sourcePalette.neutral[100];
-
 const discussionPreModLight: PaletteFunction = () => sourcePalette.brand[500];
 const discussionPreModDark: PaletteFunction = () => sourcePalette.brand[800];
 
@@ -7800,10 +7796,6 @@ const paletteColours = {
 	'--immersive-grid-headline-colour': {
 		light: immersiveGridHeadlineTextLight,
 		dark: immersiveGridHeadlineTextDark,
-	},
-	'--interactive-atom-background': {
-		light: interactiveAtomBackgroundLight,
-		dark: interactiveAtomBackgroundDark,
 	},
 	'--interactive-block-background': {
 		light: interactiveBlockBackgroundLight,
