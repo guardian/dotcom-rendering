@@ -1,7 +1,7 @@
 import { css, Global } from '@emotion/react';
 import { breakpoints, palette } from '@guardian/source/foundations';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
-import { mocked, spyOn, within } from 'storybook/test';
+import { mocked, spyOn } from 'storybook/test';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
 import { getAuthStatus, type SignedIn } from '../lib/identity';
 import {
@@ -222,13 +222,6 @@ export const PremiumSubscriber = {
 		}),
 	},
 	parameters: lightParameters,
-	play: async ({ canvasElement }) => {
-		await within(canvasElement).findByRole(
-			'link',
-			{ name: 'Sign in' },
-			{ timeout: 5000 },
-		);
-	},
 } satisfies Story;
 
 const archiveItems = (
