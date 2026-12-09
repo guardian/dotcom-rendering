@@ -766,6 +766,19 @@ const monthLabelStyles = css`
 	text-align: center;
 `;
 
+// Both views size the same grid cell, including when a breakpoint changes.
+const calendarViewsStyles = css`
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	> div {
+		grid-area: 1 / 1;
+		align-self: start;
+	}
+	> div[aria-hidden='true'] {
+		visibility: hidden;
+	}
+`;
+
 const monthPickerStyles = css`
 	${textSans17};
 	color: var(--puzzles-text-colour, ${palette.neutral[7]});
@@ -1146,14 +1159,18 @@ export const PuzzlesArchiveCalendar = ({
 		: canNavigateToNextMonth(archive.year, archive.month);
 	const firstYear = Number(firstMonth.slice(0, 4));
 	const lastYear = Number(lastMonth.slice(0, 4));
-	const [pickerYear, setPickerYear] = useState<number>();
+	const [openYear, setPickerYear] = useState<number>();
 	const trigger = useRef<HTMLButtonElement>(null);
 	const pickerHeading = useRef<HTMLElement>(null);
 	const wasOpen = useRef(false);
-	const pickerOpen = showDateSelectors && pickerYear !== undefined;
+	const pickerOpen = showDateSelectors && openYear !== undefined;
+	const pickerYear = openYear ?? archive.year;
 	useEffect(() => {
-		if (pickerOpen) pickerHeading.current?.focus();
-		else if (wasOpen.current) trigger.current?.focus();
+		if (pickerOpen) {
+			pickerHeading.current?.focus({ preventScroll: true });
+		} else if (wasOpen.current) {
+			trigger.current?.focus({ preventScroll: true });
+		}
 		wasOpen.current = pickerOpen;
 	}, [pickerOpen]);
 	const todayWeekday = todayDate?.startsWith(`${displayedMonth}-`)
@@ -1537,99 +1554,107 @@ export const PuzzlesArchiveCalendar = ({
 					</a>
 				))}
 			</div>
-			{pickerOpen ? (
-				<div
-					css={monthPickerStyles}
-					onKeyDown={(event) => {
-						if (event.key === 'Escape' && !loading) {
-							setPickerYear(undefined);
-						}
-					}}
-				>
-					<header>
-						{pickerYear > firstYear && (
-							<button
-								type="button"
-								disabled={loading}
-								onClick={() => setPickerYear(pickerYear - 1)}
-							>
-								« {pickerYear - 1}
-							</button>
-						)}
-						<strong
-							tabIndex={-1}
-							ref={pickerHeading}
-							aria-live="polite"
-						>
-							{pickerYear}
-						</strong>
-						{pickerYear < lastYear && (
-							<button
-								className="forward"
-								type="button"
-								disabled={loading}
-								onClick={() => setPickerYear(pickerYear + 1)}
-							>
-								{pickerYear + 1} »
-							</button>
-						)}
-					</header>
-					<div className="months">
-						{Array.from({ length: 12 }, (_, index) => {
-							const month = index + 1;
-							const value = archiveMonth(pickerYear, month);
-							return (
+			<div css={showDateSelectors && calendarViewsStyles}>
+				{showDateSelectors && (
+					<div
+						aria-hidden={!pickerOpen}
+						css={monthPickerStyles}
+						onKeyDown={(event) => {
+							if (event.key === 'Escape' && !loading) {
+								setPickerYear(undefined);
+							}
+						}}
+					>
+						<header>
+							{pickerYear > firstYear && (
 								<button
-									key={month}
 									type="button"
-									disabled={
-										loading ||
-										value < firstMonth ||
-										value > lastMonth
-									}
-									aria-current={
-										value === lastMonth ? 'date' : undefined
-									}
+									disabled={loading}
 									onClick={() =>
-										void selectDate(pickerYear, month)
+										setPickerYear(pickerYear - 1)
 									}
 								>
-									{calendarMonthName(pickerYear, month)}
-									{value === lastMonth && (
-										<small>(Current)</small>
-									)}
+									« {pickerYear - 1}
 								</button>
-							);
-						})}
-					</div>
-					<footer>
-						<button
-							type="button"
-							disabled={loading}
-							onClick={() => setPickerYear(undefined)}
-						>
-							Close
-						</button>
-						{pickerYear !== lastYear && (
+							)}
+							<strong
+								tabIndex={-1}
+								ref={pickerHeading}
+								aria-live="polite"
+							>
+								{pickerYear}
+							</strong>
+							{pickerYear < lastYear && (
+								<button
+									className="forward"
+									type="button"
+									disabled={loading}
+									onClick={() =>
+										setPickerYear(pickerYear + 1)
+									}
+								>
+									{pickerYear + 1} »
+								</button>
+							)}
+						</header>
+						<div className="months">
+							{Array.from({ length: 12 }, (_, index) => {
+								const month = index + 1;
+								const value = archiveMonth(pickerYear, month);
+								return (
+									<button
+										key={month}
+										type="button"
+										disabled={
+											loading ||
+											value < firstMonth ||
+											value > lastMonth
+										}
+										aria-current={
+											value === lastMonth
+												? 'date'
+												: undefined
+										}
+										onClick={() =>
+											void selectDate(pickerYear, month)
+										}
+									>
+										{calendarMonthName(pickerYear, month)}
+										{value === lastMonth && (
+											<small>(Current)</small>
+										)}
+									</button>
+								);
+							})}
+						</div>
+						<footer>
 							<button
-								className="forward"
 								type="button"
 								disabled={loading}
-								onClick={() =>
-									void selectDate(
-										lastYear,
-										Number(lastMonth.slice(5)),
-									)
-								}
+								onClick={() => setPickerYear(undefined)}
 							>
-								Current month
+								Close
 							</button>
-						)}
-					</footer>
-					{loading && <span role="status">Loading archive…</span>}
-				</div>
-			) : (
-				<>
+							{pickerYear !== lastYear && (
+								<button
+									className="forward"
+									type="button"
+									disabled={loading}
+									onClick={() =>
+										void selectDate(
+											lastYear,
+											Number(lastMonth.slice(5)),
+										)
+									}
+								>
+									Current month
+								</button>
+							)}
+						</footer>
+						{loading && <span role="status">Loading archive…</span>}
+					</div>
+				)}
+				<div aria-hidden={pickerOpen || undefined}>
 					<div
 						css={[
 							controlsStyles,
@@ -1987,8 +2012,8 @@ export const PuzzlesArchiveCalendar = ({
 							</p>
 						</div>
 					)}
-				</>
-			)}
+				</div>
+			</div>
 			{error && (
 				<p role="alert">
 					The archive could not be loaded. Please try another month.

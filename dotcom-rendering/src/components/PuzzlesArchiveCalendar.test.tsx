@@ -208,9 +208,7 @@ describe('PuzzlesArchiveCalendar', () => {
 			/>,
 		);
 		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
-		expect(
-			screen.queryByTestId('archive-calendar'),
-		).not.toBeInTheDocument();
+		expect(screen.getByTestId('archive-calendar')).not.toBeVisible();
 		expect(
 			screen.getByRole('button', { name: 'November (Current)' }),
 		).toHaveAttribute('aria-current', 'date');
