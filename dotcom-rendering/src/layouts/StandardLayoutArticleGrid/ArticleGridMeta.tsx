@@ -109,7 +109,7 @@ export const ArticleGridMeta = ({
 				isImmersiveLandscape &&
 					css`
 						${from.leftCol} {
-							padding-top: ${space[8]}px;
+							padding-top: ${space[4]}px;
 						}
 					`,
 				isInteractiveTopHat &&
