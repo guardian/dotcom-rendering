@@ -44,7 +44,7 @@ type Props = {
 const subNavStyles = css`
 	${textSans14};
 	display: flex;
-	column-gap: ${space[2]}px;
+	column-gap: 10px;
 	color: inherit;
 	min-height: 28px;
 	width: 100%;
