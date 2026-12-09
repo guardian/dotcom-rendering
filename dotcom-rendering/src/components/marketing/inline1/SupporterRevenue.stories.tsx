@@ -33,3 +33,32 @@ type Story = StoryObj<Props>;
 export const Default: Story = {
 	name: 'Basic SupporterRevenue',
 };
+
+export const NoImage: Story = {
+	name: 'No Image SupporterRevenue',
+	args: {
+		...supportProps,
+		variant: {
+			...supportProps.variant,
+			message: {
+				...supportProps.variant.message,
+				type: 'Inline1SupportMessage',
+				image: undefined,
+			},
+		},
+	},
+};
+
+export const HeaderImage: Story = {
+	name: 'Header Image SupporterRevenue',
+	args: {
+		...supportProps,
+		variant: {
+			...supportProps.variant,
+			message: {
+				...supportProps.variant.message,
+				heading: '', // TODO - update to undefined
+			},
+		},
+	},
+};
