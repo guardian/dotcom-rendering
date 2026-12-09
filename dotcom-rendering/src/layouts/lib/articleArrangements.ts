@@ -269,6 +269,7 @@ const documentaryCss: LayoutCssMap = {
 		mobile: 'grid-row: 4;',
 		tablet: 'grid-row: 4;',
 		desktop: `grid-row: 3; ${grid.column.right};`,
+		leftCol: `grid-row: 3; ${grid.column.left};`,
 	},
 	body: {
 		mobile: 'display: none;',
