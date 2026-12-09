@@ -1,11 +1,14 @@
-import type { Inline1Variant } from '@guardian/support-dotcom-components/dist/shared/types';
+import type {
+	Inline1Variant,
+	Tracking,
+} from '@guardian/support-dotcom-components/dist/shared/types';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types/props/inline1';
 
-const supportVariant: Inline1Variant = {
+const supportVariant = {
 	name: 'CONTROL',
 	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 	message: {
-		type: 'Inline1SupportMessage' as const,
+		type: 'Inline1SupportMessage',
 		heading: 'Headline - 48 characters, including spaces and punctuation.',
 		body: 'Lorem ipsum dolor sit amet. Supporting copy  should be 136 characters, including spaces and punctuation.',
 		primaryCta: {
@@ -30,31 +33,31 @@ const supportVariant: Inline1Variant = {
 						r: 'F1',
 						g: 'F8',
 						b: 'FC',
-						kind: 'hex' as const,
+						kind: 'hex',
 					},
 					bodyText: {
 						r: '00',
 						g: '00',
 						b: '00',
-						kind: 'hex' as const,
+						kind: 'hex',
 					},
 					headerText: {
 						r: '05',
 						g: '29',
 						b: '62',
-						kind: 'hex' as const,
+						kind: 'hex',
 					},
 					articleCountText: {
 						r: '00',
 						g: '00',
 						b: '00',
-						kind: 'hex' as const,
+						kind: 'hex',
 					},
 					logo: {
 						r: '00',
 						g: '00',
 						b: '00',
-						kind: 'hex' as const,
+						kind: 'hex',
 					},
 				},
 				primaryCta: {
@@ -63,22 +66,22 @@ const supportVariant: Inline1Variant = {
 							r: '05',
 							g: '29',
 							b: '62',
-							kind: 'hex' as const,
+							kind: 'hex',
 						},
 						background: {
 							r: 'FF',
 							g: 'E5',
 							b: '00',
-							kind: 'hex' as const,
+							kind: 'hex',
 						},
 					},
 				},
 			},
 		},
 	},
-};
+} satisfies Inline1Variant;
 
-const newsletterVariant: Inline1Variant = {
+const newsletterVariant = {
 	name: 'Inline1NewsletterMessage',
 	uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 	message: {
@@ -93,24 +96,24 @@ const newsletterVariant: Inline1Variant = {
 		imageUrl:
 			'https://uploads.guim.co.uk/2023/11/01/SaturdayEdition_-_5-3.jpg',
 	},
-};
+} satisfies Inline1Variant;
 
 export const tracking = {
 	abTestName: '',
 	abTestVariant: '',
 	campaignCode: '',
-	componentType: 'ACQUISITIONS_OTHER' as const,
+	componentType: 'ACQUISITIONS_OTHER',
 	ophanPageId: '',
 	platformId: '',
 	referrerUrl: '',
-};
+} satisfies Tracking;
 
-export const supportProps: Inline1Props = {
+export const supportProps = {
 	variant: supportVariant,
 	tracking,
-};
+} satisfies Inline1Props;
 
-export const newsletterProps: Inline1Props = {
+export const newsletterProps = {
 	variant: newsletterVariant,
 	tracking,
-};
+} satisfies Inline1Props;
