@@ -20,7 +20,7 @@ postCreateCommand:
   - cmd: 'mise exec -- pnpm playwright install-deps'
     workingDirectory: './dotcom-rendering'
 
-  - cmd: 'mise exec -- pnpm playwright install'
+  - cmd: 'mise exec -- pnpm playwright install chromium'
     workingDirectory: './dotcom-rendering'
 
   # Ensure correct permissions for log directory for running prod server
