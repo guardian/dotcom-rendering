@@ -73,7 +73,7 @@ describe('useNewsletterSignupForm registration platform', () => {
 		});
 		window.guardian.config.switches.emailSignupRecaptcha = false;
 		mockFetch.mockResolvedValue(
-			new NodeFetchResponse(null, { status: 200 }),
+			new NodeFetchResponse(null, { status: 200 }) as unknown as Response,
 		);
 		global.fetch = mockFetch;
 	});
