@@ -175,12 +175,9 @@ describe('PuzzlesArchiveCalendar', () => {
 				showPremiumIndicators={true}
 			/>,
 		);
-		fireEvent.change(screen.getByRole('combobox', { name: 'Month' }), {
-			target: { value: '8' },
-		});
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: 'August' }));
 		await screen.findByText('August 2026');
-		expect(screen.getByText('August', { selector: 'span' })).toBeVisible();
-		expect(screen.getByText('2026', { selector: 'span' })).toBeVisible();
 		expect(fetchMock).toHaveBeenCalledWith(
 			expect.objectContaining({
 				pathname: expect.stringContaining(
@@ -192,7 +189,7 @@ describe('PuzzlesArchiveCalendar', () => {
 		expect(window.location.search).toBe('?year=2026&month=8');
 	});
 
-	it('clamps the month when choosing the first year and stops at the first publication month', async () => {
+	it('browses years locally and disables months outside the publication range', async () => {
 		jest.useFakeTimers().setSystemTime(new Date('2026-11-30T12:00:00Z'));
 		const puzzle = { ...archive.selectedPuzzle, startDate: '2025-12-17' };
 		const initial = {
@@ -210,20 +207,24 @@ describe('PuzzlesArchiveCalendar', () => {
 				showPremiumIndicators={true}
 			/>,
 		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
 		expect(
-			within(screen.getByRole('combobox', { name: 'Year' })).getAllByRole(
-				'option',
-			),
-		).toHaveLength(2);
-		expect(
-			within(screen.getByRole('combobox', { name: 'Month' })).queryByRole(
-				'option',
-				{ name: 'December' },
-			),
+			screen.queryByTestId('archive-calendar'),
 		).not.toBeInTheDocument();
-		fireEvent.change(screen.getByRole('combobox', { name: 'Year' }), {
-			target: { value: '2025' },
-		});
+		expect(
+			screen.getByRole('button', { name: 'November (Current)' }),
+		).toHaveAttribute('aria-current', 'date');
+		expect(screen.getByRole('button', { name: 'December' })).toBeDisabled();
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		expect(
+			screen.queryByRole('button', { name: '« 2024' }),
+		).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'November' })).toBeDisabled();
+		expect(
+			screen.getByRole('button', { name: 'Current month' }),
+		).toBeVisible();
+		expect(global.fetch).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole('button', { name: 'December' }));
 		await screen.findByText('December 2025');
 		expect(global.fetch).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -231,11 +232,6 @@ describe('PuzzlesArchiveCalendar', () => {
 			}),
 			expect.anything(),
 		);
-		expect(
-			within(
-				screen.getByRole('combobox', { name: 'Month' }),
-			).getAllByRole('option'),
-		).toHaveLength(1);
 		expect(screen.getByLabelText('Previous month')).toHaveAttribute(
 			'aria-disabled',
 			'true',
@@ -246,7 +242,28 @@ describe('PuzzlesArchiveCalendar', () => {
 		expect(window.location.search).toBe('?year=2025&month=12');
 	});
 
-	it('keeps the selected date and history when a dropdown request fails', async () => {
+	it('returns from a previous year to the current month', async () => {
+		jest.useFakeTimers().setSystemTime(new Date('2026-11-30T12:00:00Z'));
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...archive, month: 11 }),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Current month' }));
+		expect(
+			await screen.findByRole('button', { name: 'November 2026' }),
+		).toHaveFocus();
+		expect(window.location.search).toBe('?year=2026&month=11');
+	});
+
+	it('keeps the selected date and history when a month request fails', async () => {
 		global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
 		render(
 			<PuzzlesArchiveCalendar
@@ -254,15 +271,14 @@ describe('PuzzlesArchiveCalendar', () => {
 				showPremiumIndicators={true}
 			/>,
 		);
-		fireEvent.change(screen.getByRole('combobox', { name: 'Month' }), {
-			target: { value: '8' },
-		});
-		expect(screen.getByRole('combobox', { name: 'Month' })).toBeDisabled();
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: 'August' }));
+		expect(screen.getByRole('button', { name: 'August' })).toBeDisabled();
 		await screen.findByRole('alert');
-		expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue(
-			'9',
-		);
-		expect(screen.getByRole('combobox', { name: 'Year' })).toBeEnabled();
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+		expect(
+			screen.getByRole('button', { name: 'September 2026' }),
+		).toHaveFocus();
 		expect(window.location.search).toBe('');
 	});
 
@@ -278,7 +294,9 @@ describe('PuzzlesArchiveCalendar', () => {
 			/>,
 		);
 		await act(async () => undefined);
-		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: 'September 2026' }),
+		).not.toBeInTheDocument();
 		expect(screen.getByText('September 2026')).toBeVisible();
 	});
 
@@ -292,7 +310,9 @@ describe('PuzzlesArchiveCalendar', () => {
 		};
 		render(<PuzzlesArchiveCalendar initialArchive={initial} />);
 		await act(async () => undefined);
-		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: 'September 2026' }),
+		).not.toBeInTheDocument();
 		expect(
 			screen.getByRole('link', { name: 'Previous month' }),
 		).toHaveAttribute('href', expect.stringContaining('month=8'));

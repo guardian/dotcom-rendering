@@ -17,7 +17,6 @@ import {
 	SvgArrowLeftStraight,
 	SvgArrowRightStraight,
 	SvgCheckmark,
-	SvgChevronDownSingle,
 } from '@guardian/source/react-components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getHeaderSignInUrl } from '../lib/headerSignInUrl';
@@ -767,51 +766,60 @@ const monthLabelStyles = css`
 	text-align: center;
 `;
 
-const dateSelectorsStyles = css`
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	align-items: center;
-	gap: ${space[1]}px;
-	min-width: 0;
-	max-width: 100%;
-	padding: 0 ${space[1]}px;
-	text-align: center;
-	label {
-		${textSans17};
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		min-width: 0;
-		padding-right: 20px;
-		color: var(--puzzles-headline-colour, ${palette.neutral[7]});
-		font-weight: bold;
-		text-decoration: underline;
-		text-underline-offset: 4px;
-		:focus-within {
-			outline: 2px solid ${palette.focus[400]};
-			outline-offset: 2px;
-		}
-		svg {
-			position: absolute;
-			right: 0;
-			top: 50%;
-			transform: translateY(-50%);
-			width: 16px;
-			height: 16px;
-			fill: currentColor;
-			pointer-events: none;
-		}
-	}
-	select {
-		${textSans17};
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		opacity: 0;
+const monthPickerStyles = css`
+	${textSans17};
+	color: var(--puzzles-text-colour, ${palette.neutral[7]});
+	border-top: 1px solid var(--puzzles-border-colour, ${palette.neutral[86]});
+	button {
+		font: inherit;
+		color: inherit;
 		cursor: pointer;
+		min-height: 44px;
+		background: transparent;
+		border: 0;
+	}
+	button:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	header,
+	footer {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+	}
+	header strong {
+		grid-column: 2;
+	}
+	header button:first-child,
+	footer button:first-child {
+		justify-self: start;
+	}
+	.forward {
+		grid-column: 3;
+		justify-self: end;
+	}
+	.months {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: ${space[2]}px;
+		margin: ${space[4]}px 0;
+	}
+	.months button {
+		padding: ${space[1]}px;
+		min-height: 64px;
+		background: var(--puzzles-card-background, ${palette.neutral[97]});
+		border: 1px solid var(--puzzles-border-colour, ${palette.neutral[86]});
+		border-radius: 4px;
+	}
+	.months button[aria-current='date'] {
+		font-weight: bold;
+	}
+	small {
+		display: block;
+	}
+	footer button {
+		text-decoration: underline;
 	}
 `;
 
@@ -1138,16 +1146,16 @@ export const PuzzlesArchiveCalendar = ({
 		: canNavigateToNextMonth(archive.year, archive.month);
 	const firstYear = Number(firstMonth.slice(0, 4));
 	const lastYear = Number(lastMonth.slice(0, 4));
-	const years = Array.from(
-		{ length: lastYear - firstYear + 1 },
-		(_, index) => lastYear - index,
-	);
-	const months = Array.from({ length: 12 }, (_, index) => index + 1).filter(
-		(month) => {
-			const value = archiveMonth(archive.year, month);
-			return value >= firstMonth && value <= lastMonth;
-		},
-	);
+	const [pickerYear, setPickerYear] = useState<number>();
+	const trigger = useRef<HTMLButtonElement>(null);
+	const pickerHeading = useRef<HTMLElement>(null);
+	const wasOpen = useRef(false);
+	const pickerOpen = showDateSelectors && pickerYear !== undefined;
+	useEffect(() => {
+		if (pickerOpen) pickerHeading.current?.focus();
+		else if (wasOpen.current) trigger.current?.focus();
+		wasOpen.current = pickerOpen;
+	}, [pickerOpen]);
 	const todayWeekday = todayDate?.startsWith(`${displayedMonth}-`)
 		? currentWeekdayLabel(today)
 		: undefined;
@@ -1236,6 +1244,7 @@ export const PuzzlesArchiveCalendar = ({
 		// The browser retains the query even when the CDN removes it upstream.
 		// Restore deep links after hydration, and Back/Forward without a reload.
 		const restoreSelection = async (force = false) => {
+			setPickerYear(undefined);
 			const requestAtStart = requests.current.id;
 			const params = new URLSearchParams(window.location.search);
 			const pathname = window.location.pathname.replace(/\/$/, '');
@@ -1323,6 +1332,7 @@ export const PuzzlesArchiveCalendar = ({
 			archive.selectedPuzzle.id,
 		);
 		if (selected) {
+			setPickerYear(undefined);
 			window.history.pushState(
 				{},
 				'',
@@ -1336,6 +1346,7 @@ export const PuzzlesArchiveCalendar = ({
 	};
 
 	const selectPuzzle = async (puzzleId: string) => {
+		setPickerYear(undefined);
 		if (puzzleId === archive.selectedPuzzle.id && !error && !loading) {
 			return;
 		}
@@ -1512,314 +1523,132 @@ export const PuzzlesArchiveCalendar = ({
 					</a>
 				))}
 			</div>
-			<div
-				css={[
-					controlsStyles,
-					showDateSelectors &&
-						css`
-							grid-template-columns: 40px minmax(0, 1fr) 40px;
-						`,
-				]}
-			>
-				<a
-					aria-label="Previous month"
-					aria-disabled={loading || !canSelectPreviousMonth}
-					href={canSelectPreviousMonth ? previousMonthUrl : undefined}
-					data-link-name={
-						loading
-							? undefined
-							: archiveLinkName(
-									archive,
-									'previous-month',
-									`month-${archiveMonth(previousMonth.year, previousMonth.month)}`,
-								)
-					}
-					onClick={(event) => {
-						if (loading || !canSelectPreviousMonth) {
-							event.preventDefault();
-							return;
+			{pickerOpen ? (
+				<div
+					css={monthPickerStyles}
+					onKeyDown={(event) => {
+						if (event.key === 'Escape' && !loading) {
+							setPickerYear(undefined);
 						}
-						if (
-							event.button !== 0 ||
-							event.metaKey ||
-							event.ctrlKey ||
-							event.shiftKey ||
-							event.altKey
-						) {
-							return;
-						}
-						event.preventDefault();
-						navigateAfterClick(() => selectMonth(-1));
 					}}
 				>
-					<SvgArrowLeftStraight />
-				</a>
-				<div
-					css={[
-						monthLabelStyles,
-						showDateSelectors && dateSelectorsStyles,
-					]}
-				>
-					<strong
-						aria-live="polite"
-						css={
-							showDateSelectors &&
-							css`
-								${visuallyHidden}
-							`
-						}
-					>
-						{monthName(archive.year, archive.month)}
-					</strong>
-					{showDateSelectors && (
-						<>
-							<label>
-								<span aria-hidden="true">
-									{calendarMonthName(
-										archive.year,
-										archive.month,
+					<header>
+						{pickerYear > firstYear && (
+							<button
+								type="button"
+								disabled={loading}
+								onClick={() => setPickerYear(pickerYear - 1)}
+							>
+								« {pickerYear - 1}
+							</button>
+						)}
+						<strong
+							tabIndex={-1}
+							ref={pickerHeading}
+							aria-live="polite"
+						>
+							{pickerYear}
+						</strong>
+						{pickerYear < lastYear && (
+							<button
+								className="forward"
+								type="button"
+								disabled={loading}
+								onClick={() => setPickerYear(pickerYear + 1)}
+							>
+								{pickerYear + 1} »
+							</button>
+						)}
+					</header>
+					<div className="months">
+						{Array.from({ length: 12 }, (_, index) => {
+							const month = index + 1;
+							const value = archiveMonth(pickerYear, month);
+							return (
+								<button
+									key={month}
+									type="button"
+									disabled={
+										loading ||
+										value < firstMonth ||
+										value > lastMonth
+									}
+									aria-current={
+										value === lastMonth ? 'date' : undefined
+									}
+									onClick={() =>
+										void selectDate(pickerYear, month)
+									}
+								>
+									{calendarMonthName(pickerYear, month)}
+									{value === lastMonth && (
+										<small>(Current)</small>
 									)}
-								</span>
-								<select
-									aria-label="Month"
-									value={archive.month}
-									disabled={loading}
-									onChange={(event) =>
-										void selectDate(
-											archive.year,
-											Number(event.target.value),
-										)
-									}
-								>
-									{months.map((month) => (
-										<option key={month} value={month}>
-											{calendarMonthName(
-												archive.year,
-												month,
-											)}
-										</option>
-									))}
-								</select>
-								<SvgChevronDownSingle />
-							</label>
-							<label>
-								<span aria-hidden="true">{archive.year}</span>
-								<select
-									aria-label="Year"
-									value={archive.year}
-									disabled={loading}
-									onChange={(event) =>
-										void selectDate(
-											Number(event.target.value),
-											archive.month,
-										)
-									}
-								>
-									{years.map((year) => (
-										<option key={year} value={year}>
-											{year}
-										</option>
-									))}
-								</select>
-								<SvgChevronDownSingle />
-							</label>
-						</>
-					)}
-					<span
+								</button>
+							);
+						})}
+					</div>
+					<footer>
+						<button
+							type="button"
+							disabled={loading}
+							onClick={() => setPickerYear(undefined)}
+						>
+							Close
+						</button>
+						{pickerYear !== lastYear && (
+							<button
+								className="forward"
+								type="button"
+								disabled={loading}
+								onClick={() =>
+									void selectDate(
+										lastYear,
+										Number(lastMonth.slice(5)),
+									)
+								}
+							>
+								Current month
+							</button>
+						)}
+					</footer>
+					{loading && <span role="status">Loading archive…</span>}
+				</div>
+			) : (
+				<>
+					<div
 						css={[
-							loadingIndicatorStyles,
+							controlsStyles,
 							showDateSelectors &&
 								css`
-									right: 50%;
-									top: 100%;
-									transform: translateX(50%);
+									grid-template-columns:
+										40px minmax(0, 1fr)
+										40px;
 								`,
 						]}
-						role="status"
 					>
-						<span
-							css={css`
-								${visuallyHidden}
-							`}
-						>
-							{loading ? 'Loading archive…' : ''}
-						</span>
-						{loading && (
-							<span aria-hidden="true">
-								<Spinner size="small" />
-							</span>
-						)}
-					</span>
-				</div>
-				{canSelectNextMonth ? (
-					<a
-						aria-label="Next month"
-						aria-disabled={loading}
-						href={nextMonthUrl}
-						data-link-name={
-							loading
-								? undefined
-								: archiveLinkName(
-										archive,
-										'next-month',
-										`month-${archiveMonth(nextMonth.year, nextMonth.month)}`,
-									)
-						}
-						onClick={(event) => {
-							if (loading) {
-								event.preventDefault();
-								return;
-							}
-							if (
-								event.button !== 0 ||
-								event.metaKey ||
-								event.ctrlKey ||
-								event.shiftKey ||
-								event.altKey
-							) {
-								return;
-							}
-							event.preventDefault();
-							navigateAfterClick(() => selectMonth(1));
-						}}
-					>
-						<SvgArrowRightStraight />
-					</a>
-				) : (
-					<button
-						aria-label="Next month"
-						disabled={true}
-						type="button"
-					>
-						<SvgArrowRightStraight />
-					</button>
-				)}
-			</div>
-			<div
-				css={[
-					calendarStyles,
-					showPremiumIndicators && premiumCalendarStyles,
-				]}
-				data-testid="archive-calendar"
-				aria-busy={loading}
-			>
-				{['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((day) => (
-					<div
-						className={`weekday${day === todayWeekday ? ' is-today' : ''}`}
-						key={day}
-					>
-						{day}
-					</div>
-				))}
-				{cells.map((cell, index) => {
-					if (cell === null) {
-						return (
-							<span className="empty" key={`empty-${index}`} />
-						);
-					}
-					const status = archiveStatus(cell.item);
-					const statusText =
-						status === 'in-progress' ? 'in progress' : status;
-					const supporterExclusive =
-						showPremiumIndicators &&
-						cell.item?.isWithinFreeWindow === false &&
-						cell.item.hasPremiumEntitlement !== true;
-					const isToday = cell.date === todayDate;
-					return cell.item ? (
 						<a
-							aria-label={`${cell.date}, ${supporterExclusive ? 'Supporter exclusive' : statusText}${supporterExclusive && (status === 'completed' || status === 'in-progress') ? `, ${statusText}` : ''}`}
-							className={`day${isToday ? ' is-today' : ''}`}
-							data-date={cell.date}
-							data-status={status}
-							data-supporter-exclusive={
-								supporterExclusive || undefined
+							aria-label="Previous month"
+							aria-disabled={loading || !canSelectPreviousMonth}
+							href={
+								canSelectPreviousMonth
+									? previousMonthUrl
+									: undefined
 							}
-							href={cell.item.url}
-							key={cell.date}
-							data-link-name={archiveLinkName(
-								archive,
-								'date',
-								`date-${cell.date}`,
-							)}
-						>
-							{cell.item.setterName !== undefined &&
-								cell.item.setterName !== '' && (
-									<span
-										aria-hidden="true"
-										className="setter-name"
-										title={cell.item.setterName}
-									>
-										{cell.item.setterName}
-									</span>
-								)}
-							<span className="day-number">{cell.day}</span>
-							{supporterExclusive && (
-								<span className="supporter-exclusive-icon">
-									<SupporterExclusiveIcon />
-								</span>
-							)}
-							{status === 'in-progress' && (
-								<span
-									aria-hidden="true"
-									className="in-progress-icon"
-								>
-									<InProgressIcon />
-								</span>
-							)}
-							{status === 'completed' && (
-								<span
-									aria-hidden="true"
-									className="completed-icon"
-								>
-									{showPremiumIndicators ? (
-										<PremiumCompletedIcon />
-									) : (
-										<CalendarCompletedIcon />
-									)}
-								</span>
-							)}
-						</a>
-					) : (
-						<span
-							aria-disabled="true"
-							className={`day${isToday ? ' is-today' : ''}`}
-							data-date={cell.date}
-							data-status="unavailable"
-							key={cell.date}
-						>
-							<span className="day-number">{cell.day}</span>
-						</span>
-					);
-				})}
-			</div>
-			{error && (
-				<p role="alert">
-					The archive could not be loaded. Please try another month.
-				</p>
-			)}
-			{!hasItemsInMonth && !archive.hasError && (
-				<div
-					css={emptyMonthStyles}
-					hidden={error}
-					style={{ visibility: loading ? 'hidden' : 'visible' }}
-				>
-					<p>
-						No {puzzleLabel} are available for{' '}
-						{monthName(archive.year, archive.month)}.
-					</p>
-					{canSelectPreviousMonth && (
-						<a
-							href={previousMonthUrl}
 							data-link-name={
 								loading
 									? undefined
 									: archiveLinkName(
 											archive,
-											'previous-month-empty',
+											'previous-month',
 											`month-${archiveMonth(previousMonth.year, previousMonth.month)}`,
 										)
 							}
 							onClick={(event) => {
+								if (loading || !canSelectPreviousMonth) {
+									event.preventDefault();
+									return;
+								}
 								if (
 									event.button !== 0 ||
 									event.metaKey ||
@@ -1833,66 +1662,323 @@ export const PuzzlesArchiveCalendar = ({
 								navigateAfterClick(() => selectMonth(-1));
 							}}
 						>
-							View previous month
+							<SvgArrowLeftStraight />
 						</a>
-					)}
-				</div>
-			)}
-			<div
-				css={[
-					legendStyles,
-					showPremiumIndicators && premiumLegendStyles,
-				]}
-			>
-				{showPremiumIndicators && !isPremiumSubscriber && (
-					<span className="supporter-exclusive">
-						<SupporterExclusiveIcon size={14} />
-						Supporter exclusive
-					</span>
-				)}
-				<span className="available">Available</span>
-				{showsInProgress(archive.selectedPuzzle.puzzleType) && (
-					<span className="in-progress">
-						<InProgressIcon
-							size={showPremiumIndicators ? 11 : 13.3}
-						/>
-						In progress
-					</span>
-				)}
-				<span className="completed">
-					{showPremiumIndicators ? (
-						<PremiumCompletedIcon
-							width={10.28516}
-							height={8.57096}
-						/>
-					) : (
-						<PlayedLegendIcon />
-					)}
-					Played
-				</span>
-				{showPremiumIndicators && isPremiumSubscriber && (
-					<p css={subscriberMessageStyles}>
-						Supporter exclusive - you have ad-free access to the
-						puzzles archive
-					</p>
-				)}
-			</div>
-			{showPremiumIndicators && isSignedIn === false && (
-				<div
-					css={signInMessageStyles}
-					data-component="puzzles-archive-progress-sign-in"
-				>
-					<ProgressInformationIcon />
-					<p>
-						Want to track your progress?{' '}
-						<a
-							href={getHeaderSignInUrl(idUrl)}
-							data-link-name="puzzles | archive | progress-sign-in"
+						<div css={monthLabelStyles}>
+							{showDateSelectors ? (
+								<button
+									type="button"
+									ref={trigger}
+									disabled={loading}
+									css={css`
+										&& {
+											display: inline-block;
+											width: auto;
+											height: auto;
+											min-height: 44px;
+											border: 0;
+											background: transparent;
+											${textSans17};
+											font-weight: bold;
+											text-decoration: underline;
+											text-underline-offset: 4px;
+										}
+									`}
+									onClick={() => setPickerYear(archive.year)}
+								>
+									{monthName(archive.year, archive.month)}
+								</button>
+							) : (
+								<strong aria-live="polite">
+									{monthName(archive.year, archive.month)}
+								</strong>
+							)}
+
+							<span
+								css={[
+									loadingIndicatorStyles,
+									showDateSelectors &&
+										css`
+											right: 50%;
+											top: 100%;
+											transform: translateX(50%);
+										`,
+								]}
+								role="status"
+							>
+								<span
+									css={css`
+										${visuallyHidden}
+									`}
+								>
+									{loading ? 'Loading archive…' : ''}
+								</span>
+								{loading && (
+									<span aria-hidden="true">
+										<Spinner size="small" />
+									</span>
+								)}
+							</span>
+						</div>
+						{canSelectNextMonth ? (
+							<a
+								aria-label="Next month"
+								aria-disabled={loading}
+								href={nextMonthUrl}
+								data-link-name={
+									loading
+										? undefined
+										: archiveLinkName(
+												archive,
+												'next-month',
+												`month-${archiveMonth(nextMonth.year, nextMonth.month)}`,
+											)
+								}
+								onClick={(event) => {
+									if (loading) {
+										event.preventDefault();
+										return;
+									}
+									if (
+										event.button !== 0 ||
+										event.metaKey ||
+										event.ctrlKey ||
+										event.shiftKey ||
+										event.altKey
+									) {
+										return;
+									}
+									event.preventDefault();
+									navigateAfterClick(() => selectMonth(1));
+								}}
+							>
+								<SvgArrowRightStraight />
+							</a>
+						) : (
+							<button
+								aria-label="Next month"
+								disabled={true}
+								type="button"
+							>
+								<SvgArrowRightStraight />
+							</button>
+						)}
+					</div>
+					<div
+						css={[
+							calendarStyles,
+							showPremiumIndicators && premiumCalendarStyles,
+						]}
+						data-testid="archive-calendar"
+						aria-busy={loading}
+					>
+						{['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(
+							(day) => (
+								<div
+									className={`weekday${day === todayWeekday ? ' is-today' : ''}`}
+									key={day}
+								>
+									{day}
+								</div>
+							),
+						)}
+						{cells.map((cell, index) => {
+							if (cell === null) {
+								return (
+									<span
+										className="empty"
+										key={`empty-${index}`}
+									/>
+								);
+							}
+							const status = archiveStatus(cell.item);
+							const statusText =
+								status === 'in-progress'
+									? 'in progress'
+									: status;
+							const supporterExclusive =
+								showPremiumIndicators &&
+								cell.item?.isWithinFreeWindow === false &&
+								cell.item.hasPremiumEntitlement !== true;
+							const isToday = cell.date === todayDate;
+							return cell.item ? (
+								<a
+									aria-label={`${cell.date}, ${supporterExclusive ? 'Supporter exclusive' : statusText}${supporterExclusive && (status === 'completed' || status === 'in-progress') ? `, ${statusText}` : ''}`}
+									className={`day${isToday ? ' is-today' : ''}`}
+									data-date={cell.date}
+									data-status={status}
+									data-supporter-exclusive={
+										supporterExclusive || undefined
+									}
+									href={cell.item.url}
+									key={cell.date}
+									data-link-name={archiveLinkName(
+										archive,
+										'date',
+										`date-${cell.date}`,
+									)}
+								>
+									{cell.item.setterName !== undefined &&
+										cell.item.setterName !== '' && (
+											<span
+												aria-hidden="true"
+												className="setter-name"
+												title={cell.item.setterName}
+											>
+												{cell.item.setterName}
+											</span>
+										)}
+									<span className="day-number">
+										{cell.day}
+									</span>
+									{supporterExclusive && (
+										<span className="supporter-exclusive-icon">
+											<SupporterExclusiveIcon />
+										</span>
+									)}
+									{status === 'in-progress' && (
+										<span
+											aria-hidden="true"
+											className="in-progress-icon"
+										>
+											<InProgressIcon />
+										</span>
+									)}
+									{status === 'completed' && (
+										<span
+											aria-hidden="true"
+											className="completed-icon"
+										>
+											{showPremiumIndicators ? (
+												<PremiumCompletedIcon />
+											) : (
+												<CalendarCompletedIcon />
+											)}
+										</span>
+									)}
+								</a>
+							) : (
+								<span
+									aria-disabled="true"
+									className={`day${isToday ? ' is-today' : ''}`}
+									data-date={cell.date}
+									data-status="unavailable"
+									key={cell.date}
+								>
+									<span className="day-number">
+										{cell.day}
+									</span>
+								</span>
+							);
+						})}
+					</div>
+					{!hasItemsInMonth && !archive.hasError && (
+						<div
+							css={emptyMonthStyles}
+							hidden={error}
+							style={{
+								visibility: loading ? 'hidden' : 'visible',
+							}}
 						>
-							Sign in or create an account
-						</a>
-					</p>
-				</div>
+							<p>
+								No {puzzleLabel} are available for{' '}
+								{monthName(archive.year, archive.month)}.
+							</p>
+							{canSelectPreviousMonth && (
+								<a
+									href={previousMonthUrl}
+									data-link-name={
+										loading
+											? undefined
+											: archiveLinkName(
+													archive,
+													'previous-month-empty',
+													`month-${archiveMonth(previousMonth.year, previousMonth.month)}`,
+												)
+									}
+									onClick={(event) => {
+										if (
+											event.button !== 0 ||
+											event.metaKey ||
+											event.ctrlKey ||
+											event.shiftKey ||
+											event.altKey
+										) {
+											return;
+										}
+										event.preventDefault();
+										navigateAfterClick(() =>
+											selectMonth(-1),
+										);
+									}}
+								>
+									View previous month
+								</a>
+							)}
+						</div>
+					)}
+					<div
+						css={[
+							legendStyles,
+							showPremiumIndicators && premiumLegendStyles,
+						]}
+					>
+						{showPremiumIndicators && !isPremiumSubscriber && (
+							<span className="supporter-exclusive">
+								<SupporterExclusiveIcon size={14} />
+								Supporter exclusive
+							</span>
+						)}
+						<span className="available">Available</span>
+						{showsInProgress(archive.selectedPuzzle.puzzleType) && (
+							<span className="in-progress">
+								<InProgressIcon
+									size={showPremiumIndicators ? 11 : 13.3}
+								/>
+								In progress
+							</span>
+						)}
+						<span className="completed">
+							{showPremiumIndicators ? (
+								<PremiumCompletedIcon
+									width={10.28516}
+									height={8.57096}
+								/>
+							) : (
+								<PlayedLegendIcon />
+							)}
+							Played
+						</span>
+						{showPremiumIndicators && isPremiumSubscriber && (
+							<p css={subscriberMessageStyles}>
+								Supporter exclusive - you have ad-free access to
+								the puzzles archive
+							</p>
+						)}
+					</div>
+					{showPremiumIndicators && isSignedIn === false && (
+						<div
+							css={signInMessageStyles}
+							data-component="puzzles-archive-progress-sign-in"
+						>
+							<ProgressInformationIcon />
+							<p>
+								Want to track your progress?{' '}
+								<a
+									href={getHeaderSignInUrl(idUrl)}
+									data-link-name="puzzles | archive | progress-sign-in"
+								>
+									Sign in or create an account
+								</a>
+							</p>
+						</div>
+					)}
+				</>
+			)}
+			{error && (
+				<p role="alert">
+					The archive could not be loaded. Please try another month.
+				</p>
 			)}
 		</section>
 	);
