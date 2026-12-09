@@ -45,12 +45,12 @@ const innerContainerStyles = css`
 	}
 `;
 
-const headingStyles = (color: string) => css`
+const headingStyles = css`
 	${headlineMedium24};
-	color: ${color};
+	color: var('--heading-text');
 	${from.tablet} {
 		grid-area: heading;
-		margin-bottom: 8px;
+		margin-bottom: ${space[2]}px;
 		max-width: 428px;
 	}
 `;
@@ -69,16 +69,17 @@ const guardianLogoContainerStyles = css`
 	}
 `;
 
-const bodyStyles = (color: string) => css`
+const bodyStyles = css`
 	${textSans15};
+	color: var('--body-text');
+
 	${until.tablet} {
-		margin-bottom: 12px;
+		margin-bottom: ${space[3]}px;
 	}
-	color: ${color};
 
 	${from.tablet} {
 		grid-area: body;
-		margin-bottom: 40px;
+		margin-bottom: ${space[10]}px;
 		max-width: 428px;
 	}
 `;
@@ -91,11 +92,6 @@ const ctaContainerStyles = css`
 		align-self: end;
 	}
 `;
-
-const ctaButtonTheme = (textColor: string, backgroundColor: string) => ({
-	textPrimary: textColor,
-	backgroundPrimary: backgroundColor,
-});
 
 const ctaButtonStyles = css`
 	${until.tablet} {
@@ -151,7 +147,7 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 		messageType: variant.message.type,
 	});
 
-	if (variant.message.type != 'Inline1SupportMessage') {
+	if (variant.message.type !== 'Inline1SupportMessage') {
 		return;
 	}
 
@@ -212,9 +208,12 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 		}
 	}
 
+	/** The image appears in place of the heading when a heading isn't present */
+	const useImageAsHeader = !heading && !!image;
+
 	return (
 		<InlineSkipToWrapper
-			id={`Supporter-Revenue-skip-link`}
+			id="Supporter-Revenue-skip-link"
 			blockDescription="Guardian promotion"
 		>
 			<aside
@@ -235,7 +234,8 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 							aria-hidden="true"
 						/>
 					</div>
-					{image && (
+
+					{image && !useImageAsHeader && (
 						<div css={imageWrapperStyles}>
 							<ResponsiveImage
 								cssOverrides={imageStyles}
@@ -244,31 +244,46 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 							/>
 						</div>
 					)}
-					<h2
-						id="supporter-revenue-heading"
-						aria-hidden="true"
-						css={headingStyles(colours.basic.headerText)}
-						dangerouslySetInnerHTML={{
-							__html: sanitize(heading, {
-								allowedTags: allowedHTMLTags,
-							}),
-						}}
-					></h2>
+
+					{useImageAsHeader ? (
+						<ResponsiveImage
+							cssOverrides={imageStyles}
+							images={images}
+							baseImage={baseImage}
+						/>
+					) : (
+						<h2
+							id="supporter-revenue-heading"
+							css={headingStyles}
+							style={{
+								'--heading-text': colours.basic.headerText,
+							}}
+							dangerouslySetInnerHTML={{
+								__html: sanitize(heading, {
+									allowedTags: allowedHTMLTags,
+								}),
+							}}
+						/>
+					)}
+
 					<p
-						css={bodyStyles(colours.basic.bodyText)}
+						css={bodyStyles}
+						style={{ '--body-text': colours.basic.bodyText }}
 						dangerouslySetInnerHTML={{
 							__html: sanitize(body, {
 								allowedTags: allowedHTMLTags,
 							}),
 						}}
-					></p>
+					/>
+
 					<div css={ctaContainerStyles}>
 						<LinkButton
 							cssOverrides={ctaButtonStyles}
-							theme={ctaButtonTheme(
-								colours.primaryCta.default.text,
-								colours.primaryCta.default.background,
-							)}
+							theme={{
+								textPrimary: colours.primaryCta.default.text,
+								backgroundPrimary:
+									colours.primaryCta.default.background,
+							}}
 							href={ctaUrl}
 							data-ignore="global-link-styling"
 							onClick={() => sendEvent('CLICK', 'cta')}
