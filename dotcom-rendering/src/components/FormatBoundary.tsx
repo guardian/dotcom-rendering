@@ -19,7 +19,7 @@ const displayContents = css`
  * to that of the :root element
  */
 export const FormatBoundary = ({ format, children }: Props) => {
-	const { darkModeAvailable } = useConfig();
+	const { darkModeAvailable, forceDark } = useConfig();
 
 	const [isStorybook, setIsStorybook] = useState(false);
 	useEffect(() => {
@@ -36,8 +36,14 @@ export const FormatBoundary = ({ format, children }: Props) => {
 			data-format-display={format.display}
 			css={[
 				displayContents,
-				paletteDeclarations(format, 'light'),
+				/**
+				 * When the page is forced to dark, the dark palette is the
+				 * default here too, so this boundary doesn't override the
+				 * dark palette set on :root with a light one.
+				 */
+				paletteDeclarations(format, forceDark ? 'dark' : 'light'),
 				darkModeAvailable &&
+					!forceDark &&
 					css`
 						@media (prefers-color-scheme: dark) {
 							${paletteDeclarations(format, 'dark')}

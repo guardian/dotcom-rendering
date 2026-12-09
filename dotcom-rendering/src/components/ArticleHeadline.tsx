@@ -57,7 +57,6 @@ const topPadding = css`
 const getFontWeightByDesign = (
 	design: ArticleDesign,
 ): 'light' | 'medium' | 'bold' => {
-	console.log('design', design);
 	switch (design) {
 		case ArticleDesign.Obituary:
 		case ArticleDesign.Comment:
