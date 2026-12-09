@@ -959,7 +959,7 @@ const premiumLegendStyles = css`
 		);
 	}
 	.supporter-exclusive svg > path {
-		fill: var(--puzzles-text-colour, ${palette.neutral[38]});
+		fill: var(--puzzles-supporter-exclusive-lock, ${palette.neutral[38]});
 	}
 	.completed {
 		height: 16px;
