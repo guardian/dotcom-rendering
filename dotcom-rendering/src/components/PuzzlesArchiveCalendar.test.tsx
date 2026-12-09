@@ -345,6 +345,40 @@ describe('PuzzlesArchiveCalendar', () => {
 			screen.getByRole('link', { name: 'Previous month' }),
 		).toHaveAttribute('href', expect.stringContaining('month=8'));
 	});
+	it.each([
+		['America/Los_Angeles', 2026, 12, 'December 2026'],
+		['America/New_York', 2027, 1, 'January 2027'],
+		['UTC', 2026, 12, 'December 2026'],
+		['Asia/Tokyo', 2027, 1, 'January 2027'],
+	] as const)(
+		'keeps the month header aligned with the grid in %s for %s-%s',
+		(timeZone, year, month, label) => {
+			const DateTimeFormat = Intl.DateTimeFormat;
+			jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(
+				(locales, options) =>
+					new DateTimeFormat(locales, { timeZone, ...options }),
+			);
+			const date = `${year}-${String(month).padStart(2, '0')}-02`;
+			const { container } = render(
+				<PuzzlesArchiveCalendar
+					initialArchive={{
+						...archive,
+						year,
+						month,
+						items: [{ ...archive.items[0]!, date }],
+					}}
+				/>,
+			);
+
+			expect(
+				screen.getByText(label, { selector: 'strong' }),
+			).toHaveAttribute('aria-live', 'polite');
+			expect(container.querySelectorAll('.day')).toHaveLength(31);
+			expect(
+				screen.getByLabelText(`${date}, available`),
+			).toBeInTheDocument();
+		},
+	);
 
 	it('distinguishes type, recent-card and calendar-date selection context', () => {
 		const medium = {

@@ -964,9 +964,11 @@ const calendarMonthName = (year: number, month: number) =>
 	);
 
 const monthName = (year: number, month: number) =>
-	new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(
-		new Date(Date.UTC(year, month - 1, 1)),
-	);
+	new Intl.DateTimeFormat('en-GB', {
+		timeZone: 'UTC',
+		month: 'long',
+		year: 'numeric',
+	}).format(new Date(Date.UTC(year, month - 1, 1)));
 
 const londonDateFormatter = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'Europe/London',
