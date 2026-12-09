@@ -176,7 +176,7 @@ const ABTests: ABTest[] = [
 		owners: ["commercial.dev@guardian.co.uk"],
 		expirationDate: "2027-01-19",
 		type: "client",
-		status: "ON",
+		status: "OFF",
 		audienceSize: 15 / 100,
 		audienceSpace: "B",
 		groups: [
@@ -190,7 +190,7 @@ const ABTests: ABTest[] = [
 		name: "commercial-mobile-above-nav-test",
 		description: "Test adding the mobile-above-nav ad slot to mobile pages",
 		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2026-11-30",
+		expirationDate: "2027-01-20",
 		type: "server",
 		status: "ON",
 		audienceSize: 0 / 100,
@@ -257,7 +257,8 @@ const ABTests: ABTest[] = [
 		expirationDate: "2027-01-06",
 		type: "client",
 		status: "ON",
-		audienceSize: 0,
+		audienceSize: 25 / 100,
+		audienceSpace: "B",
 		groups: ["enable"],
 	},
 	{
@@ -275,7 +276,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Testing the AI generated storylines component on tag pages",
 		owners: ["ai.dev@guardian.co.uk"],
-		expirationDate: `2026-11-30`,
+		expirationDate: `2027-01-30`,
 		type: "server",
 		status: "ON",
 		audienceSize: 0 / 100,

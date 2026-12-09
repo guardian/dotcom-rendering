@@ -30,6 +30,7 @@ const styles = {
 		bottom: 0px;
 		max-height: 65vh;
 		max-height: 65svh;
+		overflow-y: auto;
 
 		* {
 			box-sizing: border-box;
