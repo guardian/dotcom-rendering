@@ -1225,10 +1225,24 @@ export const PuzzlesArchiveCalendar = ({
 				if (showPremiumIndicators) {
 					setIsSignedIn(authStatus.kind === 'SignedIn');
 				}
-				cache.current.set(key, value);
-				setArchive(value);
-				setError(value.hasError);
-				return value;
+				// The AJAX host may omit V3 metadata included by the page host.
+				const updated =
+					showPremiumIndicators &&
+					value.selectedPuzzle.startDate === undefined &&
+					puzzle.id === puzzleId &&
+					puzzle.startDate !== undefined
+						? {
+								...value,
+								selectedPuzzle: {
+									...value.selectedPuzzle,
+									startDate: puzzle.startDate,
+								},
+							}
+						: value;
+				cache.current.set(key, updated);
+				setArchive(updated);
+				setError(updated.hasError);
+				return updated;
 			} catch {
 				if (currentRequest === requests.current.id) setError(true);
 				return undefined;

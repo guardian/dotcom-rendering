@@ -282,6 +282,36 @@ describe('PuzzlesArchiveCalendar', () => {
 		expect(window.location.search).toBe('');
 	});
 
+	it('keeps the month picker after the signed-in refresh omits the archive start date', async () => {
+		mockedGetAuthStatus.mockResolvedValue({
+			kind: 'SignedIn',
+			accessToken: { accessToken: 'access-token' },
+			idToken: {},
+		} as never);
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({
+				...archive,
+				selectedPuzzle: {
+					...archive.selectedPuzzle,
+					startDate: undefined,
+				},
+				items: [{ ...archive.items[0]!, gameStatus: 'completed' }],
+			}),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		await screen.findByLabelText('2026-09-02, completed');
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		expect(screen.getByRole('button', { name: 'April' })).toBeDisabled();
+		expect(screen.getByRole('button', { name: 'May' })).toBeEnabled();
+	});
+
 	it('keeps the base controls for a V3 response without date metadata', async () => {
 		const initial = {
 			...archive,
