@@ -102,9 +102,6 @@ const ctaButtonStyles = css`
 const imageWrapperStyles = css`
 	display: flex;
 	align-items: flex-end;
-	${from.tablet} {
-		grid-area: image;
-	}
 `;
 
 const imageStyles = css`
@@ -112,11 +109,14 @@ const imageStyles = css`
 		object-fit: cover;
 		height: 126px;
 		width: 158px;
+		min-width: 210px;
 	}
+`;
 
-	${until.tablet} {
+const desktopImageStyles = css`
+	${from.tablet} {
 		img {
-			min-width: 210px;
+			min-width: unset;
 		}
 	}
 `;
@@ -236,9 +236,12 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 					</div>
 
 					{image && !useImageAsHeader && (
-						<div css={imageWrapperStyles}>
+						<div
+							css={imageWrapperStyles}
+							style={{ gridArea: 'image' }}
+						>
 							<ResponsiveImage
-								cssOverrides={imageStyles}
+								cssOverrides={[imageStyles, desktopImageStyles]}
 								images={images}
 								baseImage={baseImage}
 							/>
@@ -246,11 +249,13 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 					)}
 
 					{useImageAsHeader ? (
-						<ResponsiveImage
-							cssOverrides={imageStyles}
-							images={images}
-							baseImage={baseImage}
-						/>
+						<div style={{ gridArea: 'heading' }}>
+							<ResponsiveImage
+								cssOverrides={imageStyles}
+								images={images}
+								baseImage={baseImage}
+							/>
+						</div>
 					) : (
 						<h2
 							id="supporter-revenue-heading"
