@@ -30,7 +30,7 @@ $ cd dotcom-rendering
 
 ### Running the project
 
-We reccomend running the project using a [devcontianer](.devcontainer), alternatively you can run it locally following the steps further down.
+We recommend running the project using a [devcontianer](.devcontainer), alternatively you can run it locally following the steps further down.
 
 ### In a devcontainer
 
@@ -38,7 +38,7 @@ Ensure you have docker (or an alternative container runtime) installed and runni
 
 See documentation available at https://github.com/guardian/devenv for extra information and help with development containers.
 
-After starting the development container, your environment will be set up with the correct versions of Node.js, pnpm, and other required tools. You can then proceed with installing dependencies and running the project with `make dev` in the `dotcom-rendering` directory.
+After [starting the development container](https://github.com/guardian/devenv#opening-your-project-in-a-devcontainer), your environment will be set up with the correct versions of Node.js, pnpm, and other required tools. You can then proceed with installing dependencies and running the project with `make dev` in the `dotcom-rendering` directory.
 
 ### On your machine
 
