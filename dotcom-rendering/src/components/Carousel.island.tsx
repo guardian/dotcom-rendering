@@ -45,7 +45,6 @@ type Props = {
 	discussionApiUrl: string;
 	serverTime?: number;
 	renderingTarget: RenderingTarget;
-	isDocumentariesSeries?: boolean;
 };
 
 type ArticleProps = Props & {
@@ -465,7 +464,6 @@ type CarouselCardProps = {
 	onwardsSource?: OnwardsSource;
 	containerType?: DCRContainerType;
 	starRating?: StarRating;
-	isDocumentariesSeries?: boolean;
 };
 
 const CarouselCard = ({
@@ -488,10 +486,8 @@ const CarouselCard = ({
 	serverTime,
 	starRating,
 	index,
-	isDocumentariesSeries,
 }: CarouselCardProps) => {
-	const cardImagePosition =
-		isOnwardContent && !isDocumentariesSeries ? 'bottom' : 'top';
+	const cardImagePosition = isOnwardContent ? 'bottom' : 'top';
 
 	return (
 		<LI
@@ -536,7 +532,7 @@ const CarouselCard = ({
 				index={index}
 				showTopBarDesktop={!isOnwardContent}
 				showTopBarMobile={!isOnwardContent}
-				aspectRatio={isDocumentariesSeries ? '4:5' : '5:4'}
+				aspectRatio="5:4"
 				contentSpacing="small"
 			/>
 		</LI>
@@ -758,7 +754,6 @@ export const Carousel = ({
 	isOnwardContent = true,
 	serverTime,
 	renderingTarget,
-	isDocumentariesSeries,
 	...props
 }: ArticleProps | FrontProps) => {
 	const carouselRef = useRef<HTMLUListElement>(null);
@@ -1011,9 +1006,6 @@ export const Carousel = ({
 									discussionApiUrl={discussionApiUrl}
 									isOnwardContent={isOnwardContent}
 									starRating={starRating}
-									isDocumentariesSeries={
-										isDocumentariesSeries
-									}
 								/>
 							);
 						})}

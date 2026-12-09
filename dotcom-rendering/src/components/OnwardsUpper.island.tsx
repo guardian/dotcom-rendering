@@ -243,8 +243,6 @@ export const OnwardsUpper = ({
 				id === documentariesSeriesTag,
 		) ?? tags.find(({ type }) => type === 'Series' || type === 'Blog');
 
-	const isDocumentariesSeries = seriesTag?.id === documentariesSeriesTag;
-
 	let url: string | undefined;
 	let onwardsSource: OnwardsSource = 'unknown-source';
 
@@ -350,7 +348,6 @@ export const OnwardsUpper = ({
 						isAdFreeUser={isAdFreeUser}
 						containerPosition="first"
 						webURL={webURL}
-						isDocumentariesSeries={isDocumentariesSeries}
 					/>
 				</Section>
 			)}
@@ -375,7 +372,6 @@ export const OnwardsUpper = ({
 							hasOnwardsContainer ? 'second' : 'first'
 						}
 						webURL={webURL}
-						isDocumentariesSeries={isDocumentariesSeries}
 					/>
 				</Section>
 			)}
