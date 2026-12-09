@@ -23,8 +23,8 @@ const outerContainerStyles = css`
 	padding-top: ${space[2]}px;
 `;
 
-const innerContainerStyles = (backgroundColor: string) => css`
-	background-color: ${backgroundColor};
+const innerContainerStyles = css`
+	background-color: var(--inner-background);
 	padding-top: ${space[2]}px;
 	padding-left: 10px;
 	display: flex;
@@ -224,7 +224,10 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 				data-testid={tracking.campaignCode}
 				ref={setNode}
 			>
-				<div css={innerContainerStyles(colours.basic.background)}>
+				<div
+					css={innerContainerStyles}
+					style={{ '--inner-background': colours.basic.background }}
+				>
 					<div css={guardianLogoContainerStyles}>
 						<SvgGuardianLogo
 							textColor={colours.basic.logo}
@@ -238,7 +241,7 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 								cssOverrides={imageStyles}
 								images={images}
 								baseImage={baseImage}
-							></ResponsiveImage>
+							/>
 						</div>
 					)}
 					<h2
