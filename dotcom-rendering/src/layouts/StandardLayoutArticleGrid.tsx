@@ -54,9 +54,7 @@ export const StandardLayoutArticleGrid = ({
 
 	const articleStyles = [
 		css`
-			background-color: ${isDocumentary
-				? '#141414'
-				: themePalette('--article-background')};
+			background-color: ${themePalette('--article-background')};
 		`,
 		grid.container,
 		hasPageSkin && grid.pageSkinContainer,
