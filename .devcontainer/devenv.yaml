@@ -4,6 +4,7 @@ modules:
   - mise
   - node
   - github-copilot
+  - docker-in-docker
 
 # Optional: Ports to forward
 forwardPorts:

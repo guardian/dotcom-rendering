@@ -24,6 +24,19 @@
   ],
   "image" : "mcr.microsoft.com/devcontainers/base:ubuntu26.04",
   "remoteUser" : "vscode",
+  "features" : {
+    "ghcr.io/devcontainers/features/docker-in-docker:3" : {
+      "version" : "latest",
+      "moby" : false,
+      "dockerDashComposeVersion" : "v2"
+    }
+  },
+  "capAdd" : [
+    "SYS_ADMIN"
+  ],
+  "securityOpt" : [
+    "seccomp=unconfined"
+  ],
   "runArgs" : [
     "--shm-size=512m"
   ],
