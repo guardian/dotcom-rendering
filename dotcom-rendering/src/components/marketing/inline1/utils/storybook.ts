@@ -99,10 +99,10 @@ const newsletterVariant = {
 } satisfies Inline1Variant;
 
 export const tracking = {
-	abTestName: '',
-	abTestVariant: '',
-	campaignCode: '',
-	componentType: 'ACQUISITIONS_OTHER',
+	abTestName: 'testName',
+	abTestVariant: 'testVariant',
+	campaignCode: 'testName_testVariant',
+	componentType: 'ACQUISITIONS_INLINE',
 	ophanPageId: '',
 	platformId: '',
 	referrerUrl: '',
