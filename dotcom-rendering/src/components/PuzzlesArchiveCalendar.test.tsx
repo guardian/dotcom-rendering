@@ -883,6 +883,7 @@ describe('PuzzlesArchiveCalendar', () => {
 
 	it.each([
 		['mini', 'daily'],
+		['maxi', 'every Monday'],
 		['quick', 'from Monday to Saturday'],
 		['cryptic', 'from Monday to Friday'],
 		['quick-cryptic', 'every Saturday'],

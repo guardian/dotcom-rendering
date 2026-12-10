@@ -85,6 +85,7 @@ describe('crossword adapter', () => {
 	it.each([
 		['quick', 'CROSSWORD_QUICK'],
 		['mini', 'CROSSWORD_MINI'],
+		['maxi', 'CROSSWORD_MAXI'],
 		['cryptic', 'CROSSWORD_CRYPTIC'],
 		['quick-cryptic', 'CROSSWORD_QUICKCRYPTIC'],
 		['weekend', 'CROSSWORD_WEEKEND'],
