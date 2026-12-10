@@ -78,8 +78,6 @@ jobs:
           contentDirectories: |
             article-rendering-cfn:
               - dotcom-rendering/target/article-rendering-cfn
-            article-rendering:
-              - dotcom-rendering/target/article-rendering
             facia-rendering-cfn:
               - dotcom-rendering/target/facia-rendering-cfn
             tag-page-rendering-cfn:

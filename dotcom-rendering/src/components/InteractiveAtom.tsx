@@ -14,7 +14,7 @@ const containerStyles = css`
 
 const iframe = css`
 	width: 100%;
-	background-color: ${palette('--interactive-atom-background')};
+	background-color: ${palette('--article-background')};
 
 	&.scrolly {
 		position: sticky;

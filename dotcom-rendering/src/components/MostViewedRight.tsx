@@ -8,7 +8,6 @@ import type { FETrailTabType } from '../types/trails';
 import { MostViewedRightItem } from './MostViewedRightItem';
 
 const wrapperStyles = css`
-	margin-top: 24px;
 	padding-bottom: 48px;
 `;
 

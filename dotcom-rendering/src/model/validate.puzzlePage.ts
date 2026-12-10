@@ -167,6 +167,9 @@ export const validateAsPuzzlePageType = (data: unknown): FEPuzzlePageType => {
 		// doc comment), so requiring it here would 500 every real request
 		// until then.
 		isOptionalBoolean(data.isAdFreeUser) &&
+		// Optional for the same rollout reason as `isAdFreeUser`: see
+		// `FEPuzzlePageType.contributionsServiceUrl`'s doc comment.
+		isOptionalString(data.contributionsServiceUrl) &&
 		(data.commercialProperties === undefined ||
 			isPuzzlesCommercialProperties(data.commercialProperties))
 	) {
