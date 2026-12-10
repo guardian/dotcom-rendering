@@ -47,7 +47,7 @@ const innerContainerStyles = css`
 
 const headingStyles = css`
 	${headlineMedium24};
-	color: var('--heading-text');
+	color: var(--heading-text);
 	${from.tablet} {
 		grid-area: heading;
 		margin-bottom: ${space[2]}px;
@@ -71,7 +71,7 @@ const guardianLogoContainerStyles = css`
 
 const bodyStyles = css`
 	${textSans15};
-	color: var('--body-text');
+	color: var(--body-text);
 
 	${until.tablet} {
 		margin-bottom: ${space[3]}px;
