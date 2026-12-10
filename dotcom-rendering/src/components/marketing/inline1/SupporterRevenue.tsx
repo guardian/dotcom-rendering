@@ -257,18 +257,20 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 							/>
 						</div>
 					) : (
-						<h2
-							id="supporter-revenue-heading"
-							css={headingStyles}
-							style={{
-								'--heading-text': colours.basic.headerText,
-							}}
-							dangerouslySetInnerHTML={{
-								__html: sanitize(heading, {
-									allowedTags: allowedHTMLTags,
-								}),
-							}}
-						/>
+						!!heading && (
+							<h2
+								id="supporter-revenue-heading"
+								css={headingStyles}
+								style={{
+									'--heading-text': colours.basic.headerText,
+								}}
+								dangerouslySetInnerHTML={{
+									__html: sanitize(heading, {
+										allowedTags: allowedHTMLTags,
+									}),
+								}}
+							/>
+						)
 					)}
 
 					<p

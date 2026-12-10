@@ -57,7 +57,7 @@ export const HeaderImage: Story = {
 			...supportProps.variant,
 			message: {
 				...supportProps.variant.message,
-				heading: '', // TODO - update to undefined
+				heading: undefined,
 			},
 		},
 	},
