@@ -78,6 +78,7 @@ export const createPuzzlePage = (
 			moreFromPuzzlesAndGames: sampleMoreFromPuzzlesAndGames,
 		},
 		isAdFreeUser: false,
+		contributionsServiceUrl: 'https://contributions.guardianapis.com',
 		...overrides,
 	};
 };

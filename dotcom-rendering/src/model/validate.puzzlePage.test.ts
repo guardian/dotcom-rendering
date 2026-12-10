@@ -137,6 +137,24 @@ describe('validateAsPuzzlePageType', () => {
 		expect(validateAsPuzzlePageType(page).isAdFreeUser).toBeUndefined();
 	});
 
+	it('accepts a payload with contributionsServiceUrl absent, matching frontend\u2019s current /PuzzlePage requests', () => {
+		const page = createPuzzlePage('sudoku-easy') as {
+			contributionsServiceUrl?: string;
+		};
+		delete page.contributionsServiceUrl;
+		expect(
+			validateAsPuzzlePageType(page).contributionsServiceUrl,
+		).toBeUndefined();
+	});
+
+	it('preserves contributionsServiceUrl and rejects a non-string one', () => {
+		const page = createPuzzlePage('sudoku-easy');
+		expect(validateAsPuzzlePageType(page).contributionsServiceUrl).toBe(
+			'https://contributions.guardianapis.com',
+		);
+		expectInvalid({ ...page, contributionsServiceUrl: 42 });
+	});
+
 	it('rejects a non-boolean isAdFreeUser', () => {
 		const page = clone(createPuzzlePage('sudoku-easy')) as unknown as {
 			isAdFreeUser: unknown;

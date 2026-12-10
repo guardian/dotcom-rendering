@@ -1,0 +1,39 @@
+name: 'dotcom-rendering'
+
+modules:
+  - mise
+  - node
+  - github-copilot
+  - docker-in-docker
+
+# Optional: Ports to forward
+forwardPorts:
+  - 3030 # DCAR dev
+  - 9000 # DCAR prod
+  - 4002 # Storybook
+  - 4321 # Playwright UI
+  - 5173 # AB testing UI dev
+
+postCreateCommand:
+  - cmd: 'mise exec -- pnpm install'
+    workingDirectory: '.'
+
+  - cmd: 'mise exec -- pnpm playwright install-deps'
+    workingDirectory: './dotcom-rendering'
+
+  - cmd: 'mise exec -- pnpm playwright install chromium'
+    workingDirectory: './dotcom-rendering'
+
+  # Ensure correct permissions for log directory for running prod server
+  - cmd: 'sudo mkdir -p /var/log/dotcom-rendering'
+    workingDirectory: '.'
+  - cmd: 'sudo chown -R $(id -u):$(id -g) /var/log/dotcom-rendering'
+    workingDirectory: '.'
+
+postStartCommand:
+  - cmd: 'mise upgrade'
+    workingDirectory: '.'
+    logLine: 'mise-upgrade'
+
+  - cmd: "echo 'Container started successfully'"
+    workingDirectory: '.'
