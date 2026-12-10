@@ -801,7 +801,9 @@ const monthPickerStyles = css`
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
 	}
-	header strong {
+	header .year {
+		position: relative;
+		padding-inline: 28px;
 		grid-column: 2;
 	}
 	header button:first-child,
@@ -845,6 +847,30 @@ const loadingIndicatorStyles = css`
 	width: 20px;
 	height: 20px;
 `;
+
+const ArchiveLoadingIndicator = ({
+	loading,
+	useProgressIcon,
+}: {
+	loading: boolean;
+	useProgressIcon: boolean;
+}) => (
+	<span css={loadingIndicatorStyles} role="status">
+		<span
+			css={css`
+				${visuallyHidden}
+			`}
+		>
+			{loading ? 'Loading archive…' : ''}
+		</span>
+		{loading &&
+			(useProgressIcon ? (
+				<InProgressIcon size={20} />
+			) : (
+				<Spinner size="small" />
+			))}
+	</span>
+);
 
 const emptyMonthStyles = css`
 	${textSans14};
@@ -964,11 +990,9 @@ const calendarMonthName = (year: number, month: number) =>
 	);
 
 const monthName = (year: number, month: number) =>
-	new Intl.DateTimeFormat('en-GB', {
-		timeZone: 'UTC',
-		month: 'long',
-		year: 'numeric',
-	}).format(new Date(Date.UTC(year, month - 1, 1)));
+	new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(
+		new Date(Date.UTC(year, month - 1, 1)),
+	);
 
 const londonDateFormatter = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'Europe/London',
@@ -1579,13 +1603,19 @@ export const PuzzlesArchiveCalendar = ({
 									« {pickerYear - 1}
 								</button>
 							)}
-							<strong
-								tabIndex={-1}
-								ref={pickerHeading}
-								aria-live="polite"
-							>
-								{pickerYear}
-							</strong>
+							<div className="year">
+								<strong
+									tabIndex={-1}
+									ref={pickerHeading}
+									aria-live="polite"
+								>
+									{pickerYear}
+								</strong>
+								<ArchiveLoadingIndicator
+									loading={loading}
+									useProgressIcon={true}
+								/>
+							</div>
 							{pickerYear < lastYear && (
 								<button
 									className="forward"
@@ -1653,7 +1683,6 @@ export const PuzzlesArchiveCalendar = ({
 								</button>
 							)}
 						</footer>
-						{loading && <span role="status">Loading archive…</span>}
 					</div>
 				)}
 				<div aria-hidden={pickerOpen || undefined}>
@@ -1735,31 +1764,10 @@ export const PuzzlesArchiveCalendar = ({
 								</strong>
 							)}
 
-							<span
-								css={[
-									loadingIndicatorStyles,
-									showDateSelectors &&
-										css`
-											right: 50%;
-											top: 100%;
-											transform: translateX(50%);
-										`,
-								]}
-								role="status"
-							>
-								<span
-									css={css`
-										${visuallyHidden}
-									`}
-								>
-									{loading ? 'Loading archive…' : ''}
-								</span>
-								{loading && (
-									<span aria-hidden="true">
-										<Spinner size="small" />
-									</span>
-								)}
-							</span>
+							<ArchiveLoadingIndicator
+								loading={loading}
+								useProgressIcon={showDateSelectors}
+							/>
 						</div>
 						{canSelectNextMonth ? (
 							<a
