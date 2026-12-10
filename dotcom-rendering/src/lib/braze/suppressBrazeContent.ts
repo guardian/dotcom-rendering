@@ -7,7 +7,7 @@ import type { TagType } from '../../types/tag';
 const BRAZE_SUPPRESSION_CONFIG = {
 	tagIds: ['film/naza', 'crosswords/crosswords'],
 	pageIds: ['film/naza'],
-	sectionIds: ['puzzles-and-games', 'crosswords'],
+	sectionIds: ['puzzles-and-games', 'crosswords', 'puzzles'],
 	contentTypes: [] as string[],
 };
 
