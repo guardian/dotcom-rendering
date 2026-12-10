@@ -426,7 +426,14 @@ export const useNewsletterSignupForm = (
 					: undefined,
 			);
 		},
-		[abTest, componentId, isSignedIn, newsletterId, renderingTarget],
+		[
+			abTest,
+			componentId,
+			isSignedIn,
+			newsletterId,
+			renderingTarget,
+			registrationPlatform,
+		],
 	);
 
 	const handleCaptchaComplete = useCallback(
