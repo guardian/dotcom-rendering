@@ -777,6 +777,11 @@ const calendarViewsStyles = css`
 	> div[aria-hidden='true'] {
 		visibility: hidden;
 	}
+	[role='status'] svg {
+		display: block;
+		width: 20px;
+		height: 20px;
+	}
 `;
 
 const monthPickerStyles = css`
@@ -848,13 +853,7 @@ const loadingIndicatorStyles = css`
 	height: 20px;
 `;
 
-const ArchiveLoadingIndicator = ({
-	loading,
-	useProgressIcon,
-}: {
-	loading: boolean;
-	useProgressIcon: boolean;
-}) => (
+const ArchiveLoadingIndicator = ({ loading }: { loading: boolean }) => (
 	<span css={loadingIndicatorStyles} role="status">
 		<span
 			css={css`
@@ -863,12 +862,11 @@ const ArchiveLoadingIndicator = ({
 		>
 			{loading ? 'Loading archive…' : ''}
 		</span>
-		{loading &&
-			(useProgressIcon ? (
-				<InProgressIcon size={20} />
-			) : (
+		{loading && (
+			<span aria-hidden="true">
 				<Spinner size="small" />
-			))}
+			</span>
+		)}
 	</span>
 );
 
@@ -1613,10 +1611,7 @@ export const PuzzlesArchiveCalendar = ({
 								>
 									{pickerYear}
 								</strong>
-								<ArchiveLoadingIndicator
-									loading={loading}
-									useProgressIcon={true}
-								/>
+								<ArchiveLoadingIndicator loading={loading} />
 							</div>
 							{pickerYear < lastYear && (
 								<button
@@ -1766,10 +1761,7 @@ export const PuzzlesArchiveCalendar = ({
 								</strong>
 							)}
 
-							<ArchiveLoadingIndicator
-								loading={loading}
-								useProgressIcon={showDateSelectors}
-							/>
+							<ArchiveLoadingIndicator loading={loading} />
 						</div>
 						{canSelectNextMonth ? (
 							<a
