@@ -18,6 +18,7 @@ type NewsletterSignupFormProps = {
 	abTest?: AbTest;
 	isModal?: boolean;
 	onSuccess?: () => void;
+	registrationPlatform?: string;
 };
 
 /**
@@ -34,6 +35,7 @@ export const NewsletterSignupForm = ({
 	abTest,
 	isModal = false,
 	onSuccess,
+	registrationPlatform,
 }: NewsletterSignupFormProps) => {
 	const newsletterId = bannerData.newsletter.identityName;
 	const {
@@ -79,6 +81,7 @@ export const NewsletterSignupForm = ({
 		componentId,
 		abTest,
 		hideMarketingToggle,
+		registrationPlatform,
 	);
 
 	const hasResponse = typeof responseOk === 'boolean';

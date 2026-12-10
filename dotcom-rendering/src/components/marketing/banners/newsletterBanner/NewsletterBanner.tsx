@@ -189,6 +189,7 @@ export const NewsletterBannerComponent = (
 										<NewsletterSignupForm
 											bannerData={bannerData}
 											componentId="newsletter_banner"
+											registrationPlatform="newsletter-banner"
 											onSuccess={() => setIsSuccess(true)}
 										/>
 									</div>
