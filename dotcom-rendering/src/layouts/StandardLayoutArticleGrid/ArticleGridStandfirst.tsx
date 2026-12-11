@@ -1,5 +1,11 @@
 import { css } from '@emotion/react';
-import { from, space, until } from '@guardian/source/foundations';
+import {
+	article17,
+	from,
+	space,
+	textSans17,
+	until,
+} from '@guardian/source/foundations';
 import { AffiliateDisclaimer } from '../../components/AffiliateProducts/AffiliateDisclaimer';
 import { Standfirst } from '../../components/Standfirst';
 import type { ArticleFormat } from '../../lib/articleFormat';
@@ -23,6 +29,7 @@ export const ArticleGridStandfirst = ({
 		isImmersive,
 		isImmersiveLandscape,
 		isInteractiveTopHat,
+		isDocumentary,
 		layoutType,
 	} = layout;
 
@@ -68,6 +75,27 @@ export const ArticleGridStandfirst = ({
 				standfirst={article.standfirst}
 				layoutType={layoutType}
 			/>
+			{/* Temporary, for demoing purposes */}
+			{isDocumentary && (
+				<details
+					css={css`
+						margin-bottom: ${space[4]}px;
+						${textSans17}
+					`}
+				>
+					<summary>More info</summary>
+					<ul
+						css={css`
+							${article17}
+							padding-left: ${space[4]}px;
+							padding-top: ${space[2]}px;
+						`}
+					>
+						<li>Director: Jane Doe</li>
+						<li>Producer: John Smith</li>
+					</ul>
+				</details>
+			)}
 		</GridItem>
 	);
 };
