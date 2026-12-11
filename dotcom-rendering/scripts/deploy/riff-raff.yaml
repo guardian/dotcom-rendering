@@ -28,24 +28,15 @@ deployments:
       publicReadAcl: false
   # article-rendering cloudformation
   article-rendering-cfn:
-    template: cloudformation
+    type: cloud-formation
     parameters:
       templateStagePaths:
         CODE: ArticleRendering-CODE.template.json
         PROD: ArticleRendering-PROD.template.json
       cloudFormationStackByTags: false
       cloudFormationStackName: article-rendering
-      amiParameter: AMIArticlerendering
-  # article-rendering autoscaling
-  article-rendering:
-    type: autoscaling
-    parameters:
-      bucketSsmKey: /account/services/dotcom-artifact.bucket
-      # Default is 900 (15 mins), this is 25 mins
-      secondsToWait: 1500
     dependencies:
       - frontend-static
-      - article-rendering-cfn
   # facia-rendering cloudformation
   facia-rendering-cfn:
     type: cloud-formation
