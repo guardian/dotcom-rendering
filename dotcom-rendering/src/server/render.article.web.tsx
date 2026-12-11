@@ -55,10 +55,15 @@ export const renderArticle = ({
 		frontendData.config.serverSideABTests['webx-dark-mode-web'] ===
 		'enable';
 
+	const isGuDoc = frontendData.tags.some(
+		(tag) => tag.id === 'news/series/the-guardian-documentary',
+	);
+
 	const renderingTarget = 'Web';
 	const config: Config = {
 		renderingTarget,
 		darkModeAvailable,
+		forceDark: isGuDoc,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
 	};

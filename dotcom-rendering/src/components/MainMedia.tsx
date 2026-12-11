@@ -11,6 +11,7 @@ import { RenderArticleElement } from '../lib/renderElement';
 import { palette } from '../palette';
 import type { Switches } from '../types/config';
 import type { FEElement } from '../types/content';
+import type { AspectRatio } from '../types/front';
 
 const mainMedia = css`
 	height: 100%;
@@ -127,6 +128,7 @@ type Props = {
 	contentType?: string;
 	contentLayout?: string;
 	articleArrangement?: LayoutType;
+	mobileAspectRatio?: AspectRatio;
 };
 
 export const MainMedia = ({
@@ -145,6 +147,7 @@ export const MainMedia = ({
 	contentType,
 	contentLayout,
 	articleArrangement,
+	mobileAspectRatio,
 }: Props) => {
 	return (
 		<div
@@ -176,6 +179,7 @@ export const MainMedia = ({
 					contentType={contentType}
 					contentLayout={contentLayout}
 					articleArrangement={articleArrangement}
+					mobileAspectRatio={mobileAspectRatio}
 				/>
 			))}
 		</div>

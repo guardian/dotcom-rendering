@@ -61,6 +61,11 @@ export const ArticlePage = (props: WebProps | AppProps) => {
 	const isWeb = renderingTarget === 'Web';
 	const { darkModeAvailable } = useConfig();
 
+	const isGuDocumentary = frontendData.tags.some(
+		(tag) => tag.id === 'news/series/the-guardian-documentary',
+	);
+	const forceDark = isGuDocumentary;
+
 	const format = {
 		design,
 		display,
@@ -69,7 +74,14 @@ export const ArticlePage = (props: WebProps | AppProps) => {
 
 	return (
 		<StrictMode>
-			<Global styles={rootStyles(format, darkModeAvailable)} />
+			<Global
+				styles={rootStyles(
+					format,
+					darkModeAvailable,
+					undefined,
+					forceDark,
+				)}
+			/>
 			{isWeb && (
 				<>
 					<SkipTo id="maincontent" label="Skip to main content" />
