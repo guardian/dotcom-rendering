@@ -4,6 +4,7 @@ import { formatPrice } from '../../lib/formatPrice';
 import type { AffiliateProductPrice, ProductCta } from '../../types/content';
 
 const strikeThroughRegex = /~([^~]+)~(.*)/;
+const disableStrikethrough = false; // Set to true to disable strikethrough logic globally
 
 type ParsedProductLabel = {
 	struckThrough: string;
@@ -84,7 +85,13 @@ export const getProductLinkLabelWithPrice = (cta: ProductCta): string => {
 export const shouldPutOldPriceInStrikethrough = (
 	latestPrice: number,
 	articlePrice: number,
-) => latestPrice <= articlePrice * 0.9 && articlePrice - latestPrice >= 5;
+) => {
+	if (disableStrikethrough) {
+		return false;
+	}
+
+	return latestPrice <= articlePrice * 0.9 && articlePrice - latestPrice >= 5;
+};
 
 const getFormattedLatestPrice = (
 	latestPrice: AffiliateProductPrice,
