@@ -1,7 +1,7 @@
-import { css } from '@emotion/react';
-import { palette as sourcePalette, space } from '@guardian/source/foundations';
+import { palette as sourcePalette } from '@guardian/source/foundations';
 import { Footer } from '../components/Footer';
 import { Masthead } from '../components/Masthead/Masthead';
+import { NewslettersPageHeader } from '../components/NewslettersPageHeader';
 import { Section } from '../components/Section';
 import { getContributionsServiceUrl } from '../lib/contributions';
 import type { NavType } from '../model/extract-nav';
@@ -12,12 +12,8 @@ type Props = {
 	NAV: NavType;
 };
 
-const placeholderStyles = css`
-	padding: ${space[6]}px 0;
-`;
-
 /**
- * Placeholder layout for the redesigned `/email-newsletters` page.
+ * Redesigned `/email-newsletters` page layout.
  *
  * Shown to readers in the variant group of the `newsletters-page-redesign`
  * A/B test. The new page will be built here, alongside the existing
@@ -50,14 +46,16 @@ export const NewslettersPageRedesignLayout = ({
 					showReaderRevenueLinks={false}
 				/>
 			</div>
-
 			<main data-layout="NewslettersPageRedesignLayout" id="maincontent">
-				<Section>
-					<div css={placeholderStyles}>
-						<h1>Newsletters</h1>
-						<p>The new newsletters page is coming soon.</p>
-					</div>
-				</Section>
+				<NewslettersPageHeader
+					newsletterCount={newslettersPage.groupedNewsletters.groups.reduce(
+						(count, group) => count + group.newsletters.length,
+						0,
+					)}
+					idUrl={config.idUrl}
+					mmaUrl={config.mmaUrl}
+					canonicalUrl={newslettersPage.canonicalUrl}
+				/>
 			</main>
 
 			<Section
