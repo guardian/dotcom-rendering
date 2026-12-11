@@ -1,17 +1,12 @@
 import type { FETagType, TagType } from './tag';
 
+type FEBylineFragment =
+	| { text: string }
+	| { tag: FETagType }
+	| { name: string };
+
 export type FEBylineType = {
-	fragments: Array<
-		| {
-				text: string;
-		  }
-		| {
-				tag: FETagType;
-		  }
-		| {
-				name: string;
-		  }
-	>;
+	fragments: FEBylineFragment[];
 	context?: string;
 };
 

@@ -579,7 +579,7 @@ TitleAndContributor.decorators = [
 	]),
 ];
 
-export const NewBylineWithUntaggedContibutor = () => {
+export const BylineWithUntaggedContibutor = () => {
 	const block: Block = {
 		...liveBlock,
 		byline: {
@@ -613,10 +613,9 @@ export const NewBylineWithUntaggedContibutor = () => {
 		</Wrapper>
 	);
 };
-NewBylineWithUntaggedContibutor.storyName =
-	'new byline model with untagged contributor';
+BylineWithUntaggedContibutor.storyName = 'byline with untagged contributor';
 
-export const NewBylineWithTaggedContibutor = () => {
+export const BylineWithTaggedContibutor = () => {
 	const block: Block = {
 		...liveBlock,
 		byline: {
@@ -652,10 +651,9 @@ export const NewBylineWithTaggedContibutor = () => {
 		</Wrapper>
 	);
 };
-NewBylineWithTaggedContibutor.storyName =
-	'new byline model with tagged contributor';
+BylineWithTaggedContibutor.storyName = 'byline with tagged contributor';
 
-export const NewBylineWithTwoTaggedContibutors = () => {
+export const BylineWithTwoTaggedContibutors = () => {
 	const block: Block = {
 		...liveBlock,
 		byline: {
@@ -697,10 +695,10 @@ export const NewBylineWithTwoTaggedContibutors = () => {
 		</Wrapper>
 	);
 };
-NewBylineWithTwoTaggedContibutors.storyName =
-	'new byline model with two tagged contributors';
+BylineWithTwoTaggedContibutors.storyName =
+	'byline with two tagged contributors';
 
-export const NewBylineWithThreeContibutors = () => {
+export const BylineWithThreeContibutors = () => {
 	const block: Block = {
 		...liveBlock,
 		byline: {
@@ -743,5 +741,4 @@ export const NewBylineWithThreeContibutors = () => {
 		</Wrapper>
 	);
 };
-NewBylineWithThreeContibutors.storyName =
-	'new byline model with three contributors';
+BylineWithThreeContibutors.storyName = 'byline with three contributors';
