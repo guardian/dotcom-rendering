@@ -1,20 +1,27 @@
 import { css } from '@emotion/react';
-import { palette, space } from '@guardian/source/foundations';
+import { palette, space, textSans15 } from '@guardian/source/foundations';
 import { Link, SvgChevronRightSingle } from '@guardian/source/react-components';
 import { useIsSignedIn } from '../lib/useAuthStatus';
 
 const linkContainerStyles = css`
 	flex: 0 0 auto;
 	white-space: nowrap;
-	a {
-		color: ${palette.neutral[7]};
-		text-decoration: underline;
-	}
 `;
+/* Figma: brand-coloured label with a 1px bottom rule 3px below, not a text underline. */
 const linkStyles = css`
 	display: inline-flex;
 	align-items: center;
-	gap: ${space[1]}px;
+	gap: ${space[2]}px;
+	padding-bottom: 3px;
+	border-bottom: 1px solid ${palette.brand[400]};
+	color: ${palette.brand[400]};
+	text-decoration: none;
+	/* Figma uses Text Sans 16px, which has no Source preset. */
+	${textSans15}
+	:hover {
+		color: ${palette.brand[400]};
+		text-decoration: none;
+	}
 `;
 type Props = {
 	idUrl?: string;
