@@ -1255,6 +1255,10 @@ const avatarLight: PaletteFunction = () => sourcePalette.neutral[93];
 
 const avatarDark: PaletteFunction = () => sourcePalette.neutral[93];
 
+const avatarBorderLight: PaletteFunction = () => sourcePalette.neutral[100];
+
+const avatarBorderDark: PaletteFunction = () => sourcePalette.neutral[0];
+
 const followTextLight: PaletteFunction = ({ design }) => {
 	switch (design) {
 		case ArticleDesign.Gallery:
@@ -6963,6 +6967,10 @@ const paletteColours = {
 	'--avatar-background': {
 		light: avatarLight,
 		dark: avatarDark,
+	},
+	'--avatar-border': {
+		light: avatarBorderLight,
+		dark: avatarBorderDark,
 	},
 	'--bio-link-underline': {
 		light: bioLinkUnderline,

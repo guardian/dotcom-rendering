@@ -7,7 +7,9 @@ import {
 	space,
 } from '@guardian/source/foundations';
 import { palette } from '../palette';
+import type { BylineType } from '../types/byline';
 import { FirstPublished } from './FirstPublished';
+import { StructuredByline } from './StructuredByline';
 
 type BlockContributor = {
 	name: string;
@@ -27,6 +29,7 @@ type Props = {
 	isPinnedPost: boolean;
 	serverTime?: number;
 	isOriginalPinnedPost?: boolean;
+	byline?: BylineType;
 };
 
 const LEFT_MARGIN_DESKTOP = 60;
@@ -138,6 +141,7 @@ export const LiveBlockContainer = ({
 	isPinnedPost,
 	isOriginalPinnedPost = false,
 	serverTime,
+	byline,
 }: Props) => {
 	return (
 		<article
@@ -174,17 +178,22 @@ export const LiveBlockContainer = ({
 					/>
 				)}
 				{blockTitle ? <BlockTitle title={blockTitle} /> : null}
-				{contributors?.map((contributor) => (
-					<BlockByline
-						key={[contributor.name, contributor.imageUrl].join(',')}
-						name={contributor.name}
-						imageUrl={
-							contributor.largeImageUrl
-								? contributor.largeImageUrl
-								: contributor.imageUrl
-						}
-					/>
-				))}
+				{byline ? (
+					<StructuredByline byline={byline} />
+				) : (
+					contributors?.map((contributor) => (
+						<BlockByline
+							key={[contributor.name, contributor.imageUrl].join(
+								',',
+							)}
+							name={contributor.name}
+							imageUrl={
+								contributor.largeImageUrl ??
+								contributor.imageUrl
+							}
+						/>
+					))
+				)}
 			</Header>
 			{children}
 		</article>
