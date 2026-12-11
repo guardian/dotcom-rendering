@@ -13,7 +13,7 @@ import { NewslettersManageLink } from './NewslettersManageLink.island';
 
 const headerStyles = css`
 	width: 100%;
-	// Source neutral.86 (#dcdcdc) matches the Figma header surface.
+	/* Source neutral.86 (#dcdcdc) matches the Figma header surface. */
 	background: ${palette.neutral[86]};
 `;
 const contentStyles = css`
@@ -21,8 +21,8 @@ const contentStyles = css`
 	max-width: 1300px;
 	min-height: 208px;
 	margin: 0 auto;
-	// Figma uses 10px side padding at mobile widths; Source space[2] is 12px,
-	// so this small edge inset is intentionally not a Source spacing token yet.
+	/* Figma uses 10px side padding at mobile widths; Source space[2] is 12px,
+	   so this small edge inset is intentionally not a Source spacing token yet. */
 	padding: ${space[10]}px 10px ${space[8]}px;
 	${from.tablet} {
 		min-height: 188px;
@@ -39,7 +39,7 @@ const titleRowStyles = css`
 	gap: ${space[3]}px;
 `;
 const badgeStyles = css`
-	// TODO: if Source adds a circular icon badge component, replace this badge shell.
+	/* TODO: if Source adds a circular icon badge component, replace this badge shell. */
 	display: inline-flex;
 	flex: 0 0 38px;
 	width: 38px;
@@ -63,10 +63,10 @@ const badgeStyles = css`
 const titleStyles = css`
 	margin: 0;
 	color: ${palette.neutral[7]};
-	// Source headlineMedium34 approximates the 39px mobile Figma title.
+	/* Source headlineMedium34 approximates the 39px mobile Figma title. */
 	${headlineMedium34}
 	${from.tablet} {
-		// Figma uses the 42px Guardian Headline Medium style.
+		/* Figma uses the 42px Guardian Headline Medium style. */
 		${headlineMedium42}
 	}
 `;
