@@ -73,150 +73,7 @@
                 "fragments": {
                     "type": "array",
                     "items": {
-                        "anyOf": [
-                            {
-                                "type": "object",
-                                "properties": {
-                                    "text": {
-                                        "type": "string"
-                                    }
-                                },
-                                "required": [
-                                    "text"
-                                ]
-                            },
-                            {
-                                "type": "object",
-                                "properties": {
-                                    "tag": {
-                                        "type": "object",
-                                        "properties": {
-                                            "properties": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "string"
-                                                    },
-                                                    "tagType": {
-                                                        "type": "string"
-                                                    },
-                                                    "webTitle": {
-                                                        "type": "string"
-                                                    },
-                                                    "bio": {
-                                                        "type": "string"
-                                                    },
-                                                    "description": {
-                                                        "type": "string"
-                                                    },
-                                                    "bylineImageUrl": {
-                                                        "type": "string"
-                                                    },
-                                                    "bylineLargeImageUrl": {
-                                                        "type": "string"
-                                                    },
-                                                    "contributorLargeImagePath": {
-                                                        "type": "string"
-                                                    },
-                                                    "paidContentType": {
-                                                        "type": "string"
-                                                    },
-                                                    "sectionId": {
-                                                        "type": "string"
-                                                    },
-                                                    "sectionName": {
-                                                        "type": "string"
-                                                    },
-                                                    "twitterHandle": {
-                                                        "type": "string"
-                                                    },
-                                                    "url": {
-                                                        "type": "string"
-                                                    },
-                                                    "webUrl": {
-                                                        "type": "string"
-                                                    },
-                                                    "references": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "description": "This type comes from `frontend`, hence the FE prefix.",
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "id": {
-                                                                    "type": "string"
-                                                                },
-                                                                "type": {
-                                                                    "type": "string"
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "id",
-                                                                "type"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "podcast": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "subscriptionUrl": {
-                                                                "type": "string"
-                                                            },
-                                                            "spotifyUrl": {
-                                                                "type": "string"
-                                                            },
-                                                            "image": {
-                                                                "type": "string"
-                                                            }
-                                                        }
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "tagType",
-                                                    "webTitle"
-                                                ]
-                                            },
-                                            "pagination": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "currentPage": {
-                                                        "type": "number"
-                                                    },
-                                                    "lastPage": {
-                                                        "type": "number"
-                                                    },
-                                                    "totalContent": {
-                                                        "type": "number"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "currentPage",
-                                                    "lastPage",
-                                                    "totalContent"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "properties"
-                                        ]
-                                    }
-                                },
-                                "required": [
-                                    "tag"
-                                ]
-                            },
-                            {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string"
-                                    }
-                                },
-                                "required": [
-                                    "name"
-                                ]
-                            }
-                        ]
+                        "$ref": "#/definitions/FEBylineFragment"
                     }
                 },
                 "context": {
@@ -6093,6 +5950,152 @@
             },
             "required": [
                 "name"
+            ]
+        },
+        "FEBylineFragment": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "text": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "text"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "tag": {
+                            "type": "object",
+                            "properties": {
+                                "properties": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "tagType": {
+                                            "type": "string"
+                                        },
+                                        "webTitle": {
+                                            "type": "string"
+                                        },
+                                        "bio": {
+                                            "type": "string"
+                                        },
+                                        "description": {
+                                            "type": "string"
+                                        },
+                                        "bylineImageUrl": {
+                                            "type": "string"
+                                        },
+                                        "bylineLargeImageUrl": {
+                                            "type": "string"
+                                        },
+                                        "contributorLargeImagePath": {
+                                            "type": "string"
+                                        },
+                                        "paidContentType": {
+                                            "type": "string"
+                                        },
+                                        "sectionId": {
+                                            "type": "string"
+                                        },
+                                        "sectionName": {
+                                            "type": "string"
+                                        },
+                                        "twitterHandle": {
+                                            "type": "string"
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        },
+                                        "webUrl": {
+                                            "type": "string"
+                                        },
+                                        "references": {
+                                            "type": "array",
+                                            "items": {
+                                                "description": "This type comes from `frontend`, hence the FE prefix.",
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "type"
+                                                ]
+                                            }
+                                        },
+                                        "podcast": {
+                                            "type": "object",
+                                            "properties": {
+                                                "subscriptionUrl": {
+                                                    "type": "string"
+                                                },
+                                                "spotifyUrl": {
+                                                    "type": "string"
+                                                },
+                                                "image": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "tagType",
+                                        "webTitle"
+                                    ]
+                                },
+                                "pagination": {
+                                    "type": "object",
+                                    "properties": {
+                                        "currentPage": {
+                                            "type": "number"
+                                        },
+                                        "lastPage": {
+                                            "type": "number"
+                                        },
+                                        "totalContent": {
+                                            "type": "number"
+                                        }
+                                    },
+                                    "required": [
+                                        "currentPage",
+                                        "lastPage",
+                                        "totalContent"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "properties"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "tag"
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "name"
+                    ]
+                }
             ]
         }
     },
