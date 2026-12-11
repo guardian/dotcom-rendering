@@ -296,6 +296,18 @@ const ABTests: ABTest[] = [
 		audienceSpace: "A",
 		groups: ["control", "variant-primary", "variant-primary-secondary"],
 	},
+	{
+		name: "newsletters-page-redesign",
+		description:
+			"Staff opt-in preview of the redesigned /email-newsletters page. Control is the existing page, variant is the new page.",
+		owners: ["newsletters.dev@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2027-02-28",
+		type: "server",
+		audienceSize: 0 / 100,
+		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
+	},
 ];
 
 const activeABtests = ABTests.filter((test) => test.status === "ON");
