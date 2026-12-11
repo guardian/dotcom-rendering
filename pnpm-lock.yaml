@@ -521,8 +521,8 @@ importers:
         specifier: 29.1.0
         version: 29.1.0(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/source@12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3)
       '@guardian/support-dotcom-components':
-        specifier: 12.4.0
-        version: 12.4.0(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/newsletter-types@5.0.0(tslib@2.8.1)(typescript@6.0.3))(@guardian/ophan-tracker-js@5.6.2)(zod@4.6.6)
+        specifier: 12.5.0
+        version: 12.5.0(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/newsletter-types@5.0.0(tslib@2.8.1)(typescript@6.0.3))(@guardian/ophan-tracker-js@5.6.2)(zod@4.6.6)
       '@guardian/tsconfig':
         specifier: 'catalog:'
         version: 1.0.1
@@ -2326,8 +2326,8 @@ packages:
       typescript:
         optional: true
 
-  '@guardian/support-dotcom-components@12.4.0':
-    resolution: {integrity: sha512-P1PrjTYKVTjIwI6SlOulPtGXmkEq7sJ2UjQm9s/5jCnyMdpy8xBSlIDcCBzGkslDLx9cF71Gquqrf6W6d8HyQA==}
+  '@guardian/support-dotcom-components@12.5.0':
+    resolution: {integrity: sha512-sDo7l+gisxn2TCdS8REexx+FYI3K3isDX8RGXlCrvKWokPDFm/vyhzEGBuAbTRC9taWOImEqzAoGUX2M5uH60A==}
     peerDependencies:
       '@guardian/libs': ^22.0.0
       '@guardian/newsletter-types': 5.0.0
@@ -11676,7 +11676,7 @@ snapshots:
       react: 18.3.1
       typescript: 6.0.3
 
-  '@guardian/support-dotcom-components@12.4.0(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/newsletter-types@5.0.0(tslib@2.8.1)(typescript@6.0.3))(@guardian/ophan-tracker-js@5.6.2)(zod@4.6.6)':
+  '@guardian/support-dotcom-components@12.5.0(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/newsletter-types@5.0.0(tslib@2.8.1)(typescript@6.0.3))(@guardian/ophan-tracker-js@5.6.2)(zod@4.6.6)':
     dependencies:
       '@guardian/libs': 32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3)
       '@guardian/newsletter-types': 5.0.0(tslib@2.8.1)(typescript@6.0.3)
