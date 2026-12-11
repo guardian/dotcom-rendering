@@ -236,6 +236,7 @@ export const ArticleGridMainMedia = ({
 					contentType={article.contentType}
 					contentLayout={contentLayoutName}
 					articleArrangement={layoutType}
+					mobileAspectRatio={isDocumentary ? '4:5' : undefined}
 				/>
 				{article.affiliateLinksDisclaimerRequired && !isImmersive && (
 					<AffiliateDisclaimer
