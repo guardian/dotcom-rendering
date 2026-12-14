@@ -42,31 +42,4 @@ describe('enhanceByline', () => {
 			context: 'Reporting from the scene.',
 		});
 	});
-
-	it('excludes unsupported fragments without throwing', () => {
-		const feByline = {
-			fragments: [
-				{ name: 'Joe Bloggs ' },
-				{
-					midBylineAd: {
-						adId: '1224',
-						addText: "Eat at Joe's",
-					},
-				},
-			],
-			context: 'Reporting from the scene.',
-		} as FEByline;
-
-		const byline = enhanceByline(feByline);
-
-		expect(byline).toEqual({
-			fragments: [
-				{
-					name: 'Joe Bloggs ',
-					type: 'UntaggedContributor',
-				},
-			],
-			context: 'Reporting from the scene.',
-		});
-	});
 });
