@@ -12,6 +12,42 @@ type Props = {
 	byline: BylineType;
 };
 
+const styles = {
+	section: css`
+		display: flex;
+		padding-bottom: ${space[4]}px;
+		border-bottom: 1px solid ${palette('--branding-border')};
+		margin-bottom: ${space[4]}px;
+	`,
+	avatarsContainer: css`
+		display: flex;
+		padding-right: ${space[2]}px;
+	`,
+	avatar: css`
+		height: ${space[9]}px;
+		width: ${space[8]}px;
+		flex-shrink: 1;
+
+		img {
+			border: 1px solid ${palette('--avatar-border')};
+			border-radius: 100%;
+			display: block;
+			width: 100%;
+			width: ${space[9]}px;
+			height: 100%;
+			object-fit: cover;
+			background-color: ${palette('--avatar-background')};
+		}
+	`,
+	freeText: css`
+		font-style: italic;
+	`,
+	context: css`
+		${textSans12};
+		color: ${palette('--dateline')};
+	`,
+};
+
 export const StructuredByline = ({ byline }: Props) => {
 	const avatars = byline.fragments.flatMap((fragment) => {
 		if (fragment.type === 'TaggedContributor') {
@@ -27,47 +63,12 @@ export const StructuredByline = ({ byline }: Props) => {
 	});
 
 	return (
-		<section
-			css={css`
-				display: flex;
-				padding-bottom: ${space[4]}px;
-				border-bottom: 1px solid ${palette('--branding-border')};
-				margin-bottom: ${space[4]}px;
-			`}
-		>
+		<section css={styles.section}>
 			{avatars.length > 0 && (
-				<div
-					css={css`
-						display: flex;
-						padding-right: ${space[2]}px;
-					`}
-				>
+				<div css={styles.avatarsContainer}>
 					{avatars.map((avatar) => (
-						<div
-							key={avatar.name}
-							css={css`
-								height: ${space[9]}px;
-								width: ${space[8]}px;
-								flex-shrink: 1;
-							`}
-						>
-							<img
-								src={avatar.imageUrl}
-								alt={avatar.name}
-								css={css`
-									border: 1px solid
-										${palette('--avatar-border')};
-									border-radius: 100%;
-									display: block;
-									width: 100%;
-									width: ${space[9]}px;
-									height: 100%;
-									object-fit: cover;
-									background-color: ${palette(
-										'--avatar-background',
-									)};
-								`}
-							/>
+						<div key={avatar.name} css={styles.avatar}>
+							<img src={avatar.imageUrl} alt={avatar.name} />
 						</div>
 					))}
 				</div>
@@ -82,11 +83,7 @@ export const StructuredByline = ({ byline }: Props) => {
 						// eslint-disable-next-line react/no-array-index-key -- members have no common unique identifier
 						<Fragment key={`${index}-${fragment.type}`}>
 							{fragment.type === 'FreeText' && (
-								<span
-									css={css`
-										font-style: italic;
-									`}
-								>
+								<span css={styles.freeText}>
 									{fragment.text}
 								</span>
 							)}
@@ -100,14 +97,7 @@ export const StructuredByline = ({ byline }: Props) => {
 					))}
 				</div>
 				{typeof byline.context === 'string' && (
-					<p
-						css={css`
-							${textSans12};
-							color: ${palette('--dateline')};
-						`}
-					>
-						{byline.context}
-					</p>
+					<p css={styles.context}>{byline.context}</p>
 				)}
 			</div>
 		</section>
