@@ -85,8 +85,9 @@ export const getProductLinkLabelWithPrice = (cta: ProductCta): string => {
 export const shouldPutOldPriceInStrikethrough = (
 	latestPrice: number,
 	articlePrice: number,
+	strikethroughDisabled: boolean = false,
 ) => {
-	if (disableStrikethrough) {
+	if (strikethroughDisabled) {
 		return false;
 	}
 
@@ -163,6 +164,7 @@ export const rewriteLabelWithLatestPrice = (
 		shouldPutOldPriceInStrikethrough(
 			formattedLatestPrice.numericPrice,
 			extractedPrice.numericPrice,
+			disableStrikethrough,
 		)
 	) {
 		return label.replace(
@@ -196,6 +198,7 @@ export const getProductCtaLivePrice = ({ price, latestPrice }: ProductCta) => {
 		shouldPutOldPriceInStrikethrough(
 			formattedLatestPrice.numericPrice,
 			numericArticlePrice,
+			disableStrikethrough,
 		)
 	) {
 		return (

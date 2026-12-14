@@ -183,34 +183,37 @@ describe('shouldPutOldPriceInStrikethrough', () => {
 		expect(result).toBe(false);
 	});
 
-	it('returns true for a drop of exactly 10% (and greater than £5)', () => {
+	it('checks a drop of exactly 10% (and greater than £5) with either setting', () => {
 		const latestPrice = 90;
 		const articlePrice = 100;
-		const result = shouldPutOldPriceInStrikethrough(
-			latestPrice,
-			articlePrice,
-		);
-		expect(result).toBe(true);
+		expect(
+			shouldPutOldPriceInStrikethrough(latestPrice, articlePrice, false),
+		).toBe(true);
+		expect(
+			shouldPutOldPriceInStrikethrough(latestPrice, articlePrice, true),
+		).toBe(false);
 	});
 
-	it('returns true for a drop of exactly 10% and £5', () => {
+	it('checks a drop of exactly 10% and £5 with either setting', () => {
 		const latestPrice = 45;
 		const articlePrice = 50;
-		const result = shouldPutOldPriceInStrikethrough(
-			latestPrice,
-			articlePrice,
-		);
-		expect(result).toBe(true);
+		expect(
+			shouldPutOldPriceInStrikethrough(latestPrice, articlePrice, false),
+		).toBe(true);
+		expect(
+			shouldPutOldPriceInStrikethrough(latestPrice, articlePrice, true),
+		).toBe(false);
 	});
 
-	it('returns true for a drop of more than 10% and £5', () => {
+	it('checks a drop of more than 10% and £5 with either setting', () => {
 		const latestPrice = 19.9;
 		const articlePrice = 34.9;
-		const result = shouldPutOldPriceInStrikethrough(
-			latestPrice,
-			articlePrice,
-		);
-		expect(result).toBe(true);
+		expect(
+			shouldPutOldPriceInStrikethrough(latestPrice, articlePrice, false),
+		).toBe(true);
+		expect(
+			shouldPutOldPriceInStrikethrough(latestPrice, articlePrice, true),
+		).toBe(false);
 	});
 });
 
@@ -240,7 +243,7 @@ describe('getProductCtaLivePrice', () => {
 		expect(container.textContent).toBe('$11');
 	});
 
-	it('handles article prices with thousands separators', () => {
+	it('strikes through the article price when showing the latest price', () => {
 		const { container } = render(
 			<>
 				{getProductCtaLivePrice({
