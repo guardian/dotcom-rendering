@@ -418,7 +418,14 @@ test.describe('Puzzle archive click tracking', () => {
 			page,
 		}) => {
 			const clicks = recordClicks(page);
-			await loadArchive(page);
+			const archive = archiveFor();
+			await loadArchive(page, {
+				...archive,
+				recentItems: archive.recentItems?.map((item) => ({
+					...item,
+					isWithinFreeWindow: true,
+				})),
+			});
 			const destination =
 				'/puzzles-and-games/logic-puzzles/sudoku-easy/2026-09-02';
 			await page.route(`**${destination}`, async (route) =>
@@ -427,6 +434,14 @@ test.describe('Puzzle archive click tracking', () => {
 					body: '<h1>Puzzle destination</h1>',
 				}),
 			);
+			const selection = interceptOphanRequest({
+				page,
+				path: ADDITIONAL_REQUEST_PATH,
+				searchParamMatcher: (params) =>
+					params
+						.get('componentEvent')
+						?.includes('puzzles-archive-selection') === true,
+			});
 			const click = nextClick(page);
 			if (surface === 'date') {
 				await page
@@ -442,7 +457,27 @@ test.describe('Puzzle archive click tracking', () => {
 					.locator('time')
 					.click();
 			}
-			await click;
+			const [request] = await Promise.all([selection, click]);
+			expect(
+				JSON.parse(
+					new URL(request.url()).searchParams.get('componentEvent') ??
+						'null',
+				),
+			).toMatchObject({
+				action: 'CLICK',
+				value: destination.slice(1),
+				component: {
+					id: 'puzzles-archive-selection',
+					labels: [
+						'puzzleTypeL1:number',
+						'puzzleTypeL2:sudoku',
+						'puzzleTypeL3:easy_sudoku',
+						...(surface === 'recent'
+							? ['allowed_to_play:true']
+							: []),
+					],
+				},
+			});
 			await expect(page).toHaveURL(new RegExp(`${destination}$`));
 			await expect(
 				page.getByRole('heading', { name: 'Puzzle destination' }),
