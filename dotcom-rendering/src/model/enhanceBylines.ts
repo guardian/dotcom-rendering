@@ -1,40 +1,28 @@
 import type { Byline, FEByline } from '../types/byline';
-import { enhanceTags } from './enhanceTags';
+import { enhanceTag } from './enhanceTags';
 
 const parseFragments = (
 	fragments: FEByline['fragments'],
-): Byline['fragments'] => {
-	const parsed: Byline['fragments'] = [];
-
-	for (const feFragment of fragments) {
+): Byline['fragments'] =>
+	fragments.flatMap((feFragment) => {
 		if ('text' in feFragment) {
-			parsed.push({
+			return {
 				kind: 'FreeText',
 				text: feFragment.text,
-			});
-			continue;
-		}
-		if ('name' in feFragment) {
-			parsed.push({
+			};
+		} else if ('name' in feFragment) {
+			return {
 				kind: 'UntaggedContributor',
 				name: feFragment.name,
-			});
-			continue;
+			};
+		} else if ('tag' in feFragment) {
+			return {
+				kind: 'TaggedContributor',
+				tag: enhanceTag(feFragment.tag),
+			};
 		}
-		if ('tag' in feFragment) {
-			const enhancedTag = enhanceTags([feFragment.tag]).at(0);
-			if (enhancedTag) {
-				parsed.push({
-					kind: 'TaggedContributor',
-					tag: enhancedTag,
-				});
-			}
-			continue;
-		}
-	}
-
-	return parsed;
-};
+		return [];
+	});
 
 export const enhanceByline = ({ context, fragments }: FEByline): Byline => ({
 	context,
