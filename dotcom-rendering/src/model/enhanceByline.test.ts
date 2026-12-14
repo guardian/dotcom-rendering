@@ -18,7 +18,7 @@ describe('enhanceByline', () => {
 		expect(byline).toEqual({
 			fragments: [
 				{
-					type: 'TaggedContributor',
+					kind: 'TaggedContributor',
 					tag: {
 						bylineImageUrl:
 							'https://i.guim.co.uk/img/uploads/2025/05/20/Monica_Horridge.jpg?width=300&quality=85&auto=format&fit=max&s=336b53139e2631adf4ee3d6f0ad06a6c',
@@ -32,11 +32,11 @@ describe('enhanceByline', () => {
 				},
 				{
 					text: ' and also ',
-					type: 'FreeText',
+					kind: 'FreeText',
 				},
 				{
 					name: ' Joe Bloggs ',
-					type: 'UntaggedContributor',
+					kind: 'UntaggedContributor',
 				},
 			],
 			context: 'Reporting from the scene.',
