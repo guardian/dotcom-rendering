@@ -7,6 +7,7 @@ import { getCrosswordIntcmp } from '../lib/puzzlesAcquisition';
 import { renderInModalRoot, usePuzzleAccess } from '../lib/usePuzzleAccess';
 import { palette as themePalette } from '../palette';
 import { CrosswordComponent } from './CrosswordComponent.island';
+import { usePuzzleOpenTracking } from './PuzzleOpenTracking.island';
 import { UnlockPremiumPuzzlesModal } from './UnlockPremiumPuzzlesModal';
 
 type Props = Pick<
@@ -14,6 +15,7 @@ type Props = Pick<
 	'idUrl' | 'returnToArchivePath'
 > & {
 	data: CrosswordProps['data'];
+	pageId: string;
 	/** `config.ajaxUrl`: the uncached host the access check is sent to. */
 	ajaxUrl: string;
 };
@@ -44,18 +46,25 @@ const placeholderStyles = css`
  * read. Ads are off for premium crosswords, see `CrosswordLayout`.
  */
 export const CrosswordAccessGate = ({
+	pageId,
 	data,
 	ajaxUrl,
 	idUrl,
 	returnToArchivePath,
 }: Props) => {
 	const identity = getCrosswordAccessIdentity(data);
-	const { view, authState } = usePuzzleAccess({
+	const { view, authState, trackingAccess } = usePuzzleAccess({
 		requiresSubscription: identity !== undefined,
 		ajaxUrl,
 		puzzleId: identity?.puzzleId,
 		puzzleDate: identity?.puzzleDate,
 	});
+
+	const puzzle = {
+		series: `crossword-${data.crosswordType}`,
+		gameId: pageId,
+	};
+	usePuzzleOpenTracking(puzzle, trackingAccess);
 
 	if (view === 'board') {
 		return (
@@ -73,6 +82,7 @@ export const CrosswordAccessGate = ({
 			{view === 'modal' &&
 				renderInModalRoot(
 					<UnlockPremiumPuzzlesModal
+						puzzle={puzzle}
 						idUrl={idUrl}
 						intcmp={getCrosswordIntcmp(data.crosswordType)}
 						isSignedIn={authState?.reader.isSignedIn}
