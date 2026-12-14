@@ -104,7 +104,11 @@ const loadArchive = async (page: Page, archive = archiveFor()) => {
 		path: '/PuzzlesPage/https://www.theguardian.com/puzzles-and-games/logic-puzzles/archive',
 		overrides: {
 			feFixture: createPuzzlesPage({ archive, isAdFreeUser: true }),
-			configOverrides,
+			configOverrides: {
+				...configOverrides,
+				// Only development enables premium access checks by default.
+				serverSideABTests: { 'puzzles-new-hub-v3': 'variant' },
+			},
 		},
 	});
 	await impression;
