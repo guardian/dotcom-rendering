@@ -6,10 +6,10 @@ import {
 } from '@guardian/source/foundations';
 import { Fragment } from 'react';
 import { palette } from '../palette';
-import type { BylineType } from '../types/byline';
+import type { Byline } from '../types/byline';
 
 type Props = {
-	byline: BylineType;
+	byline: Byline;
 };
 
 const styles = {
@@ -50,7 +50,7 @@ const styles = {
 
 export const StructuredByline = ({ byline }: Props) => {
 	const avatars = byline.fragments.flatMap((fragment) => {
-		if (fragment.type === 'TaggedContributor') {
+		if (fragment.kind === 'TaggedContributor') {
 			const imageUrl =
 				fragment.tag.bylineLargeImageUrl ?? fragment.tag.bylineImageUrl;
 
@@ -81,16 +81,16 @@ export const StructuredByline = ({ byline }: Props) => {
 				>
 					{byline.fragments.map((fragment, index) => (
 						// eslint-disable-next-line react/no-array-index-key -- members have no common unique identifier
-						<Fragment key={`${index}-${fragment.type}`}>
-							{fragment.type === 'FreeText' && (
+						<Fragment key={`${index}-${fragment.kind}`}>
+							{fragment.kind === 'FreeText' && (
 								<span css={styles.freeText}>
 									{fragment.text}
 								</span>
 							)}
-							{fragment.type === 'UntaggedContributor' && (
+							{fragment.kind === 'UntaggedContributor' && (
 								<span>{fragment.name}</span>
 							)}
-							{fragment.type === 'TaggedContributor' && (
+							{fragment.kind === 'TaggedContributor' && (
 								<span>{fragment.tag.title}</span>
 							)}
 						</Fragment>

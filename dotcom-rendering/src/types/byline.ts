@@ -5,27 +5,27 @@ type FEBylineFragment =
 	| { tag: FETagType }
 	| { name: string };
 
-export type FEBylineType = {
+export type FEByline = {
 	fragments: FEBylineFragment[];
 	context?: string;
 };
 
 type FreeText = {
-	type: 'FreeText';
+	kind: 'FreeText';
 	text: string;
 };
 type TaggedContributor = {
-	type: 'TaggedContributor';
+	kind: 'TaggedContributor';
 	tag: TagType;
 };
 type UntaggedContributor = {
-	type: 'UntaggedContributor';
+	kind: 'UntaggedContributor';
 	name: string;
 };
 
 type BylineFragment = FreeText | TaggedContributor | UntaggedContributor;
 
-export interface BylineType {
+export interface Byline {
 	fragments: BylineFragment[];
 	context?: string;
 }

@@ -1,10 +1,10 @@
 import { exampleContributorTags } from '../../fixtures/manual/tags';
-import type { FEBylineType } from '../types/byline';
+import type { FEByline } from '../types/byline';
 import { enhanceByline } from './enhanceBylines';
 
 describe('enhanceByline', () => {
 	it('maps an FEBylineType to a BylineType', () => {
-		const feByline: FEBylineType = {
+		const feByline: FEByline = {
 			fragments: [
 				{ tag: exampleContributorTags[0] },
 				{ text: ' and also ' },
@@ -55,7 +55,7 @@ describe('enhanceByline', () => {
 				},
 			],
 			context: 'Reporting from the scene.',
-		} as FEBylineType;
+		} as FEByline;
 
 		const byline = enhanceByline(feByline);
 

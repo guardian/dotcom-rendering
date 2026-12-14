@@ -7,7 +7,7 @@ import {
 	space,
 } from '@guardian/source/foundations';
 import { palette } from '../palette';
-import type { BylineType } from '../types/byline';
+import type { Byline } from '../types/byline';
 import { FirstPublished } from './FirstPublished';
 import { StructuredByline } from './StructuredByline';
 
@@ -29,7 +29,7 @@ type Props = {
 	isPinnedPost: boolean;
 	serverTime?: number;
 	isOriginalPinnedPost?: boolean;
-	byline?: BylineType;
+	byline?: Byline;
 };
 
 const LEFT_MARGIN_DESKTOP = 60;
