@@ -1007,11 +1007,11 @@ describe('PuzzlesDirectory', () => {
 		expect(islandProps).toMatchObject({ priority: 'critical' });
 		expect(islandProps).not.toHaveProperty('defer');
 		expect(summary).not.toBeNull();
-		expect(summary!.querySelector('svg')).toHaveAttribute(
+		expect(summary!.querySelectorAll('svg')[1]).toHaveAttribute(
 			'viewBox',
-			'0 0 9 5',
+			'0 0 14 9',
 		);
-		expect(summary!.querySelector('svg')).toHaveAttribute(
+		expect(summary!.querySelectorAll('svg')[1]).toHaveAttribute(
 			'aria-hidden',
 			'true',
 		);
@@ -1044,7 +1044,7 @@ describe('PuzzlesDirectory', () => {
 			expect(summary!.closest('details')).not.toHaveAttribute('open'),
 		);
 		fireEvent.click(summary!);
-		fireEvent.pointerDown(summary!.querySelector('svg')!);
+		fireEvent.pointerDown(summary!.querySelectorAll('svg')[1]!);
 		expect(summary!.closest('details')).toHaveAttribute('open');
 		fireEvent.pointerDown(document.body);
 		expect(summary!.closest('details')).not.toHaveAttribute('open');
@@ -1123,9 +1123,9 @@ describe('PuzzlesDirectory', () => {
 			.getByText('Word games archive')
 			.closest('summary');
 		expect(summary).not.toBeNull();
-		expect(summary!.querySelector('svg')).toHaveAttribute(
+		expect(summary!.querySelectorAll('svg')[1]).toHaveAttribute(
 			'viewBox',
-			'0 0 9 5',
+			'0 0 14 9',
 		);
 		expect(
 			screen.getByRole('link', { name: 'Word games' }),

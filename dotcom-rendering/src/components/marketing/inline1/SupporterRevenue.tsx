@@ -23,8 +23,8 @@ const outerContainerStyles = css`
 	padding-top: ${space[2]}px;
 `;
 
-const innerContainerStyles = (backgroundColor: string) => css`
-	background-color: ${backgroundColor};
+const innerContainerStyles = css`
+	background-color: var(--inner-background);
 	padding-top: ${space[2]}px;
 	padding-left: 10px;
 	display: flex;
@@ -45,12 +45,12 @@ const innerContainerStyles = (backgroundColor: string) => css`
 	}
 `;
 
-const headingStyles = (color: string) => css`
+const headingStyles = css`
 	${headlineMedium24};
-	color: ${color};
+	color: var(--heading-text);
 	${from.tablet} {
 		grid-area: heading;
-		margin-bottom: 8px;
+		margin-bottom: ${space[2]}px;
 		max-width: 428px;
 	}
 `;
@@ -69,16 +69,17 @@ const guardianLogoContainerStyles = css`
 	}
 `;
 
-const bodyStyles = (color: string) => css`
+const bodyStyles = css`
 	${textSans15};
+	color: var(--body-text);
+
 	${until.tablet} {
-		margin-bottom: 12px;
+		margin-bottom: ${space[3]}px;
 	}
-	color: ${color};
 
 	${from.tablet} {
 		grid-area: body;
-		margin-bottom: 40px;
+		margin-bottom: ${space[10]}px;
 		max-width: 428px;
 	}
 `;
@@ -92,11 +93,6 @@ const ctaContainerStyles = css`
 	}
 `;
 
-const ctaButtonTheme = (textColor: string, backgroundColor: string) => ({
-	textPrimary: textColor,
-	backgroundPrimary: backgroundColor,
-});
-
 const ctaButtonStyles = css`
 	${until.tablet} {
 		width: 100%;
@@ -106,9 +102,6 @@ const ctaButtonStyles = css`
 const imageWrapperStyles = css`
 	display: flex;
 	align-items: flex-end;
-	${from.tablet} {
-		grid-area: image;
-	}
 `;
 
 const imageStyles = css`
@@ -116,11 +109,14 @@ const imageStyles = css`
 		object-fit: cover;
 		height: 126px;
 		width: 158px;
+		min-width: 210px;
 	}
+`;
 
-	${until.tablet} {
+const desktopImageStyles = css`
+	${from.tablet} {
 		img {
-			min-width: 210px;
+			min-width: unset;
 		}
 	}
 `;
@@ -151,7 +147,7 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 		messageType: variant.message.type,
 	});
 
-	if (variant.message.type != 'Inline1SupportMessage') {
+	if (variant.message.type !== 'Inline1SupportMessage') {
 		return;
 	}
 
@@ -212,9 +208,12 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 		}
 	}
 
+	/** The image appears in place of the heading when a heading isn't present */
+	const useImageAsHeader = !heading && !!image;
+
 	return (
 		<InlineSkipToWrapper
-			id={`Supporter-Revenue-skip-link`}
+			id="Supporter-Revenue-skip-link"
 			blockDescription="Guardian promotion"
 		>
 			<aside
@@ -224,7 +223,10 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 				data-testid={tracking.campaignCode}
 				ref={setNode}
 			>
-				<div css={innerContainerStyles(colours.basic.background)}>
+				<div
+					css={innerContainerStyles}
+					style={{ '--inner-background': colours.basic.background }}
+				>
 					<div css={guardianLogoContainerStyles}>
 						<SvgGuardianLogo
 							textColor={colours.basic.logo}
@@ -232,40 +234,63 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 							aria-hidden="true"
 						/>
 					</div>
-					{image && (
-						<div css={imageWrapperStyles}>
+
+					{image && !useImageAsHeader && (
+						<div
+							css={imageWrapperStyles}
+							style={{ gridArea: 'image' }}
+						>
+							<ResponsiveImage
+								cssOverrides={[imageStyles, desktopImageStyles]}
+								images={images}
+								baseImage={baseImage}
+							/>
+						</div>
+					)}
+
+					{useImageAsHeader ? (
+						<div style={{ gridArea: 'heading' }}>
 							<ResponsiveImage
 								cssOverrides={imageStyles}
 								images={images}
 								baseImage={baseImage}
-							></ResponsiveImage>
+							/>
 						</div>
+					) : (
+						!!heading && (
+							<h2
+								id="supporter-revenue-heading"
+								css={headingStyles}
+								style={{
+									'--heading-text': colours.basic.headerText,
+								}}
+								dangerouslySetInnerHTML={{
+									__html: sanitize(heading, {
+										allowedTags: allowedHTMLTags,
+									}),
+								}}
+							/>
+						)
 					)}
-					<h2
-						id="supporter-revenue-heading"
-						aria-hidden="true"
-						css={headingStyles(colours.basic.headerText)}
-						dangerouslySetInnerHTML={{
-							__html: sanitize(heading, {
-								allowedTags: allowedHTMLTags,
-							}),
-						}}
-					></h2>
+
 					<p
-						css={bodyStyles(colours.basic.bodyText)}
+						css={bodyStyles}
+						style={{ '--body-text': colours.basic.bodyText }}
 						dangerouslySetInnerHTML={{
 							__html: sanitize(body, {
 								allowedTags: allowedHTMLTags,
 							}),
 						}}
-					></p>
+					/>
+
 					<div css={ctaContainerStyles}>
 						<LinkButton
 							cssOverrides={ctaButtonStyles}
-							theme={ctaButtonTheme(
-								colours.primaryCta.default.text,
-								colours.primaryCta.default.background,
-							)}
+							theme={{
+								textPrimary: colours.primaryCta.default.text,
+								backgroundPrimary:
+									colours.primaryCta.default.background,
+							}}
 							href={ctaUrl}
 							data-ignore="global-link-styling"
 							onClick={() => sendEvent('CLICK', 'cta')}

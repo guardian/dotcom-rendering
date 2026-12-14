@@ -16,6 +16,7 @@ import {
 	themeButtonReaderRevenue,
 } from '@guardian/source/react-components';
 import { useEffect, useRef, useState } from 'react';
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { getZIndex } from '../lib/getZIndex';
 import {
 	getModalMaxHeight,
@@ -26,11 +27,16 @@ import {
 	shouldFlowWithPage,
 } from '../lib/premiumPuzzlesModalLayout';
 import {
+	buildPremiumPuzzlesModalEvent,
+	type PremiumPuzzlesModalLink,
+} from '../lib/premiumPuzzlesTracking';
+import {
 	buildPremiumPuzzlesSubscribeUrl,
 	getCurrentPageUrl,
 	getPremiumPuzzlesSignInUrl,
 	isSafeInternalPath,
 } from '../lib/premiumPuzzlesUrls';
+import { useConfig } from './ConfigContext';
 
 /**
  * The hero illustration, in its final, already cropped version, served by the
@@ -446,6 +452,28 @@ export const UnlockPremiumPuzzlesModal = ({
 	const blockerRef = useRef<HTMLDivElement>(null);
 	const bodyRef = useRef<HTMLDivElement>(null);
 
+	const { renderingTarget } = useConfig();
+
+	// The modal is blocking and only rendered once the reader is known not to
+	// have access, so it counts as seen as soon as it is shown. The ref keeps
+	// it to one `VIEW` per time it is shown, however often it re-renders.
+	const hasReportedView = useRef(false);
+	useEffect(() => {
+		if (hasReportedView.current) return;
+		hasReportedView.current = true;
+		void submitComponentEvent(
+			buildPremiumPuzzlesModalEvent({ action: 'VIEW', intcmp }),
+			renderingTarget,
+		);
+	}, [intcmp, renderingTarget]);
+
+	const trackClick = (link: PremiumPuzzlesModalLink) => () => {
+		void submitComponentEvent(
+			buildPremiumPuzzlesModalEvent({ action: 'CLICK', intcmp, link }),
+			renderingTarget,
+		);
+	};
+
 	// Tells the footer whether the body above it has more to scroll to, so its
 	// shadow only shows then: not when everything fits, and not once the reader
 	// has scrolled to the end. The body's own size changes with the screen, and
@@ -550,6 +578,7 @@ export const UnlockPremiumPuzzlesModal = ({
 					<div css={buttonsStyles}>
 						<LinkButton
 							href={subscribeUrl}
+							onClick={trackClick('subscribe')}
 							priority="primary"
 							theme={themeButtonReaderRevenue}
 							cssOverrides={subscribeButtonStyles}
@@ -558,6 +587,7 @@ export const UnlockPremiumPuzzlesModal = ({
 						</LinkButton>
 						<LinkButton
 							href={archiveUrl}
+							onClick={trackClick('archive')}
 							priority="tertiary"
 							className={ARCHIVE_BUTTON_CLASS}
 							cssOverrides={archiveButtonStyles}
@@ -570,7 +600,10 @@ export const UnlockPremiumPuzzlesModal = ({
 							? "Your current account doesn't include unlimited access to Guardian Puzzles."
 							: 'You are currently signed out.'}{' '}
 						If you have a premium subscription{' '}
-						<a href={getPremiumPuzzlesSignInUrl(idUrl, returnUrl)}>
+						<a
+							href={getPremiumPuzzlesSignInUrl(idUrl, returnUrl)}
+							onClick={trackClick('sign-in')}
+						>
 							sign in
 						</a>{' '}
 						with that account to access.

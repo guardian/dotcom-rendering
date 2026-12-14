@@ -37,6 +37,7 @@ const archive: PuzzlesArchive = {
 		slug: 'logic-puzzles/sudoku-easy',
 		set: 'easy',
 		path: '/puzzles-and-games/logic-puzzles/sudoku-easy/archive',
+		startDate: '2025-05-07',
 	},
 	puzzles: [],
 	year: 2026,
@@ -162,6 +163,188 @@ describe('PuzzlesArchiveCalendar', () => {
 		Reflect.deleteProperty(global, 'fetch');
 	});
 
+	it('loads a selected month through the archive endpoint and updates history', async () => {
+		const fetchMock = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...archive, month: 8 }),
+		});
+		global.fetch = fetchMock;
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: 'August' }));
+		await screen.findByText('August 2026');
+		expect(fetchMock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathname: expect.stringContaining(
+					'/archive-data/sudoku-easy/2026/8',
+				),
+			}),
+			expect.anything(),
+		);
+		expect(window.location.search).toBe('?year=2026&month=8');
+	});
+
+	it('browses years locally and disables months outside the publication range', async () => {
+		jest.useFakeTimers().setSystemTime(new Date('2026-11-30T12:00:00Z'));
+		const puzzle = { ...archive.selectedPuzzle, startDate: '2025-12-17' };
+		const initial = {
+			...archive,
+			selectedPuzzle: puzzle,
+			puzzles: [puzzle],
+		};
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...initial, year: 2025, month: 12 }),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={initial}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		expect(screen.getByTestId('archive-calendar')).not.toBeVisible();
+		expect(
+			screen.getByRole('button', { name: 'November (Current)' }),
+		).toHaveAttribute('aria-current', 'date');
+		expect(screen.getByRole('button', { name: 'December' })).toBeDisabled();
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		expect(
+			screen.queryByRole('button', { name: '« 2024' }),
+		).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'November' })).toBeDisabled();
+		expect(
+			screen.getByRole('button', { name: 'Current month' }),
+		).toBeVisible();
+		expect(global.fetch).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole('button', { name: 'December' }));
+		await screen.findByText('December 2025');
+		expect(global.fetch).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathname: expect.stringContaining('/2025/12'),
+			}),
+			expect.anything(),
+		);
+		expect(screen.getByLabelText('Previous month')).toHaveAttribute(
+			'aria-disabled',
+			'true',
+		);
+		expect(screen.getByLabelText('Previous month')).not.toHaveAttribute(
+			'href',
+		);
+		expect(window.location.search).toBe('?year=2025&month=12');
+	});
+
+	it('returns from a previous year to the current month', async () => {
+		jest.useFakeTimers().setSystemTime(new Date('2026-11-30T12:00:00Z'));
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...archive, month: 11 }),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Current month' }));
+		expect(
+			await screen.findByRole('button', { name: 'November 2026' }),
+		).toHaveFocus();
+		expect(window.location.search).toBe('?year=2026&month=11');
+	});
+
+	it('keeps the selected date and history when a month request fails', async () => {
+		global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: 'August' }));
+		expect(screen.getByRole('button', { name: 'August' })).toBeDisabled();
+		await screen.findByRole('alert');
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+		expect(
+			screen.getByRole('button', { name: 'September 2026' }),
+		).toHaveFocus();
+		expect(window.location.search).toBe('');
+	});
+
+	it('keeps the month picker after the signed-in refresh omits the archive start date', async () => {
+		mockedGetAuthStatus.mockResolvedValue({
+			kind: 'SignedIn',
+			accessToken: { accessToken: 'access-token' },
+			idToken: {},
+		} as never);
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({
+				...archive,
+				selectedPuzzle: {
+					...archive.selectedPuzzle,
+					startDate: undefined,
+				},
+				items: [{ ...archive.items[0]!, gameStatus: 'completed' }],
+			}),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		await screen.findByLabelText('2026-09-02, completed');
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		expect(screen.getByRole('button', { name: 'April' })).toBeDisabled();
+		expect(screen.getByRole('button', { name: 'May' })).toBeEnabled();
+	});
+
+	it('keeps the base controls for a V3 response without date metadata', async () => {
+		const initial = {
+			...archive,
+			selectedPuzzle: { ...archive.selectedPuzzle, startDate: undefined },
+		};
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={initial}
+				showPremiumIndicators={true}
+			/>,
+		);
+		await act(async () => undefined);
+		expect(
+			screen.queryByRole('button', { name: 'September 2026' }),
+		).not.toBeInTheDocument();
+		expect(screen.getByText('September 2026')).toBeVisible();
+	});
+
+	it('keeps the base calendar without dropdowns or a lower date bound outside V3', async () => {
+		const initial = {
+			...archive,
+			selectedPuzzle: {
+				...archive.selectedPuzzle,
+				startDate: '2026-09-01',
+			},
+		};
+		render(<PuzzlesArchiveCalendar initialArchive={initial} />);
+		await act(async () => undefined);
+		expect(
+			screen.queryByRole('button', { name: 'September 2026' }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByRole('link', { name: 'Previous month' }),
+		).toHaveAttribute('href', expect.stringContaining('month=8'));
+	});
 	it.each([
 		['America/Los_Angeles', 2026, 12, 'December 2026'],
 		['America/New_York', 2027, 1, 'January 2027'],

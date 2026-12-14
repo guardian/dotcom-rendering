@@ -104,6 +104,21 @@ describe('PuzzlePageLayout', () => {
 		);
 	});
 
+	it('passes the absolute contributions service URL to the banner island, as Crosswords do', () => {
+		const { container } = renderPuzzlePageLayout('sudoku-easy', {
+			contributionsServiceUrl: 'https://contributions.guardianapis.com',
+		});
+		const props = container
+			.querySelector('gu-island[name="StickyBottomBanner"]')
+			?.getAttribute('props');
+		expect(JSON.parse(props!)).toEqual(
+			expect.objectContaining({
+				contributionsServiceUrl:
+					'https://contributions.guardianapis.com',
+			}),
+		);
+	});
+
 	it.each([
 		['film-reveal', 'Film reveal'],
 		['on-the-ball', 'On the ball'],
