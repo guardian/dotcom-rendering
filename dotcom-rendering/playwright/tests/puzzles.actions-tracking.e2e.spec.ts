@@ -21,12 +21,6 @@ const configOverrides = {
 	edition: 'INT',
 };
 
-declare global {
-	interface Window {
-		puzzlePrintCalls: number;
-	}
-}
-
 const loadActions = async (
 	page: Page,
 	source: PuzzleActionSource = 'puzzle-page',
@@ -117,14 +111,10 @@ const nextClick = (page: Page) =>
 			params.get('clickComponent')?.startsWith('puzzles-actions:') ===
 			true,
 	});
-test.describe('Puzzle PDF, print and share tracking', () => {
+test.describe('Puzzle PDF and share tracking', () => {
 	test.beforeEach(async ({ context, page }) => {
 		await disableCMP(context);
 		await page.addInitScript(() => {
-			window.puzzlePrintCalls = 0;
-			window.print = () => {
-				window.puzzlePrintCalls += 1;
-			};
 			Object.defineProperty(navigator, 'canShare', {
 				configurable: true,
 				value: () => false,
@@ -143,27 +133,6 @@ test.describe('Puzzle PDF, print and share tracking', () => {
 		await context.route('**/puzzles-and-games/progress', async (route) =>
 			route.fulfill({ json: { results: [] } }),
 		);
-	});
-
-	// Skipped while `printEnabled` is false: AmuseLabs provides printing.
-	test.skip('tracks a browser print request without claiming completion', async ({
-		page,
-	}) => {
-		const clicks = recordClicks(page);
-		await loadActions(page);
-		await waitForIsland(page, 'PrintButton');
-		const click = nextClick(page);
-		await page.getByRole('button', { name: 'Print version' }).click();
-		await click;
-		expect(await page.evaluate(() => window.puzzlePrintCalls)).toBe(1);
-		expect(clicks).toEqual([
-			{
-				component: 'puzzles-actions:puzzle-page',
-				names: [
-					'puzzles | print-request | slug-sudoku-easy | date-2026-11-09 | provider-amuselabs',
-				],
-			},
-		]);
 	});
 
 	test('tracks crossword PDF opening and keeps its exact destination and new-tab behaviour', async ({
