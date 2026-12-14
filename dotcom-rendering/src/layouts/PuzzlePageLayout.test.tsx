@@ -374,15 +374,12 @@ describe('PuzzlePageLayout', () => {
 	});
 
 	describe('print button (Sudoku-only, per PR #16700 review)', () => {
-		it('renders the print button for a sudoku puzzle', () => {
+		it('does not render the print button for a sudoku puzzle', () => {
 			const { container } = renderPuzzlePageLayout('sudoku-easy');
 
 			expect(
-				screen.getByRole('button', { name: 'Print version' }),
-			).toHaveAttribute(
-				'data-link-name',
-				'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs',
-			);
+				screen.queryByRole('button', { name: 'Print version' }),
+			).not.toBeInTheDocument();
 			const props = container
 				.querySelector('gu-island[name="ShareButton"]')
 				?.getAttribute('props');

@@ -190,7 +190,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Easy sudoku {date} - logic puzzle | The Guardian',
 		'Easy sudoku {date}. Ease yourself in with this easy sudoku. Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-easy',
-		true,
+		false,
 		{ idPrefix: 'guardian-sudoku-easy', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
@@ -201,7 +201,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Medium sudoku {date} - logic puzzle | The Guardian',
 		'Medium sudoku {date}. Ready to master the medium sudoku? Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-medium',
-		true,
+		false,
 		{ idPrefix: 'guardian-sudoku-medium', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
@@ -212,7 +212,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Hard sudoku {date} - logic puzzle | The Guardian',
 		'Hard sudoku {date}. Ready to take on the hard sudoku? Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-hard',
-		true,
+		false,
 		{ idPrefix: 'guardian-sudoku-hard', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
@@ -231,7 +231,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Killer sudoku {date} - logic puzzle | The Guardian',
 		'Killer sudoku {date}. Killer sudoku adds a twist. Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-killer-sudoku-medium',
-		true,
+		false,
 		{ idPrefix: 'guardian-ksudoku-medium', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):

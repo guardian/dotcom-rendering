@@ -145,7 +145,8 @@ test.describe('Puzzle PDF, print and share tracking', () => {
 		);
 	});
 
-	test('tracks a browser print request without claiming completion', async ({
+	// Skipped while `printEnabled` is false: AmuseLabs provides printing.
+	test.skip('tracks a browser print request without claiming completion', async ({
 		page,
 	}) => {
 		const clicks = recordClicks(page);
