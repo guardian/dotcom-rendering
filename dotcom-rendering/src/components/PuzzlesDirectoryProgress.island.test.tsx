@@ -117,6 +117,7 @@ describe('PuzzlesDirectoryProgress', () => {
 
 	it.each([
 		['Mini', 'mini', 'CROSSWORD_MINI', '295', 'mini-crossword'],
+		['Maxi', 'maxi', 'CROSSWORD_MAXI', '1', 'maxi'],
 		['Weekend', 'weekend', 'CROSSWORD_WEEKEND', '821', 'weekend-crossword'],
 	])(
 		'preserves the API route for %s crossword URLs',
