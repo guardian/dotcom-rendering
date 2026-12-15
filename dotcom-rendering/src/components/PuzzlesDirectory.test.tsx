@@ -46,7 +46,7 @@ describe('Maxi crossword card', () => {
 		['primary', false, 'primary'],
 		['compact', false, undefined],
 	] as const)(
-		'renders the %s variant with the appropriate artwork',
+		'renders the %s variant with the appropriate artwork and setter',
 		(cardVariant, isFeatured, artwork) => {
 			const { container } = render(
 				<PuzzleCard
@@ -57,6 +57,7 @@ describe('Maxi crossword card', () => {
 						set: 'maxi',
 						cardVariant,
 						url: '/crosswords/maxi/1',
+						setter: 'Loser',
 						gameStatus:
 							cardVariant === 'primary' ? 'completed' : undefined,
 					})}
@@ -67,6 +68,7 @@ describe('Maxi crossword card', () => {
 			).toHaveAttribute('href', '/crosswords/maxi/1');
 			expect(screen.getByText('New')).toBeInTheDocument();
 			expect(screen.getByText('Today')).toBeInTheDocument();
+			expect(screen.getByText('By: Loser')).toBeInTheDocument();
 			if (cardVariant === 'primary') {
 				expect(screen.getByText('Played')).toBeInTheDocument();
 			}
