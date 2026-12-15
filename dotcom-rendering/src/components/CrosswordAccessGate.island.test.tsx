@@ -64,6 +64,7 @@ const crossword = (crosswordType: string) =>
 const renderGate = (crosswordType = 'quick') =>
 	render(
 		<CrosswordAccessGate
+			pageId={`crosswords/${crosswordType}/28000`}
 			data={crossword(crosswordType)}
 			ajaxUrl="https://ajax.example.com"
 			idUrl="https://profile.theguardian.com"

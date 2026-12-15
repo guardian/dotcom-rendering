@@ -27,6 +27,7 @@ describe('inProgressDisplay', () => {
 		expect(crosswords.map(([puzzleType]) => puzzleType).sort()).toEqual([
 			'CROSSWORD_CRYPTIC',
 			'CROSSWORD_GENIUS',
+			'CROSSWORD_MAXI',
 			'CROSSWORD_MINI',
 			'CROSSWORD_PRIZE',
 			'CROSSWORD_QUICK',
