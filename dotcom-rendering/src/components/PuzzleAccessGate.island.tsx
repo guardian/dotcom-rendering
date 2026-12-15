@@ -4,6 +4,7 @@ import { getPuzzleIntcmp } from '../lib/puzzlesAcquisition';
 import { renderInModalRoot, usePuzzleAccess } from '../lib/usePuzzleAccess';
 import { palette as themePalette } from '../palette';
 import { buildFrameStyles, PuzzleIframe } from './PuzzleIframe.island';
+import { usePuzzleOpenTracking } from './PuzzleOpenTracking.island';
 import { UnlockPremiumPuzzlesModal } from './UnlockPremiumPuzzlesModal';
 
 type Props = ComponentProps<typeof PuzzleIframe> &
@@ -21,6 +22,7 @@ type Props = ComponentProps<typeof PuzzleIframe> &
 		 * with it so the API can find the puzzle.
 		 */
 		puzzleId?: string;
+		pageId: string;
 	};
 
 // Themed so the placeholder follows the page in dark mode: the same light
@@ -47,18 +49,25 @@ const placeholderStyles = css`
 export const PuzzleAccessGate = ({
 	requiresSubscription = false,
 	ajaxUrl,
+	pageId,
 	puzzleId,
 	puzzleDate,
 	idUrl,
 	returnToArchivePath,
 	...iframeProps
 }: Props) => {
-	const { view, authState } = usePuzzleAccess({
+	const { view, authState, trackingAccess } = usePuzzleAccess({
 		requiresSubscription,
 		ajaxUrl,
 		puzzleId,
 		puzzleDate,
 	});
+
+	const puzzle = {
+		series: iframeProps.puzzleConfig.slug,
+		gameId: pageId.replace(/^\//, '').replace(/\.json$/, ''),
+	};
+	usePuzzleOpenTracking(puzzle, trackingAccess);
 
 	if (view === 'board') {
 		return <PuzzleIframe {...iframeProps} puzzleDate={puzzleDate} />;
@@ -75,6 +84,7 @@ export const PuzzleAccessGate = ({
 			{view === 'modal' &&
 				renderInModalRoot(
 					<UnlockPremiumPuzzlesModal
+						puzzle={puzzle}
 						idUrl={idUrl}
 						intcmp={getPuzzleIntcmp(iframeProps.puzzleConfig.slug)}
 						isSignedIn={authState?.reader.isSignedIn}

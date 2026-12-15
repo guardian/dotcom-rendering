@@ -149,7 +149,7 @@ const ABTests: ABTest[] = [
 		description: "Opt-in preview of mini subnavs on front cards",
 		owners: ["fronts.and.curation@guardian.co.uk"],
 		status: "ON",
-		expirationDate: "2026-12-16",
+		expirationDate: "2027-02-01",
 		type: "server",
 		audienceSize: 0 / 100,
 		groups: ["control", "variant"],

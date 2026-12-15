@@ -19,6 +19,7 @@ import {
 	IN_PROGRESS_BAR_PERCENTAGE,
 	showsInProgress,
 } from '../lib/puzzleProgress/inProgressDisplay';
+import { puzzleCardLinkName } from '../lib/puzzleTracking';
 import { palette as themePalette } from '../palette';
 import type { PuzzleItem } from '../types/puzzlesPage';
 import { useConfig } from './ConfigContext';
@@ -272,9 +273,9 @@ const MorePuzzlesCard = ({
 		item.image !== undefined &&
 		item.image.length > 0 &&
 		item.cardVariant !== 'compact';
+	const puzzleType = puzzleTypeForCard(item);
 	const isInProgress =
-		item.gameStatus === 'in-progress' &&
-		showsInProgress(puzzleTypeForCard(item));
+		item.gameStatus === 'in-progress' && showsInProgress(puzzleType);
 	const contents = (
 		<>
 			<div css={cardTextStyles}>
@@ -328,7 +329,7 @@ const MorePuzzlesCard = ({
 		<a
 			css={styles}
 			href={url}
-			data-link-name={dataLinkName}
+			data-link-name={puzzleCardLinkName(dataLinkName, puzzleType)}
 			{...externalProps(url)}
 		>
 			{contents}
@@ -529,8 +530,8 @@ const rowStyles = (
 		${mobileScrollable &&
 		css`
 			/* Stacked layout only (until "leftCol", see RelatedPuzzlesRail.tsx):
-			   a divider above the cards, from the first card's left edge to the
-			   last card's right edge. */
+				 a divider above the cards, from the first card's left edge to the
+				 last card's right edge. */
 			${until.leftCol} {
 				padding-top: 8px;
 			}
@@ -564,8 +565,8 @@ const rowStyles = (
 					grid-column: auto;
 				}
 				/* Scrolling cards: the divider is drawn per card and joined across
-				   the gaps, so it spans the whole scrollable width and moves with
-				   the cards rather than stopping at the screen edge. */
+					 the gaps, so it spans the whole scrollable width and moves with
+					 the cards rather than stopping at the screen edge. */
 				> li::before {
 					position: absolute;
 					top: -8px;
