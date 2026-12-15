@@ -5,6 +5,7 @@ import {
 	space,
 	textSans15,
 	until,
+	width,
 } from '@guardian/source/foundations';
 import type { ThemeButton } from '@guardian/source/react-components';
 import {
@@ -169,6 +170,14 @@ const buttonSizeStyles = (variant: NewslettersPageCardVariant) =>
 					height: 36px;
 					min-height: 36px;
 					padding: 0 ${space[4]}px;
+
+					svg {
+						width: ${width.iconSmall}px;
+					}
+
+					.src-button-space {
+						width: ${space[2]}px;
+					}
 				}
 			`
 		: undefined;
