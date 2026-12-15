@@ -52,9 +52,7 @@ export const NewslettersPageRedesignLayout = ({
 						(count, group) => count + group.newsletters.length,
 						0,
 					)}
-					idUrl={config.idUrl}
 					mmaUrl={config.mmaUrl}
-					canonicalUrl={newslettersPage.canonicalUrl}
 				/>
 			</main>
 

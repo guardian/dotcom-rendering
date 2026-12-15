@@ -21,8 +21,6 @@ const meta = preview.meta({
 export const Default = meta.story({
 	args: {
 		newsletterCount: 62,
-		idUrl: 'https://profile.theguardian.com',
 		mmaUrl: 'https://manage.theguardian.com',
-		canonicalUrl: 'https://www.theguardian.com/email-newsletters',
 	},
 });

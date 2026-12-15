@@ -10,8 +10,7 @@ import {
 import { SvgNewsletterFilled } from '@guardian/source/react-components';
 import { center } from '../lib/center';
 import { palette } from '../palette';
-import { Island } from './Island';
-import { NewslettersManageLink } from './NewslettersManageLink.island';
+import { NewslettersManageLink } from './NewslettersManageLink';
 /**
  * The banner follows the page grid (740/980/1140/1300) rather than bleeding
  * to the viewport edge, and has a left/right/bottom border from phablet up.
@@ -85,16 +84,9 @@ const introStyles = css`
 `;
 type Props = {
 	newsletterCount: number;
-	idUrl?: string;
 	mmaUrl?: string;
-	canonicalUrl: string;
 };
-export const NewslettersPageHeader = ({
-	newsletterCount,
-	idUrl,
-	mmaUrl,
-	canonicalUrl,
-}: Props) => (
+export const NewslettersPageHeader = ({ newsletterCount, mmaUrl }: Props) => (
 	<header>
 		<div css={bannerStyles}>
 			<div css={titleRowStyles}>
@@ -108,13 +100,7 @@ export const NewslettersPageHeader = ({
 					Choose from {newsletterCount} available newsletters. The
 					best Guardian journalism, free to your inbox.
 				</p>
-				<Island priority="feature" defer={{ until: 'idle' }}>
-					<NewslettersManageLink
-						idUrl={idUrl}
-						mmaUrl={mmaUrl}
-						canonicalUrl={canonicalUrl}
-					/>
-				</Island>
+				<NewslettersManageLink mmaUrl={mmaUrl} />
 			</div>
 		</div>
 	</header>
