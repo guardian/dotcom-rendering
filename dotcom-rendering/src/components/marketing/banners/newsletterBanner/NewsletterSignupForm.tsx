@@ -79,6 +79,7 @@ export const NewsletterSignupForm = ({
 		componentId,
 		abTest,
 		hideMarketingToggle,
+		'newsletterbanner',
 	);
 
 	const hasResponse = typeof responseOk === 'boolean';
