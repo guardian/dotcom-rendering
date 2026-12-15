@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { AllNewsletters } from '../../fixtures/generated/fe-newsletters/AllNewsletters';
+import { AllNewslettersUK } from '../../fixtures/generated/fe-newsletters/AllNewslettersUK';
 import {
 	newslettersPageRedesignExperiment,
 	newslettersPageRedesignParticipation,
@@ -21,7 +21,7 @@ const loadNewslettersPage = async (
 		page,
 		path: newslettersPath,
 		overrides: {
-			feFixture: AllNewsletters,
+			feFixture: AllNewslettersUK,
 			configOverrides: {
 				serverSideABTests: newslettersPageRedesignParticipation(group),
 			},

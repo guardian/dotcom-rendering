@@ -13,26 +13,8 @@
 
 import type { FENewslettersPageType } from '../../../src/types/newslettersPage';
 
-export const AllNewsletters: FENewslettersPageType = {
+export const AllNewslettersAU: FENewslettersPageType = {
 	newsletters: [
-		{
-			identityName: 'ai-for-the-people',
-			name: 'AI for the People',
-			theme: 'lifestyle',
-			description:
-				'Across six weeks, we will show you how to use AI to your advantage – without sacrificing your brain',
-			frequency: 'Twice weekly, for six weeks',
-			listId: 6061,
-			group: 'Lifestyle',
-			successDescription: 'Look out for your first email on Monday.',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/01/08/01-Everything_You_Need_to_Know_About_Using_AI.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/43cf8711b97a6ff870167cd06692ace45be14783/300_0_2400_2400/500.jpg',
-			exampleUrl:
-				'/lifeandstyle/2026/feb/24/small-and-fun-ways-to-use-ai',
-			category: 'article-based',
-		},
 		{
 			identityName: 'art-weekly',
 			name: 'Art Weekly',
@@ -47,44 +29,6 @@ export const AllNewsletters: FENewslettersPageType = {
 				'https://media.guim.co.uk/e6ee88c4b60cd6fd315fb472beb8989920dd59a9/7_231_882_529/500.jpg',
 			exampleUrl: '/artanddesign/series/art-weekly/latest/email',
 			category: 'article-based-legacy',
-		},
-		{
-			identityName: 'best-of-opinion-au',
-			name: 'Opinion AUS',
-			theme: 'opinion',
-			description:
-				'Sign up for our daily selection of Australian opinion pieces',
-			frequency: 'Weekdays',
-			listId: 4160,
-			group: 'Opinion',
-			successDescription:
-				"We'll send you the best of Guardian Opinion Australia edition every weekday",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2023/08/10/Opinion_-_1_-_australia_-_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/0e70b2eb39083c5213315fc554e07c89fadedf72/0_0_3000_3000/500.jpg',
-			exampleUrl: '/email/opinion-au',
-			category: 'fronts-based',
-		},
-		{
-			identityName: 'best-of-opinion',
-			name: 'Opinion UK',
-			theme: 'opinion',
-			description:
-				'Sign up for our daily selection of UK opinion pieces ',
-			frequency: 'Weekdays',
-			listId: 4161,
-			group: 'Opinion',
-			successDescription:
-				"We'll send you the best of Guardian Opinion every weekday",
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2023/08/10/Opinion_UK_-_1_-_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/0072d3d1da5b217068b3b5fa5c96b90e05621794/0_0_3000_3000/500.jpg',
-			exampleUrl: '/email/opinion',
-			category: 'fronts-based',
 		},
 		{
 			identityName: 'best-of-opinion-us',
@@ -103,543 +47,6 @@ export const AllNewsletters: FENewslettersPageType = {
 				'https://media.guim.co.uk/0aa60400946e366b97a5942bd0f0061fc74ea0be/0_0_3000_3000/500.jpg',
 			exampleUrl: '/email/opinion-us',
 			category: 'fronts-based',
-		},
-		{
-			identityName: 'breaking-news-australia',
-			name: 'Breaking News Australia',
-			theme: 'news',
-			description: 'Get the most important news as it breaks',
-			frequency: 'When needed',
-			listId: 6048,
-			group: 'News in brief',
-			successDescription:
-				"We'll send you Breaking News Australia when needed.",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/08/09/BreakingNewsAustralia_Red_Square_4.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/10b4e02333ee97ecf51d5e814fd324a88832fb17/1177_0_2998_3000/2998.jpg',
-			exampleUrl: '/email/au/breaking-news',
-			category: 'fronts-based',
-		},
-		{
-			identityName: 'bookmarks',
-			name: 'Bookmarks',
-			theme: 'culture',
-			description:
-				'Discover new books and learn more about your favourite authors with our expert reviews, interviews and news stories',
-			frequency: 'Weekly',
-			listId: 4137,
-			group: 'Culture',
-			successDescription: "We'll send you Bookmarks every week",
-			illustrationCard:
-				'https://uploads.guim.co.uk/2025/06/05/Bookmarks_-_5-3_(9429e335c3e63bdea2083ad103e561eba6577e14).jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/f2c34711b1fcbbac454940e2ea5486d818329a5a/0_0_1000_1000/500.jpg',
-			exampleUrl: '/books/series/bookmarks-newsletter/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'breaking-news-us',
-			name: 'Breaking News US',
-			theme: 'news',
-			description: 'Get the most important news as it breaks',
-			frequency: 'Around 2-3 times a day',
-			listId: 6059,
-			group: 'News in brief',
-			successDescription: 'You are subscribed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/08/09/BreakingNewsAustralia_Red_Square_4.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/10b4e02333ee97ecf51d5e814fd324a88832fb17/1177_0_2998_3000/2998.jpg',
-			exampleUrl: '/email/us/breaking-news',
-			category: 'fronts-based',
-		},
-		{
-			identityName: 'breaking-news-uk',
-			name: 'Breaking News UK',
-			theme: 'news',
-			description: 'Get the most important news as it breaks',
-			frequency: 'Average of 2-3 times a day',
-			listId: 6071,
-			group: 'News in brief',
-			successDescription: 'You have signed up to Breaking News UK',
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/09/18/BreakingNewsAustralia_Red_Square_4_(0b692439ffea77bf662c639ef9fd07a7a25cc68b).jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/10b4e02333ee97ecf51d5e814fd324a88832fb17/1177_0_2998_3000/2998.jpg',
-			category: 'fronts-based',
-		},
-		{
-			identityName: 'change-by-degrees',
-			name: 'Change by degrees',
-			theme: 'news',
-			description:
-				"Petra Stock brings you the best life hacks and sustainable living tips for households hoping to reduce their carbon footprint. \n\nAfter the series is over, you'll receive our Clear Air newsletter, written by our award-winning climate and environment editor Adam Morton.\n",
-			frequency: 'Weekly',
-			listId: 6070,
-			group: 'Features',
-			successDescription:
-				"You are on your way to a greener home. We’ll send you Change by Degrees once a week, for the next 8 weeks, starting today. After the series is over, you'll receive our Clear Air newsletter, written by our award-winning climate and environment editor Adam Morton.",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/09/15/ChangeByDegrees_small.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2026/09/15/Square.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'business-today',
-			name: 'Business Today',
-			theme: 'news',
-			description:
-				'All the business news and analysis you need every weekday morning',
-			frequency: 'Every weekday',
-			listId: 4139,
-			group: 'News in brief',
-			successDescription: "We'll send you Business Today every weekday",
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2025/06/30/Business_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/e3d43299e85f27e579437406d4cbfb596d9d0c94/0_0_3000_3000/500.jpg',
-			exampleUrl: '/business/series/business-today-newsletter/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'cluesletter',
-			name: 'Cluesletter',
-			theme: 'lifestyle',
-			description:
-				'Get our puzzles news, clues, competitions and our exclusive Letter Adder game direct to your inbox',
-			frequency: 'Weekly',
-			listId: 6075,
-			group: 'Culture',
-			successDescription:
-				"You're signed up! You'll receive the Cluesletter weekly",
-			regionFocus: 'INT',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/10/08/5_3_(eeb3139d4b747fcb8cc3674b62e545e961be7b8e).png',
-			category: 'article-based',
-		},
-		{
-			identityName: 'clear-air-australia',
-			name: 'Clear Air Australia',
-			theme: 'opinion',
-			description:
-				"Get Guardian Australia environment editor Adam Morton's latest columns delivered straight to your inbox",
-			frequency: 'When he publishes',
-			listId: 6055,
-			group: 'News in depth',
-			successDescription:
-				"Thanks for signing up! We'll send you the Clear Air newsletter when it publishes",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/11/24/Australia_climate_email_newsletter_sign_up.png',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2025/02/26/Australia_climate_email_newsletter_square.png',
-			exampleUrl: '/environment/series/clear-air/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'cook-with-feast',
-			name: 'Cook with Feast',
-			theme: 'lifestyle',
-			description:
-				'The Feast team pick the best recipes from our app and deliver them straight to your inbox, three times a week. Download the app here (link to https://www.theguardian.com/help/insideguardian/2024/apr/17/introducing-the-feast-app)',
-			frequency: 'Three times a week',
-			listId: 6067,
-			group: 'Lifestyle',
-			successDescription:
-				'Subscription confirmed. Look out for our recipes every Monday, Wednesday and Friday.',
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/08/07/FEAST_cook_with_newsletter_newsletter_53.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2026/08/07/FEAST_cook_with_newsletter_11.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'cotton-capital',
-			name: 'Cotton Capital',
-			theme: 'news',
-			description:
-				'Starting with the Guardian’s own history, Guardian journalists explore the legacies of enslavement and reparative justice around the world',
-			frequency: 'Monthly',
-			listId: 6029,
-			group: 'News in depth',
-			successDescription:
-				'We’ll send you the Cotton Capital email every month',
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://media.guim.co.uk/c44095c1ce6f2c420a9bbdb5c3dafb5323e1189f/0_0_2560_1536/1000.jpg',
-			exampleUrl: '/news/series/cotton-capital/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'detox-your-kitchen',
-			name: 'Detox Your Kitchen',
-			theme: 'lifestyle',
-			description:
-				'This seven-week course will teach you easy steps to avoid potentially harmful chemicals in your food and groceries. Created in collaboration with Consumer Reports, the leading independent consumer organization in the U.S.',
-			frequency: 'Weekly',
-			listId: 6054,
-			group: 'Lifestyle',
-			successDescription: 'You are subscribed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2025/01/23/20250122_The_Guardian_Detox_Your_Kitchen_tile_final_(1).png',
-			illustrationSquare:
-				'https://media.guim.co.uk/4a4a78a5b1e0c257579b6bb7104485451f0f7b29/316_0_768_768/500.jpg',
-			exampleUrl: '/lifeandstyle/series/detox-your-kitchen/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'fashion-statement',
-			name: 'Fashion Statement',
-			theme: 'lifestyle',
-			description:
-				'What’s really trending this week, a roundup of the best fashion journalism and your wardrobe dilemmas solved',
-			frequency: 'Weekly',
-			listId: 4143,
-			group: 'Lifestyle',
-			successDescription:
-				"We'll send you Fashion Statement every Thursday",
-			illustrationCard:
-				'https://media.guim.co.uk/12c671d139fa632a086b16c6f14d5b89e3112b42/0_0_760_456/500.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/ef63c1b4067dd0e850d33433f3e867d5357890df/0_0_1000_1000/500.jpg',
-			exampleUrl: '/fashion/series/fashion-statement/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'house-to-home',
-			name: 'House to Home',
-			theme: 'lifestyle',
-			description:
-				'Eight emails packed with tips to brighten up your home - whatever your budget',
-			frequency: 'Weekly',
-			listId: 6021,
-			group: 'Lifestyle',
-			successDescription:
-				"We'll send you House to Home once a week for eight weeks",
-			illustrationCard:
-				'https://media.guim.co.uk/7a940ce2e491a2ed91c4b9934448d1c6d0b16f7a/0_0_760_456/500.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/5f3badc60900b068201876aaa64ccc847c03ddff/0_0_1000_1000/500.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'how-to-have-a-better-day',
-			name: 'How to have a better day',
-			theme: 'features',
-			description:
-				'Get expert advice on how to improve your life - from morning to night',
-			frequency: 'Twice weekly, for eight weeks',
-			listId: 6060,
-			group: 'Features',
-			successDescription: "You're signed up to How to have a better day.",
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2025/12/17/HTHABD_newsletter_4_53.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2025/12/17/HTHABD_newsletter_Header.jpg',
-			exampleUrl:
-				'/lifeandstyle/2025/dec/26/secrets-body-clock-natural-rhythms-better-day',
-			category: 'article-based',
-		},
-		{
-			identityName: 'how-we-win',
-			name: 'How We Win',
-			theme: 'opinion',
-			description:
-				'How We Win is a weekly opinion newsletter about how to save US democracy, with ideas and analyses from leading thinkers and writers, including Bernie Sanders, Stacey Abrams, Robert Reich, Paul Krugman, Naomi Klein, Mehdi Hasan and Rebecca Solnit. Sign up for this vital conversation about the US midterms and beyond. ',
-			frequency: 'Weekly, for twelve weeks',
-			listId: 6076,
-			group: 'Opinion',
-			successDescription: 'You are subscribed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/10/05/Whole_Country_(896daf7c6f012ab7d9ff6444153514e7863d6a3e).jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'inside-saturday',
-			name: 'Inside Saturday',
-			theme: 'lifestyle',
-			description:
-				'The inside story from our top Saturday magazine writers as well as all the must-read articles',
-			frequency: 'Weekly',
-			listId: 6016,
-			group: 'Features',
-			successDescription: "We'll send you Inside Saturday every weekend",
-			illustrationCard:
-				'https://media.guim.co.uk/8b426d79fd6bcd67008b93835a38c8082c03c918/1355_0_3890_2336/1000.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/8b426d79fd6bcd67008b93835a38c8082c03c918/2254_0_2335_2336/500.jpg',
-			exampleUrl: '/lifeandstyle/series/inside-saturday/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'matters-of-opinion',
-			name: 'Matters of Opinion',
-			theme: 'opinion',
-			description:
-				'Guardian columnists and writers on what they’ve been debating, thinking about, reading, and more',
-			frequency: 'Weekly',
-			listId: 6056,
-			group: 'News in depth',
-			successDescription: 'Subscription confirmed.',
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2025/05/15/Matters_of_opinion_53.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2025/05/15/Matters_of_opinion_11.jpg',
-			exampleUrl: '/commentisfree/series/matters-of-opinion/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'morning-briefing',
-			name: 'First Edition',
-			theme: 'news',
-			description:
-				'Wake up to the top stories and what they mean – free to your inbox every weekday morning at 7am',
-			frequency: 'Every weekday',
-			listId: 4156,
-			group: 'News in depth',
-			successDescription: "We'll send you First Edition every weekday",
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/02/02/FirstEdition_-_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/efd4be7a85fd7fb5118c712b7087c758bbf45e6b/0_0_1000_1000/1000.jpg',
-			exampleUrl: '/world/series/guardian-morning-briefing/latest/email',
-			category: 'article-based',
-		},
-		{
-			identityName: 'morning-mail',
-			name: 'Morning Mail',
-			theme: 'news',
-			description:
-				'Start your day with our Australian curated news roundup, straight to your inbox',
-			frequency: 'Every weekday',
-			listId: 4148,
-			group: 'News in depth',
-			successDescription:
-				"We'll send you Guardian Australia's Morning Mail every weekday",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://media.guim.co.uk/c825f75b35b3deb4be2a0cfab3863d2bb95fd67a/0_0_5000_3000/500.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/65e9e559dcb8d01d4988a878bab77acc54462b24/0_0_3000_3000/500.jpg',
-			exampleUrl:
-				'/australia-news/series/guardian-australia-s-morning-mail/latest/email',
-			category: 'article-based',
-		},
-		{
-			identityName: 'moving-the-goalposts',
-			name: 'Moving the Goalposts',
-			theme: 'sport',
-			description:
-				'No topic is too small or too big for us to cover as we deliver a twice-weekly roundup of the wonderful world of women’s football',
-			frequency: 'Weekly',
-			listId: 6020,
-			group: 'Sport',
-			successDescription:
-				"We'll send you Moving the Goalposts twice every week",
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/06/13/Moving_the_goalposts_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/bd6558e38409404e6c45134ad863584bd5204287/0_0_3000_3000/500.jpg',
-			exampleUrl: '/football/series/moving-the-goalposts/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'politics-really',
-			name: 'Politics, really',
-			theme: 'news',
-			description:
-				'Our political team brings you up to speed on the stories that really matter and what they mean for you',
-			frequency: 'Every weekday',
-			listId: 6068,
-			group: 'News in depth',
-			successDescription:
-				"Subscription confirmed. You'll receive Politics, really, at 5pm each weekday",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/08/28/Politics_really_trail.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2026/08/28/Politics_really_trail_1x1.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'pushing-buttons',
-			name: 'Pushing Buttons',
-			theme: 'culture',
-			description: "Keza MacDonald's look at the world of video games",
-			frequency: 'Weekly',
-			listId: 6017,
-			group: 'Culture',
-			successDescription: "We'll send you Pushing Buttons every week",
-			illustrationCard:
-				'https://media.guim.co.uk/31e53ce199eb1e259743aef44c6bf8caa19c9486/0_0_1273_764/500.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/8616e4f23f2d006099e444feb364aae81a5669c7/0_0_1000_1000/500.jpg',
-			exampleUrl: '/games/series/pushing-buttons/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'reclaim-your-brain',
-			name: 'Reclaim your brain',
-			theme: 'lifestyle',
-			description:
-				'Unhappy with the amount of time you spend on your phone? Join our five-week coaching plan now to reset your screen habits',
-			frequency: 'Weekly',
-			listId: 6038,
-			group: 'Lifestyle',
-			successDescription: 'You are subscribed',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2023/12/12/Reclaim_Your_Brain_v3-16.png',
-			illustrationSquare:
-				'https://media.guim.co.uk/95460b99de1e9c7d0eb2b6cb32b0d8cc6ae2fbc0/0_0_1155_1130/500.jpg',
-			category: 'other',
-		},
-		{
-			identityName: 'five-great-reads',
-			name: 'Five Great Reads',
-			theme: 'features',
-			description:
-				'Five of the most interesting, entertaining, and thoughtful reads from across the Guardian',
-			frequency: 'Weekly',
-			listId: 6019,
-			group: 'Features',
-			successDescription: 'Thanks for subscribing!',
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://media.guim.co.uk/d86eb855a97baeeae3df6d8c6290e9a6d3414cb3/0_0_1520_912/500.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/ed72f60a8ccd1b3442df7cc782e8536e078c5ab4/0_0_1000_1000/500.jpg',
-			exampleUrl: '/australia-news/series/five-great-reads/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'film-today',
-			name: 'Film Weekly',
-			theme: 'culture',
-			description: 'All the latest movie news, reviews and features',
-			frequency: 'Every week',
-			listId: 4144,
-			group: 'Culture',
-			successDescription: "We'll send you Film Weekly every Friday",
-			illustrationCard:
-				'https://media.guim.co.uk/67fed3b1068487f67df01309c30676976565e408/0_0_3999_2400/500.jpg',
-			exampleUrl: '/email/film-today',
-			category: 'other',
-		},
-		{
-			identityName: 'documentaries',
-			name: 'NAZA and Documentaries updates',
-			theme: 'features',
-			description:
-				'Sign up for more about NAZA and other Guardian Documentaries',
-			frequency: 'For each release',
-			listId: 4149,
-			group: 'Features',
-			successDescription:
-				"We'll send you Guardian Documentaries updates on big new releases",
-			illustrationCard: 'https://uploads.guim.co.uk/2026/11/17/5_4.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2026/11/17/Square.jpg',
-			exampleUrl:
-				'/news/2021/aug/12/rip-seni-director-why-i-made-a-film-about-a-graffitied-artwork-race-and-mental-health/email',
-			category: 'article-based',
-		},
-		{
-			identityName: 'follow-mehdi-hasan',
-			name: 'Follow Mehdi Hasan',
-			theme: 'opinion',
-			description:
-				"Get Mehdi Hasan's latest columns delivered straight to your inbox",
-			frequency: 'When he publishes',
-			listId: 6047,
-			group: 'Opinion',
-			successDescription: 'You are subscribed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/08/06/Mehdi_Hasan_-_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/c7b7a5673efa7c9a65a6be44d93d1e9a91267382/0_0_2998_3000/2998.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'follow-stuart-russell',
-			name: 'Follow Stuart Russell',
-			theme: 'opinion',
-			description:
-				"Get Stuart Russell's latest columns delivered straight to your inbox",
-			frequency: 'When he publishes',
-			listId: 6065,
-			group: 'Opinion',
-			successDescription: 'You are subscribed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/06/16/Stuart_Russell_-_5-3.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'follow-robert-reich',
-			name: 'Follow Robert Reich',
-			theme: 'opinion',
-			description:
-				'Get Robert Reich’s latest columns delivered straight to your inbox',
-			frequency: 'When he publishes',
-			listId: 6037,
-			group: 'Opinion',
-			successDescription: 'Subscription confirmed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2023/11/21/Robert_Reich_-_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/bcd1bfeee38b7e8537d112e00cee0e38d7d47c9a/0_0_1000_1000/1000.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'first-dog',
-			name: 'First Dog on the Moon',
-			theme: 'opinion',
-			description:
-				'Get an email alert whenever a new First Dog on the Moon cartoon is published by Guardian Australia',
-			frequency: 'About three times a week',
-			listId: 4145,
-			group: 'Opinion',
-			successDescription:
-				"We'll send you First Dog on the Moon whenever a new cartoon is published",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://media.guim.co.uk/c58a6d24a640b81ab989f1902ae46bbb1f445291/0_0_1637_982/500.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/c77a502ddac2717248732e5f6acd431ceda0d491/86_0_344_344/344.jpg',
-			exampleUrl: '/email/first-dog-on-the-moon',
-			category: 'other',
-		},
-		{
-			identityName: 'follow-margaret-sullivan',
-			name: 'Follow Margaret Sullivan',
-			theme: 'opinion',
-			description:
-				'Sign up to get Margaret Sullivan’s latest columns delivered straight to your inbox.',
-			frequency: 'When she publishes',
-			listId: 6035,
-			group: 'Opinion',
-			successDescription: 'Subscription confirmed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://media.guim.co.uk/d2d70bb72a84eff02e645729df5b4bf8652a21d4/0_0_4999_3000/500.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/9829458c2f1fb4f8126a2892b18a1dd7b08e4a36/0_0_1000_1000/500.jpg',
-			category: 'article-based',
 		},
 		{
 			identityName: 'football-desk-australia',
@@ -679,6 +86,438 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
+			identityName: 'front-page',
+			name: 'The Front Page',
+			theme: 'news',
+			description:
+				'Sign up to the Front Page newsletter and receive the newspapers front page in your email inbox the night before your upcoming issue.',
+			frequency: 'Subscription frequency',
+			listId: 6009,
+			group: 'From the papers',
+			successDescription: 'Thanks for subscribing!',
+			category: 'other',
+		},
+		{
+			identityName: 'global-dispatch',
+			name: 'Global Dispatch',
+			theme: 'news',
+			description:
+				'Get a different world view with a roundup of the best news, features, opinion and photography, curated by our global development team',
+			frequency: 'Every fortnight',
+			listId: 4146,
+			group: 'News in brief',
+			successDescription:
+				"We'll send you Global Dispatch every fortnight",
+			regionFocus: 'INT',
+			illustrationCard:
+				'https://media.guim.co.uk/16ef1e389824faca96915aa70b12d2bbe9a5082d/0_0_5000_3000/1000.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/16ef1e389824faca96915aa70b12d2bbe9a5082d/1579_0_2998_3000/500.jpg',
+			exampleUrl: '/email/global-dispatch',
+			category: 'article-based',
+		},
+		{
+			identityName: 'ai-for-the-people',
+			name: 'AI for the People',
+			theme: 'lifestyle',
+			description:
+				'Across six weeks, we will show you how to use AI to your advantage – without sacrificing your brain',
+			frequency: 'Twice weekly, for six weeks',
+			listId: 6061,
+			group: 'Lifestyle',
+			successDescription: 'Look out for your first email on Monday.',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/01/08/01-Everything_You_Need_to_Know_About_Using_AI.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/43cf8711b97a6ff870167cd06692ace45be14783/300_0_2400_2400/500.jpg',
+			exampleUrl:
+				'/lifeandstyle/2026/feb/24/small-and-fun-ways-to-use-ai',
+			category: 'article-based',
+		},
+		{
+			identityName: 'best-of-opinion',
+			name: 'Opinion UK',
+			theme: 'opinion',
+			description:
+				'Sign up for our daily selection of UK opinion pieces ',
+			frequency: 'Weekdays',
+			listId: 4161,
+			group: 'Opinion',
+			successDescription:
+				"We'll send you the best of Guardian Opinion every weekday",
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2023/08/10/Opinion_UK_-_1_-_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/0072d3d1da5b217068b3b5fa5c96b90e05621794/0_0_3000_3000/500.jpg',
+			exampleUrl: '/email/opinion',
+			category: 'fronts-based',
+		},
+		{
+			identityName: 'breaking-news-uk',
+			name: 'Breaking News UK',
+			theme: 'news',
+			description: 'Get the most important news as it breaks',
+			frequency: 'Average of 2-3 times a day',
+			listId: 6071,
+			group: 'News in brief',
+			successDescription: 'You have signed up to Breaking News UK',
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/09/18/BreakingNewsAustralia_Red_Square_4_(0b692439ffea77bf662c639ef9fd07a7a25cc68b).jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/10b4e02333ee97ecf51d5e814fd324a88832fb17/1177_0_2998_3000/2998.jpg',
+			category: 'fronts-based',
+		},
+		{
+			identityName: 'change-by-degrees',
+			name: 'Change by degrees',
+			theme: 'news',
+			description:
+				"Petra Stock brings you the best life hacks and sustainable living tips for households hoping to reduce their carbon footprint. \n\nAfter the series is over, you'll receive our Clear Air newsletter, written by our award-winning climate and environment editor Adam Morton.\n",
+			frequency: 'Weekly',
+			listId: 6070,
+			group: 'Features',
+			successDescription:
+				"You are on your way to a greener home. We’ll send you Change by Degrees once a week, for the next 8 weeks, starting today. After the series is over, you'll receive our Clear Air newsletter, written by our award-winning climate and environment editor Adam Morton.",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/09/15/ChangeByDegrees_small.jpg',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2026/09/15/Square.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'cluesletter',
+			name: 'Cluesletter',
+			theme: 'lifestyle',
+			description:
+				'Get our puzzles news, clues, competitions and our exclusive Letter Adder game direct to your inbox',
+			frequency: 'Weekly',
+			listId: 6075,
+			group: 'Culture',
+			successDescription:
+				"You're signed up! You'll receive the Cluesletter weekly",
+			regionFocus: 'INT',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/10/08/5_3_(eeb3139d4b747fcb8cc3674b62e545e961be7b8e).png',
+			category: 'article-based',
+		},
+		{
+			identityName: 'best-of-opinion-au',
+			name: 'Opinion AUS',
+			theme: 'opinion',
+			description:
+				'Sign up for our daily selection of Australian opinion pieces',
+			frequency: 'Weekdays',
+			listId: 4160,
+			group: 'Opinion',
+			successDescription:
+				"We'll send you the best of Guardian Opinion Australia edition every weekday",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2023/08/10/Opinion_-_1_-_australia_-_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/0e70b2eb39083c5213315fc554e07c89fadedf72/0_0_3000_3000/500.jpg',
+			exampleUrl: '/email/opinion-au',
+			category: 'fronts-based',
+		},
+		{
+			identityName: 'clear-air-australia',
+			name: 'Clear Air Australia',
+			theme: 'opinion',
+			description:
+				"Get Guardian Australia environment editor Adam Morton's latest columns delivered straight to your inbox",
+			frequency: 'When he publishes',
+			listId: 6055,
+			group: 'News in depth',
+			successDescription:
+				"Thanks for signing up! We'll send you the Clear Air newsletter when it publishes",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/11/24/Australia_climate_email_newsletter_sign_up.png',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2025/02/26/Australia_climate_email_newsletter_square.png',
+			exampleUrl: '/environment/series/clear-air/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'breaking-news-australia',
+			name: 'Breaking News Australia',
+			theme: 'news',
+			description: 'Get the most important news as it breaks',
+			frequency: 'When needed',
+			listId: 6048,
+			group: 'News in brief',
+			successDescription:
+				"We'll send you Breaking News Australia when needed.",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/08/09/BreakingNewsAustralia_Red_Square_4.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/10b4e02333ee97ecf51d5e814fd324a88832fb17/1177_0_2998_3000/2998.jpg',
+			exampleUrl: '/email/au/breaking-news',
+			category: 'fronts-based',
+		},
+		{
+			identityName: 'business-today',
+			name: 'Business Today',
+			theme: 'news',
+			description:
+				'All the business news and analysis you need every weekday morning',
+			frequency: 'Every weekday',
+			listId: 4139,
+			group: 'News in brief',
+			successDescription: "We'll send you Business Today every weekday",
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2025/06/30/Business_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/e3d43299e85f27e579437406d4cbfb596d9d0c94/0_0_3000_3000/500.jpg',
+			exampleUrl: '/business/series/business-today-newsletter/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'first-dog',
+			name: 'First Dog on the Moon',
+			theme: 'opinion',
+			description:
+				'Get an email alert whenever a new First Dog on the Moon cartoon is published by Guardian Australia',
+			frequency: 'About three times a week',
+			listId: 4145,
+			group: 'Opinion',
+			successDescription:
+				"We'll send you First Dog on the Moon whenever a new cartoon is published",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://media.guim.co.uk/c58a6d24a640b81ab989f1902ae46bbb1f445291/0_0_1637_982/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/c77a502ddac2717248732e5f6acd431ceda0d491/86_0_344_344/344.jpg',
+			exampleUrl: '/email/first-dog-on-the-moon',
+			category: 'other',
+		},
+		{
+			identityName: 'fashion-statement',
+			name: 'Fashion Statement',
+			theme: 'lifestyle',
+			description:
+				'What’s really trending this week, a roundup of the best fashion journalism and your wardrobe dilemmas solved',
+			frequency: 'Weekly',
+			listId: 4143,
+			group: 'Lifestyle',
+			successDescription:
+				"We'll send you Fashion Statement every Thursday",
+			illustrationCard:
+				'https://media.guim.co.uk/12c671d139fa632a086b16c6f14d5b89e3112b42/0_0_760_456/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/ef63c1b4067dd0e850d33433f3e867d5357890df/0_0_1000_1000/500.jpg',
+			exampleUrl: '/fashion/series/fashion-statement/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'follow-mehdi-hasan',
+			name: 'Follow Mehdi Hasan',
+			theme: 'opinion',
+			description:
+				"Get Mehdi Hasan's latest columns delivered straight to your inbox",
+			frequency: 'When he publishes',
+			listId: 6047,
+			group: 'Opinion',
+			successDescription: 'You are subscribed',
+			regionFocus: 'US',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/08/06/Mehdi_Hasan_-_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/c7b7a5673efa7c9a65a6be44d93d1e9a91267382/0_0_2998_3000/2998.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'cotton-capital',
+			name: 'Cotton Capital',
+			theme: 'news',
+			description:
+				'Starting with the Guardian’s own history, Guardian journalists explore the legacies of enslavement and reparative justice around the world',
+			frequency: 'Monthly',
+			listId: 6029,
+			group: 'News in depth',
+			successDescription:
+				'We’ll send you the Cotton Capital email every month',
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://media.guim.co.uk/c44095c1ce6f2c420a9bbdb5c3dafb5323e1189f/0_0_2560_1536/1000.jpg',
+			exampleUrl: '/news/series/cotton-capital/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'breaking-news-us',
+			name: 'Breaking News US',
+			theme: 'news',
+			description: 'Get the most important news as it breaks',
+			frequency: 'Around 2-3 times a day',
+			listId: 6059,
+			group: 'News in brief',
+			successDescription: 'You are subscribed',
+			regionFocus: 'US',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/08/09/BreakingNewsAustralia_Red_Square_4.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/10b4e02333ee97ecf51d5e814fd324a88832fb17/1177_0_2998_3000/2998.jpg',
+			exampleUrl: '/email/us/breaking-news',
+			category: 'fronts-based',
+		},
+		{
+			identityName: 'five-great-reads',
+			name: 'Five Great Reads',
+			theme: 'features',
+			description:
+				'Five of the most interesting, entertaining, and thoughtful reads from across the Guardian',
+			frequency: 'Weekly',
+			listId: 6019,
+			group: 'Features',
+			successDescription: 'Thanks for subscribing!',
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://media.guim.co.uk/d86eb855a97baeeae3df6d8c6290e9a6d3414cb3/0_0_1520_912/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/ed72f60a8ccd1b3442df7cc782e8536e078c5ab4/0_0_1000_1000/500.jpg',
+			exampleUrl: '/australia-news/series/five-great-reads/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'follow-margaret-sullivan',
+			name: 'Follow Margaret Sullivan',
+			theme: 'opinion',
+			description:
+				'Sign up to get Margaret Sullivan’s latest columns delivered straight to your inbox.',
+			frequency: 'When she publishes',
+			listId: 6035,
+			group: 'Opinion',
+			successDescription: 'Subscription confirmed',
+			regionFocus: 'US',
+			illustrationCard:
+				'https://media.guim.co.uk/d2d70bb72a84eff02e645729df5b4bf8652a21d4/0_0_4999_3000/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/9829458c2f1fb4f8126a2892b18a1dd7b08e4a36/0_0_1000_1000/500.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'cook-with-feast',
+			name: 'Cook with Feast',
+			theme: 'lifestyle',
+			description:
+				'The Feast team pick the best recipes from our app and deliver them straight to your inbox, three times a week. Download the app here (link to https://www.theguardian.com/help/insideguardian/2024/apr/17/introducing-the-feast-app)',
+			frequency: 'Three times a week',
+			listId: 6067,
+			group: 'Lifestyle',
+			successDescription:
+				'Subscription confirmed. Look out for our recipes every Monday, Wednesday and Friday.',
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/08/07/FEAST_cook_with_newsletter_newsletter_53.jpg',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2026/08/07/FEAST_cook_with_newsletter_11.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'detox-your-kitchen',
+			name: 'Detox Your Kitchen',
+			theme: 'lifestyle',
+			description:
+				'This seven-week course will teach you easy steps to avoid potentially harmful chemicals in your food and groceries. Created in collaboration with Consumer Reports, the leading independent consumer organization in the U.S.',
+			frequency: 'Weekly',
+			listId: 6054,
+			group: 'Lifestyle',
+			successDescription: 'You are subscribed',
+			regionFocus: 'US',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2025/01/23/20250122_The_Guardian_Detox_Your_Kitchen_tile_final_(1).png',
+			illustrationSquare:
+				'https://media.guim.co.uk/4a4a78a5b1e0c257579b6bb7104485451f0f7b29/316_0_768_768/500.jpg',
+			exampleUrl: '/lifeandstyle/series/detox-your-kitchen/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'film-today',
+			name: 'Film Weekly',
+			theme: 'culture',
+			description: 'All the latest movie news, reviews and features',
+			frequency: 'Every week',
+			listId: 4144,
+			group: 'Culture',
+			successDescription: "We'll send you Film Weekly every Friday",
+			illustrationCard:
+				'https://media.guim.co.uk/67fed3b1068487f67df01309c30676976565e408/0_0_3999_2400/500.jpg',
+			exampleUrl: '/email/film-today',
+			category: 'other',
+		},
+		{
+			identityName: 'documentaries',
+			name: 'NAZA and Documentaries updates',
+			theme: 'features',
+			description:
+				'Sign up for more about NAZA and other Guardian Documentaries',
+			frequency: 'For each release',
+			listId: 4149,
+			group: 'Features',
+			successDescription:
+				"We'll send you Guardian Documentaries updates on big new releases",
+			illustrationCard: 'https://uploads.guim.co.uk/2026/11/17/5_4.jpg',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2026/11/17/Square.jpg',
+			exampleUrl:
+				'/news/2021/aug/12/rip-seni-director-why-i-made-a-film-about-a-graffitied-artwork-race-and-mental-health/email',
+			category: 'article-based',
+		},
+		{
+			identityName: 'follow-stuart-russell',
+			name: 'Follow Stuart Russell',
+			theme: 'opinion',
+			description:
+				"Get Stuart Russell's latest columns delivered straight to your inbox",
+			frequency: 'When he publishes',
+			listId: 6065,
+			group: 'Opinion',
+			successDescription: 'You are subscribed',
+			regionFocus: 'US',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/06/16/Stuart_Russell_-_5-3.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'bookmarks',
+			name: 'Bookmarks',
+			theme: 'culture',
+			description:
+				'Discover new books and learn more about your favourite authors with our expert reviews, interviews and news stories',
+			frequency: 'Weekly',
+			listId: 4137,
+			group: 'Culture',
+			successDescription: "We'll send you Bookmarks every week",
+			illustrationCard:
+				'https://uploads.guim.co.uk/2025/06/05/Bookmarks_-_5-3_(9429e335c3e63bdea2083ad103e561eba6577e14).jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/f2c34711b1fcbbac454940e2ea5486d818329a5a/0_0_1000_1000/500.jpg',
+			exampleUrl: '/books/series/bookmarks-newsletter/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'house-to-home',
+			name: 'House to Home',
+			theme: 'lifestyle',
+			description:
+				'Eight emails packed with tips to brighten up your home - whatever your budget',
+			frequency: 'Weekly',
+			listId: 6021,
+			group: 'Lifestyle',
+			successDescription:
+				"We'll send you House to Home once a week for eight weeks",
+			illustrationCard:
+				'https://media.guim.co.uk/7a940ce2e491a2ed91c4b9934448d1c6d0b16f7a/0_0_760_456/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/5f3badc60900b068201876aaa64ccc847c03ddff/0_0_1000_1000/500.jpg',
+			category: 'article-based',
+		},
+		{
 			identityName: 'her-stage',
 			name: 'Her Stage',
 			theme: 'features',
@@ -697,19 +536,267 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
-			identityName: 'tech-scape',
-			name: 'TechScape',
-			theme: 'news',
-			description: 'A deeper look at how technology is shaping our lives',
-			frequency: 'Weekly',
-			listId: 6013,
-			group: 'News in depth',
-			successDescription: "We'll send you TechScape every week",
+			identityName: 'follow-robert-reich',
+			name: 'Follow Robert Reich',
+			theme: 'opinion',
+			description:
+				'Get Robert Reich’s latest columns delivered straight to your inbox',
+			frequency: 'When he publishes',
+			listId: 6037,
+			group: 'Opinion',
+			successDescription: 'Subscription confirmed',
+			regionFocus: 'US',
 			illustrationCard:
-				'https://media.guim.co.uk/4933072e410c5b18df40be084aec6ac932ac8c99/239_2741_12262_7357/1000.jpg',
+				'https://uploads.guim.co.uk/2023/11/21/Robert_Reich_-_5-3.jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/4933072e410c5b18df40be084aec6ac932ac8c99/0_0_12501_12500/500.jpg',
-			exampleUrl: '/technology/series/techscape/latest',
+				'https://media.guim.co.uk/bcd1bfeee38b7e8537d112e00cee0e38d7d47c9a/0_0_1000_1000/1000.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'green-light',
+			name: 'Down to Earth',
+			theme: 'news',
+			description:
+				"The planet's most important stories. Get all the week's environment news - the good, the bad and the essential",
+			frequency: 'Weekly',
+			listId: 4147,
+			group: 'News in depth',
+			successDescription: "We'll send you Down to Earth every week.",
+			illustrationCard:
+				'https://uploads.guim.co.uk/2025/11/26/Down_to_Earth_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/da168018b9e57ff92f171b5258fa627746ead320/0_0_3000_3000/500.jpg',
+			exampleUrl: '/article/environment/series/down-to-earth/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'headlines-europe',
+			name: 'Headlines Europe',
+			theme: 'news',
+			description:
+				'Sign up to Europe’s own edition of Guardian Headlines, and get today’s must-reads delivered straight to your inbox every morning',
+			frequency: 'Every day',
+			listId: 6033,
+			group: 'News in brief',
+			successDescription: 'You are subscribed',
+			regionFocus: 'EUR',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2023/09/25/Headlines_-_5-3_-_Europe.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/592014115340b327e81572e8ff5fe6b01ba4e717/0_0_3000_3000/500.jpg',
+			exampleUrl: '/email/europe/daily',
+			category: 'fronts-based',
+		},
+		{
+			identityName: 'how-to-have-a-better-day',
+			name: 'How to have a better day',
+			theme: 'features',
+			description:
+				'Get expert advice on how to improve your life - from morning to night',
+			frequency: 'Twice weekly, for eight weeks',
+			listId: 6060,
+			group: 'Features',
+			successDescription: "You're signed up to How to have a better day.",
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2025/12/17/HTHABD_newsletter_4_53.jpg',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2025/12/17/HTHABD_newsletter_Header.jpg',
+			exampleUrl:
+				'/lifeandstyle/2025/dec/26/secrets-body-clock-natural-rhythms-better-day',
+			category: 'article-based',
+		},
+		{
+			identityName: 'how-we-win',
+			name: 'How We Win',
+			theme: 'opinion',
+			description:
+				'How We Win is a weekly opinion newsletter about how to save US democracy, with ideas and analyses from leading thinkers and writers, including Bernie Sanders, Stacey Abrams, Robert Reich, Paul Krugman, Naomi Klein, Mehdi Hasan and Rebecca Solnit. Sign up for this vital conversation about the US midterms and beyond. ',
+			frequency: 'Weekly, for twelve weeks',
+			listId: 6076,
+			group: 'Opinion',
+			successDescription: 'You are subscribed',
+			regionFocus: 'US',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/10/05/Whole_Country_(896daf7c6f012ab7d9ff6444153514e7863d6a3e).jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'guardian-traveller',
+			name: 'The Traveller',
+			theme: 'lifestyle',
+			description:
+				'Get some travel inspiration: unconventional destinations, budget breaks, top 10s and reader reviews',
+			frequency: 'Twice a week',
+			listId: 6022,
+			group: 'Lifestyle',
+			successDescription:
+				"We'll send you The Guardian Traveller twice a week",
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://media.guim.co.uk/37fac2a9912163428c5abc53bd825e92660dcf01/0_0_760_456/500.png',
+			illustrationSquare:
+				'https://media.guim.co.uk/c845094d9b52e95be9d1aaa56e4ef26c08be7859/0_0_1000_1000/500.jpg',
+			category: 'other',
+		},
+		{
+			identityName: 'matters-of-opinion',
+			name: 'Matters of Opinion',
+			theme: 'opinion',
+			description:
+				'Guardian columnists and writers on what they’ve been debating, thinking about, reading, and more',
+			frequency: 'Weekly',
+			listId: 6056,
+			group: 'News in depth',
+			successDescription: 'Subscription confirmed.',
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2025/05/15/Matters_of_opinion_53.jpg',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2025/05/15/Matters_of_opinion_11.jpg',
+			exampleUrl: '/commentisfree/series/matters-of-opinion/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'morning-mail',
+			name: 'Morning Mail',
+			theme: 'news',
+			description:
+				'Start your day with our Australian curated news roundup, straight to your inbox',
+			frequency: 'Every weekday',
+			listId: 4148,
+			group: 'News in depth',
+			successDescription:
+				"We'll send you Guardian Australia's Morning Mail every weekday",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://media.guim.co.uk/c825f75b35b3deb4be2a0cfab3863d2bb95fd67a/0_0_5000_3000/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/65e9e559dcb8d01d4988a878bab77acc54462b24/0_0_3000_3000/500.jpg',
+			exampleUrl:
+				'/australia-news/series/guardian-australia-s-morning-mail/latest/email',
+			category: 'article-based',
+		},
+		{
+			identityName: 'politics-really',
+			name: 'Politics, really',
+			theme: 'news',
+			description:
+				'Our political team brings you up to speed on the stories that really matter and what they mean for you',
+			frequency: 'Every weekday',
+			listId: 6068,
+			group: 'News in depth',
+			successDescription:
+				"Subscription confirmed. You'll receive Politics, really, at 5pm each weekday",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/08/28/Politics_really_trail.jpg',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2026/08/28/Politics_really_trail_1x1.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'patriarchy',
+			name: 'The Week in Patriarchy',
+			theme: 'opinion',
+			description:
+				'Arwa Mahdawi reviews the most important stories on feminism, sexism and those fighting for equality',
+			frequency: 'Weekly',
+			listId: 4170,
+			group: 'Opinion',
+			successDescription:
+				"We'll send you The Week in Patriarchy every week",
+			illustrationCard:
+				'https://media.guim.co.uk/3cf73e88fb6102bd5dae53f58916e758817070cb/62_784_5052_3032/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/287db78b0b391e5da8f2d458b61aa5a1a5e1c981/100_0_300_300/300.jpg',
+			exampleUrl:
+				'/commentisfree/series/the-week-in-patriarchy/latest/email',
+			category: 'article-based',
+		},
+		{
+			identityName: 'inside-saturday',
+			name: 'Inside Saturday',
+			theme: 'lifestyle',
+			description:
+				'The inside story from our top Saturday magazine writers as well as all the must-read articles',
+			frequency: 'Weekly',
+			listId: 6016,
+			group: 'Features',
+			successDescription: "We'll send you Inside Saturday every weekend",
+			illustrationCard:
+				'https://media.guim.co.uk/8b426d79fd6bcd67008b93835a38c8082c03c918/1355_0_3890_2336/1000.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/8b426d79fd6bcd67008b93835a38c8082c03c918/2254_0_2335_2336/500.jpg',
+			exampleUrl: '/lifeandstyle/series/inside-saturday/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'reclaim-your-brain',
+			name: 'Reclaim your brain',
+			theme: 'lifestyle',
+			description:
+				'Unhappy with the amount of time you spend on your phone? Join our five-week coaching plan now to reset your screen habits',
+			frequency: 'Weekly',
+			listId: 6038,
+			group: 'Lifestyle',
+			successDescription: 'You are subscribed',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2023/12/12/Reclaim_Your_Brain_v3-16.png',
+			illustrationSquare:
+				'https://media.guim.co.uk/95460b99de1e9c7d0eb2b6cb32b0d8cc6ae2fbc0/0_0_1155_1130/500.jpg',
+			category: 'other',
+		},
+		{
+			identityName: 'morning-briefing',
+			name: 'First Edition',
+			theme: 'news',
+			description:
+				'Wake up to the top stories and what they mean – free to your inbox every weekday morning at 7am',
+			frequency: 'Every weekday',
+			listId: 4156,
+			group: 'News in depth',
+			successDescription: "We'll send you First Edition every weekday",
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/02/02/FirstEdition_-_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/efd4be7a85fd7fb5118c712b7087c758bbf45e6b/0_0_1000_1000/1000.jpg',
+			exampleUrl: '/world/series/guardian-morning-briefing/latest/email',
+			category: 'article-based',
+		},
+		{
+			identityName: 'pushing-buttons',
+			name: 'Pushing Buttons',
+			theme: 'culture',
+			description: "Keza MacDonald's look at the world of video games",
+			frequency: 'Weekly',
+			listId: 6017,
+			group: 'Culture',
+			successDescription: "We'll send you Pushing Buttons every week",
+			illustrationCard:
+				'https://media.guim.co.uk/31e53ce199eb1e259743aef44c6bf8caa19c9486/0_0_1273_764/500.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/8616e4f23f2d006099e444feb364aae81a5669c7/0_0_1000_1000/500.jpg',
+			exampleUrl: '/games/series/pushing-buttons/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'moving-the-goalposts',
+			name: 'Moving the Goalposts',
+			theme: 'sport',
+			description:
+				'No topic is too small or too big for us to cover as we deliver a twice-weekly roundup of the wonderful world of women’s football',
+			frequency: 'Weekly',
+			listId: 6020,
+			group: 'Sport',
+			successDescription:
+				"We'll send you Moving the Goalposts twice every week",
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/06/13/Moving_the_goalposts_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/bd6558e38409404e6c45134ad863584bd5204287/0_0_3000_3000/500.jpg',
+			exampleUrl: '/football/series/moving-the-goalposts/latest',
 			category: 'article-based',
 		},
 		{
@@ -731,41 +818,6 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
-			identityName: 'saturday-edition',
-			name: 'Saturday Edition',
-			theme: 'news',
-			description:
-				'An exclusive look at the week’s best Guardian journalism from the editor-in-chief, Katharine Viner',
-			frequency: 'Weekly',
-			listId: 6031,
-			group: 'News in depth',
-			successDescription: 'Thank you for signing up to Saturday Edition',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2023/11/01/SaturdayEdition_-_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/efd4be7a85fd7fb5118c712b7087c758bbf45e6b/0_0_1000_1000/500.jpg',
-			exampleUrl: '/news/series/saturday-edition/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'soccer-with-jonathan-wilson',
-			name: 'Soccer Desk',
-			theme: 'sport',
-			description:
-				'Sign up for expert analysis from Jonathan Wilson and reporting from Guardian journalists on the beautiful game',
-			frequency: 'Twice weekly',
-			listId: 6030,
-			group: 'Sport',
-			successDescription: 'You are subscribed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://media.guim.co.uk/8b445ba89e245b0f0d1e5d8eebda5ea122a9b599/636_0_2106_1686/1000.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/965a41d68ec0817e0d54b696b65c5871ee64b040/0_0_1688_1680/500.jpg',
-			exampleUrl: '/football/series/soccer-with-jonathan-wilson/latest',
-			category: 'article-based',
-		},
-		{
 			identityName: 'sleeve-notes',
 			name: 'Sleeve Notes',
 			theme: 'culture',
@@ -783,40 +835,55 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'other',
 		},
 		{
-			identityName: 'guardian-traveller',
-			name: 'The Traveller',
-			theme: 'lifestyle',
+			identityName: 'sport-in-focus',
+			name: 'Sport in Focus',
+			theme: 'sport',
 			description:
-				'Get some travel inspiration: unconventional destinations, budget breaks, top 10s and reader reviews',
-			frequency: 'Twice a week',
-			listId: 6022,
-			group: 'Lifestyle',
-			successDescription:
-				"We'll send you The Guardian Traveller twice a week",
+				'Our picture editors select their favourite sporting images from the past week, from the spectacular to the powerful, and with a little bit of fun thrown in',
+			frequency: 'Weekly',
+			listId: 6058,
+			group: 'Sport',
+			successDescription: "We'll send you Sport in Focus every Friday",
 			regionFocus: 'UK',
 			illustrationCard:
-				'https://media.guim.co.uk/37fac2a9912163428c5abc53bd825e92660dcf01/0_0_760_456/500.png',
+				'https://uploads.guim.co.uk/2025/09/19/sport_in_focus_53.jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/c845094d9b52e95be9d1aaa56e4ef26c08be7859/0_0_1000_1000/500.jpg',
-			category: 'other',
+				'https://media.guim.co.uk/b7a46323e34ae0f276ea93357ff4360b054e7ca4/630_0_1008_1008/1008.jpg',
+			exampleUrl: '/sport/series/sport-in-focus/latest',
+			category: 'article-based',
 		},
 		{
-			identityName: 'patriarchy',
-			name: 'The Week in Patriarchy',
-			theme: 'opinion',
+			identityName: 'saturday-edition',
+			name: 'Saturday Edition',
+			theme: 'news',
 			description:
-				'Arwa Mahdawi reviews the most important stories on feminism, sexism and those fighting for equality',
+				'An exclusive look at the week’s best Guardian journalism from the editor-in-chief, Katharine Viner',
 			frequency: 'Weekly',
-			listId: 4170,
-			group: 'Opinion',
-			successDescription:
-				"We'll send you The Week in Patriarchy every week",
+			listId: 6031,
+			group: 'News in depth',
+			successDescription: 'Thank you for signing up to Saturday Edition',
 			illustrationCard:
-				'https://media.guim.co.uk/3cf73e88fb6102bd5dae53f58916e758817070cb/62_784_5052_3032/500.jpg',
+				'https://uploads.guim.co.uk/2023/11/01/SaturdayEdition_-_5-3.jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/287db78b0b391e5da8f2d458b61aa5a1a5e1c981/100_0_300_300/300.jpg',
-			exampleUrl:
-				'/commentisfree/series/the-week-in-patriarchy/latest/email',
+				'https://media.guim.co.uk/efd4be7a85fd7fb5118c712b7087c758bbf45e6b/0_0_1000_1000/500.jpg',
+			exampleUrl: '/news/series/saturday-edition/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'the-breakdown',
+			name: 'The Breakdown',
+			theme: 'sport',
+			description:
+				"The latest rugby union news and analysis, plus all the week's action reviewed",
+			frequency: 'Weekly',
+			listId: 4138,
+			group: 'Sport',
+			successDescription: "We'll send you The Breakdown every week",
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/04/28/TheBreakdown-5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/f72f3e0ed6c0fd3e70900afb22fba1a5a75884eb/0_0_1000_1000/500.jpg',
+			exampleUrl: '/sport/series/breakdown/latest/email',
 			category: 'article-based',
 		},
 		{
@@ -839,87 +906,21 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'other',
 		},
 		{
-			identityName: 'sport-in-focus',
-			name: 'Sport in Focus',
+			identityName: 'soccer-with-jonathan-wilson',
+			name: 'Soccer Desk',
 			theme: 'sport',
 			description:
-				'Our picture editors select their favourite sporting images from the past week, from the spectacular to the powerful, and with a little bit of fun thrown in',
-			frequency: 'Weekly',
-			listId: 6058,
+				'Sign up for expert analysis from Jonathan Wilson and reporting from Guardian journalists on the beautiful game',
+			frequency: 'Twice weekly',
+			listId: 6030,
 			group: 'Sport',
-			successDescription: "We'll send you Sport in Focus every Friday",
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2025/09/19/sport_in_focus_53.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/b7a46323e34ae0f276ea93357ff4360b054e7ca4/630_0_1008_1008/1008.jpg',
-			exampleUrl: '/sport/series/sport-in-focus/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'headlines-europe',
-			name: 'Headlines Europe',
-			theme: 'news',
-			description:
-				'Sign up to Europe’s own edition of Guardian Headlines, and get today’s must-reads delivered straight to your inbox every morning',
-			frequency: 'Every day',
-			listId: 6033,
-			group: 'News in brief',
 			successDescription: 'You are subscribed',
-			regionFocus: 'EUR',
+			regionFocus: 'US',
 			illustrationCard:
-				'https://uploads.guim.co.uk/2023/09/25/Headlines_-_5-3_-_Europe.jpg',
+				'https://media.guim.co.uk/8b445ba89e245b0f0d1e5d8eebda5ea122a9b599/636_0_2106_1686/1000.jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/592014115340b327e81572e8ff5fe6b01ba4e717/0_0_3000_3000/500.jpg',
-			exampleUrl: '/email/europe/daily',
-			category: 'fronts-based',
-		},
-		{
-			identityName: 'global-dispatch',
-			name: 'Global Dispatch',
-			theme: 'news',
-			description:
-				'Get a different world view with a roundup of the best news, features, opinion and photography, curated by our global development team',
-			frequency: 'Every fortnight',
-			listId: 4146,
-			group: 'News in brief',
-			successDescription:
-				"We'll send you Global Dispatch every fortnight",
-			regionFocus: 'INT',
-			illustrationCard:
-				'https://media.guim.co.uk/16ef1e389824faca96915aa70b12d2bbe9a5082d/0_0_5000_3000/1000.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/16ef1e389824faca96915aa70b12d2bbe9a5082d/1579_0_2998_3000/500.jpg',
-			exampleUrl: '/email/global-dispatch',
-			category: 'article-based',
-		},
-		{
-			identityName: 'front-page',
-			name: 'The Front Page',
-			theme: 'news',
-			description:
-				'Sign up to the Front Page newsletter and receive the newspapers front page in your email inbox the night before your upcoming issue.',
-			frequency: 'Subscription frequency',
-			listId: 6009,
-			group: 'From the papers',
-			successDescription: 'Thanks for subscribing!',
-			category: 'other',
-		},
-		{
-			identityName: 'the-breakdown',
-			name: 'The Breakdown',
-			theme: 'sport',
-			description:
-				"The latest rugby union news and analysis, plus all the week's action reviewed",
-			frequency: 'Weekly',
-			listId: 4138,
-			group: 'Sport',
-			successDescription: "We'll send you The Breakdown every week",
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/04/28/TheBreakdown-5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/f72f3e0ed6c0fd3e70900afb22fba1a5a75884eb/0_0_1000_1000/500.jpg',
-			exampleUrl: '/sport/series/breakdown/latest/email',
+				'https://media.guim.co.uk/965a41d68ec0817e0d54b696b65c5871ee64b040/0_0_1688_1680/500.jpg',
+			exampleUrl: '/football/series/soccer-with-jonathan-wilson/latest',
 			category: 'article-based',
 		},
 		{
@@ -941,60 +942,6 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
-			identityName: 'the-close-up',
-			name: 'The Close Up',
-			theme: 'culture',
-			description:
-				'Carys Afoko and Lanre Bakare take you through their favourite culture stories of the week',
-			frequency: 'Weekly',
-			listId: 6077,
-			group: 'Culture',
-			successDescription:
-				"You've signed up for The Close Up, look out for Carys in your inbox every Tuesday",
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/11/11/NL_CU_Trail_aviva.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2026/11/11/NL_CU_smallsquare.jpg',
-			category: 'article-based',
-		},
-		{
-			identityName: 'the-guide-staying-in',
-			name: 'The Guide',
-			theme: 'culture',
-			description:
-				'The best new music, film, TV, podcasts and more direct to your inbox',
-			frequency: 'Weekly',
-			listId: 6006,
-			group: 'Culture',
-			successDescription: "We'll send you The Guide every week",
-			illustrationCard:
-				'https://media.guim.co.uk/afb22617f53376ff9a6d08e4442c928fb09a8854/0_0_5000_3000/1000.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/b6b614bb7bb9699c3313e90f9c6269cd5be1dc6a/0_0_1000_1000/500.jpg',
-			exampleUrl: '/article/culture/series/the-guide/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'the-hotspot',
-			name: 'The Hotspot',
-			theme: 'sport',
-			description:
-				'A new fortnightly newsletter covering the intersection of sport and the climate crisis',
-			frequency: 'Fortnightly',
-			listId: 6063,
-			group: 'Sport',
-			successDescription:
-				"Subscription confirmed. You'll start receiving The Hotspot every other Monday.",
-			regionFocus: 'UK',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2026/03/18/Hostpot-5-3.png',
-			illustrationSquare:
-				'https://media.guim.co.uk/ba833fbbcc6599f15d4ae6300be6f3e976017155/972_0_1028_1028/1028.jpg',
-			exampleUrl: '/sport/series/the-hotspot-newsletter/latest',
-			category: 'article-based',
-		},
-		{
 			identityName: 'the-filter-us',
 			name: 'The Filter US',
 			theme: 'lifestyle',
@@ -1010,23 +957,6 @@ export const AllNewsletters: FENewslettersPageType = {
 			illustrationSquare:
 				'https://media.guim.co.uk/c8a44e1d3ffcbf49017e464b41e9c7b31139e713/926_0_379_379/379.jpg',
 			exampleUrl: 'lifeandstyle/series/the-filter-us-newsletter/latest',
-			category: 'article-based',
-		},
-		{
-			identityName: 'the-recap',
-			name: 'The Recap',
-			theme: 'sport',
-			description:
-				'The best of our sports journalism from the past seven days and a heads-up on the weekend’s action',
-			frequency: 'Weekly',
-			listId: 4167,
-			group: 'Sport',
-			successDescription: "We'll send you The Recap every week",
-			illustrationCard:
-				'https://uploads.guim.co.uk/2025/09/19/The_Recap_53.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/6fbc0eaaba34da9495b23b4743fa97f690c0b49f/635_0_1235_1235/1235.jpg',
-			exampleUrl: '/sport/series/the-recap/latest',
 			category: 'article-based',
 		},
 		{
@@ -1069,54 +999,54 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
-			identityName: 'the-upside',
-			name: 'The Upside',
-			theme: 'features',
-			description:
-				"A selection of the week's most uplifting articles from around the Guardian",
-			frequency: 'Weekly',
-			listId: 4205,
-			group: 'Features',
-			successDescription: "We'll send you The Upside every week",
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/04/24/Upside_-_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/1b2692a97ac8e9442acd43ea67f6c2f88bfff2a5/0_0_3000_3000/500.jpg',
-			exampleUrl: '/world/series/the-upside-weekly-report/latest/email',
-			category: 'article-based-legacy',
-		},
-		{
-			identityName: 'green-light',
-			name: 'Down to Earth',
+			identityName: 'tech-scape',
+			name: 'TechScape',
 			theme: 'news',
-			description:
-				"The planet's most important stories. Get all the week's environment news - the good, the bad and the essential",
+			description: 'A deeper look at how technology is shaping our lives',
 			frequency: 'Weekly',
-			listId: 4147,
+			listId: 6013,
 			group: 'News in depth',
-			successDescription: "We'll send you Down to Earth every week.",
+			successDescription: "We'll send you TechScape every week",
 			illustrationCard:
-				'https://uploads.guim.co.uk/2025/11/26/Down_to_Earth_5-3.jpg',
+				'https://media.guim.co.uk/4933072e410c5b18df40be084aec6ac932ac8c99/239_2741_12262_7357/1000.jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/da168018b9e57ff92f171b5258fa627746ead320/0_0_3000_3000/500.jpg',
-			exampleUrl: '/article/environment/series/down-to-earth/latest',
+				'https://media.guim.co.uk/4933072e410c5b18df40be084aec6ac932ac8c99/0_0_12501_12500/500.jpg',
+			exampleUrl: '/technology/series/techscape/latest',
 			category: 'article-based',
 		},
 		{
-			identityName: 'the-long-read',
-			name: 'The Long Read',
+			identityName: 'the-guide-staying-in',
+			name: 'The Guide',
+			theme: 'culture',
+			description:
+				'The best new music, film, TV, podcasts and more direct to your inbox',
+			frequency: 'Weekly',
+			listId: 6006,
+			group: 'Culture',
+			successDescription: "We'll send you The Guide every week",
+			illustrationCard:
+				'https://media.guim.co.uk/afb22617f53376ff9a6d08e4442c928fb09a8854/0_0_5000_3000/1000.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/b6b614bb7bb9699c3313e90f9c6269cd5be1dc6a/0_0_1000_1000/500.jpg',
+			exampleUrl: '/article/culture/series/the-guide/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'the-long-wave',
+			name: 'The Long Wave',
 			theme: 'news',
 			description:
-				'Lose yourself in a great story: from politics to psychology, food to technology, culture to crime',
+				'Nesrine Malik, Micha Frazer-Carroll and the team guide you through the biggest Black stories from around the world',
 			frequency: 'Weekly',
-			listId: 4165,
-			group: 'Features',
-			successDescription: "We'll send you The Long Read every week",
+			listId: 6051,
+			group: 'News in depth',
+			successDescription: 'We’ll send you The Long Wave every Wednesday',
+			regionFocus: 'INT',
 			illustrationCard:
-				'https://uploads.guim.co.uk/2026/04/28/Long_Read_5-3.jpg',
+				'https://uploads.guim.co.uk/2024/10/16/Disapsora-_5-3(1).jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/d6a343122541391f64cb88becdcd8fb67720face/0_0_4000_4000/500.jpg',
-			exampleUrl: '/email/the-long-read',
+				'https://media.guim.co.uk/b6a94daec91cdc24e670ce2ace37383b27bce5d6/1000_0_3001_3000/3001.jpg',
+			exampleUrl: '/news/series/the-long-wave/latest',
 			category: 'article-based',
 		},
 		{
@@ -1134,6 +1064,60 @@ export const AllNewsletters: FENewslettersPageType = {
 			illustrationSquare:
 				'https://media.guim.co.uk/c5eeb6102eac4af2265ec7b0ef68d1e0465c513e/0_0_1000_1000/500.jpg',
 			exampleUrl: '/sport/series/thespin/latest/email',
+			category: 'article-based',
+		},
+		{
+			identityName: 'the-fiver',
+			name: 'Football Daily',
+			theme: 'sport',
+			description:
+				"Kick off your evenings with the Guardian's take on the world of football",
+			frequency: 'Every weekday',
+			listId: 4163,
+			group: 'Sport',
+			successDescription: "We'll send you Football Daily every weekday",
+			illustrationCard:
+				'https://media.guim.co.uk/513d45c136273d89f0c4a831b7aba27fd761d10c/0_0_5000_3000/1000.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/3913a70a8b2e7b8d826d813515822b0b54952cdd/0_0_3000_3000/500.jpg',
+			exampleUrl: '/football/series/footballdaily/latest/email',
+			category: 'article-based',
+		},
+		{
+			identityName: 'the-close-up',
+			name: 'The Close Up',
+			theme: 'culture',
+			description:
+				'Carys Afoko and Lanre Bakare take you through their favourite culture stories of the week',
+			frequency: 'Weekly',
+			listId: 6077,
+			group: 'Culture',
+			successDescription:
+				"You've signed up for The Close Up, look out for Carys in your inbox every Tuesday",
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/11/11/NL_CU_Trail_aviva.jpg',
+			illustrationSquare:
+				'https://uploads.guim.co.uk/2026/11/11/NL_CU_smallsquare.jpg',
+			category: 'article-based',
+		},
+		{
+			identityName: 'the-hotspot',
+			name: 'The Hotspot',
+			theme: 'sport',
+			description:
+				'A new fortnightly newsletter covering the intersection of sport and the climate crisis',
+			frequency: 'Fortnightly',
+			listId: 6063,
+			group: 'Sport',
+			successDescription:
+				"Subscription confirmed. You'll start receiving The Hotspot every other Monday.",
+			regionFocus: 'UK',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/03/18/Hostpot-5-3.png',
+			illustrationSquare:
+				'https://media.guim.co.uk/ba833fbbcc6599f15d4ae6300be6f3e976017155/972_0_1028_1028/1028.jpg',
+			exampleUrl: '/sport/series/the-hotspot-newsletter/latest',
 			category: 'article-based',
 		},
 		{
@@ -1155,20 +1139,70 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
-			identityName: 'the-stakes-2026',
-			name: 'The Stakes 2026',
+			identityName: 'the-long-read',
+			name: 'The Long Read',
 			theme: 'news',
 			description:
-				'From the races and candidates to watch to the issues shaping American politics, The Stakes 2026 brings you expert analysis of what really matters in the US midterms.',
-			frequency: 'Weekly, plus breaking news alerts',
-			listId: 6069,
-			group: 'News in depth',
+				'Lose yourself in a great story: from politics to psychology, food to technology, culture to crime',
+			frequency: 'Weekly',
+			listId: 4165,
+			group: 'Features',
+			successDescription: "We'll send you The Long Read every week",
+			illustrationCard:
+				'https://uploads.guim.co.uk/2026/04/28/Long_Read_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/d6a343122541391f64cb88becdcd8fb67720face/0_0_4000_4000/500.jpg',
+			exampleUrl: '/email/the-long-read',
+			category: 'article-based',
+		},
+		{
+			identityName: 'the-recap',
+			name: 'The Recap',
+			theme: 'sport',
+			description:
+				'The best of our sports journalism from the past seven days and a heads-up on the weekend’s action',
+			frequency: 'Weekly',
+			listId: 4167,
+			group: 'Sport',
+			successDescription: "We'll send you The Recap every week",
+			illustrationCard:
+				'https://uploads.guim.co.uk/2025/09/19/The_Recap_53.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/6fbc0eaaba34da9495b23b4743fa97f690c0b49f/635_0_1235_1235/1235.jpg',
+			exampleUrl: '/sport/series/the-recap/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'the-upside',
+			name: 'The Upside',
+			theme: 'features',
+			description:
+				"A selection of the week's most uplifting articles from around the Guardian",
+			frequency: 'Weekly',
+			listId: 4205,
+			group: 'Features',
+			successDescription: "We'll send you The Upside every week",
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/04/24/Upside_-_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/1b2692a97ac8e9442acd43ea67f6c2f88bfff2a5/0_0_3000_3000/500.jpg',
+			exampleUrl: '/world/series/the-upside-weekly-report/latest/email',
+			category: 'article-based-legacy',
+		},
+		{
+			identityName: 'the-world-behind-the-cup',
+			name: 'The World Behind the Cup',
+			theme: 'sport',
+			description:
+				"In the weeks leading up to the World Cup, soccer writer Jonathan Wilson will explain how the tournament became a global phenomenon with cultural, social and political weight that extends far beyond each game. We'll also introduce you to the players, teams and matchups to watch. Beginning in June, you'll hear from Jonathan and our team of reporters about the soccer world’s biggest storylines. ",
+			frequency: 'Weekly, ramping up during the World Cup',
+			listId: 6064,
+			group: 'Sport',
 			successDescription: 'You are subscribed',
 			regionFocus: 'US',
 			illustrationCard:
-				'https://uploads.guim.co.uk/2026/09/04/The_Stakes_5-3_2.jpg',
-			illustrationSquare:
-				'https://uploads.guim.co.uk/2026/09/04/Adobe_Express_-_file_(1).jpg',
+				'https://media.gutools.co.uk/images/fd88c805a6941450afeae1deedb609785a56b574',
+			exampleUrl: '/football/series/world-behind-the-cup/latest',
 			category: 'article-based',
 		},
 		{
@@ -1189,38 +1223,93 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
-			identityName: 'today-uk',
-			name: 'Headlines UK',
+			identityName: 'this-is-europe',
+			name: 'This is Europe',
 			theme: 'news',
 			description:
-				"A digest of the morning's main UK headlines emailed direct to you every day",
-			frequency: 'Every day',
-			listId: 4151,
-			group: 'News in brief',
-			successDescription:
-				"We'll send you The Guardian Headlines UK every day",
-			regionFocus: 'UK',
+				'The most pivotal stories and debates for Europeans – from identity to economics to the environment',
+			frequency: 'Weekly',
+			listId: 4234,
+			group: 'Opinion',
+			successDescription: "We'll send you This is Europe every week",
+			regionFocus: 'EUR',
 			illustrationCard:
-				'https://uploads.guim.co.uk/2026/02/20/Headlines_UK_square.jpg',
+				'https://uploads.guim.co.uk/2023/09/15/tie-5-3.png',
 			illustrationSquare:
-				'https://media.guim.co.uk/0e6359a42ac501e36d34f992b699e3322bcf11d9/0_0_4000_4000/500.jpg',
-			exampleUrl: '/email/uk/daily',
-			category: 'fronts-based',
+				'https://media.guim.co.uk/89503d5a5e8719056c4f5e70ffc1bc566b8ca1a4/0_0_3000_3000/500.jpg',
+			exampleUrl: '/world/series/this-is-europe/latest',
+			category: 'article-based-legacy',
 		},
 		{
-			identityName: 'the-world-behind-the-cup',
-			name: 'The World Behind the Cup',
-			theme: 'sport',
+			identityName: 'well-actually',
+			name: 'Well Actually',
+			theme: 'lifestyle',
 			description:
-				"In the weeks leading up to the World Cup, soccer writer Jonathan Wilson will explain how the tournament became a global phenomenon with cultural, social and political weight that extends far beyond each game. We'll also introduce you to the players, teams and matchups to watch. Beginning in June, you'll hear from Jonathan and our team of reporters about the soccer world’s biggest storylines. ",
-			frequency: 'Weekly, ramping up during the World Cup',
-			listId: 6064,
-			group: 'Sport',
+				'Practical advice, expert insights and answers to your questions about how to live a good life',
+			frequency: 'Weekly',
+			listId: 6039,
+			group: 'Lifestyle',
 			successDescription: 'You are subscribed',
 			regionFocus: 'US',
 			illustrationCard:
-				'https://media.gutools.co.uk/images/fd88c805a6941450afeae1deedb609785a56b574',
-			exampleUrl: '/football/series/world-behind-the-cup/latest',
+				'https://uploads.guim.co.uk/2024/02/12/Wellness_Email_5-3_copy_(2).png',
+			illustrationSquare:
+				'https://media.guim.co.uk/32499197d2b935441221cd8b08672a179fb4445e/0_0_1900_1900/500.jpg',
+			exampleUrl: '/wellness/series/well-actually/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'us-morning-newsletter',
+			name: 'First Thing',
+			theme: 'news',
+			description:
+				'Start the day with the top stories from the US, plus the day’s must-reads from across the Guardian',
+			frequency: 'Every weekday',
+			listId: 4300,
+			group: 'News in depth',
+			successDescription: "We'll send you First Thing every weekday",
+			regionFocus: 'US',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/10/22/First_thing_5-3.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/12c1ce01303c6630401413eae0b21e51c1493ce4/0_0_1000_1000/500.jpg',
+			exampleUrl: '/us-news/series/guardian-us-briefing/latest/email',
+			category: 'article-based',
+		},
+		{
+			identityName: 'today-au',
+			name: 'Headlines AUS',
+			theme: 'news',
+			description:
+				"A digest of the morning's main Australian headlines emailed direct to you every day",
+			frequency: 'Daily',
+			listId: 4150,
+			group: 'News in brief',
+			successDescription:
+				"We'll send you The Guardian Headlines aus every day",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://media.guim.co.uk/4d1bc0f5e3e0a51eac0475c53c711abd87934478/0_0_5000_3000/5000.jpg',
+			illustrationSquare:
+				'https://media.guim.co.uk/4d1bc0f5e3e0a51eac0475c53c711abd87934478/751_0_2998_3000/500.jpg',
+			exampleUrl: '/email/au/daily',
+			category: 'fronts-based',
+		},
+		{
+			identityName: 'trump-on-trial',
+			name: 'Trump on Trial',
+			theme: 'news',
+			description:
+				'Stay up to date on all of Donald Trump’s trials. Guardian staff will send news and updates directly to your inbox',
+			frequency: 'As needed',
+			listId: 6032,
+			group: 'News in depth',
+			successDescription: 'You are subscribed',
+			regionFocus: 'US',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/01/03/Trump_Court_Newsletter_v2_HEADER.png',
+			illustrationSquare:
+				'https://media.guim.co.uk/23dab77877fa985b07bb9a7c5655d73bd41157a2/306_0_903_904/903.jpg',
 			category: 'article-based',
 		},
 		{
@@ -1243,112 +1332,40 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'fronts-based',
 		},
 		{
-			identityName: 'today-au',
-			name: 'Headlines AUS',
+			identityName: 'the-stakes-2026',
+			name: 'The Stakes 2026',
 			theme: 'news',
 			description:
-				"A digest of the morning's main Australian headlines emailed direct to you every day",
-			frequency: 'Daily',
-			listId: 4150,
-			group: 'News in brief',
-			successDescription:
-				"We'll send you The Guardian Headlines aus every day",
-			regionFocus: 'AU',
-			illustrationCard:
-				'https://media.guim.co.uk/4d1bc0f5e3e0a51eac0475c53c711abd87934478/0_0_5000_3000/5000.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/4d1bc0f5e3e0a51eac0475c53c711abd87934478/751_0_2998_3000/500.jpg',
-			exampleUrl: '/email/au/daily',
-			category: 'fronts-based',
-		},
-		{
-			identityName: 'this-is-europe',
-			name: 'This is Europe',
-			theme: 'news',
-			description:
-				'The most pivotal stories and debates for Europeans – from identity to economics to the environment',
-			frequency: 'Weekly',
-			listId: 4234,
-			group: 'Opinion',
-			successDescription: "We'll send you This is Europe every week",
-			regionFocus: 'EUR',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2023/09/15/tie-5-3.png',
-			illustrationSquare:
-				'https://media.guim.co.uk/89503d5a5e8719056c4f5e70ffc1bc566b8ca1a4/0_0_3000_3000/500.jpg',
-			exampleUrl: '/world/series/this-is-europe/latest',
-			category: 'article-based-legacy',
-		},
-		{
-			identityName: 'us-morning-newsletter',
-			name: 'First Thing',
-			theme: 'news',
-			description:
-				'Start the day with the top stories from the US, plus the day’s must-reads from across the Guardian',
-			frequency: 'Every weekday',
-			listId: 4300,
-			group: 'News in depth',
-			successDescription: "We'll send you First Thing every weekday",
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/10/22/First_thing_5-3.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/12c1ce01303c6630401413eae0b21e51c1493ce4/0_0_1000_1000/500.jpg',
-			exampleUrl: '/us-news/series/guardian-us-briefing/latest/email',
-			category: 'article-based',
-		},
-		{
-			identityName: 'trump-on-trial',
-			name: 'Trump on Trial',
-			theme: 'news',
-			description:
-				'Stay up to date on all of Donald Trump’s trials. Guardian staff will send news and updates directly to your inbox',
-			frequency: 'As needed',
-			listId: 6032,
+				'From the races and candidates to watch to the issues shaping American politics, The Stakes 2026 brings you expert analysis of what really matters in the US midterms.',
+			frequency: 'Weekly, plus breaking news alerts',
+			listId: 6069,
 			group: 'News in depth',
 			successDescription: 'You are subscribed',
 			regionFocus: 'US',
 			illustrationCard:
-				'https://uploads.guim.co.uk/2024/01/03/Trump_Court_Newsletter_v2_HEADER.png',
+				'https://uploads.guim.co.uk/2026/09/04/The_Stakes_5-3_2.jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/23dab77877fa985b07bb9a7c5655d73bd41157a2/306_0_903_904/903.jpg',
+				'https://uploads.guim.co.uk/2026/09/04/Adobe_Express_-_file_(1).jpg',
 			category: 'article-based',
 		},
 		{
-			identityName: 'the-fiver',
-			name: 'Football Daily',
-			theme: 'sport',
+			identityName: 'today-uk',
+			name: 'Headlines UK',
+			theme: 'news',
 			description:
-				"Kick off your evenings with the Guardian's take on the world of football",
-			frequency: 'Every weekday',
-			listId: 4163,
-			group: 'Sport',
-			successDescription: "We'll send you Football Daily every weekday",
-			illustrationCard:
-				'https://media.guim.co.uk/513d45c136273d89f0c4a831b7aba27fd761d10c/0_0_5000_3000/1000.jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/3913a70a8b2e7b8d826d813515822b0b54952cdd/0_0_3000_3000/500.jpg',
-			exampleUrl: '/football/series/footballdaily/latest/email',
-			category: 'article-based',
-		},
-		{
-			identityName: 'weekly-beast',
-			name: 'Weekly Beast',
-			theme: 'opinion',
-			description:
-				"Amanda Meade's diary of the week in Australian media, direct to your inbox",
-			frequency: 'Weekly',
-			listId: 6049,
-			group: 'News in depth',
+				"A digest of the morning's main UK headlines emailed direct to you every day",
+			frequency: 'Every day',
+			listId: 4151,
+			group: 'News in brief',
 			successDescription:
-				"Subscription confirmed. We'll send you Weekly Beast every Friday",
-			regionFocus: 'AU',
+				"We'll send you The Guardian Headlines UK every day",
+			regionFocus: 'UK',
 			illustrationCard:
-				'https://uploads.guim.co.uk/2024/08/20/weekly-beast-email-newsletter.PNG',
+				'https://uploads.guim.co.uk/2026/02/20/Headlines_UK_square.jpg',
 			illustrationSquare:
-				'https://media.guim.co.uk/2d7550b74f8af1ce4622a5e8eb840a4a4f3ce1ac/1270_0_3001_3000/500.jpg',
-			exampleUrl: '/media/series/the-weekly-beast/latest',
-			category: 'article-based',
+				'https://media.guim.co.uk/0e6359a42ac501e36d34f992b699e3322bcf11d9/0_0_4000_4000/500.jpg',
+			exampleUrl: '/email/uk/daily',
+			category: 'fronts-based',
 		},
 		{
 			identityName: 'weekend-mail-aus',
@@ -1370,24 +1387,6 @@ export const AllNewsletters: FENewslettersPageType = {
 			category: 'article-based',
 		},
 		{
-			identityName: 'well-actually',
-			name: 'Well Actually',
-			theme: 'lifestyle',
-			description:
-				'Practical advice, expert insights and answers to your questions about how to live a good life',
-			frequency: 'Weekly',
-			listId: 6039,
-			group: 'Lifestyle',
-			successDescription: 'You are subscribed',
-			regionFocus: 'US',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/02/12/Wellness_Email_5-3_copy_(2).png',
-			illustrationSquare:
-				'https://media.guim.co.uk/32499197d2b935441221cd8b08672a179fb4445e/0_0_1900_1900/500.jpg',
-			exampleUrl: '/wellness/series/well-actually/latest',
-			category: 'article-based',
-		},
-		{
 			identityName: 'wnba-30',
 			name: 'WNBA 30',
 			theme: 'sport',
@@ -1403,6 +1402,25 @@ export const AllNewsletters: FENewslettersPageType = {
 			illustrationSquare:
 				'https://uploads.guim.co.uk/2026/03/11/wnba_newsletter_(35eacf7cad976602e57c2c59c926a2575e382de6)_(4).jpg',
 			exampleUrl: '/sport/series/wnba-30/latest',
+			category: 'article-based',
+		},
+		{
+			identityName: 'weekly-beast',
+			name: 'Weekly Beast',
+			theme: 'opinion',
+			description:
+				"Amanda Meade's diary of the week in Australian media, direct to your inbox",
+			frequency: 'Weekly',
+			listId: 6049,
+			group: 'News in depth',
+			successDescription:
+				"Subscription confirmed. We'll send you Weekly Beast every Friday",
+			regionFocus: 'AU',
+			illustrationCard:
+				'https://uploads.guim.co.uk/2024/08/20/weekly-beast-email-newsletter.PNG',
+			illustrationSquare:
+				'https://media.guim.co.uk/2d7550b74f8af1ce4622a5e8eb840a4a4f3ce1ac/1270_0_3001_3000/500.jpg',
+			exampleUrl: '/media/series/the-weekly-beast/latest',
 			category: 'article-based',
 		},
 		{
@@ -1440,127 +1458,139 @@ export const AllNewsletters: FENewslettersPageType = {
 			exampleUrl: '/food/series/feast-newsletter/latest',
 			category: 'article-based',
 		},
-		{
-			identityName: 'the-long-wave',
-			name: 'The Long Wave',
-			theme: 'news',
-			description:
-				'Nesrine Malik, Micha Frazer-Carroll and the team guide you through the biggest Black stories from around the world',
-			frequency: 'Weekly',
-			listId: 6051,
-			group: 'News in depth',
-			successDescription: 'We’ll send you The Long Wave every Wednesday',
-			regionFocus: 'INT',
-			illustrationCard:
-				'https://uploads.guim.co.uk/2024/10/16/Disapsora-_5-3(1).jpg',
-			illustrationSquare:
-				'https://media.guim.co.uk/b6a94daec91cdc24e670ce2ace37383b27bce5d6/1000_0_3001_3000/3001.jpg',
-			exampleUrl: '/news/series/the-long-wave/latest',
-			category: 'article-based',
-		},
 	],
 	layout: {
 		groups: [
 			{
-				title: 'Get started',
+				title: 'Australian news and politics',
+				newsletters: ['politics-really', 'breaking-news-australia'],
+			},
+			{
+				title: ' ',
+				newsletters: ['morning-mail', 'weekend-mail-aus'],
+			},
+			{
+				title: ' ',
+				newsletters: ['weekly-beast', 'clear-air-australia'],
+			},
+			{
+				title: ' ',
+				newsletters: ['five-great-reads', 'today-au'],
+			},
+			{
+				title: ' ',
+				newsletters: ['first-dog', 'best-of-opinion-au'],
+			},
+			{
+				title: 'Global Guardian',
+				newsletters: ['saturday-edition', 'green-light'],
+			},
+			{
+				title: ' ',
+				newsletters: ['this-is-europe', 'headlines-europe'],
+			},
+			{
+				title: ' ',
+				newsletters: ['the-upside', 'global-dispatch'],
+			},
+			{
+				title: ' ',
+				newsletters: ['the-long-read', 'the-long-wave'],
+			},
+			{
+				title: 'UK',
+				newsletters: ['morning-briefing', 'today-uk'],
+			},
+			{
+				title: ' ',
+				newsletters: ['best-of-opinion', 'inside-saturday'],
+			},
+			{
+				title: ' ',
+				newsletters: ['business-today'],
+			},
+			{
+				title: 'US',
 				newsletters: [
-					'morning-briefing',
-					'saturday-edition',
-					'cluesletter',
-					'breaking-news-uk',
-					'word-of-mouth',
-					'the-guide-staying-in',
+					'the-stakes-us-election-edition',
+					'us-morning-newsletter',
 				],
 			},
 			{
-				title: 'In depth',
+				title: ' ',
+				newsletters: ['today-us', 'best-of-opinion-us'],
+			},
+			{
+				title: ' ',
 				newsletters: [
-					'the-long-wave',
-					'green-light',
-					'the-long-read',
-					'tech-scape',
-					'fashion-statement',
-					'pushing-buttons',
+					'follow-margaret-sullivan',
+					'follow-robert-reich',
 				],
 			},
 			{
-				title: 'Culture picks',
-				newsletters: [
-					'the-guide-staying-in',
-					'bookmarks',
-					'the-close-up',
-					'film-today',
-					'whats-on',
-					'sleeve-notes',
-					'art-weekly',
-				],
+				title: ' ',
+				newsletters: ['follow-mehdi-hasan', 'patriarchy'],
 			},
 			{
-				title: 'Weekend reads',
-				newsletters: [
-					'matters-of-opinion',
-					'inside-saturday',
-					'the-filter',
-					'the-upside',
-				],
+				title: 'Culture',
+				newsletters: ['saved-for-sunday', 'the-guide-staying-in'],
 			},
 			{
-				title: 'The world explained',
-				newsletters: [
-					'this-is-europe',
-					'the-stakes-2026',
-					'this-is-india',
-					'global-dispatch',
-					'her-stage',
-					'how-we-win',
-				],
+				title: ' ',
+				newsletters: ['hear-here', 'sleeve-notes'],
+			},
+			{
+				title: ' ',
+				newsletters: ['film-today', 'bookmarks'],
+			},
+			{
+				title: ' ',
+				newsletters: ['pushing-buttons', 'art-weekly'],
+			},
+			{
+				title: 'Data and Technology',
+				newsletters: ['the-crunch', 'tech-scape'],
+			},
+			{
+				title: 'Lifestyle',
+				newsletters: ['word-of-mouth', 'house-to-home'],
+			},
+			{
+				title: ' ',
+				newsletters: ['the-overwhelm', 'reclaim-your-brain'],
+			},
+			{
+				title: ' ',
+				newsletters: ['well-actually', 'guardian-traveller'],
+			},
+			{
+				title: ' ',
+				newsletters: ['the-filter', 'fashion-statement'],
+			},
+			{
+				title: '',
+				newsletters: ['saved-for-sunday'],
 			},
 			{
 				title: 'Sport',
-				newsletters: [
-					'the-fiver',
-					'moving-the-goalposts',
-					'the-spin',
-					'the-breakdown',
-					'the-hotspot',
-					'sport-in-focus',
-					'the-recap',
-				],
+				newsletters: ['football-desk-australia', 'sports-au'],
 			},
 			{
-				title: 'In brief',
-				newsletters: [
-					'today-uk',
-					'headlines-europe',
-					'today-us',
-					'today-au',
-					'business-today',
-					'best-of-opinion',
-				],
+				title: ' ',
+				newsletters: ['the-fiver', 'moving-the-goalposts'],
 			},
 			{
-				title: 'International correspondents',
-				newsletters: [
-					'us-morning-newsletter',
-					'morning-mail',
-					'afternoon-update',
-					'patriarchy',
-					'first-dog',
-					'clear-air-australia',
-				],
+				title: ' ',
+				newsletters: ['from-the-pocket-afl-weekly', 'the-spin'],
 			},
 			{
-				title: 'Limited series',
-				newsletters: [
-					'how-to-have-a-better-day',
-					'the-overwhelm',
-					'house-to-home',
-				],
+				title: ' ',
+				newsletters: ['the-breakdown', 'the-recap'],
 			},
 		],
 	},
 	id: '/email-newsletters',
-	editionId: 'UK',
+	editionId: 'AU',
 	beaconURL: '//phar.gu-web.net',
 	subscribeUrl: 'https://subscribe.theguardian.com',
 	contributionsServiceUrl: 'https://contributions.guardianapis.com',
@@ -1688,7 +1718,7 @@ export const AllNewsletters: FENewslettersPageType = {
 			'https://1937ab71c8804b2b8438178dfdd6468f@sentry.io/1377847',
 		adUnit: '/59666047/theguardian.com/newsletter-signup-page/ng',
 		discussionApiUrl: 'https://discussion.theguardian.com/discussion-api',
-		edition: 'UK',
+		edition: 'AU',
 		brazeApiKey: '7f28c639-8bda-48ff-a3f6-24345abfc07c',
 		sentryPublicApiKey: '344003a8d11c41d8800fbad8383fdc50',
 		googleRecaptchaSiteKeyVisible:
@@ -1720,65 +1750,9 @@ export const AllNewsletters: FENewslettersPageType = {
 				iconName: 'home',
 				children: [
 					{
-						title: 'UK',
-						url: '/uk-news',
-						longTitle: 'UK news',
-						children: [
-							{
-								title: 'UK politics',
-								url: '/politics',
-							},
-							{
-								title: 'Education',
-								url: '/education',
-								children: [
-									{
-										title: 'Schools',
-										url: '/education/schools',
-									},
-									{
-										title: 'Teachers',
-										url: '/teacher-network',
-									},
-									{
-										title: 'Universities',
-										url: '/education/universities',
-									},
-									{
-										title: 'Students',
-										url: '/education/students',
-									},
-								],
-							},
-							{
-								title: 'Media',
-								url: '/media',
-							},
-							{
-								title: 'Society',
-								url: '/society',
-							},
-							{
-								title: 'Law',
-								url: '/law',
-							},
-							{
-								title: 'Scotland',
-								url: '/uk/scotland',
-							},
-							{
-								title: 'Wales',
-								url: '/uk/wales',
-							},
-							{
-								title: 'Northern Ireland',
-								url: '/uk/northernireland',
-							},
-						],
-					},
-					{
-						title: 'US politics',
-						url: '/us-news/us-politics',
+						title: 'Australia',
+						url: '/australia-news',
+						longTitle: 'Australia news',
 					},
 					{
 						title: 'World',
@@ -1826,68 +1800,67 @@ export const AllNewsletters: FENewslettersPageType = {
 						],
 					},
 					{
-						title: 'Climate crisis',
-						url: '/environment/climate-crisis',
+						title: 'AU politics',
+						url: '/australia-news/australian-politics',
+						longTitle: 'Politics',
 					},
 					{
-						title: 'Middle East',
-						url: '/world/middleeast',
-					},
-					{
-						title: 'Ukraine',
-						url: '/world/ukraine',
-					},
-					{
-						title: 'Football',
-						url: '/football',
+						title: 'Environment',
+						url: '/environment',
 						children: [
 							{
-								title: 'Live scores',
-								url: '/football/live',
-								longTitle: 'football/live',
+								title: 'Climate crisis',
+								url: '/environment/climate-crisis',
 							},
 							{
-								title: 'Tables',
-								url: '/football/tables',
-								longTitle: 'football/tables',
+								title: 'Energy',
+								url: '/environment/energy',
 							},
 							{
-								title: 'Fixtures',
-								url: '/football/fixtures',
-								longTitle: 'football/fixtures',
+								title: 'Wildlife',
+								url: '/environment/wildlife',
 							},
 							{
-								title: 'Results',
-								url: '/football/results',
-								longTitle: 'football/results',
+								title: 'Biodiversity',
+								url: '/environment/biodiversity',
 							},
 							{
-								title: 'Competitions',
-								url: '/football/competitions',
-								longTitle: 'football/competitions',
+								title: 'Oceans',
+								url: '/environment/oceans',
 							},
 							{
-								title: 'Clubs',
-								url: '/football/teams',
-								longTitle: 'football/teams',
+								title: 'Pollution',
+								url: '/environment/pollution',
+							},
+							{
+								title: 'Great Barrier Reef',
+								url: '/environment/great-barrier-reef',
 							},
 						],
 					},
 					{
-						title: 'Newsletters',
-						url: '/email-newsletters',
+						title: 'Climate crisis',
+						url: '/environment/climate-crisis',
+					},
+					{
+						title: 'Indigenous Australia',
+						url: '/australia-news/indigenous-australians',
+					},
+					{
+						title: 'Immigration',
+						url: '/australia-news/australian-immigration-and-asylum',
+					},
+					{
+						title: 'Media',
+						url: '/media',
 					},
 					{
 						title: 'Business',
 						url: '/business',
 						children: [
 							{
-								title: 'Economics',
-								url: '/business/economics',
-							},
-							{
-								title: 'Banking',
-								url: '/business/banking',
+								title: 'Markets',
+								url: '/business/stock-markets',
 							},
 							{
 								title: 'Money',
@@ -1916,16 +1889,8 @@ export const AllNewsletters: FENewslettersPageType = {
 								],
 							},
 							{
-								title: 'Markets',
-								url: '/business/stock-markets',
-							},
-							{
 								title: 'Project Syndicate',
 								url: '/business/series/project-syndicate-economists',
-							},
-							{
-								title: 'B2B',
-								url: '/business-to-business',
 							},
 							{
 								title: 'Retail',
@@ -1934,30 +1899,8 @@ export const AllNewsletters: FENewslettersPageType = {
 						],
 					},
 					{
-						title: 'Environment',
-						url: '/environment',
-						children: [
-							{
-								title: 'Climate crisis',
-								url: '/environment/climate-crisis',
-							},
-							{
-								title: 'Wildlife',
-								url: '/environment/wildlife',
-							},
-							{
-								title: 'Energy',
-								url: '/environment/energy',
-							},
-							{
-								title: 'Pollution',
-								url: '/environment/pollution',
-							},
-						],
-					},
-					{
-						title: 'UK politics',
-						url: '/politics',
+						title: 'Health',
+						url: '/australia-news/health',
 					},
 					{
 						title: 'Science',
@@ -1968,12 +1911,12 @@ export const AllNewsletters: FENewslettersPageType = {
 						url: '/technology',
 					},
 					{
-						title: 'Global development',
-						url: '/global-development',
+						title: 'Podcasts',
+						url: '/au/podcasts',
 					},
 					{
-						title: 'Obituaries',
-						url: '/obituaries',
+						title: 'Newsletters',
+						url: '/email-newsletters',
 					},
 				],
 			},
@@ -1984,20 +1927,16 @@ export const AllNewsletters: FENewslettersPageType = {
 				iconName: 'home',
 				children: [
 					{
-						title: 'The Guardian view',
-						url: '/profile/editorial',
-					},
-					{
 						title: 'Columnists',
-						url: '/uk/columnists',
+						url: '/au/index/contributors',
 					},
 					{
 						title: 'Cartoons',
 						url: '/tone/cartoons',
 					},
 					{
-						title: 'Opinion videos',
-						url: '/type/video+tone/comment',
+						title: 'Editorials',
+						url: '/profile/editorial',
 					},
 					{
 						title: 'Letters',
@@ -2048,6 +1987,18 @@ export const AllNewsletters: FENewslettersPageType = {
 						],
 					},
 					{
+						title: 'AFL',
+						url: '/sport/afl',
+					},
+					{
+						title: 'NRL',
+						url: '/sport/nrl',
+					},
+					{
+						title: 'A-League',
+						url: '/football/a-league',
+					},
+					{
 						title: 'Cricket',
 						url: '/sport/cricket',
 					},
@@ -2067,26 +2018,6 @@ export const AllNewsletters: FENewslettersPageType = {
 						title: 'F1',
 						url: '/sport/formulaone',
 					},
-					{
-						title: 'Golf',
-						url: '/sport/golf',
-					},
-					{
-						title: 'Boxing',
-						url: '/sport/boxing',
-					},
-					{
-						title: 'Rugby league',
-						url: '/sport/rugbyleague',
-					},
-					{
-						title: 'Racing',
-						url: '/sport/horse-racing',
-					},
-					{
-						title: 'US sports',
-						url: '/sport/us-sport',
-					},
 				],
 			},
 			{
@@ -2104,12 +2035,12 @@ export const AllNewsletters: FENewslettersPageType = {
 						url: '/music',
 					},
 					{
-						title: 'TV & radio',
-						url: '/tv-and-radio',
-					},
-					{
 						title: 'Books',
 						url: '/books',
+					},
+					{
+						title: 'TV & radio',
+						url: '/tv-and-radio',
 					},
 					{
 						title: 'Art & design',
@@ -2136,25 +2067,17 @@ export const AllNewsletters: FENewslettersPageType = {
 				iconName: 'home',
 				children: [
 					{
-						title: 'The Filter',
-						url: '/uk/thefilter',
-					},
-					{
-						title: 'Fashion',
-						url: '/fashion',
-					},
-					{
-						title: 'Food',
-						url: '/food',
-					},
-					{
-						title: 'Recipes',
-						url: '/tone/recipes',
-					},
-					{
 						title: 'Travel',
 						url: '/travel',
 						children: [
+							{
+								title: 'Australasia',
+								url: '/travel/australasia',
+							},
+							{
+								title: 'Asia',
+								url: '/travel/asia',
+							},
 							{
 								title: 'UK',
 								url: '/travel/uk',
@@ -2170,58 +2093,32 @@ export const AllNewsletters: FENewslettersPageType = {
 						],
 					},
 					{
+						title: 'Food',
+						url: '/au/food',
+					},
+					{
+						title: 'Relationships',
+						url: '/au/lifeandstyle/relationships',
+					},
+					{
+						title: 'Fashion',
+						url: '/au/lifeandstyle/fashion',
+					},
+					{
 						title: 'Health & fitness',
-						url: '/lifeandstyle/health-and-wellbeing',
-					},
-					{
-						title: 'Women',
-						url: '/lifeandstyle/women',
-					},
-					{
-						title: 'Men',
-						url: '/lifeandstyle/men',
+						url: '/au/lifeandstyle/health-and-wellbeing',
 					},
 					{
 						title: 'Love & sex',
 						url: '/lifeandstyle/love-and-sex',
 					},
 					{
-						title: 'Beauty',
-						url: '/fashion/beauty',
+						title: 'Family',
+						url: '/lifeandstyle/family',
 					},
 					{
 						title: 'Home & garden',
 						url: '/lifeandstyle/home-and-garden',
-					},
-					{
-						title: 'Money',
-						url: '/money',
-						children: [
-							{
-								title: 'Property',
-								url: '/money/property',
-							},
-							{
-								title: 'Pensions',
-								url: '/money/pensions',
-							},
-							{
-								title: 'Savings',
-								url: '/money/savings',
-							},
-							{
-								title: 'Borrowing',
-								url: '/money/debt',
-							},
-							{
-								title: 'Careers',
-								url: '/money/work-and-careers',
-							},
-						],
-					},
-					{
-						title: 'Cars',
-						url: '/technology/motoring',
 					},
 				],
 			},
@@ -2237,7 +2134,7 @@ export const AllNewsletters: FENewslettersPageType = {
 			},
 			{
 				title: 'Podcasts',
-				url: '/podcasts',
+				url: '/au/podcasts',
 			},
 			{
 				title: 'Pictures',
@@ -2248,34 +2145,12 @@ export const AllNewsletters: FENewslettersPageType = {
 				url: '/email-newsletters',
 			},
 			{
-				title: "Today's paper",
-				url: '/theguardian',
-				children: [
-					{
-						title: 'Obituaries',
-						url: '/obituaries',
-					},
-					{
-						title: 'G2',
-						url: '/theguardian/g2',
-					},
-					{
-						title: 'Journal',
-						url: '/theguardian/journal',
-					},
-					{
-						title: 'Saturday',
-						url: '/theguardian/saturday',
-					},
-				],
-			},
-			{
 				title: 'Inside the Guardian',
 				url: 'https://www.theguardian.com/insidetheguardian',
 			},
 			{
 				title: 'Guardian Weekly',
-				url: 'https://www.theguardian.com/weekly?INTCMP=gdnwb_mawns_editorial_gweekly_GW_TopNav_UK',
+				url: 'https://www.theguardian.com/weekly?INTCMP=gdnwb_mawns_editorial_gweekly_GW_TopNav_Aus',
 			},
 			{
 				title: 'Crosswords',
@@ -2356,32 +2231,20 @@ export const AllNewsletters: FENewslettersPageType = {
 		],
 		brandExtensions: [
 			{
-				title: 'Holidays',
-				url: 'https://holidays.theguardian.com?INTCMP=holidays_uk_web_newheader',
-			},
-			{
-				title: 'Live events',
-				url: 'https://www.theguardian.com/guardian-live-events?INTCMP=live_uk_header_dropdown',
-			},
-			{
-				title: 'About Us',
-				url: '/about',
-			},
-			{
 				title: 'Digital Archive',
 				url: 'https://theguardian.newspapers.com',
 			},
 			{
-				title: 'Guardian Print Shop',
-				url: '/artanddesign/series/gnm-print-sales',
-			},
-			{
-				title: 'Patrons',
-				url: 'https://patrons.theguardian.com/?INTCMP=header_patrons',
-			},
-			{
 				title: 'Guardian Licensing',
 				url: 'https://licensing.theguardian.com/',
+			},
+			{
+				title: 'Live events',
+				url: 'https://www.theguardian.com/guardian-live-events?INTCMP=live_au_header_dropdown',
+			},
+			{
+				title: 'About Us',
+				url: '/about',
 			},
 		],
 		readerRevenueLinks: {
@@ -2442,14 +2305,20 @@ export const AllNewsletters: FENewslettersPageType = {
 			[
 				{
 					text: 'About us',
-					url: '/about',
-					dataLinkName: 'uk : footer : about us',
+					url: '/info/about-guardian-australia',
+					dataLinkName: 'au : footer : about us',
+					extraClasses: '',
+				},
+				{
+					text: 'Information',
+					url: '/info',
+					dataLinkName: 'au : footer : information',
 					extraClasses: '',
 				},
 				{
 					text: 'Help',
 					url: 'https://manage.theguardian.com/help-centre',
-					dataLinkName: 'uk : footer : tech feedback',
+					dataLinkName: 'au : footer : tech feedback',
 					extraClasses: 'js-tech-feedback-report',
 				},
 				{
@@ -2460,14 +2329,14 @@ export const AllNewsletters: FENewslettersPageType = {
 				},
 				{
 					text: 'Contact us',
-					url: '/help/contact-us',
-					dataLinkName: 'uk : footer : contact us',
+					url: '/info/2013/may/26/contact-guardian-australia',
+					dataLinkName: 'au : footer : contact us',
 					extraClasses: '',
 				},
 				{
 					text: 'Tip us off',
 					url: 'https://www.theguardian.com/tips',
-					dataLinkName: 'uk : footer : tips',
+					dataLinkName: 'au : footer : tips',
 					extraClasses: '',
 				},
 				{
@@ -2489,15 +2358,9 @@ export const AllNewsletters: FENewslettersPageType = {
 					extraClasses: '',
 				},
 				{
-					text: 'Modern Slavery Act',
-					url: 'https://uploads.guim.co.uk/2026/08/10/Modern_Slavery_Statement_2026.pdf',
-					dataLinkName: 'uk : footer : modern slavery act statement',
-					extraClasses: '',
-				},
-				{
 					text: 'Tax strategy',
 					url: 'https://uploads.guim.co.uk/2026/07/22/STL_Global_Tax_Strategy_for_the_year_to_31_March_2027.pdf',
-					dataLinkName: 'uk : footer : tax strategy',
+					dataLinkName: 'au : footer : tax strategy',
 					extraClasses: '',
 				},
 				{
@@ -2511,19 +2374,19 @@ export const AllNewsletters: FENewslettersPageType = {
 				{
 					text: 'All topics',
 					url: '/index/subjects/a',
-					dataLinkName: 'uk : footer : all topics',
+					dataLinkName: 'au : footer : all topics',
 					extraClasses: '',
 				},
 				{
 					text: 'All writers',
 					url: '/index/contributors',
-					dataLinkName: 'uk : footer : all contributors',
+					dataLinkName: 'au : footer : all contributors',
 					extraClasses: '',
 				},
 				{
 					text: 'Newsletters',
-					url: '/email-newsletters?INTCMP=DOTCOM_FOOTER_NEWSLETTER_UK',
-					dataLinkName: 'uk : footer : newsletters',
+					url: '/email-newsletters?INTCMP=DOTCOM_FOOTER_NEWSLETTER_AU',
+					dataLinkName: 'au : footer : newsletters',
 					extraClasses: '',
 				},
 				{
@@ -2534,70 +2397,64 @@ export const AllNewsletters: FENewslettersPageType = {
 				},
 				{
 					text: 'Bluesky',
-					url: 'https://bsky.app/profile/theguardian.com',
-					dataLinkName: 'uk : footer : Bluesky',
+					url: 'https://bsky.app/profile/australia.theguardian.com',
+					dataLinkName: 'au : footer : Bluesky',
 					extraClasses: '',
 				},
 				{
 					text: 'Facebook',
-					url: 'https://www.facebook.com/theguardian',
-					dataLinkName: 'uk : footer : Facebook',
+					url: 'https://www.facebook.com/theguardianaustralia',
+					dataLinkName: 'au : footer : Facebook',
 					extraClasses: '',
 				},
 				{
 					text: 'Instagram',
-					url: 'https://www.instagram.com/guardian',
-					dataLinkName: 'uk : footer : Instagram',
+					url: 'https://www.instagram.com/guardianaustralia',
+					dataLinkName: 'au : footer : Instagram',
 					extraClasses: '',
 				},
 				{
 					text: 'LinkedIn',
-					url: 'https://www.linkedin.com/company/theguardian',
-					dataLinkName: 'uk : footer : LinkedIn',
+					url: 'https://www.linkedin.com/company/guardianaustralia',
+					dataLinkName: 'au : footer : LinkedIn',
 					extraClasses: '',
 				},
 				{
 					text: 'Threads',
-					url: 'https://www.threads.com/@guardian',
-					dataLinkName: 'uk : footer : Threads',
+					url: 'https://www.threads.com/@guardianaustralia',
+					dataLinkName: 'au : footer : Threads',
 					extraClasses: '',
 				},
 				{
 					text: 'TikTok',
-					url: 'https://www.tiktok.com/@guardian',
-					dataLinkName: 'uk : footer : TikTok',
+					url: 'https://www.tiktok.com/@guardianaustralia',
+					dataLinkName: 'au : footer : TikTok',
 					extraClasses: '',
 				},
 				{
 					text: 'YouTube',
-					url: 'https://www.youtube.com/user/TheGuardian',
-					dataLinkName: 'uk : footer : YouTube',
+					url: 'https://www.youtube.com/@GuardianAustralia',
+					dataLinkName: 'au : footer : YouTube',
 					extraClasses: '',
 				},
 			],
 			[
 				{
 					text: 'Advertise with us',
-					url: 'https://advertising.theguardian.com',
-					dataLinkName: 'uk : footer : advertise with us',
+					url: 'https://ausadvertising.theguardian.com/',
+					dataLinkName: 'au : footer : advertise with us',
 					extraClasses: '',
 				},
 				{
 					text: 'Guardian Labs',
-					url: '/guardian-labs',
-					dataLinkName: 'uk : footer : guardian labs',
-					extraClasses: '',
-				},
-				{
-					text: 'Patrons',
-					url: 'https://patrons.theguardian.com?INTCMP=footer_patrons',
-					dataLinkName: 'uk : footer : patrons',
+					url: '/guardian-labs-australia',
+					dataLinkName: 'au : footer : guardian labs',
 					extraClasses: '',
 				},
 				{
 					text: 'Work with us',
 					url: 'https://workwithus.theguardian.com/',
-					dataLinkName: 'uk : footer : work with us',
+					dataLinkName: 'au : footer : work with us',
 					extraClasses: '',
 				},
 				{
