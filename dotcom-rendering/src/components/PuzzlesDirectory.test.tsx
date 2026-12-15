@@ -1,6 +1,12 @@
 import '@testing-library/jest-dom';
 import { palette } from '@guardian/source/foundations';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
 import {
@@ -357,8 +363,8 @@ describe('PuzzlesDirectory', () => {
 			}),
 		).toHaveAttribute('href', 'https://example.com');
 		expect(
-			screen.queryByRole('link', { name: 'About this content' }),
-		).not.toBeInTheDocument();
+			within(crosswords!).getByRole('link', { name: 'Learn more' }),
+		).toHaveAttribute('href', puzzlesBranding.aboutThisLink);
 		expect(
 			screen.getByRole('heading', { level: 2, name: 'Crosswords' }),
 		).toHaveAttribute('id', 'crosswords-title');
