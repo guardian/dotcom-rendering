@@ -4,6 +4,7 @@ import {
 	screen as testingScreen,
 } from '@testing-library/react';
 import ReactGoogleRecaptcha from 'react-google-recaptcha';
+import { useNewsletterSignupForm } from '../../../../lib/useNewsletterSignupForm';
 import { props } from '../utils/storybook';
 import type { NewsletterBannerData } from './NewsletterBannerData';
 import { buildNewsletterBannerSettings } from './NewsletterBannerData';
@@ -128,6 +129,19 @@ describe('newsletter banner signup form', () => {
 		jest.clearAllMocks();
 		mockResponseOk = undefined;
 		mockIsValidationError = false;
+	});
+
+	it('passes the newsletter banner registration platform to the signup hook', () => {
+		render(form());
+
+		expect(jest.mocked(useNewsletterSignupForm)).toHaveBeenCalledWith(
+			'test-newsletter',
+			'Web',
+			'test-banner',
+			undefined,
+			false,
+			'newsletterbanner',
+		);
 	});
 
 	it('renders CAPTCHA and delegates submission to the signup hook', () => {

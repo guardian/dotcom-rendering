@@ -126,8 +126,8 @@ describe('MorePuzzlesCard click tracking', () => {
 		expect(
 			links.map((link) => link.getAttribute('data-link-name')),
 		).toEqual([
-			'puzzles | group-0 | card-@1 | card-sudoku-easy',
-			'puzzles | group-0 | card-@3 | card-crossword-quick',
+			'puzzles | group-0 | card-@1 | card-sudoku-easy | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
+			'puzzles | group-0 | card-@3 | card-crossword-quick | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 		]);
 		expect(links[0]).toHaveAttribute('href', cards[0]!.url);
 		expect(links[0]).not.toHaveAttribute('target');
@@ -145,20 +145,20 @@ describe('MorePuzzlesCard click tracking', () => {
 			screen.getByRole('link', { name: 'Quick crossword No 17,599' }),
 		).toHaveAttribute(
 			'data-link-name',
-			'puzzles | group-0 | card-@2 | card-crossword-quick',
+			'puzzles | group-0 | card-@2 | card-crossword-quick | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 		);
 		rerender(rows([items[1]!, items[0]!]));
 		expect(
 			screen.getByRole('link', { name: 'Quick crossword No 17,599' }),
 		).toHaveAttribute(
 			'data-link-name',
-			'puzzles | group-0 | card-@1 | card-crossword-quick',
+			'puzzles | group-0 | card-@1 | card-crossword-quick | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 		);
 		rerender(rows([items[1]!]));
 		expect(screen.getAllByRole('link')).toHaveLength(1);
 		expect(screen.getByRole('link')).toHaveAttribute(
 			'data-link-name',
-			'puzzles | group-0 | card-@1 | card-crossword-quick',
+			'puzzles | group-0 | card-@1 | card-crossword-quick | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 		);
 	});
 

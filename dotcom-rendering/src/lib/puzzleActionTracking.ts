@@ -1,5 +1,6 @@
 import type { CrosswordProps } from '@guardian/react-crossword';
 import type { PuzzleProvider } from '../model/puzzles/puzzleConfigs';
+import { puzzleLabels } from './puzzleTracking';
 
 export type PuzzleActionSource = 'puzzle-page' | 'crossword-page';
 
@@ -46,7 +47,14 @@ export const puzzleActionAttributes = (
 				labels.push(`date-${context.date}`);
 			}
 		}
-		labels.push(`provider-${context.provider}`);
+		labels.push(
+			`provider-${context.provider}`,
+			...puzzleLabels(
+				context.provider === 'guardian-crossword'
+					? `crossword-${context.slug}`
+					: context.slug,
+			),
+		);
 	}
 	return {
 		'data-component': `puzzles-actions:${source}`,
