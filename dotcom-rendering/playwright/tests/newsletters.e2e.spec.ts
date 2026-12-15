@@ -52,7 +52,7 @@ test.describe('All newsletters page redesign', () => {
 		).toBeVisible();
 		await expect(
 			main.getByText(
-				'Choose from 3 available newsletters. The best Guardian journalism, free to your inbox.',
+				/^Choose from \d+ available newsletters\. The best Guardian journalism, free to your inbox\.$/,
 			),
 		).toBeVisible();
 	});

@@ -4,7 +4,9 @@ const { resolve } = require('node:path');
 const { config } = require('../../fixtures/config');
 const { configOverrides } = require('../../fixtures/config-overrides');
 const { switchOverrides } = require('../../fixtures/switch-overrides');
+const newslettersPageSchema = require('../../src/model/newsletter-page-schema.json');
 const {
+	validateAsAllEditorialNewslettersPageType,
 	validateAsCricketMatchPageType,
 	validateAsFEArticle,
 	validateAsFootballMatchListPage,
@@ -399,6 +401,59 @@ requests.push(
 		.then(() => 'cricket-match.ts')
 		.catch((err) => {
 			throw new Error('Failed to create cricket-match.ts', {
+				cause: err,
+			});
+		}),
+);
+
+requests.push(
+	fetch('https://www.theguardian.com/email-newsletters.json?dcr=true')
+		.then((res) => res.json())
+		.then((json) => {
+			// Frontend sends more properties than DCR reads, so keep only
+			// those in FENewslettersPageType for the fixture to type-check
+			const pickKnown = (data, schema) =>
+				Object.fromEntries(
+					Object.entries(data).filter(
+						([key]) => key in schema.properties,
+					),
+				);
+
+			const page = {
+				...pickKnown(json, newslettersPageSchema),
+				config: pickKnown(
+					json.config,
+					newslettersPageSchema.properties.config,
+				),
+				// Requesting the .json endpoint leaks the suffix into these
+				// fields, so set them to the values for the page itself
+				id: '/email-newsletters',
+				canonicalUrl: 'https://www.theguardian.com/email-newsletters',
+			};
+
+			const newslettersPage =
+				validateAsAllEditorialNewslettersPageType(page);
+
+			// Write the new frontend fixture data
+			const contents = `${HEADER}
+			import type { FENewslettersPageType } from '../../../src/types/newslettersPage';
+
+			export const AllNewsletters: FENewslettersPageType = ${JSON.stringify(
+				newslettersPage,
+				null,
+				4,
+			)}
+		`;
+
+			return fs.writeFile(
+				`${root}/fixtures/generated/fe-newsletters/AllNewsletters.ts`,
+				contents,
+				'utf8',
+			);
+		})
+		.then(() => 'AllNewsletters.ts')
+		.catch((err) => {
+			throw new Error('Failed to create AllNewsletters.ts', {
 				cause: err,
 			});
 		}),
