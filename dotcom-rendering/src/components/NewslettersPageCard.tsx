@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import {
 	from,
 	headlineMedium20,
+	height,
 	space,
 	textSans15,
 	until,
@@ -162,13 +163,21 @@ const buttonTheme: Partial<ThemeButton> = {
 	backgroundTertiaryHover: palette('--newsletters-page-card-button-hover'),
 };
 
-/** Figma uses a smaller 36px button only for desktop regular cards. */
+/**
+ * Figma uses a smaller button only for desktop regular cards. This mirrors
+ * Source's `size="small"` Button styles, because the `size` prop cannot vary
+ * by breakpoint. `.src-button-space` is Source's spacer between icon and label.
+ *
+ * TODO: replace with `size={{ mobile: 'default', desktop: 'small' }}` once
+ * `@guardian/source` includes https://github.com/guardian/csnx/pull/2596
+ * (expected in 14.1.0; dotcom-rendering is on 12.2.1).
+ */
 const buttonSizeStyles = (variant: NewslettersPageCardVariant) =>
 	variant === 'regular'
 		? css`
 				${from.desktop} {
-					height: 36px;
-					min-height: 36px;
+					height: ${height.ctaSmall}px;
+					min-height: ${height.ctaSmall}px;
 					padding: 0 ${space[4]}px;
 
 					svg {
