@@ -298,7 +298,7 @@ describe('PuzzlesDirectory', () => {
 				const link = images[index]?.closest('a');
 				expect(link).toHaveAttribute(
 					'data-link-name',
-					`puzzles | group-0 | card-@${index + 1} | card-${type}-daily`,
+					`puzzles | group-0 | card-@${index + 1} | card-${type}-daily | puzzleTypeL1:quiz | puzzleTypeL2:${type.replaceAll('-', '_')} | puzzleTypeL3:${type.replaceAll('-', '_')}`,
 				);
 				expect(link?.closest('[data-component]')).toHaveAttribute(
 					'data-component',

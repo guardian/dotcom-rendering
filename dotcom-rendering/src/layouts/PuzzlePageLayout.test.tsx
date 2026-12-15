@@ -381,7 +381,7 @@ describe('PuzzlePageLayout', () => {
 				screen.getByRole('button', { name: 'Print version' }),
 			).toHaveAttribute(
 				'data-link-name',
-				'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs',
+				'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
 			);
 			const props = container
 				.querySelector('gu-island[name="ShareButton"]')

@@ -42,7 +42,7 @@ describe('RelatedPuzzlesRailEnhanced tracking', () => {
 		const link = screen.getByRole('link');
 		expect(link).toHaveAttribute(
 			'data-link-name',
-			'puzzles | group-0 | card-@1 | card-quick-daily',
+			'puzzles | group-0 | card-@1 | card-quick-daily | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 		);
 		expect(link.closest('[data-component]')).toHaveAttribute(
 			'data-component',
@@ -64,7 +64,7 @@ describe('RelatedPuzzlesRailEnhanced tracking', () => {
 		expect(link).toHaveAttribute('href', '/crosswords/quick/17599');
 		expect(link).toHaveAttribute(
 			'data-link-name',
-			'puzzles | group-0 | card-@1 | card-quick-daily',
+			'puzzles | group-0 | card-@1 | card-quick-daily | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 		);
 		expect(link.closest('[data-component]')).toHaveAttribute(
 			'data-component',

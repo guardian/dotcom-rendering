@@ -19,6 +19,7 @@ import {
 	SvgCheckmark,
 } from '@guardian/source/react-components';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { getHeaderSignInUrl } from '../lib/headerSignInUrl';
 import { getAuthStatus } from '../lib/identity';
 import { isGameStatus } from '../lib/puzzleCardProgress';
@@ -26,6 +27,11 @@ import {
 	IN_PROGRESS_BAR_PERCENTAGE,
 	showsInProgress,
 } from '../lib/puzzleProgress/inProgressDisplay';
+import {
+	archiveAccess,
+	archiveSeries,
+	puzzleEvent,
+} from '../lib/puzzleTracking';
 import type { PuzzlesArchive, PuzzlesArchiveItem } from '../types/puzzlesPage';
 
 export type CalendarCell = {
@@ -304,8 +310,8 @@ const chipsStyles = css`
 `;
 
 const chipsFadeInKeyframes = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
+	from { opacity: 0; }
+	to { opacity: 1; }
 `;
 
 const chipsFadeStyles = css`
@@ -1262,6 +1268,30 @@ export const PuzzlesArchiveCalendar = ({
 }) => {
 	const [archive, setArchive] = useState(initialArchive);
 	const [isSignedIn, setIsSignedIn] = useState<boolean>();
+	// Only an archive fetched for this reader can confirm a personal entitlement.
+	const archiveSignedIn = useRef(
+		new WeakMap<PuzzlesArchive, boolean>([[initialArchive, false]]),
+	);
+	const trackSelection = (item: PuzzlesArchiveItem) => {
+		const allowed = showPremiumIndicators
+			? archiveAccess(
+					item,
+					isSignedIn !== undefined &&
+						archiveSignedIn.current.get(archive) === isSignedIn,
+				)
+			: true;
+		const gameId = new URL(item.url, window.location.origin).pathname.slice(
+			1,
+		);
+		void submitComponentEvent(
+			puzzleEvent(
+				'CLICK',
+				{ series: archiveSeries(item.puzzleType), gameId },
+				allowed,
+			),
+			'Web',
+		).catch(() => undefined);
+	};
 	const isPremiumSubscriber =
 		isSignedIn === true &&
 		[...archive.items, ...(archive.recentItems ?? [])].some(
@@ -1416,6 +1446,10 @@ export const PuzzlesArchiveCalendar = ({
 								},
 							}
 						: value;
+				archiveSignedIn.current.set(
+					updated,
+					authStatus.kind === 'SignedIn',
+				);
 				cache.current.set(key, updated);
 				setArchive(updated);
 				setError(updated.hasError);
@@ -1660,6 +1694,7 @@ export const PuzzlesArchiveCalendar = ({
 			<div css={recentStyles} data-component="puzzles-archive-recent">
 				{recent.map((item, index) => (
 					<a
+						onClick={() => trackSelection(item)}
 						href={item.url}
 						key={`${item.date}-${item.puzzleType}`}
 						data-link-name={archiveLinkName(
@@ -1990,6 +2025,11 @@ export const PuzzlesArchiveCalendar = ({
 									data-supporter-exclusive={
 										supporterExclusive || undefined
 									}
+									onClick={() => {
+										if (cell.item) {
+											trackSelection(cell.item);
+										}
+									}}
 									href={cell.item.url}
 									key={cell.date}
 									data-link-name={archiveLinkName(
