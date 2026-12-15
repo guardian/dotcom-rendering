@@ -35,6 +35,15 @@ const videoStyles = (aspectRatio: number) => css`
 	aspect-ratio: ${aspectRatio};
 `;
 
+const posterOverlayStyles = css`
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none;
+`;
+
 const videoControlsStyles = css`
 	height: 100%;
 	width: 100%;
@@ -133,6 +142,7 @@ export type Props = {
 	handleEnded?: (event: SyntheticEvent) => void;
 	onError: (event: SyntheticEvent<HTMLVideoElement>) => void;
 	posterImage?: string;
+	showPosterOverlay: boolean;
 	preloadPartialData: boolean;
 	showProgressBar: boolean;
 	useLongFormProgressBar: boolean;
@@ -171,6 +181,7 @@ export const SelfHostedVideoPlayer = forwardRef(
 			aspectRatio,
 			FallbackImageComponent,
 			posterImage,
+			showPosterOverlay,
 			currentTime,
 			duration,
 			hasAudio,
@@ -275,6 +286,14 @@ export const SelfHostedVideoPlayer = forwardRef(
 					)}
 					{FallbackImageComponent}
 				</video>
+				{showPosterOverlay && posterImage !== undefined && (
+					<img
+						className="self-hosted-video-poster"
+						src={posterImage}
+						alt=""
+						css={posterOverlayStyles}
+					/>
+				)}
 				{showCustomSubtitles && activeCue?.text !== undefined && (
 					<SubtitleOverlay
 						text={activeCue.text}
