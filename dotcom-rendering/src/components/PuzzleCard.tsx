@@ -318,8 +318,7 @@ export const PuzzleCard = ({
 		(isMaxi && item.date !== undefined
 			? cadenceForDate(item.date)
 			: undefined);
-	const setter =
-		!isMaxi && item.type === 'crossword' ? item.setter?.trim() : undefined;
+	const setter = item.type === 'crossword' ? item.setter?.trim() : undefined;
 	const image = isMaxi
 		? maxiArtwork[isFeatured ? 'featured' : 'primary']
 		: item.image;

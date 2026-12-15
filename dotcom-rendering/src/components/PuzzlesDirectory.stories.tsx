@@ -223,6 +223,7 @@ export const MaxiCrossword = () => {
 		cardVariant: 'primary',
 		url: '/crosswords/maxi/1',
 		cadence: 'Today',
+		setter: 'Loser',
 	};
 	const page = createPuzzlesPage({
 		isAdFreeUser: true,
