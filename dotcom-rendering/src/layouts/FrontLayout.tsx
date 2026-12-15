@@ -27,7 +27,6 @@ import { Section } from '../components/Section';
 import { Snap } from '../components/Snap';
 import { SnapCssSandbox } from '../components/SnapCssSandbox';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
-import { SubNav } from '../components/SubNav.island';
 import { TrendingTopics } from '../components/TrendingTopics';
 import { ArticleDisplay } from '../lib/articleFormat';
 import { canRenderAds } from '../lib/canRenderAds';
@@ -72,33 +71,6 @@ const isNavList = (collection: DCRCollectionType) => {
 
 const isHighlights = ({ collectionType }: DCRCollectionType) =>
 	collectionType === 'scrollable/highlights';
-
-const NAZAUri =
-	'https://content.guardianapis.com/atom/interactive/interactives/2026/11/2026-naza-doc/naza-launch-premiere';
-
-const isSupportedCollection = ({
-	serverSideABTests,
-	collection,
-}: {
-	serverSideABTests: Record<string, string>;
-	collection: DCRCollectionType;
-}) => {
-	const isUserOptedInToNazaTest =
-		serverSideABTests['fronts-and-curation-card-naza-thrasher'] ===
-		'show-thrasher';
-
-	const isCollectionAThrasher =
-		collection.collectionType === 'fixed/thrasher';
-
-	const hasNazaTrail = collection.curated.some(
-		(trail) => trail.embedUri === NAZAUri,
-	);
-
-	if (!isUserOptedInToNazaTest && isCollectionAThrasher && hasNazaTrail) {
-		return false;
-	}
-	return true;
-};
 
 const isMostPopular = ({ collectionType }: DCRCollectionType) =>
 	collectionType === 'news/most-popular';
@@ -162,12 +134,7 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 		!isPaidContent && !isWorldCup2026 && !NAV.customSubNav;
 
 	const filteredCollections = front.pressedPage.collections.filter(
-		(collection) =>
-			!isHighlights(collection) &&
-			isSupportedCollection({
-				serverSideABTests: front.config.serverSideABTests,
-				collection,
-			}),
+		(collection) => !isHighlights(collection),
 	);
 
 	const merchHighAdPosition = getMerchHighPosition(filteredCollections);
@@ -636,27 +603,6 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 				renderAds={renderAds}
 				hasPageSkin={hasPageSkin}
 			/>
-
-			{NAV.subNavSections && (
-				<Section
-					fullWidth={true}
-					showTopBorder={hasPageSkin}
-					padSides={false}
-					element="aside"
-					backgroundColour={schemePalette(
-						'--front-container-background',
-					)}
-				>
-					<Island priority="enhancement" defer={{ until: 'visible' }}>
-						<SubNav
-							subNavSections={NAV.subNavSections}
-							currentNavLink={NAV.currentNavLink}
-							position="footer"
-							currentPillarTitle={front.nav.currentPillarTitle}
-						/>
-					</Island>
-				</Section>
-			)}
 
 			<Section
 				fullWidth={true}

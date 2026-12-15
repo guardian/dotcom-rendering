@@ -1,5 +1,5 @@
 import { App, Duration, Size } from 'aws-cdk-lib';
-import { InstanceClass, InstanceSize, InstanceType } from 'aws-cdk-lib/aws-ec2';
+import type { InstanceRequirementsConfig } from 'aws-cdk-lib/aws-ec2';
 import type { RenderingCDKStackProps } from '../lib/renderingStack';
 import { RenderingCDKStack } from '../lib/renderingStack';
 
@@ -11,32 +11,29 @@ function getImageIdentifier(): string {
 	return imageIdentifier;
 }
 
-const cdkApp = new App();
-
-const cpuScalingSteps = {
-	scalingStepsOut: [
-		// When p90 CPU is lower than 60% no scaling up
-		{ lower: 0, upper: 60, change: 0 },
-		// When p90 CPU is higher than 60% we scale up by 50%
-		{ lower: 60, change: 50 },
-		// When p90 CPU is higher than 80% we scale up by 80%
-		{ lower: 80, change: 80 },
-	],
+/** Standard sizes for DCR single task applications - these can be improved later. */
+const singleTaskInstanceMemory = 2048;
+const singleTaskPercentageMemoryAllocation = 62.5;
+const singleTaskC8gMedium: InstanceRequirementsConfig = {
+	memoryMin: Size.mebibytes(singleTaskInstanceMemory),
+	vCpuCountMin: 1,
+	allowedInstanceTypes: ['c8g.medium'],
 };
+const singleTaskMemoryAllocation = Math.round(
+	(singleTaskInstanceMemory * singleTaskPercentageMemoryAllocation) / 100,
+);
+
+const cdkApp = new App();
 
 /** Article */
 export const ArticleRenderingPropsCODE: RenderingCDKStackProps = {
 	guApp: 'article-rendering',
 	stage: 'CODE',
 	domainName: 'article-rendering.code.dev-guardianapis.com',
-	ec2Props: {
-		scaling: { minimumInstances: 1, maximumInstances: 3 },
-		instanceType: InstanceType.of(InstanceClass.T4G, InstanceSize.SMALL),
-	},
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
 			maximumTasks: 3,
@@ -46,10 +43,7 @@ export const ArticleRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-	},
-	targetGroupWeights: {
-		ec2: 0,
-		ecs: 1,
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(
@@ -62,41 +56,13 @@ export const ArticleRenderingPropsPROD: RenderingCDKStackProps = {
 	guApp: 'article-rendering',
 	stage: 'PROD',
 	domainName: 'article-rendering.guardianapis.com',
-	ec2Props: {
-		scaling: {
-			minimumInstances: 42,
-			maximumInstances: 240,
-			policies: {
-				step: {
-					cpu: cpuScalingSteps,
-					latency: {
-						scalingStepsOut: [
-							// When latency is lower than 0.2s no scaling up
-							{ lower: 0, upper: 0.2, change: 0 },
-							// When latency is higher than 0.2s we scale up by 50%
-							{ lower: 0.2, change: 50 },
-							// When latency is higher than 0.3s we scale up by 80%
-							{ lower: 0.3, change: 80 },
-						],
-						scalingStepsIn: [
-							// When latency is higher than 0.12s no scaling down
-							{ lower: 0.12, change: 0 },
-							// When latency is lower than 0.12s we scale down by 1
-							{ upper: 0.12, lower: 0, change: -1 },
-						],
-					},
-				},
-			},
-		},
-		instanceType: InstanceType.of(InstanceClass.C8G, InstanceSize.MEDIUM),
-	},
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
-			minimumTasks: 1,
-			maximumTasks: 3,
+			minimumTasks: 42,
+			maximumTasks: 240,
 			cpuScaling: {
 				targetValue: 20,
 				// TODO: Tune cooldown values.
@@ -105,15 +71,7 @@ export const ArticleRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.*'],
-		},
-	},
-	targetGroupWeights: {
-		ec2: 1,
-		ecs: 0,
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(
@@ -130,7 +88,7 @@ export const FaciaRenderingPropsCODE: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 1280,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
 			maximumTasks: 3,
@@ -142,11 +100,7 @@ export const FaciaRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.medium'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(cdkApp, 'FaciaRendering-CODE', FaciaRenderingPropsCODE);
@@ -158,7 +112,7 @@ export const FaciaRenderingPropsPROD: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 1280,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 21,
 			maximumTasks: 210,
@@ -170,11 +124,7 @@ export const FaciaRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.medium'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(cdkApp, 'FaciaRendering-PROD', FaciaRenderingPropsPROD);
@@ -187,7 +137,7 @@ export const TagPageRenderingPropsCODE: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
 			maximumTasks: 3,
@@ -197,11 +147,7 @@ export const TagPageRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.*'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 
@@ -218,7 +164,7 @@ export const TagPageRenderingPropsPROD: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 18,
 			maximumTasks: 30,
@@ -230,11 +176,7 @@ export const TagPageRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.*'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 
@@ -251,7 +193,7 @@ export const InteractiveRenderingPropsCODE: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
 			maximumTasks: 3,
@@ -263,6 +205,7 @@ export const InteractiveRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 /** Interactive */
@@ -279,7 +222,7 @@ export const InteractiveRenderingPropsPROD: RenderingCDKStackProps = {
 	ecsProps: {
 		imageIdentifier: getImageIdentifier(),
 		cpu: 1024,
-		memoryLimitMiB: 2048,
+		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 3,
 			maximumTasks: 30,
@@ -291,11 +234,7 @@ export const InteractiveRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: {
-			memoryMin: Size.mebibytes(2048),
-			vCpuCountMin: 1,
-			allowedInstanceTypes: ['c8g.*'],
-		},
+		instancesRequirements: singleTaskC8gMedium,
 	},
 };
 new RenderingCDKStack(

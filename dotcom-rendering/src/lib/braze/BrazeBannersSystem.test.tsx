@@ -10,6 +10,17 @@ import {
 	refreshBanners,
 } from './BrazeBannersSystem';
 import type { BrazeInstance } from './initialiseBraze';
+import type { BrazeContentContext } from './suppressBrazeContent';
+
+const makeContentContext = (
+	overrides: Partial<BrazeContentContext> = {},
+): BrazeContentContext => ({
+	contentType: 'Article',
+	tags: [],
+	pageId: 'test/article',
+	sectionId: 'news',
+	...overrides,
+});
 
 jest.mock('../useAuthStatus', () => ({
 	useAuthStatus: () => ({ kind: 'SignedOut' }),
@@ -165,12 +176,115 @@ describe('Braze Banner placement refreshes', () => {
 				'test-banner',
 				braze,
 				placement,
-				'Article',
 				false,
-				[],
+				makeContentContext(),
 			),
 		).resolves.toEqual({ show: false });
 		expect(getBanner).not.toHaveBeenCalled();
+	});
+});
+
+describe('Braze Banner eligibility suppression', () => {
+	it.each([
+		BrazeBannersSystemPlacementId.Banner,
+		BrazeBannersSystemPlacementId.EndOfArticle,
+	])(
+		'suppresses the %s placement without reading a banner when article has suppressed tag',
+		async (placement) => {
+			const getBanner = jest.fn(() => makeBanner(placement));
+			const braze = {
+				...makeBraze(
+					jest.fn((_ids: string[], success: () => void) => success()),
+				),
+				getBanner,
+			} as BrazeInstance;
+			await refreshBanners(braze, [placement]);
+			expect(isPlacementStale(placement)).toBe(false);
+			const tags = [
+				{ id: 'film/film', type: 'Keyword', title: 'Film' },
+				{ id: 'film/naza', type: 'Keyword', title: 'Naza' },
+			];
+
+			await expect(
+				canShowBrazeBannersSystem(
+					'test',
+					braze,
+					placement,
+					false,
+					makeContentContext({ tags }),
+				),
+			).resolves.toEqual({ show: false });
+			expect(getBanner).not.toHaveBeenCalled();
+		},
+	);
+
+	it.each([
+		BrazeBannersSystemPlacementId.Banner,
+		BrazeBannersSystemPlacementId.EndOfArticle,
+	])(
+		'suppresses the %s placement without reading a banner when pageId is suppressed',
+		async (placement) => {
+			const getBanner = jest.fn(() => makeBanner(placement));
+			const braze = {
+				...makeBraze(
+					jest.fn((_ids: string[], success: () => void) => success()),
+				),
+				getBanner,
+			} as BrazeInstance;
+			await refreshBanners(braze, [placement]);
+			expect(isPlacementStale(placement)).toBe(false);
+			const tags = [
+				{
+					id: 'film/documentary',
+					type: 'Keyword',
+					title: 'Documentary',
+				},
+			];
+
+			await expect(
+				canShowBrazeBannersSystem(
+					'test',
+					braze,
+					placement,
+					false,
+					makeContentContext({ tags, pageId: 'film/naza' }),
+				),
+			).resolves.toEqual({ show: false });
+			expect(getBanner).not.toHaveBeenCalled();
+		},
+	);
+
+	it('allows a banner when neither tag nor pageId is suppressed', async () => {
+		const placement = BrazeBannersSystemPlacementId.Banner;
+		const banner = makeBanner(placement);
+		const getBanner = jest.fn(() => banner);
+		const braze = {
+			...makeBraze(
+				jest.fn((_ids: string[], success: () => void) => success()),
+			),
+			getBanner,
+		} as BrazeInstance;
+		await refreshBanners(braze, [placement]);
+
+		await expect(
+			canShowBrazeBannersSystem(
+				'test',
+				braze,
+				placement,
+				false,
+				makeContentContext({
+					tags: [
+						{
+							id: 'film/documentary',
+							type: 'Keyword',
+							title: 'Documentary',
+						},
+					],
+					pageId: 'uk',
+				}),
+			),
+		).resolves.toMatchObject({ show: true, meta: { banner } });
+		expect(getBanner).toHaveBeenCalledWith(placement);
 	});
 });
 
