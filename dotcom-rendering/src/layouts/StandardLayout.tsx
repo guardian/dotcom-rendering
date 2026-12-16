@@ -197,7 +197,8 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						showSlimNav={
 							(format.display === ArticleDisplay.Immersive &&
 								!isFilterArticle) ||
-							isInteractive
+							isInteractive ||
+							isDocumentary
 						}
 						hasPageSkin={hasPageSkin}
 						hasPageSkinContentSelfConstrain={true}
