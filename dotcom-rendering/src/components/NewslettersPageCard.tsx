@@ -2,11 +2,9 @@ import { css } from '@emotion/react';
 import {
 	from,
 	headlineMedium20,
-	height,
 	space,
 	textSans15,
 	until,
-	width,
 } from '@guardian/source/foundations';
 import type { ThemeButton } from '@guardian/source/react-components';
 import {
@@ -61,10 +59,14 @@ const cardStyles = css`
 	background-color: ${palette('--newsletters-page-card-background')};
 `;
 
+/**
+ * Text and image sit side by side with a 12px gap. Desktop regular cards stack
+ * the image above the text with a 4px gap.
+ */
 const contentStyles = (variant: NewslettersPageCardVariant) => css`
 	display: flex;
 	align-items: flex-start;
-	gap: ${space[2]}px;
+	gap: ${space[3]}px;
 	${variant === 'regular' &&
 	css`
 		${from.desktop} {
@@ -109,10 +111,16 @@ const descriptionStyles = css`
 	color: ${palette('--newsletters-page-card-description')};
 `;
 
+/**
+ * When the image sits beside the text, Figma leaves 12px below it so that
+ * short copy still leaves room above the sign-up button. Desktop regular cards
+ * have no space below the image.
+ */
 const imageSizeStyles = (variant: NewslettersPageCardVariant) => css`
 	flex: 0 0 auto;
 	border-radius: 50%;
 	overflow: hidden;
+	margin-bottom: ${space[3]}px;
 	${variant === 'featured'
 		? css`
 				width: 90px;
@@ -127,6 +135,7 @@ const imageSizeStyles = (variant: NewslettersPageCardVariant) => css`
 				height: 70px;
 				${from.desktop} {
 					align-self: flex-end;
+					margin-bottom: 0;
 				}
 			`}
 `;
@@ -162,34 +171,6 @@ const buttonTheme: Partial<ThemeButton> = {
 	borderTertiary: palette('--newsletters-page-card-button'),
 	backgroundTertiaryHover: palette('--newsletters-page-card-button-hover'),
 };
-
-/**
- * Figma uses a smaller button only for desktop regular cards. This mirrors
- * Source's `size="small"` Button styles, because the `size` prop cannot vary
- * by breakpoint. `.src-button-space` is Source's spacer between icon and label.
- *
- * TODO: replace with `size={{ mobile: 'default', desktop: 'small' }}` once
- * `@guardian/source` includes https://github.com/guardian/csnx/pull/2596
- * (expected in 14.1.0; dotcom-rendering is on 12.2.1).
- */
-const buttonSizeStyles = (variant: NewslettersPageCardVariant) =>
-	variant === 'regular'
-		? css`
-				${from.desktop} {
-					height: ${height.ctaSmall}px;
-					min-height: ${height.ctaSmall}px;
-					padding: 0 ${space[4]}px;
-
-					svg {
-						width: ${width.iconSmall}px;
-					}
-
-					.src-button-space {
-						width: ${space[2]}px;
-					}
-				}
-			`
-		: undefined;
 
 const imageWidth = (variant: NewslettersPageCardVariant) =>
 	variant === 'featured' ? 100 : 70;
@@ -236,17 +217,18 @@ export const NewslettersPageCard = ({
 				)}
 			</div>
 			<div css={buttonRowStyles}>
+				{/* Icon-only "+": Source renders a 44px circle at every
+					breakpoint and visually hides the label, which still
+					gives the button its accessible name. */}
 				<Button
 					type="button"
 					priority="tertiary"
 					icon={<SvgPlus />}
-					iconSide="left"
+					hideLabel={true}
 					theme={buttonTheme}
-					cssOverrides={buttonSizeStyles(variant)}
-					aria-label={`Sign up to ${name}`}
 					onClick={onSignUpClick}
 				>
-					Sign up
+					{`Sign up to ${name}`}
 				</Button>
 			</div>
 		</div>
