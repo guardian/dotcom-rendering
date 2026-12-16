@@ -232,7 +232,7 @@ const ABTests: ABTest[] = [
 		type: "client",
 		status: "ON",
 		audienceSize: 0 / 100,
-		audienceSpace: "A",
+		audienceSpace: "D",
 		groups: ["control", "variant"],
 		shouldForceMetricsCollection: true,
 	},
