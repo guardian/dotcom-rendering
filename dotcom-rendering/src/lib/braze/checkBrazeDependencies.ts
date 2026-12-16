@@ -64,9 +64,7 @@ const checkBrazeDependencies = async (
 
 	const data: ResultData = {};
 
-	// I think we could possibly clean this up a bit when we can use
-	// Promise.allSettled reliably (it's not available in our current Node
-	// version and polyfill.io doesn't have a polyfill yet).
+	// I think we could possibly clean this up a bit when we can use Promise.allSettled reliably
 	for (const { name, value } of dependencies) {
 		try {
 			const result = await value;

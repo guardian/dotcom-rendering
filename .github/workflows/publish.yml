@@ -57,16 +57,6 @@ jobs:
         working-directory: dotcom-rendering
         run: make riffraff-bundle
 
-      # We want to avoid uploading the uncompressed files to our riffraff bucket
-      # so we create our tarball outside the folder, then delete the contents of
-      # the folder, and finally move the tarball into the folder.
-      - name: Compress article-rendering app server files
-        working-directory: dotcom-rendering/target
-        run: |
-          tar -zcf article-rendering.tar.gz article-rendering
-          rm -r article-rendering/*
-          mv article-rendering.tar.gz article-rendering/
-
       # All rendering apps deployment
       - name: Upload rendering apps to RiffRaff
         uses: guardian/actions-riff-raff@v4.3.8

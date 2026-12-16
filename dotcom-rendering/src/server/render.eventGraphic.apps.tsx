@@ -54,15 +54,6 @@ const eventGraphicTemplate = ({
 					window.guardian.queue = [];
 				</script>
 
-				<script type="module">
-                    window.guardian.mustardCut = true;
-                </script>
-
-                <script nomodule>
-                    // Browser fails mustard check
-                    window.guardian.mustardCut = false;
-                </script>
-
 				<script id="config" type="application/json">
 					${escapeData(JSON.stringify(config))}
 				</script>
