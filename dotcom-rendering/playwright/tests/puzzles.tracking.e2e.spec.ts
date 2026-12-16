@@ -53,7 +53,8 @@ const fixture = createPuzzlesPage({
 		],
 	},
 });
-const linkName = 'puzzles | group-0 | card-@1 | card-word-wheel-daily';
+const linkName =
+	'puzzles | group-0 | card-@1 | card-word-wheel-daily | puzzleTypeL1:word | puzzleTypeL2:wordwheel | puzzleTypeL3:wordwheel';
 
 test.describe('Puzzles Hub card tracking', () => {
 	test.beforeEach(async ({ context, page }) => {
@@ -183,7 +184,9 @@ test.describe('Puzzles Hub card tracking', () => {
 			JSON.parse(
 				new URL(request.url()).searchParams.get('clickLinkNames')!,
 			),
-		).toEqual(['puzzles | group-0 | card-@1 | card-word-wheel-nested']);
+		).toEqual([
+			'puzzles | group-0 | card-@1 | card-word-wheel-nested | puzzleTypeL1:word | puzzleTypeL2:wordwheel | puzzleTypeL3:wordwheel',
+		]);
 		await expect(page).toHaveURL(new RegExp(`${destination}$`));
 		await expect(
 			page.getByRole('heading', { name: 'Puzzle destination' }),
