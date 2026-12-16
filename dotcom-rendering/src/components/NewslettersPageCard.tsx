@@ -4,7 +4,6 @@ import {
 	headlineMedium20,
 	space,
 	textSans15,
-	until,
 } from '@guardian/source/foundations';
 import type { ThemeButton } from '@guardian/source/react-components';
 import {
@@ -32,7 +31,6 @@ type Props = {
 };
 
 /**
- * On mobile, Figma separates stacked cards with a top rule and an 8px gap.
  * `height: 100%` lets the card fill its grid/flex cell so that cards in the
  * same row share a height, with the sign-up button anchored bottom right.
  */
@@ -42,11 +40,6 @@ const wrapperStyles = css`
 	flex-direction: column;
 	height: 100%;
 	min-width: 0;
-
-	${until.desktop} {
-		border-top: 1px solid ${palette('--newsletters-page-card-border')};
-		padding-top: ${space[2]}px;
-	}
 `;
 
 const cardStyles = css`
@@ -62,6 +55,9 @@ const cardStyles = css`
 /**
  * Text and image sit side by side with a 12px gap. Desktop regular cards stack
  * the image above the text with a 4px gap.
+ *
+ * The image comes after the text in the DOM so that the text is read first,
+ * so `column-reverse` is used to display the image above the text.
  */
 const contentStyles = (variant: NewslettersPageCardVariant) => css`
 	display: flex;
@@ -89,8 +85,7 @@ const textStyles = css`
 const frequencyAndTitleStyles = css`
 	display: flex;
 	flex-direction: column;
-	/* Figma uses a 2px gap; not a Source spacing token. */
-	gap: 2px;
+	gap: ${space[0]}px;
 `;
 
 const frequencyStyles = css`
@@ -121,7 +116,7 @@ const imageSize = {
 } as const;
 
 /**
- * When the image sits beside the text, Figma leaves 12px below it so that
+ * When the image sits beside the text, there is 12px below it so that
  * short copy still leaves room above the sign-up button. Desktop regular cards
  * have no space below the image.
  */
@@ -217,9 +212,8 @@ export const NewslettersPageCard = ({
 				)}
 			</div>
 			<div css={buttonRowStyles}>
-				{/* Icon-only "+": Source renders a 44px circle at every
-					breakpoint and visually hides the label, which still
-					gives the button its accessible name. */}
+				{/* Icon-only "+": the label is visually hidden but still
+				gives the button its accessible name. */}
 				<Button
 					type="button"
 					priority="tertiary"
