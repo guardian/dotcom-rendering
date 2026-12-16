@@ -76,7 +76,11 @@ test('tracks a direct game open, one finish and each in-game result action', asy
 	await expect
 		.poll(() => events)
 		.toEqual([
-			expected('open', 'VIEW', ['allowed_to_play:true', 'state:resumed']),
+			expected('open', 'VIEW', [
+				'allowed_to_play:true',
+				'state:resumed',
+				'is_complete:false',
+			]),
 		]);
 
 	// Post from a real cross-origin frame, including a duplicate and a malformed copy.
@@ -88,6 +92,11 @@ test('tracks a direct game open, one finish and each in-game result action', asy
 			share_url: 'https://guardian.go.link/1oRLv',
 		};
 		parent.postMessage({ puzzle, event: 'start_game' }, '*');
+		// A single correct film followed by an end signal does not prove a solved grid.
+		parent.postMessage(
+			{ puzzle, event: 'input', correct_guess: true },
+			'*',
+		);
 		parent.postMessage({ puzzle, event: 'end_game' }, '*');
 		parent.postMessage({ puzzle, event: 'end_game' }, '*');
 		parent.postMessage({ puzzle, event: 'copy_game' }, '*');

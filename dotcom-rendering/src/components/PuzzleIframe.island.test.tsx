@@ -401,14 +401,14 @@ describe('PuzzleIframe', () => {
 		};
 
 		it.each([
-			['not-started', 'started'],
-			['in-progress', 'resumed'],
-			['completed', 'completed'],
-			['unexpected', undefined],
-			[undefined, undefined],
-		])(
+			['not-started', ['state:started', 'is_complete:false']],
+			['in-progress', ['state:resumed', 'is_complete:false']],
+			['completed', ['state:completed', 'is_complete:true']],
+			['unexpected', []],
+			[undefined, []],
+		] as const)(
 			'reports a direct Wordiply open with API status %s',
-			async (status, state) => {
+			async (status, labels) => {
 				const { gameId, send } = await open('wordiply', status);
 				send({ event: 'end_game', puzzle: 'film_reveal' });
 				expect(submitComponentEvent).toHaveBeenCalledTimes(1);
@@ -424,7 +424,7 @@ describe('PuzzleIframe', () => {
 								'puzzleTypeL2:wordiply',
 								'puzzleTypeL3:wordiply',
 								'allowed_to_play:true',
-								...(state ? [`state:${state}`] : []),
+								...labels,
 							],
 						},
 					},
@@ -466,6 +466,7 @@ describe('PuzzleIframe', () => {
 							'puzzleTypeL1:number',
 							'puzzleTypeL2:sudoku',
 							'puzzleTypeL3:easy_sudoku',
+							'is_complete:true',
 						],
 					},
 				},
@@ -512,8 +513,43 @@ describe('PuzzleIframe', () => {
 			});
 			send({ type: 'PUZZLE_PROGRESS', wordsFound: 15, totalWords: 15 });
 			expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+			expect(
+				jest.mocked(submitComponentEvent).mock.calls[1]?.[0].component
+					.labels,
+			).toContain('is_complete:true');
 			send(solved);
 			expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+		});
+
+		it('keeps a confirmed On the Ball solve on the finish, copy and share events', async () => {
+			const actions = jest.requireActual<{
+				handleMovieGridAction: typeof handleMovieGridAction;
+			}>('../lib/movieGridActions');
+			jest.mocked(handleMovieGridAction).mockImplementation(
+				actions.handleMovieGridAction,
+			);
+			const { send } = await open('on-the-ball', 'in-progress');
+			const puzzle = 'on_the_ball';
+			send({ event: 'input', puzzle, correct_guess: true });
+			send({ event: 'end_game', puzzle });
+			send({ event: 'end_game', puzzle });
+			const results = {
+				puzzle,
+				share_text: 'Score',
+				share_url: 'https://guardian.go.link/8FZ5o',
+			};
+			send({ ...results, event: 'copy_game' });
+			send({ ...results, event: 'share_game' });
+			const calls = jest.mocked(submitComponentEvent).mock.calls;
+			expect(calls.map(([event]) => event.component.id)).toEqual([
+				'puzzles-game-open',
+				'puzzles-game-complete',
+				'puzzles-game-copy',
+				'puzzles-game-share',
+			]);
+			for (const [event] of calls.slice(1)) {
+				expect(event.component.labels).toContain('is_complete:true');
+			}
 		});
 
 		it.each([
@@ -530,10 +566,27 @@ describe('PuzzleIframe', () => {
 				first.send(finish);
 				first.send(finish);
 				expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+				const calls = jest.mocked(submitComponentEvent).mock.calls;
+				expect(calls[0]?.[0].component.labels).toContain(
+					'is_complete:false',
+				);
+				expect(calls[1]?.[0].component.labels).not.toEqual(
+					expect.arrayContaining([
+						expect.stringMatching(/^is_complete:/),
+					]),
+				);
 				first.unmount();
 				const reopened = await open(slug, 'completed');
 				reopened.send(finish);
 				expect(submitComponentEvent).toHaveBeenCalledTimes(3);
+				expect(calls[2]?.[0].component.labels).toContain(
+					'state:completed',
+				);
+				expect(calls[2]?.[0].component.labels).not.toEqual(
+					expect.arrayContaining([
+						expect.stringMatching(/^is_complete:/),
+					]),
+				);
 				expect(submitComponentEvent).toHaveBeenLastCalledWith(
 					expect.objectContaining({ action: 'VIEW' }),
 					'Web',

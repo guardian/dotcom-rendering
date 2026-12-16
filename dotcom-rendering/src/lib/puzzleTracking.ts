@@ -1,5 +1,6 @@
 import type { ComponentEvent } from '@guardian/ophan-tracker-js';
 import type { PuzzlesArchiveItem } from '../types/puzzlesPage';
+import { movieGridGames } from './puzzleProgress/adapters/movieGrid';
 import type { GameStatus } from './puzzleProgress/types';
 
 export type PuzzleTrackingContext = {
@@ -80,6 +81,19 @@ const gameState: Record<GameStatus, string> = {
 	completed: 'completed',
 };
 
+export const initialPuzzleCompletion = (
+	series: string,
+	status: GameStatus | undefined,
+): boolean | undefined => {
+	if (status === undefined) return undefined;
+	if (status !== 'completed') return false;
+	// MovieGrid saves Give up and a successful solve with the same status.
+	return movieGridGames[series] ? undefined : true;
+};
+
+const completionLabels = (isComplete: boolean | undefined): string[] =>
+	isComplete === undefined ? [] : [`is_complete:${isComplete}`];
+
 export const puzzleEvent = (
 	action: 'VIEW' | 'CLICK',
 	{ gameId, series }: PuzzleTrackingContext,
@@ -96,6 +110,7 @@ export const puzzleEvent = (
 			...puzzleLabels(series),
 			...(allowed === undefined ? [] : [`allowed_to_play:${allowed}`]),
 			...(status ? [`state:${gameState[status]}`] : []),
+			...completionLabels(initialPuzzleCompletion(series, status)),
 		],
 	},
 	action,
@@ -105,11 +120,12 @@ export const puzzleEvent = (
 export const puzzleGameAction = (
 	{ gameId, series }: PuzzleTrackingContext,
 	action: 'complete' | 'copy' | 'share',
+	isComplete: boolean | undefined,
 ): ComponentEvent => ({
 	component: {
 		componentType: 'CONTAINER',
 		id: `puzzles-game-${action}`,
-		labels: puzzleLabels(series),
+		labels: [...puzzleLabels(series), ...completionLabels(isComplete)],
 	},
 	action: action === 'complete' ? 'DETECT' : 'CLICK',
 	value: gameId,

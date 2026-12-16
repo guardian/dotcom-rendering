@@ -53,6 +53,12 @@ labels. The events exclude provider URLs, reader IDs and shared results.
   action the reader chose. A Share that falls back to copying counts as one
   Share. The host page controls keep their separate link tracking.
 
+When the outcome is known, open, finish, copy and share events carry
+`is_complete:true` for a solved puzzle or `is_complete:false` for a new or
+unfinished one. An unknown outcome leaves the label absent. Count new finishes
+using `puzzles-game-complete` because reopening or sharing a solved puzzle can
+also report `is_complete:true`.
+
 Only messages from the current iframe window and expected origin are accepted.
 
 - **Sudoku and Word wheel (AmuseLabs)** can replay `PUZZLE_COMPLETE` on load,
@@ -62,6 +68,10 @@ Only messages from the current iframe window and expected origin are accepted.
 - **Film Reveal and On the Ball (MovieGrid)** send `end_game` for a finish,
   including a confirmed Give up, even without a guess. They also send
   `copy_game` and `share_game`. The loading signal `start_game` adds no open.
+  Neither `end_game` alone nor a saved MovieGrid status of `completed` proves
+  a solve. A correct player guess confirms an On the Ball solve for the finish
+  and subsequent result actions. A single correct film only fills one cell,
+  so Film Reveal leaves the outcome unknown at the end of the game.
 - **Wordiply** has open tracking only. The current web integration has no
   confirmed message for a finish, copy or share.
 

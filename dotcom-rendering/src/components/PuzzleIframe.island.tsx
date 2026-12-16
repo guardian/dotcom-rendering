@@ -21,7 +21,11 @@ import type {
 	GameStatus,
 	PuzzleProgressIdentity,
 } from '../lib/puzzleProgress/types';
-import { archiveSeries, puzzleGameAction } from '../lib/puzzleTracking';
+import {
+	archiveSeries,
+	initialPuzzleCompletion,
+	puzzleGameAction,
+} from '../lib/puzzleTracking';
 import { useMatchMedia } from '../lib/useMatchMedia';
 import { usePuzzleGame } from '../lib/usePuzzleGame';
 import type { PuzzleConfig } from '../model/puzzles/puzzleConfigs';
@@ -319,10 +323,12 @@ const usePuzzleMessages = (
 			: undefined;
 
 	// Theme changes reload the frame, but are still the same reader and game.
-	const completed = useRef(false);
+	const finished = useRef(false);
+	const isComplete = useRef<boolean>();
 	useEffect(() => {
-		completed.current = gameStatus === 'completed';
-	}, [gameId, userId, gameStatus]);
+		finished.current = gameStatus === 'completed';
+		isComplete.current = initialPuzzleCompletion(series, gameStatus);
+	}, [gameId, series, userId, gameStatus]);
 
 	useEffect(() => {
 		if (!iframeSrc) return;
@@ -338,27 +344,42 @@ const usePuzzleMessages = (
 		const report = (action: 'complete' | 'copy' | 'share') => {
 			if (!gameId) return;
 			void submitComponentEvent(
-				puzzleGameAction({ gameId, series }, action),
+				puzzleGameAction(
+					{ gameId, series },
+					action,
+					isComplete.current,
+				),
 				'Web',
 			).catch(() => undefined);
 		};
 		let interacted = false;
-		const finish = () => {
-			if (completed.current) return;
-			completed.current = true;
+		const finish = (confirmedSolve: boolean) => {
+			if (finished.current) return;
+			finished.current = true;
+			// A terminal message alone cannot distinguish a win from Give up.
+			isComplete.current = confirmedSolve ? true : undefined;
 			// AmuseLabs replays PUZZLE_COMPLETE on load. MovieGrid can
 			// legitimately end without an input when the reader gives up.
 			if (movieGrid || interacted) report('complete');
 		};
 
+		let guessedPlayer = false;
 		const onMessage = (event: MessageEvent<unknown>) => {
 			if (event.origin !== origin) return;
 			const frame = iframeRef.current?.contentWindow;
 			if (!frame || event.source !== frame) return;
 
 			if (movieGrid) {
+				// One correct guess solves On the Ball. Film Reveal has multiple answers.
+				if (
+					movieGrid.puzzle === 'on_the_ball' &&
+					matchesMovieGridEvent(movieGrid, event.data, 'input') &&
+					event.data.correct_guess === true
+				) {
+					guessedPlayer = true;
+				}
 				if (matchesMovieGridEvent(movieGrid, event.data, 'end_game')) {
-					finish();
+					finish(guessedPlayer);
 				}
 				void handleMovieGridAction(event.data, report).catch(
 					console.error,
@@ -388,7 +409,12 @@ const usePuzzleMessages = (
 			) {
 				interacted = true;
 			}
-			if (progress.gameStatus === 'completed') finish();
+			if (progress.gameStatus === 'completed') {
+				finish(
+					message.type === 'PUZZLE_PROGRESS' ||
+						message.completedCorrectly === true,
+				);
+			}
 		};
 
 		window.addEventListener('message', onMessage);

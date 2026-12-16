@@ -27,7 +27,7 @@ export const matchesMovieGridEvent = (
 	game: MovieGridGame,
 	raw: unknown,
 	event: string,
-): boolean =>
+): raw is Record<string, unknown> =>
 	typeof raw === 'object' &&
 	raw !== null &&
 	!Array.isArray(raw) &&
