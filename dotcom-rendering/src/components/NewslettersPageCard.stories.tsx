@@ -128,7 +128,6 @@ const rowModes = {
  * anchored at the bottom right.
  */
 export const FeaturedRow = meta.story({
-	args: saturdayEdition,
 	decorators: [
 		() => (
 			<div css={gridStyles(2)}>
@@ -151,7 +150,6 @@ export const FeaturedRow = meta.story({
  * desktop the image sits above the text.
  */
 export const RegularRow = meta.story({
-	args: saturdayEdition,
 	decorators: [
 		() => (
 			<div css={gridStyles(4)}>

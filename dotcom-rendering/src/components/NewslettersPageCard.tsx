@@ -83,7 +83,7 @@ const textStyles = css`
 	display: flex;
 	flex-direction: column;
 	gap: ${space[2]}px;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 `;
 
 const frequencyAndTitleStyles = css`
@@ -112,6 +112,15 @@ const descriptionStyles = css`
 `;
 
 /**
+ * Image diameters in px. `base` applies below desktop; `desktop` applies from
+ * the desktop breakpoint and is also the width requested from the image CDN.
+ */
+const imageSize = {
+	featured: { base: 90, desktop: 100 },
+	regular: { base: 70, desktop: 70 },
+} as const;
+
+/**
  * When the image sits beside the text, Figma leaves 12px below it so that
  * short copy still leaves room above the sign-up button. Desktop regular cards
  * have no space below the image.
@@ -121,23 +130,17 @@ const imageSizeStyles = (variant: NewslettersPageCardVariant) => css`
 	border-radius: 50%;
 	overflow: hidden;
 	margin-bottom: ${space[3]}px;
-	${variant === 'featured'
-		? css`
-				width: 90px;
-				height: 90px;
-				${from.desktop} {
-					width: 100px;
-					height: 100px;
-				}
-			`
-		: css`
-				width: 70px;
-				height: 70px;
-				${from.desktop} {
-					align-self: flex-end;
-					margin-bottom: 0;
-				}
-			`}
+	width: ${imageSize[variant].base}px;
+	height: ${imageSize[variant].base}px;
+	${from.desktop} {
+		width: ${imageSize[variant].desktop}px;
+		height: ${imageSize[variant].desktop}px;
+		${variant === 'regular' &&
+		css`
+			align-self: flex-end;
+			margin-bottom: 0;
+		`}
+	}
 `;
 
 const imageStyles = css`
@@ -172,9 +175,6 @@ const buttonTheme: Partial<ThemeButton> = {
 	backgroundTertiaryHover: palette('--newsletters-page-card-button-hover'),
 };
 
-const imageWidth = (variant: NewslettersPageCardVariant) =>
-	variant === 'featured' ? 100 : 70;
-
 export const NewslettersPageCard = ({
 	name,
 	frequency,
@@ -199,7 +199,7 @@ export const NewslettersPageCard = ({
 						css={[imageSizeStyles(variant), imageStyles]}
 						src={generateImageURL({
 							mainImage: illustrationSquare,
-							imageWidth: imageWidth(variant),
+							imageWidth: imageSize[variant].desktop,
 							resolution: 'high',
 							aspectRatio: '1:1',
 						})}

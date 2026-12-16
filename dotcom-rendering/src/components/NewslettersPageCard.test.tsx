@@ -35,16 +35,19 @@ describe('NewslettersPageCard', () => {
 		);
 	});
 
-	it('renders a fallback instead of an image without an illustration', () => {
-		const { container } = render(
-			<NewslettersPageCard
-				{...newsletter}
-				illustrationSquare={undefined}
-			/>,
-		);
+	it.each([undefined, ''])(
+		'renders a fallback instead of an image when illustrationSquare is %p',
+		(illustrationSquare) => {
+			const { container } = render(
+				<NewslettersPageCard
+					{...newsletter}
+					illustrationSquare={illustrationSquare}
+				/>,
+			);
 
-		expect(container.querySelector('img')).not.toBeInTheDocument();
-	});
+			expect(container.querySelector('img')).not.toBeInTheDocument();
+		},
+	);
 
 	it('renders an accessible sign-up button that calls onSignUpClick', () => {
 		const onSignUpClick = jest.fn();

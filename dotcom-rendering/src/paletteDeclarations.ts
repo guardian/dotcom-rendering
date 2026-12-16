@@ -8135,11 +8135,11 @@ const paletteColours = {
 	},
 	'--newsletters-page-card-frequency': {
 		light: () => sourcePalette.brand[400],
-		dark: () => sourcePalette.neutral[86],
+		dark: () => sourcePalette.neutral[100],
 	},
 	'--newsletters-page-card-image-fallback-background': {
 		light: () => sourcePalette.brand[400],
-		dark: () => sourcePalette.brand[500],
+		dark: () => sourcePalette.brand[600],
 	},
 	'--newsletters-page-card-image-fallback-icon': {
 		light: () => sourcePalette.neutral[100],
