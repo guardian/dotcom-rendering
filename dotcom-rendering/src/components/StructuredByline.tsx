@@ -13,7 +13,7 @@ type Props = {
 };
 
 const styles = {
-	section: css`
+	aside: css`
 		display: flex;
 		padding-bottom: ${space[4]}px;
 		border-bottom: 1px solid ${palette('--branding-border')};
@@ -63,7 +63,7 @@ export const StructuredByline = ({ byline }: Props) => {
 	});
 
 	return (
-		<section css={styles.section}>
+		<aside css={styles.aside}>
 			{avatars.length > 0 && (
 				<div css={styles.avatarsContainer}>
 					{avatars.map((avatar) => (
@@ -100,6 +100,6 @@ export const StructuredByline = ({ byline }: Props) => {
 					<p css={styles.context}>{byline.context}</p>
 				)}
 			</div>
-		</section>
+		</aside>
 	);
 };
