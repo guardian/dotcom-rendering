@@ -4025,6 +4025,12 @@ const pullQuoteIconDark: PaletteFunction = (format: ArticleFormat) => {
 		: text;
 };
 
+const puzzlesPromotionBackground: PaletteFunction = ({ design, theme }) => {
+	return design === ArticleDesign.Analysis || theme === Pillar.Opinion
+		? sourcePalette.neutral[100]
+		: '#fef6f0';
+};
+
 const shareButtonLiveBlogMobileMetaLight: PaletteFunction = ({
 	design,
 	theme,
@@ -8308,6 +8314,10 @@ const paletteColours = {
 	'--pullquote-text': {
 		light: pullQuoteTextLight,
 		dark: pullQuoteTextDark,
+	},
+	'--puzzles-promotion-background': {
+		light: puzzlesPromotionBackground,
+		dark: puzzlesPromotionBackground,
 	},
 	'--quiz-atom-answers-background': {
 		light: () => sourcePalette.neutral[97],
