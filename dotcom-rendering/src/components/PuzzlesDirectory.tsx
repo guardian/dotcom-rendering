@@ -95,10 +95,10 @@ const titleStyles = css`
 	}
 `;
 
-// Title left with the sponsor right on one row, stacked under the title from leftCol.
+// Title left with the sponsor lockup right, stacked under the title from leftCol.
 const brandedTitleStyles = css`
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: ${space[2]}px;
 	${from.leftCol} {
