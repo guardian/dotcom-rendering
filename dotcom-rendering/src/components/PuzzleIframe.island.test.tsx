@@ -4,6 +4,7 @@ import {
 	screen as testScreen,
 	waitFor,
 } from '@testing-library/react';
+import { getAmuseLabsCalendarPath } from '../lib/amuseLabsNavigation';
 import { getAuthStatus, subscribeToAuthStateChange } from '../lib/identity';
 import { handleMovieGridAction } from '../lib/movieGridActions';
 import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
@@ -19,6 +20,10 @@ import {
 jest.mock('../lib/identity', () => ({
 	getAuthStatus: jest.fn(),
 	subscribeToAuthStateChange: jest.fn(),
+}));
+
+jest.mock('../lib/amuseLabsNavigation', () => ({
+	getAmuseLabsCalendarPath: jest.fn(),
 }));
 
 jest.mock('../lib/movieGridActions', () => ({
@@ -531,6 +536,72 @@ describe('PuzzleIframe', () => {
 		});
 		expect(reportPuzzleProgress).not.toHaveBeenCalled();
 	});
+
+	it.each(['https://tg.amuselabs.com', 'https://staging.amuselabs.com'])(
+		'checks navigation only from the loaded AmuseLabs frame at %s',
+		async (origin) => {
+			mockedGetAuthStatus.mockResolvedValue(signedOut());
+			render(
+				<PuzzleIframe
+					puzzleConfig={sudokuEasyConfig}
+					title="Sudoku"
+					darkModeAvailable={false}
+					puzzleDate={null}
+					gameUrl={`${origin}/pmm/sudoku?id=fixture`}
+				/>,
+			);
+			const iframe = testScreen.getByTitle<HTMLIFrameElement>('Sudoku');
+			await waitFor(() => expect(iframe).toHaveAttribute('src'));
+			const data = JSON.stringify({
+				type: 'NAVIGATE',
+				destination: 'calendar',
+				puzzleType: 'SUDOKU_EASY',
+			});
+			const dispatch = (
+				messageOrigin: string,
+				source: Window | null,
+				payload = data,
+			) =>
+				act(() => {
+					window.dispatchEvent(
+						new MessageEvent('message', {
+							origin: messageOrigin,
+							source,
+							data: payload,
+						}),
+					);
+				});
+			dispatch(`${origin}.example.com`, iframe.contentWindow);
+			dispatch(
+				origin === 'https://tg.amuselabs.com'
+					? 'https://staging.amuselabs.com'
+					: 'https://tg.amuselabs.com',
+				iframe.contentWindow,
+			);
+			dispatch(origin, window);
+			dispatch(origin, null);
+			expect(getAmuseLabsCalendarPath).not.toHaveBeenCalled();
+			dispatch(origin, iframe.contentWindow);
+			expect(getAmuseLabsCalendarPath).toHaveBeenCalledTimes(1);
+			expect(getAmuseLabsCalendarPath).toHaveBeenCalledWith(
+				data,
+				'sudoku-easy',
+			);
+			if (origin === 'https://staging.amuselabs.com') {
+				dispatch(
+					origin,
+					iframe.contentWindow,
+					JSON.stringify({
+						type: 'PUZZLE_COMPLETE',
+						id: 'guardian-sudoku-easy-20250301',
+						series: 'guardian-sudoku-easy',
+						completedCorrectly: true,
+					}),
+				);
+				expect(reportPuzzleProgress).not.toHaveBeenCalled();
+			}
+		},
+	);
 
 	it('preserves AmuseLabs completion reporting', async () => {
 		mockedGetAuthStatus.mockResolvedValue(signedIn('reader'));
