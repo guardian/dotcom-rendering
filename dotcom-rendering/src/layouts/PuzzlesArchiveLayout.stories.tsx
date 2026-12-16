@@ -1,6 +1,6 @@
 import { css, Global } from '@emotion/react';
 import { breakpoints, palette } from '@guardian/source/foundations';
-import type { Meta, StoryObj } from '@storybook/react-webpack5';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import MockDate from 'mockdate';
 import { mocked, spyOn, within } from 'storybook/test';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
