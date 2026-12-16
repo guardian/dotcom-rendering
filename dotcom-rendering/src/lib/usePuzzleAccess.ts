@@ -18,7 +18,12 @@ import {
 
 export type AuthState = { authStatus: AuthStatus; reader: PuzzleReader };
 
-type AccessCheck = { forAuthState: AuthState; result: PuzzleAccessCheckResult };
+type AccessCheck = {
+	puzzleId: string | undefined;
+	puzzleDate: string | null | undefined;
+	forAuthState: AuthState;
+	result: PuzzleAccessCheckResult;
+};
 
 /**
  * The modal is absolutely positioned, so it has to live inside the page
@@ -94,7 +99,11 @@ export const usePuzzleAccess = ({
 	ajaxUrl: string;
 	puzzleId: string | undefined;
 	puzzleDate: string | null | undefined;
-}): { view: PuzzleAccessView; authState: AuthState | undefined } => {
+}): {
+	view: PuzzleAccessView;
+	authState: AuthState | undefined;
+	trackingAccess: boolean | 'pending' | undefined;
+} => {
 	const authState = useAuthState();
 	const [check, setCheck] = useState<AccessCheck | undefined>(undefined);
 
@@ -115,19 +124,39 @@ export const usePuzzleAccess = ({
 			signal: controller.signal,
 		}).then((result) => {
 			if (!controller.signal.aborted) {
-				setCheck({ forAuthState: authState, result });
+				setCheck({
+					puzzleId,
+					puzzleDate,
+					forAuthState: authState,
+					result,
+				});
 			}
 		});
 
 		return () => controller.abort();
 	}, [requiresSubscription, authState, ajaxUrl, puzzleId, puzzleDate]);
 
+	const result =
+		check &&
+		check.forAuthState === authState &&
+		check.puzzleId === puzzleId &&
+		check.puzzleDate === puzzleDate
+			? check.result
+			: undefined;
 	const view = getPuzzleAccessView({
 		requiresSubscription,
 		reader: authState?.reader,
 		// A result only counts for the auth state it was fetched for
-		check: check?.forAuthState === authState ? check?.result : undefined,
+		check: result,
 	});
 
-	return { view, authState };
+	let trackingAccess: boolean | 'pending' | undefined = 'pending';
+	if (!requiresSubscription) {
+		trackingAccess = true;
+	} else if (authState?.reader.isSignedIn === false) {
+		trackingAccess = false;
+	} else if (result !== undefined) {
+		trackingAccess = result === 'failed' ? undefined : result === 'granted';
+	}
+	return { view, authState, trackingAccess };
 };

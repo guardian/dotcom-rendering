@@ -1,4 +1,5 @@
 import type { ComponentEvent, TAction } from '@guardian/ophan-tracker-js';
+import { puzzleLabels, type PuzzleTrackingContext } from './puzzleTracking';
 
 /**
  * Ophan component events for the premium puzzles modal, so we can count how
@@ -25,14 +26,17 @@ export const buildPremiumPuzzlesModalEvent = ({
 	action,
 	intcmp,
 	link,
+	puzzle,
 }: {
 	action: Extract<TAction, 'VIEW' | 'CLICK'>;
+	puzzle?: PuzzleTrackingContext;
 	intcmp?: string;
 	/** The link that was clicked. Left out for the modal's own `VIEW`. */
 	link?: PremiumPuzzlesModalLink;
 }): ComponentEvent => ({
 	component: {
 		componentType: 'ACQUISITIONS_OTHER',
+		...(puzzle && { labels: puzzleLabels(puzzle.series) }),
 		id: link
 			? `${PREMIUM_PUZZLES_MODAL_ID}-${link}`
 			: PREMIUM_PUZZLES_MODAL_ID,
@@ -41,4 +45,5 @@ export const buildPremiumPuzzlesModalEvent = ({
 			: {}),
 	},
 	action,
+	...(puzzle && { value: puzzle.gameId }),
 });
