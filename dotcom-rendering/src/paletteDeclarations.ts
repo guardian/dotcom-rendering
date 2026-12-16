@@ -52,6 +52,9 @@ const pillarPalette = (
 	}
 };
 
+/** Pale blue background shared by the newsletters surfaces. */
+const newslettersLightBlue = '#F3F7FF';
+
 const labsMediaDesigns: ArticleDesign[] = [
 	ArticleDesign.Video,
 	ArticleDesign.Audio,
@@ -8066,7 +8069,7 @@ const paletteColours = {
 		dark: () => sourcePalette.neutral[100],
 	},
 	'--newsletter-card-background': {
-		light: () => '#F3F7FF',
+		light: () => newslettersLightBlue,
 		dark: () => sourcePalette.brand[100],
 	},
 	'--newsletter-card-badge-background': {
@@ -8121,8 +8124,44 @@ const paletteColours = {
 		light: () => sourcePalette.neutral[20],
 		dark: () => sourcePalette.neutral[73],
 	},
+	'--newsletters-page-card-background': {
+		light: () => newslettersLightBlue,
+		dark: () => sourcePalette.brand[100],
+	},
+	'--newsletters-page-card-border': {
+		light: () => sourcePalette.neutral[86],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-card-button': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-button-hover': {
+		light: () => sourcePalette.brand[800],
+		dark: () => sourcePalette.brand[300],
+	},
+	'--newsletters-page-card-description': {
+		light: () => sourcePalette.neutral[20],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-card-frequency': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-image-fallback-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[600],
+	},
+	'--newsletters-page-card-image-fallback-icon': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-title': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[100],
+	},
 	'--newsletters-page-header-background': {
-		light: () => '#F3F7FF',
+		light: () => newslettersLightBlue,
 		dark: () => sourcePalette.brand[100],
 	},
 	'--newsletters-page-header-badge-background': {
