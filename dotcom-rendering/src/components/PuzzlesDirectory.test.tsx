@@ -1,6 +1,12 @@
 import '@testing-library/jest-dom';
 import { palette } from '@guardian/source/foundations';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
 import {
@@ -46,7 +52,7 @@ describe('Maxi crossword card', () => {
 		['primary', false, 'primary'],
 		['compact', false, undefined],
 	] as const)(
-		'renders the %s variant with the appropriate artwork',
+		'renders the %s variant with the appropriate artwork and setter',
 		(cardVariant, isFeatured, artwork) => {
 			const { container } = render(
 				<PuzzleCard
@@ -57,6 +63,7 @@ describe('Maxi crossword card', () => {
 						set: 'maxi',
 						cardVariant,
 						url: '/crosswords/maxi/1',
+						setter: 'Loser',
 						gameStatus:
 							cardVariant === 'primary' ? 'completed' : undefined,
 					})}
@@ -67,6 +74,7 @@ describe('Maxi crossword card', () => {
 			).toHaveAttribute('href', '/crosswords/maxi/1');
 			expect(screen.getByText('New')).toBeInTheDocument();
 			expect(screen.getByText('Today')).toBeInTheDocument();
+			expect(screen.getByText('By: Loser')).toBeInTheDocument();
 			if (cardVariant === 'primary') {
 				expect(screen.getByText('Played')).toBeInTheDocument();
 			}
@@ -298,7 +306,7 @@ describe('PuzzlesDirectory', () => {
 				const link = images[index]?.closest('a');
 				expect(link).toHaveAttribute(
 					'data-link-name',
-					`puzzles | group-0 | card-@${index + 1} | card-${type}-daily`,
+					`puzzles | group-0 | card-@${index + 1} | card-${type}-daily | puzzleTypeL1:quiz | puzzleTypeL2:${type.replaceAll('-', '_')} | puzzleTypeL3:${type.replaceAll('-', '_')}`,
 				);
 				expect(link?.closest('[data-component]')).toHaveAttribute(
 					'data-component',
@@ -355,8 +363,8 @@ describe('PuzzlesDirectory', () => {
 			}),
 		).toHaveAttribute('href', 'https://example.com');
 		expect(
-			screen.queryByRole('link', { name: 'About this content' }),
-		).not.toBeInTheDocument();
+			within(crosswords!).getByRole('link', { name: 'Learn more' }),
+		).toHaveAttribute('href', puzzlesBranding.aboutThisLink);
 		expect(
 			screen.getByRole('heading', { level: 2, name: 'Crosswords' }),
 		).toHaveAttribute('id', 'crosswords-title');

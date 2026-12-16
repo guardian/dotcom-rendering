@@ -105,7 +105,7 @@ describe('SupporterRevenue CTA', () => {
 			expect.objectContaining({
 				source: 'WEB',
 				componentId: 'inline-campaign',
-				componentType: 'ACQUISITIONS_OTHER',
+				componentType: 'ACQUISITIONS_INLINE',
 				campaignCode: 'inline-campaign',
 				abTests: [{ name: 'inline-test', variant: 'control' }],
 				referrerPageviewId: 'page-id',

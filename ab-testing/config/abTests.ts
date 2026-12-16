@@ -149,7 +149,7 @@ const ABTests: ABTest[] = [
 		description: "Opt-in preview of mini subnavs on front cards",
 		owners: ["fronts.and.curation@guardian.co.uk"],
 		status: "ON",
-		expirationDate: "2026-12-16",
+		expirationDate: "2027-02-01",
 		type: "server",
 		audienceSize: 0 / 100,
 		groups: ["control", "variant"],
@@ -295,6 +295,18 @@ const ABTests: ABTest[] = [
 		audienceSize: 0,
 		audienceSpace: "A",
 		groups: ["control", "variant-primary", "variant-primary-secondary"],
+	},
+	{
+		name: "newsletters-page-redesign",
+		description:
+			"Staff opt-in preview of the redesigned /email-newsletters page. Control is the existing page, variant is the new page.",
+		owners: ["newsletters.dev@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2027-02-28",
+		type: "server",
+		audienceSize: 0 / 100,
+		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
 	},
 ];
 

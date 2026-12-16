@@ -62,6 +62,7 @@ const renderGate = (
 ) =>
 	render(
 		<PuzzleAccessGate
+			pageId="puzzles-and-games/logic-puzzles/sudoku-easy/2026-11-01"
 			puzzleConfig={puzzleConfigs['sudoku-easy']!}
 			title="Easy sudoku"
 			darkModeAvailable={darkModeAvailable}

@@ -5,9 +5,9 @@ import type { TagType } from '../../types/tag';
  * This applies to banners, epics, and other Braze content.
  */
 const BRAZE_SUPPRESSION_CONFIG = {
-	tagIds: ['film/naza'],
+	tagIds: ['film/naza', 'crosswords/crosswords'],
 	pageIds: ['film/naza'],
-	sectionIds: [] as string[],
+	sectionIds: ['puzzles-and-games', 'crosswords', 'puzzles'],
 	contentTypes: [] as string[],
 };
 

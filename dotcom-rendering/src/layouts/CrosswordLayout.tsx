@@ -25,6 +25,7 @@ import { GridItem } from '../components/GridItem';
 import { HeaderAdSlot } from '../components/HeaderAdSlot';
 import { Island } from '../components/Island';
 import { Masthead } from '../components/Masthead/Masthead';
+import { PuzzleOpenTracking } from '../components/PuzzleOpenTracking.island';
 import { PuzzlesUsefulLinks } from '../components/PuzzlesSupporting';
 import { RelatedPuzzlesRailEnhanced } from '../components/RelatedPuzzlesRailEnhanced.island';
 import { RightColumn } from '../components/RightColumn';
@@ -268,6 +269,14 @@ export const CrosswordLayout = (props: Props) => {
 					isPremium && premiumMainStyles,
 				]}
 			>
+				{!isPremium && article.crossword && (
+					<Island priority="critical">
+						<PuzzleOpenTracking
+							series={`crossword-${article.crossword.crosswordType}`}
+							gameId={article.pageId}
+						/>
+					</Island>
+				)}
 				<Section
 					fullWidth={true}
 					showTopBorder={false}
@@ -374,13 +383,11 @@ export const CrosswordLayout = (props: Props) => {
 												// The skip link target `ArticleBody` provides, kept
 												// because the gate replaces `ArticleBody`.
 												<div id="maincontent">
-													<Island
-														priority="critical"
-														defer={{
-															until: 'visible',
-														}}
-													>
+													<Island priority="critical">
 														<CrosswordAccessGate
+															pageId={
+																article.pageId
+															}
 															data={
 																article.crossword
 															}
