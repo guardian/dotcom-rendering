@@ -1,5 +1,13 @@
 import { render } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { exampleProduct } from '../../../fixtures/manual/productBlockElement';
+import { ArticleDesign, ArticleDisplay, Pillar } from '../../lib/articleFormat';
 import { formatPrice } from '../../lib/formatPrice';
+import { shouldDisableFilterStrikethrough } from '../../lib/theFilter';
+import type { Config } from '../../types/configContext';
+import { ProductLinkButton } from '../Button/ProductLinkButton';
+import { ConfigProvider } from '../ConfigContext';
+import { HorizontalSummaryProductCard } from './HorizontalSummaryProductCard';
 import {
 	createAccessibleProductLabel,
 	createStrikeThroughProductLabel,
@@ -7,6 +15,7 @@ import {
 	rewriteLabelWithLatestPrice,
 	shouldPutOldPriceInStrikethrough,
 } from './livePriceUtils';
+import { ProductCarouselCard } from './ProductCarouselCard';
 
 describe('createStrikeThroughProductLabel', () => {
 	it('returns the label unchanged when there is no struck-through text', () => {
@@ -228,6 +237,107 @@ describe('getProductCtaLivePrice', () => {
 	it('returns the article price when there is no latest price', () => {
 		const { container } = render(<>{getProductCtaLivePrice(cta)}</>);
 		expect(container.textContent).toBe('£10');
+	});
+
+	describe('regional live-price rendering', () => {
+		const product = {
+			productBlock: {
+				...exampleProduct,
+				productCtas: [
+					{
+						url: 'https://example.com',
+						text: '',
+						retailer: 'Shop',
+						price: '£10',
+						latestPrice: { currencySymbol: '£', price: '5' },
+					},
+				],
+			},
+			ctaIndex: 0,
+		};
+		const format = {
+			design: ArticleDesign.Standard,
+			display: ArticleDisplay.Standard,
+			theme: Pillar.Lifestyle,
+		};
+
+		it.each([
+			['UK', ['thefilter/series/the-filter'], false],
+			['US', ['thefilter-us/series/thefilter-us'], true],
+			['unknown', [], false],
+		])('renders button and card prices for %s', (_region, ids, struck) => {
+			const { container, getByRole } = render(
+				<ConfigProvider
+					value={{
+						renderingTarget: 'Web',
+						darkModeAvailable: false,
+						assetOrigin: '/',
+						editionId: 'UK',
+						disableAffiliateStrikethrough:
+							shouldDisableFilterStrikethrough(
+								ids.map((id) => ({ id })),
+								{
+									affiliateStrikethroughUk: false,
+									affiliateStrikethroughUs: true,
+								},
+							),
+					}}
+				>
+					<ProductLinkButton
+						label="£10 at Shop"
+						url="https://example.com"
+						latestPrice={{ currencySymbol: '£', price: '5' }}
+					/>
+					<HorizontalSummaryProductCard
+						product={product}
+						format={format}
+					/>
+					<ProductCarouselCard product={product} format={format} />
+				</ConfigProvider>,
+			);
+
+			expect(
+				getByRole('link', {
+					name: struck
+						? 'Was £10, now £5 at Shop (opens in a new tab)'
+						: '£5 at Shop (opens in a new tab)',
+				}),
+			).toBeInTheDocument();
+			expect(container.querySelectorAll('s')).toHaveLength(
+				struck ? 3 : 0,
+			);
+		});
+
+		it('keeps the US price consistent when hydrating server-rendered markup', () => {
+			const config = {
+				renderingTarget: 'Web',
+				darkModeAvailable: false,
+				assetOrigin: '/',
+				editionId: 'UK',
+				disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
+					[{ id: 'thefilter-us/series/thefilter-us' }],
+					{ affiliateStrikethroughUs: true },
+				),
+			} satisfies Config;
+			const button = (
+				<ConfigProvider value={config}>
+					<ProductLinkButton
+						label="£10 at Shop"
+						url="https://example.com"
+						latestPrice={{ currencySymbol: '£', price: '5' }}
+					/>
+				</ConfigProvider>
+			);
+			const container = document.createElement('div');
+			container.innerHTML = renderToString(button);
+			const onRecoverableError = jest.fn();
+
+			expect(container.querySelector('s')).toHaveTextContent('£10');
+			render(button, { container, hydrate: true, onRecoverableError });
+
+			expect(container.querySelector('s')).toHaveTextContent('£10');
+			expect(onRecoverableError).not.toHaveBeenCalled();
+		});
 	});
 
 	it('uses the latest price for dollar prices', () => {

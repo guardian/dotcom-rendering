@@ -4,7 +4,6 @@ import { formatPrice } from '../../lib/formatPrice';
 import type { AffiliateProductPrice, ProductCta } from '../../types/content';
 
 const strikeThroughRegex = /~([^~]+)~(.*)/;
-const disableStrikethrough = false; // Set to true to disable strikethrough logic globally
 
 type ParsedProductLabel = {
 	struckThrough: string;
@@ -80,7 +79,8 @@ export const getProductLinkLabelWithPrice = (cta: ProductCta): string => {
 
 	Always silently replace the price if it goes up
 
-	If the price drops by at least 10% and at least £5/$5 show in strikethrough
+	If strikethrough is enabled and the price drops by at least 10% and at least
+	£5/$5 show in strikethrough
 */
 export const shouldPutOldPriceInStrikethrough = (
 	latestPrice: number,
@@ -143,6 +143,7 @@ const priceAtRetailerRegex = new RegExp(`^${priceRegex.source} at .+$`);
 export const rewriteLabelWithLatestPrice = (
 	latestPrice: AffiliateProductPrice | undefined,
 	label: string,
+	strikethroughDisabled: boolean = false,
 ) => {
 	if (isUndefined(latestPrice) || !priceAtRetailerRegex.test(label)) {
 		return label;
@@ -164,7 +165,7 @@ export const rewriteLabelWithLatestPrice = (
 		shouldPutOldPriceInStrikethrough(
 			formattedLatestPrice.numericPrice,
 			extractedPrice.numericPrice,
-			disableStrikethrough,
+			strikethroughDisabled,
 		)
 	) {
 		return label.replace(
@@ -179,7 +180,10 @@ export const rewriteLabelWithLatestPrice = (
 	}
 };
 
-export const getProductCtaLivePrice = ({ price, latestPrice }: ProductCta) => {
+export const getProductCtaLivePrice = (
+	{ price, latestPrice }: ProductCta,
+	strikethroughDisabled: boolean = false,
+) => {
 	if (isUndefined(latestPrice)) {
 		return price;
 	}
@@ -198,7 +202,7 @@ export const getProductCtaLivePrice = ({ price, latestPrice }: ProductCta) => {
 		shouldPutOldPriceInStrikethrough(
 			formattedLatestPrice.numericPrice,
 			numericArticlePrice,
-			disableStrikethrough,
+			strikethroughDisabled,
 		)
 	) {
 		return (
