@@ -1,41 +1,45 @@
-import type { EditionId } from './edition';
 import {
+	isMaxiCrosswordEnabled,
 	isPuzzlesHubV3Enabled,
+	maxiCrosswordExperiment,
 	puzzlesHubV3Experiment,
 	puzzlesHubV3Participation,
 } from './puzzlesHubVersionExperiment';
 
 const v3On = puzzlesHubV3Participation(puzzlesHubV3Experiment.variant);
 const v3Off = puzzlesHubV3Participation(puzzlesHubV3Experiment.control);
+const maxiOn = {
+	[maxiCrosswordExperiment.name]: maxiCrosswordExperiment.variant,
+};
+const maxiOff = {
+	[maxiCrosswordExperiment.name]: maxiCrosswordExperiment.control,
+};
 
 describe('isPuzzlesHubV3Enabled', () => {
-	it.each(['INT', 'UK'] as const)(
-		'requires only the premium variant in %s',
-		(edition) => {
-			expect(
-				isPuzzlesHubV3Enabled({ edition, serverSideABTests: v3On }),
-			).toBe(true);
-		},
-	);
-
-	it.each([{}, v3Off])(
-		'is false outside the premium variant (%j)',
-		(participations) => {
-			expect(
-				isPuzzlesHubV3Enabled({
-					edition: 'INT',
-					serverSideABTests: participations,
-				}),
-			).toBe(false);
-		},
-	);
-
-	it('is false where the hub is unavailable even in the premium variant', () => {
-		expect(
-			isPuzzlesHubV3Enabled({
-				edition: 'unknown' as EditionId,
-				serverSideABTests: v3On,
-			}),
-		).toBe(false);
+	it('is true in the v3 variant', () => {
+		expect(isPuzzlesHubV3Enabled({ serverSideABTests: v3On })).toBe(true);
 	});
+
+	it.each([{}, v3Off, maxiOn])(
+		'is false outside the v3 variant (%j)',
+		(serverSideABTests) => {
+			expect(isPuzzlesHubV3Enabled({ serverSideABTests })).toBe(false);
+		},
+	);
+});
+
+describe('isMaxiCrosswordEnabled', () => {
+	it.each([maxiOn, { ...v3Off, ...maxiOn }, { ...v3On, ...maxiOn }])(
+		'is true in the Maxi variant, whatever other tests say (%j)',
+		(serverSideABTests) => {
+			expect(isMaxiCrosswordEnabled({ serverSideABTests })).toBe(true);
+		},
+	);
+
+	it.each([{}, v3On, maxiOff, { ...v3On, ...maxiOff }])(
+		'is false outside the Maxi variant (%j)',
+		(serverSideABTests) => {
+			expect(isMaxiCrosswordEnabled({ serverSideABTests })).toBe(false);
+		},
+	);
 });

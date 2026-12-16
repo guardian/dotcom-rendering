@@ -1,14 +1,23 @@
 import { render, waitFor } from '@testing-library/react';
 import { getAlreadyVisitedCount } from '../lib/alreadyVisited';
+import { buildBrazeBannersSystemConfig } from '../lib/braze/BrazeBannersSystem';
+import { getBrazeMetaFromUrlFragment } from '../lib/braze/forceBrazeMessage';
 import { pickMessage } from '../lib/messagePicker';
 import { useAB } from '../lib/useAB';
+import type { TagType } from '../types/tag';
 import { ConfigProvider } from './ConfigContext';
 import { isInUsStateForAbTest } from './marketing/lib/consentBannerTest';
+import type * as BrazeBannerModule from './StickyBottomBanner/BrazeBanner';
+import { canShowBrazeBanner } from './StickyBottomBanner/BrazeBanner';
 import { canShowSignInGatePortal } from './StickyBottomBanner/SignInGatePortal';
 import { StickyBottomBanner } from './StickyBottomBanner.island';
 
 jest.mock('../lib/messagePicker', () => ({
 	pickMessage: jest.fn(),
+}));
+
+jest.mock('../lib/braze/forceBrazeMessage', () => ({
+	getBrazeMetaFromUrlFragment: jest.fn(),
 }));
 
 jest.mock('../lib/useAuthStatus', () => ({
@@ -84,7 +93,7 @@ jest.mock('./marketing/lib/consentBannerTest', () => ({
 const defaultProps = {
 	contentType: 'Article',
 	sectionId: 'news',
-	tags: [],
+	tags: [] as TagType[],
 	isPaidContent: false,
 	isPreview: false,
 	shouldHideReaderRevenue: false,
@@ -118,6 +127,76 @@ const mockGetAlreadyVisitedCount = jest.mocked(getAlreadyVisitedCount);
 describe('StickyBottomBanner', () => {
 	afterEach(() => {
 		jest.clearAllMocks();
+	});
+
+	it.each([
+		{ pageId: 'film/naza', show: false },
+		{ pageId: 'film/naza-other', show: true },
+	])(
+		'checks page ID $pageId before showing a forced Braze banner',
+		async ({ pageId, show }) => {
+			const forceMessage = jest.mocked(getBrazeMetaFromUrlFragment);
+			forceMessage.mockReturnValue({
+				dataFromBraze: {},
+				logImpressionWithBraze: jest.fn(),
+				logButtonClickWithBraze: jest.fn(),
+			});
+			const actualBanner = jest.requireActual<typeof BrazeBannerModule>(
+				'./StickyBottomBanner/BrazeBanner',
+			);
+			jest.mocked(canShowBrazeBanner).mockImplementationOnce(
+				actualBanner.canShowBrazeBanner,
+			);
+			mockPickMessage.mockResolvedValue({ type: 'NoMessageSelected' });
+
+			renderStickyBottomBanner({ pageId });
+			await waitFor(() => expect(mockPickMessage).toHaveBeenCalled());
+
+			const candidate = mockPickMessage.mock.calls[0]![0].candidates.find(
+				(config) => config.candidate.id === 'braze-banner',
+			);
+			expect(candidate).toBeDefined();
+			await expect(candidate!.candidate.canShow()).resolves.toMatchObject(
+				{
+					show,
+				},
+			);
+			expect(forceMessage).toHaveBeenCalledTimes(show ? 1 : 0);
+		},
+	);
+
+	it('passes the full content context to every Braze eligibility check', async () => {
+		mockPickMessage.mockResolvedValue({ type: 'NoMessageSelected' });
+		const tags = [{ id: 'film/film', type: 'Keyword', title: 'Film' }];
+		const expectedContext = {
+			contentType: 'Article',
+			tags,
+			pageId: 'test/article',
+			sectionId: 'news',
+		};
+
+		renderStickyBottomBanner({ tags });
+		await waitFor(() => expect(mockPickMessage).toHaveBeenCalled());
+
+		expect(buildBrazeBannersSystemConfig).toHaveBeenCalledWith(
+			'braze-banners-system_StickyBottomBanner',
+			'Banner',
+			null,
+			'https://idapi.example.com',
+			false,
+			expectedContext,
+			undefined,
+		);
+		const candidate = mockPickMessage.mock.calls[0]![0].candidates.find(
+			(config) => config.candidate.id === 'braze-banner',
+		);
+		await candidate!.candidate.canShow();
+		expect(canShowBrazeBanner).toHaveBeenCalledWith(
+			expect.anything(),
+			{ section: 'news' },
+			false,
+			expectedContext,
+		);
 	});
 
 	it('renders the SelectedMessage component when pickMessage resolves with MessageSelected', async () => {

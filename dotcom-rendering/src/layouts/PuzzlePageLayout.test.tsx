@@ -80,6 +80,15 @@ const renderPuzzlePageLayout = (
 	);
 };
 
+/** Wider than the 140px cap, so the rendered logo is scaled down. */
+const wideLogoBranding = {
+	...puzzlesBranding,
+	logo: {
+		...puzzlesBranding.logo,
+		dimensions: { width: 280, height: 180 },
+	},
+};
+
 describe('PuzzlePageLayout', () => {
 	it('has the target of the "Skip to main content" link, once', () => {
 		const { container } = renderPuzzlePageLayout('film-reveal');
@@ -101,6 +110,21 @@ describe('PuzzlePageLayout', () => {
 			?.getAttribute('props');
 		expect(JSON.parse(props!)).toEqual(
 			expect.objectContaining({ progressIdentity }),
+		);
+	});
+
+	it('passes the absolute contributions service URL to the banner island, as Crosswords do', () => {
+		const { container } = renderPuzzlePageLayout('sudoku-easy', {
+			contributionsServiceUrl: 'https://contributions.guardianapis.com',
+		});
+		const props = container
+			.querySelector('gu-island[name="StickyBottomBanner"]')
+			?.getAttribute('props');
+		expect(JSON.parse(props!)).toEqual(
+			expect.objectContaining({
+				contributionsServiceUrl:
+					'https://contributions.guardianapis.com',
+			}),
 		);
 	});
 
@@ -150,18 +174,18 @@ describe('PuzzlePageLayout', () => {
 	])(
 		'renders the sponsor with a capped logo for $slug (ad-free: $isAdFreeUser)',
 		({ slug, isAdFreeUser }) => {
-			renderPuzzlePageLayout(slug, { isAdFreeUser }, puzzlesBranding);
+			renderPuzzlePageLayout(slug, { isAdFreeUser }, wideLogoBranding);
 			expect(screen.getByText('Supported by')).toBeInTheDocument();
 			expect(
 				screen.getByRole('img', { name: 'Example sponsor' }),
 			).toHaveAttribute('width', '140');
 			expect(
-				screen.getByRole('link', { name: 'About this content' }),
-			).toHaveAttribute('href', 'https://example.com/about');
+				screen.getByRole('link', { name: 'Learn more' }),
+			).toHaveAttribute('href', puzzlesBranding.aboutThisLink);
 		},
 	);
 
-	it('omits the About link when the game sponsor has no about URL', () => {
+	it('omits the Learn more link when the game sponsor has no about URL', () => {
 		renderPuzzlePageLayout(
 			'word-wheel',
 			{},
@@ -169,7 +193,7 @@ describe('PuzzlePageLayout', () => {
 		);
 		expect(screen.getByText('Supported by')).toBeInTheDocument();
 		expect(
-			screen.queryByRole('link', { name: 'About this content' }),
+			screen.queryByRole('link', { name: 'Learn more' }),
 		).not.toBeInTheDocument();
 	});
 
@@ -366,7 +390,7 @@ describe('PuzzlePageLayout', () => {
 				screen.getByRole('button', { name: 'Print version' }),
 			).toHaveAttribute(
 				'data-link-name',
-				'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs',
+				'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
 			);
 			const props = container
 				.querySelector('gu-island[name="ShareButton"]')
@@ -399,8 +423,8 @@ describe('PuzzlePageLayout', () => {
 		});
 	});
 
-	describe('"More from Puzzles & Games" rail (v1-scoped feature)', () => {
-		it('renders the rail when data is present AND v1 is enabled', () => {
+	describe('"More from Puzzles & Games" rail', () => {
+		it('renders the rail when data is present', () => {
 			const { container } = renderPuzzlePageLayout('sudoku-easy', {
 				config: {
 					...createPuzzlePage('sudoku-easy').config,
@@ -426,7 +450,7 @@ describe('PuzzlePageLayout', () => {
 			);
 		});
 
-		it('does not render the rail when moreFromPuzzlesAndGames is empty, even with v1 enabled', () => {
+		it('does not render the rail when moreFromPuzzlesAndGames is empty', () => {
 			renderPuzzlePageLayout('sudoku-easy', {
 				config: {
 					...createPuzzlePage('sudoku-easy').config,
@@ -510,12 +534,11 @@ describe('PuzzlePageLayout', () => {
 		const renderPremiumPuzzle = (
 			serverSideABTests: Record<string, string>,
 			requiresSubscription: boolean | undefined = true,
-			edition: 'INT' | 'UK' = 'INT',
 		) => {
 			const base = createPuzzlePage('sudoku-easy');
 			return renderPuzzlePageLayout('sudoku-easy', {
 				isAdFreeUser: false,
-				config: { ...base.config, edition, serverSideABTests },
+				config: { ...base.config, serverSideABTests },
 				instance: { ...base.instance, requiresSubscription },
 			});
 		};
@@ -558,20 +581,15 @@ describe('PuzzlePageLayout', () => {
 		});
 
 		it.each([
-			['no test participation', {}, 'INT'],
+			['no test participation', {}],
 			[
 				'v3 in control',
 				puzzlesHubV3Participation(puzzlesHubV3Experiment.control),
-				'INT',
 			],
 		] as const)(
 			'treats a premium puzzle as free outside puzzles-new-hub-v3 (%s)',
-			(_label, serverSideABTests, edition) => {
-				const { container } = renderPremiumPuzzle(
-					serverSideABTests,
-					true,
-					edition,
-				);
+			(_label, serverSideABTests) => {
+				const { container } = renderPremiumPuzzle(serverSideABTests);
 
 				expect(
 					container.querySelector('#dfp-ad--merchandising-high'),

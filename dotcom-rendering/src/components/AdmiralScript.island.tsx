@@ -13,7 +13,7 @@ const testName = 'martech-admiral-adblock';
  * Sends component events to Ophan with the componentType of `AD_BLOCK_RECOVERY`
  * as well as sending the AB test participation
  *
- * @param variantName - The AB test variant name
+ * @param variantName - The AB test variant name, or undefined if the user is not in the test
  * @param renderingTarget - The rendering target to get the correct Ophan instance
  * @param overrides allows overriding / setting values for `action` and `value`
  */
@@ -211,11 +211,18 @@ const setUpAdmiralEventLogger = (
 export const AdmiralScript = () => {
 	const { renderingTarget } = useConfig();
 	const abTests = useAB();
-	const isInVariantDetectGroup =
-		abTests?.isUserInTestGroup(testName, 'control') ?? false;
-	const variantName = isInVariantDetectGroup
-		? 'variant-detect'
-		: 'variant-recover'; //We need to default to 'variant-recover' for users who are not in the AB test in order to show Admiral Modal to all users in the US who are not blocked by the CMP and meet the other criteria.
+	const isInTest = abTests?.isUserInTest(testName) ?? false;
+	const isInVariantGroup =
+		abTests?.isUserInTestGroup(testName, 'variant') ?? false;
+	/**
+	 * Sent to Admiral via `guAbTest` targeting:
+	 * - 'variant-detect' runs adblock detection without showing the recovery popup
+	 * - 'variant-recover' also shows the recovery popup
+	 * Only the AB test's variant group sees the popup; everyone else is detect-only.
+	 */
+	const variantName = isInVariantGroup ? 'variant-recover' : 'variant-detect';
+	// Only attribute Ophan events to the AB test for users who are in it
+	const ophanVariantName = isInTest ? variantName : undefined;
 
 	useEffect(() => {
 		/**
@@ -228,7 +235,7 @@ export const AdmiralScript = () => {
 		 * - Should not run for paid-content sponsorship type (includes Hosted Content)
 		 * - Should not run for certain sections
 		 *
-		 * Variant-detect group loads the script but the modal will not be shown.
+		 * Users outside the AB test variant group load the script but the modal will not be shown.
 		 */
 		const page = window.guardian.config.page;
 		if (!window.guardian.config.switches.consentManagement) {
@@ -270,7 +277,7 @@ export const AdmiralScript = () => {
 				}
 
 				void recordAdmiralOphanEvent(
-					variantName,
+					ophanVariantName,
 					{
 						action: 'INSERT',
 					},
@@ -296,13 +303,11 @@ export const AdmiralScript = () => {
 				log('dotcom', '🛡️ Setting up Admiral event logger');
 				setUpAdmiralEventLogger(
 					w.admiral,
-					variantName,
+					ophanVariantName,
 					renderingTarget,
 				);
 
-				if (variantName) {
-					w.admiral('targeting', 'set', 'guAbTest', variantName);
-				}
+				w.admiral('targeting', 'set', 'guAbTest', variantName);
 
 				const BASE_AJAX_URL = window.guardian.config.page.ajaxUrl;
 				admiralScript = document.createElement('script');
@@ -326,7 +331,7 @@ export const AdmiralScript = () => {
 			isCancelled = true;
 			admiralScript?.parentNode?.removeChild(admiralScript);
 		};
-	}, [variantName, renderingTarget]);
+	}, [variantName, ophanVariantName, renderingTarget]);
 
 	return null;
 };

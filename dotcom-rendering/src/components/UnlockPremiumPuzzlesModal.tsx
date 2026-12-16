@@ -16,6 +16,7 @@ import {
 	themeButtonReaderRevenue,
 } from '@guardian/source/react-components';
 import { useEffect, useRef, useState } from 'react';
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { getZIndex } from '../lib/getZIndex';
 import {
 	getModalMaxHeight,
@@ -26,11 +27,17 @@ import {
 	shouldFlowWithPage,
 } from '../lib/premiumPuzzlesModalLayout';
 import {
+	buildPremiumPuzzlesModalEvent,
+	type PremiumPuzzlesModalLink,
+} from '../lib/premiumPuzzlesTracking';
+import {
 	buildPremiumPuzzlesSubscribeUrl,
 	getCurrentPageUrl,
 	getPremiumPuzzlesSignInUrl,
 	isSafeInternalPath,
 } from '../lib/premiumPuzzlesUrls';
+import type { PuzzleTrackingContext } from '../lib/puzzleTracking';
+import { useConfig } from './ConfigContext';
 
 /**
  * The hero illustration, in its final, already cropped version, served by the
@@ -95,7 +102,7 @@ const blockerStyles = css`
 	justify-content: center;
 
 	/* A bottom sheet on small screens: the modal goes to the bottom of the
-	   covered content and sticks to the bottom of the screen (see modalStyles) */
+		 covered content and sticks to the bottom of the screen (see modalStyles) */
 	${until.phablet} {
 		flex-direction: column;
 		align-items: stretch;
@@ -103,7 +110,7 @@ const blockerStyles = css`
 	}
 
 	/* On a screen too short for the sheet it goes to the top of the covered
-	   content instead (see shouldFlowWithPage) */
+		 content instead (see shouldFlowWithPage) */
 	${until.phablet} {
 		&[${MODAL_FLOW_ATTRIBUTE}='true'] {
 			justify-content: flex-start;
@@ -137,7 +144,7 @@ const modalStyles = css`
 
 	${until.phablet} {
 		/* Sticks to the bottom of the screen while the covered content is in
-		   view, then stops at the end of it so the page footer shows below. */
+			 view, then stops at the end of it so the page footer shows below. */
 		position: sticky;
 		bottom: 0;
 		display: flex;
@@ -167,7 +174,7 @@ const bodyStyles = css`
 		min-height: 0;
 		overflow-y: auto;
 		/* No bottom padding: the footer's own top padding gives the gap, so the
-		   content is not pushed to scroll by spacing that is not needed */
+			 content is not pushed to scroll by spacing that is not needed */
 		padding: ${space[4]}px ${space[4]}px 0;
 
 		[${MODAL_FLOW_ATTRIBUTE}='true'] > div > & {
@@ -200,9 +207,9 @@ const dividerStyles = css`
 	width: 100%;
 
 	/* With no hero image, the title follows the line directly: the space under
-	   the line is made as large as the space above it, between the logo and the
-	   line. With the title's own top margin removed (see titleStyles), the
-	   title's line height adds a little, so this is a little smaller. */
+		 the line is made as large as the space above it, between the logo and the
+		 line. With the title's own top margin removed (see titleStyles), the
+		 title's line height adds a little, so this is a little smaller. */
 	${until.phablet} {
 		${inStickySheet} {
 			margin-bottom: ${space[3]}px;
@@ -215,8 +222,8 @@ const heroStyles = css`
 	justify-content: center;
 
 	/* The sticky bottom sheet is short, so it has no room for the picture.
-	   When the modal flows with the page instead (see shouldFlowWithPage) it
-	   keeps it. */
+		 When the modal flows with the page instead (see shouldFlowWithPage) it
+		 keeps it. */
 	${until.phablet} {
 		${inStickySheet} {
 			display: none;
@@ -240,7 +247,7 @@ const titleStyles = css`
 	margin: ${space[4]}px 0;
 
 	/* Without the hero image above it, the space under the line is set by the
-	   line (see dividerStyles), so the title adds none of its own */
+		 line (see dividerStyles), so the title adds none of its own */
 	${until.phablet} {
 		${inStickySheet} {
 			margin-top: 0;
@@ -270,8 +277,8 @@ const benefitsStyles = css`
 	}
 
 	/* On small screens the footer has its own top padding, which gives the
-	   space below the list. On larger screens it has none, so the list keeps
-	   its bottom margins. */
+		 space below the list. On larger screens it has none, so the list keeps
+		 its bottom margins. */
 	${until.phablet} {
 		margin-bottom: 0;
 
@@ -298,7 +305,7 @@ const footerStyles = css`
 			calc(${space[6]}px + env(safe-area-inset-bottom, 0px));
 
 		/* The shadow fades in and out as the reader scrolls, instead of
-		   switching on and off */
+			 switching on and off */
 		transition: box-shadow 0.25s ease;
 
 		@media (prefers-reduced-motion: reduce) {
@@ -306,8 +313,8 @@ const footerStyles = css`
 		}
 
 		/* A shadow on the footer's top edge, only while the body above it has
-		   more to scroll to (see MODAL_MORE_BELOW_ATTRIBUTE). Otherwise it would
-		   suggest there is content that is not there. */
+			 more to scroll to (see MODAL_MORE_BELOW_ATTRIBUTE). Otherwise it would
+			 suggest there is content that is not there. */
 		[${MODAL_MORE_BELOW_ATTRIBUTE}='true'] + & {
 			box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.15);
 		}
@@ -365,6 +372,7 @@ const DEFAULT_BENEFITS = [
 ];
 
 type Props = {
+	puzzle?: PuzzleTrackingContext;
 	/**
 	 * Full `https` URL the reader is sent back to after subscribing or signing
 	 * in. Defaults to the URL of the page the modal is shown on.
@@ -421,6 +429,7 @@ const useCurrentPageUrl = (): string | undefined => {
  * caller.
  */
 export const UnlockPremiumPuzzlesModal = ({
+	puzzle,
 	returnUrl: returnUrlOverride,
 	intcmp,
 	returnToArchivePath,
@@ -445,6 +454,33 @@ export const UnlockPremiumPuzzlesModal = ({
 
 	const blockerRef = useRef<HTMLDivElement>(null);
 	const bodyRef = useRef<HTMLDivElement>(null);
+
+	const { renderingTarget } = useConfig();
+
+	// The modal is blocking and only rendered once the reader is known not to
+	// have access, so it counts as seen as soon as it is shown. The ref keeps
+	// it to one `VIEW` per time it is shown, however often it re-renders.
+	const hasReportedView = useRef(false);
+	useEffect(() => {
+		if (hasReportedView.current) return;
+		hasReportedView.current = true;
+		void submitComponentEvent(
+			buildPremiumPuzzlesModalEvent({ action: 'VIEW', intcmp, puzzle }),
+			renderingTarget,
+		);
+	}, [intcmp, puzzle, renderingTarget]);
+
+	const trackClick = (link: PremiumPuzzlesModalLink) => () => {
+		void submitComponentEvent(
+			buildPremiumPuzzlesModalEvent({
+				action: 'CLICK',
+				intcmp,
+				link,
+				puzzle,
+			}),
+			renderingTarget,
+		);
+	};
 
 	// Tells the footer whether the body above it has more to scroll to, so its
 	// shadow only shows then: not when everything fits, and not once the reader
@@ -550,6 +586,7 @@ export const UnlockPremiumPuzzlesModal = ({
 					<div css={buttonsStyles}>
 						<LinkButton
 							href={subscribeUrl}
+							onClick={trackClick('subscribe')}
 							priority="primary"
 							theme={themeButtonReaderRevenue}
 							cssOverrides={subscribeButtonStyles}
@@ -558,6 +595,7 @@ export const UnlockPremiumPuzzlesModal = ({
 						</LinkButton>
 						<LinkButton
 							href={archiveUrl}
+							onClick={trackClick('archive')}
 							priority="tertiary"
 							className={ARCHIVE_BUTTON_CLASS}
 							cssOverrides={archiveButtonStyles}
@@ -570,7 +608,10 @@ export const UnlockPremiumPuzzlesModal = ({
 							? "Your current account doesn't include unlimited access to Guardian Puzzles."
 							: 'You are currently signed out.'}{' '}
 						If you have a premium subscription{' '}
-						<a href={getPremiumPuzzlesSignInUrl(idUrl, returnUrl)}>
+						<a
+							href={getPremiumPuzzlesSignInUrl(idUrl, returnUrl)}
+							onClick={trackClick('sign-in')}
+						>
 							sign in
 						</a>{' '}
 						with that account to access.

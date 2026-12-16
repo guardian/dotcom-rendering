@@ -347,9 +347,12 @@ describe('PuzzlesLayout', () => {
 			}),
 		).toHaveAttribute('href', 'https://example.com');
 		const aboutLink = screen.getByRole('link', {
-			name: 'About this content',
+			name: 'Learn more',
 		});
-		expect(aboutLink).toHaveAttribute('href', 'https://example.com/about');
+		expect(aboutLink).toHaveAttribute(
+			'href',
+			puzzlesBranding.aboutThisLink,
+		);
 		expect(getHeader()).not.toContainElement(aboutLink);
 		expect(screen.getByTestId('directory')).toHaveAttribute(
 			'data-hide-top-rule',
@@ -358,7 +361,7 @@ describe('PuzzlesLayout', () => {
 		rerender(<PuzzlesLayout NAV={nav} puzzlesPage={page() as never} />);
 		expect(screen.queryByText('Supported by')).not.toBeInTheDocument();
 		expect(
-			screen.queryByRole('link', { name: 'About this content' }),
+			screen.queryByRole('link', { name: 'Learn more' }),
 		).not.toBeInTheDocument();
 		expect(screen.getByTestId('directory')).toHaveAttribute(
 			'data-hide-top-rule',
@@ -370,7 +373,7 @@ describe('PuzzlesLayout', () => {
 		);
 	});
 
-	it('omits the About link when the sponsor has no about URL', () => {
+	it('omits the Learn more link when the sponsor has no about URL', () => {
 		render(
 			<PuzzlesLayout
 				NAV={nav}
@@ -380,7 +383,7 @@ describe('PuzzlesLayout', () => {
 		);
 		expect(screen.getByText('Supported by')).toBeInTheDocument();
 		expect(
-			screen.queryByRole('link', { name: 'About this content' }),
+			screen.queryByRole('link', { name: 'Learn more' }),
 		).not.toBeInTheDocument();
 	});
 
