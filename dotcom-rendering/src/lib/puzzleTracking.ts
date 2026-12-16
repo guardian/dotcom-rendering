@@ -1,5 +1,6 @@
 import type { ComponentEvent } from '@guardian/ophan-tracker-js';
 import type { PuzzlesArchiveItem } from '../types/puzzlesPage';
+import type { GameStatus } from './puzzleProgress/types';
 
 export type PuzzleTrackingContext = {
 	/** E.g. crossword-quick, sudoku-easy or word-wheel. */
@@ -72,10 +73,18 @@ export const archiveAccess = (
 	return undefined;
 };
 
+// Keep the public game path in value and use the app vocabulary for state.
+const gameState: Record<GameStatus, string> = {
+	'not-started': 'started',
+	'in-progress': 'resumed',
+	completed: 'completed',
+};
+
 export const puzzleEvent = (
 	action: 'VIEW' | 'CLICK',
 	{ gameId, series }: PuzzleTrackingContext,
 	allowed: boolean | undefined,
+	status?: GameStatus,
 ): ComponentEvent => ({
 	component: {
 		componentType: 'CONTAINER',
@@ -86,8 +95,22 @@ export const puzzleEvent = (
 		labels: [
 			...puzzleLabels(series),
 			...(allowed === undefined ? [] : [`allowed_to_play:${allowed}`]),
+			...(status ? [`state:${gameState[status]}`] : []),
 		],
 	},
 	action,
+	value: gameId,
+});
+
+export const puzzleGameAction = (
+	{ gameId, series }: PuzzleTrackingContext,
+	action: 'complete' | 'copy' | 'share',
+): ComponentEvent => ({
+	component: {
+		componentType: 'CONTAINER',
+		id: `puzzles-game-${action}`,
+		labels: puzzleLabels(series),
+	},
+	action: action === 'complete' ? 'DETECT' : 'CLICK',
 	value: gameId,
 });
