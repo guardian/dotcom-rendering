@@ -742,3 +742,43 @@ export const BylineWithThreeContibutors = () => {
 	);
 };
 BylineWithThreeContibutors.storyName = 'byline with three contributors';
+
+export const TitleAndBylineWithTaggedContibutor = () => {
+	const block: Block = {
+		...liveBlock,
+		title: 'Afternoon summary',
+		byline: {
+			fragments: [
+				{
+					tag: exampleContributorTags[0],
+				},
+				{ text: ', Deputy Editor' },
+			],
+			context: 'Reporting from the moon',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.Sport,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+TitleAndBylineWithTaggedContibutor.storyName =
+	'Byline with a tagged contributor and a title';
