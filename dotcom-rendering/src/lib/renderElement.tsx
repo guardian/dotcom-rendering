@@ -456,6 +456,10 @@ export const renderElement = ({
 					elementCss={element.css}
 					title={element.title}
 					customData={element.customData}
+					isInLiveBlog={
+						format.design === ArticleDesign.LiveBlog ||
+						format.design === ArticleDesign.DeadBlog
+					}
 				/>
 			);
 		case 'model.dotcomrendering.pageElements.InteractiveBlockElement': {
