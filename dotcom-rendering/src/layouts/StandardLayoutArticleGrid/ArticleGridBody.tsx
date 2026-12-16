@@ -41,6 +41,7 @@ export const ArticleGridBody = ({
 	const contributionsServiceUrl = getContributionsServiceUrl(article);
 	const showBodyEndSlot =
 		isWeb &&
+		format.design !== ArticleDesign.FullPageInteractive &&
 		(parse(article.slotMachineFlags ?? '').showBodyEnd ||
 			article.config.switches.slotBodyEnd);
 	const footballMatchStatsUrl =
