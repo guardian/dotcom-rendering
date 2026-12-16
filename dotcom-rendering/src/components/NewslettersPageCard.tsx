@@ -228,7 +228,7 @@ export const NewslettersPageCard = ({
 					theme={buttonTheme}
 					onClick={onSignUpClick}
 				>
-					{`Sign up to ${name}`}
+					{`Add ${name}`}
 				</Button>
 			</div>
 		</div>

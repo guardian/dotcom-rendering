@@ -59,7 +59,7 @@ describe('NewslettersPageCard', () => {
 		);
 
 		fireEvent.click(
-			screen.getByRole('button', { name: 'Sign up to Saturday Edition' }),
+			screen.getByRole('button', { name: 'Add Saturday Edition' }),
 		);
 
 		expect(onSignUpClick).toHaveBeenCalledTimes(1);
