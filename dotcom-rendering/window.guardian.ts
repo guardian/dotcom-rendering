@@ -20,8 +20,6 @@ declare global {
 	 */
 	interface Window {
 		guardian: Guardian & {
-			mustardCut: boolean;
-			onPolyfilled: () => void;
 			/**
 			 * **Do not edit this property**
 			 *
