@@ -35,6 +35,36 @@ Controls without context retain their existing tracking names.
 The labelled values are transmitted within an entry of the existing
 `clickLinkNames` array, not new structured Ophan fields. This identifies the source puzzle for host-page actions only.
 
+## Embedded game events
+
+Ophan receives `CONTAINER` component events with the public game path in
+`value` and the existing `puzzleTypeL1`, `puzzleTypeL2` and `puzzleTypeL3`
+labels. The events exclude provider URLs, reader IDs and shared results.
+
+- `puzzles-game-open` (`VIEW`) records one opening per game on the page,
+  including direct visits and blocked attempts. It includes `allowed_to_play`
+  when known. The existing game lookup supplies the initial status.
+  `not-started`, `in-progress` and `completed` map to `state:started`,
+  `state:resumed` and `state:completed` respectively. Missing or unrecognised
+  status leaves the label absent. An open alone does not establish play.
+- `puzzles-game-complete` (`DETECT`) records a finish once, independently of
+  saving progress. A game already marked completed on opening is excluded.
+- `puzzles-game-copy` and `puzzles-game-share` (`CLICK`) identify the in-game
+  action the reader chose. A Share that falls back to copying counts as one
+  Share. The host page controls keep their separate link tracking.
+
+Only messages from the current iframe window and expected origin are accepted.
+
+- **Sudoku and Word wheel (AmuseLabs)** can replay `PUZZLE_COMPLETE` on load,
+  so a new finish requires an interaction in the frame. Finding the last word
+  via `PUZZLE_PROGRESS` also counts. Incorrect solutions are ignored. The web
+  integration has no confirmed copy or share message for these games.
+- **Film Reveal and On the Ball (MovieGrid)** send `end_game` for a finish,
+  including a confirmed Give up, even without a guess. They also send
+  `copy_game` and `share_game`. The loading signal `start_game` adds no open.
+- **Wordiply** has open tracking only. The current web integration has no
+  confirmed message for a finish, copy or share.
+
 ## Puzzles API URL resolution
 
 Frontend fetches dated puzzles with `GET /game?puzzleType=...&date=YYYY-MM-DD`
