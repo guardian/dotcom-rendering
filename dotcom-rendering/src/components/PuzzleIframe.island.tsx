@@ -1,20 +1,27 @@
 import { css } from '@emotion/react';
 import { until } from '@guardian/source/foundations';
 import { useEffect, useRef } from 'react';
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { handleMovieGridAction } from '../lib/movieGridActions';
 import { resolvePuzzleIframeUrl } from '../lib/puzzleIframeUrl';
 import {
 	AMUSELABS_ORIGIN,
 	createAmuseLabsAdapter,
 	handleAmuseLabsMessage,
+	parseAmuseLabsMessage,
 } from '../lib/puzzleProgress/adapters/amuseLabs';
 import {
 	createMovieGridAdapter,
 	handleMovieGridMessage,
+	matchesMovieGridEvent,
 	movieGridGames,
 } from '../lib/puzzleProgress/adapters/movieGrid';
 import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
-import type { PuzzleProgressIdentity } from '../lib/puzzleProgress/types';
+import type {
+	GameStatus,
+	PuzzleProgressIdentity,
+} from '../lib/puzzleProgress/types';
+import { archiveSeries, puzzleGameAction } from '../lib/puzzleTracking';
 import { useMatchMedia } from '../lib/useMatchMedia';
 import { usePuzzleGame } from '../lib/usePuzzleGame';
 import type { PuzzleConfig } from '../model/puzzles/puzzleConfigs';
@@ -24,6 +31,10 @@ interface Props {
 	/** Authoritative dated URL from GET /game, when supplied by frontend. */
 	gameUrl?: string;
 	progressIdentity?: PuzzleProgressIdentity;
+	tracking?: {
+		gameId: string;
+		reportOpen: (status?: GameStatus) => void;
+	};
 	/**
 	 * The puzzle's own `PuzzleConfig`, used to resolve the provider-specific
 	 * iframe URL (`set`/`baseUrl`, etc., see `src/lib/puzzleIframeUrl.ts`)
@@ -286,18 +297,35 @@ export const buildPuzzleIframeSrc = (
 
 /** Check the iframe's origin/window and reset progress state whenever its URL changes. */
 const usePuzzleMessages = (
-	puzzleConfig: PuzzleConfig,
+	{
+		puzzleConfig,
+		progressIdentity,
+		puzzleDate,
+		tracking,
+	}: Pick<
+		Props,
+		'puzzleConfig' | 'progressIdentity' | 'puzzleDate' | 'tracking'
+	>,
 	iframeRef: React.RefObject<HTMLIFrameElement>,
 	iframeSrc: string | undefined,
-	progressIdentity?: PuzzleProgressIdentity,
+	{ gameStatus, userId }: ReturnType<typeof usePuzzleGame>,
 ) => {
+	const gameId = tracking?.gameId;
+	const series = puzzleConfig.slug;
 	const isAmuseLabs = puzzleConfig.iframe.provider === 'amuselabs';
 	const movieGrid =
 		puzzleConfig.iframe.provider === 'moviegrid'
 			? movieGridGames[puzzleConfig.slug]
 			: undefined;
 
+	// Theme changes reload the frame, but are still the same reader and game.
+	const completed = useRef(false);
 	useEffect(() => {
+		completed.current = gameStatus === 'completed';
+	}, [gameId, userId, gameStatus]);
+
+	useEffect(() => {
+		if (!iframeSrc) return;
 		const adapter = isAmuseLabs
 			? createAmuseLabsAdapter()
 			: movieGrid && progressIdentity
@@ -305,24 +333,76 @@ const usePuzzleMessages = (
 				: undefined;
 		if (!adapter && !movieGrid) return;
 		const origin = isAmuseLabs ? AMUSELABS_ORIGIN : movieGrid?.origin;
+		if (new URL(iframeSrc).origin !== origin) return;
+
+		const report = (action: 'complete' | 'copy' | 'share') => {
+			if (!gameId) return;
+			void submitComponentEvent(
+				puzzleGameAction({ gameId, series }, action),
+				'Web',
+			).catch(() => undefined);
+		};
+		let interacted = false;
+		const finish = () => {
+			if (completed.current) return;
+			completed.current = true;
+			// AmuseLabs replays PUZZLE_COMPLETE on load. MovieGrid can
+			// legitimately end without an input when the reader gives up.
+			if (movieGrid || interacted) report('complete');
+		};
 
 		const onMessage = (event: MessageEvent<unknown>) => {
 			if (event.origin !== origin) return;
-			if (event.source !== iframeRef.current?.contentWindow) return;
+			const frame = iframeRef.current?.contentWindow;
+			if (!frame || event.source !== frame) return;
 
 			if (movieGrid) {
-				void handleMovieGridAction(event.data).catch(console.error);
+				if (matchesMovieGridEvent(movieGrid, event.data, 'end_game')) {
+					finish();
+				}
+				void handleMovieGridAction(event.data, report).catch(
+					console.error,
+				);
+				const progress =
+					adapter && handleMovieGridMessage(adapter, event.data);
+				if (progress) void reportPuzzleProgress(progress);
+				return;
 			}
+
 			if (!adapter) return;
-			const progress = isAmuseLabs
-				? handleAmuseLabsMessage(adapter, event.data)
-				: handleMovieGridMessage(adapter, event.data);
-			if (progress) void reportPuzzleProgress(progress);
+			const message = parseAmuseLabsMessage(event.data);
+			if (!message) return;
+			const progress = handleAmuseLabsMessage(adapter, message);
+			if (!progress) return;
+			void reportPuzzleProgress(progress);
+			if (
+				archiveSeries(progress.puzzleType) !== series ||
+				(puzzleDate && progress.publishDate.slice(0, 10) !== puzzleDate)
+			) {
+				return;
+			}
+			// Finding the last word can be the first move on a resumed Word wheel.
+			if (
+				message.type === 'event' ||
+				message.type === 'PUZZLE_PROGRESS'
+			) {
+				interacted = true;
+			}
+			if (progress.gameStatus === 'completed') finish();
 		};
 
 		window.addEventListener('message', onMessage);
 		return () => window.removeEventListener('message', onMessage);
-	}, [isAmuseLabs, movieGrid, progressIdentity, iframeRef, iframeSrc]);
+	}, [
+		isAmuseLabs,
+		movieGrid,
+		progressIdentity,
+		iframeRef,
+		iframeSrc,
+		gameId,
+		series,
+		puzzleDate,
+	]);
 };
 
 const postContextMessage = (
@@ -366,17 +446,20 @@ const postContextMessage = (
 export const PuzzleIframe = ({
 	gameUrl,
 	progressIdentity,
+	tracking,
 	puzzleConfig,
 	title,
 	darkModeAvailable,
 	puzzleDate,
 }: Props) => {
+	const game = usePuzzleGame(puzzleConfig.slug, puzzleDate, gameUrl);
 	const {
 		userId,
 		isResolved,
 		hasError,
+		gameStatus,
 		gameUrl: resolvedGameUrl,
-	} = usePuzzleGame(puzzleConfig.slug, puzzleDate, gameUrl);
+	} = game;
 	const darkMode = usePuzzleDarkMode(darkModeAvailable);
 	const context = buildPuzzleContext(userId, darkMode, puzzleDate);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -390,7 +473,17 @@ export const PuzzleIframe = ({
 			? buildPuzzleIframeSrc(puzzleConfig, context, resolvedGameUrl)
 			: undefined;
 
-	usePuzzleMessages(puzzleConfig, iframeRef, iframeSrc, progressIdentity);
+	const reportOpen = tracking?.reportOpen;
+	useEffect(() => {
+		if (isResolved) reportOpen?.(gameStatus);
+	}, [isResolved, gameStatus, reportOpen]);
+
+	usePuzzleMessages(
+		{ puzzleConfig, progressIdentity, puzzleDate, tracking },
+		iframeRef,
+		iframeSrc,
+		game,
+	);
 
 	if (hasError) {
 		return (
