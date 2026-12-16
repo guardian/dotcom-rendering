@@ -17,8 +17,6 @@ import {
 import { PuzzlesDirectoryProgress } from '../components/PuzzlesDirectoryProgress.island';
 import { Section } from '../components/Section';
 import { has } from '../lib/has-string';
-import { withoutMaxiCards } from '../lib/maxiCrossword';
-import { isMaxiCrosswordEnabled } from '../lib/puzzlesHubVersionExperiment';
 import {
 	PUZZLES_SUBNAV_LINKS,
 	PUZZLES_SUBNAV_PARENT,
@@ -258,11 +256,7 @@ export const PuzzlesLayout = ({
 				)}
 				<Island priority="critical">
 					<PuzzlesDirectoryProgress
-						layout={
-							isMaxiCrosswordEnabled(puzzlesPage.config)
-								? puzzlesPage.layout
-								: withoutMaxiCards(puzzlesPage.layout)
-						}
+						layout={puzzlesPage.layout}
 						renderAds={renderAds}
 						hideTopRule={!!branding}
 						containerBranding={Object.fromEntries(

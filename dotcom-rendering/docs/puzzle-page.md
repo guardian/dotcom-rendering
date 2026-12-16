@@ -744,11 +744,9 @@ darkMode: boolean, puzzleDate: string | null } }` and the
 
 The hub and its games, archives and navigation are available to every reader.
 
-Two independent server-side A/B tests remain, both with their audience at 0% and
-both always on in local development:
-
-- `puzzles-new-hub-v3` (`isPuzzlesHubV3Enabled`): premium puzzles.
-- `puzzles-crosswords-maxi` (`isMaxiCrosswordEnabled`): the Maxi crossword.
+Premium puzzles remain behind the `puzzles-new-hub-v3` server-side A/B test
+(`isPuzzlesHubV3Enabled`), with its audience at 0% and always on in local
+development.
 
 ### SEO risks to revisit before shipping calendar/archive features
 
