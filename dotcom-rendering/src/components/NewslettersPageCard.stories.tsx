@@ -128,20 +128,18 @@ const rowModes = {
  * anchored at the bottom right.
  */
 export const FeaturedRow = meta.story({
-	decorators: [
-		() => (
-			<div css={gridStyles(2)}>
-				<NewslettersPageCard {...saturdayEdition} variant="featured" />
-				<NewslettersPageCard {...breakingNews} variant="featured" />
-				<NewslettersPageCard {...longCopy} variant="featured" />
-				<NewslettersPageCard
-					{...breakingNews}
-					illustrationSquare={undefined}
-					variant="featured"
-				/>
-			</div>
-		),
-	],
+	render: () => (
+		<div css={gridStyles(2)}>
+			<NewslettersPageCard {...saturdayEdition} variant="featured" />
+			<NewslettersPageCard {...breakingNews} variant="featured" />
+			<NewslettersPageCard {...longCopy} variant="featured" />
+			<NewslettersPageCard
+				{...breakingNews}
+				illustrationSquare={undefined}
+				variant="featured"
+			/>
+		</div>
+	),
 	parameters: { chromatic: { modes: rowModes } },
 });
 
@@ -150,18 +148,16 @@ export const FeaturedRow = meta.story({
  * desktop the image sits above the text.
  */
 export const RegularRow = meta.story({
-	decorators: [
-		() => (
-			<div css={gridStyles(4)}>
-				<NewslettersPageCard {...saturdayEdition} />
-				<NewslettersPageCard {...breakingNews} />
-				<NewslettersPageCard {...longCopy} />
-				<NewslettersPageCard
-					{...breakingNews}
-					illustrationSquare={undefined}
-				/>
-			</div>
-		),
-	],
+	render: () => (
+		<div css={gridStyles(4)}>
+			<NewslettersPageCard {...saturdayEdition} />
+			<NewslettersPageCard {...breakingNews} />
+			<NewslettersPageCard {...longCopy} />
+			<NewslettersPageCard
+				{...breakingNews}
+				illustrationSquare={undefined}
+			/>
+		</div>
+	),
 	parameters: { chromatic: { modes: rowModes } },
 });
