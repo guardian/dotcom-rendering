@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import {
-	headlineMedium15,
+	headlineBold14,
+	headlineMediumItalic14,
 	space,
 	textSans12,
 } from '@guardian/source/foundations';
@@ -54,11 +55,20 @@ const styles = {
 		}
 	`,
 	freeText: css`
-		font-style: italic;
+		${headlineMediumItalic14}
 	`,
 	context: css`
 		${textSans12};
-		color: ${palette('--dateline')};
+	`,
+	nameText: css`
+		${headlineBold14}
+	`,
+	nameLink: css`
+		text-decoration: none;
+		color: inherit;
+		&:hover {
+			text-decoration: underline;
+		}
 	`,
 };
 
@@ -90,9 +100,8 @@ const Avatar = ({ person, imageUrl }: AvatarData) => {
 		return (
 			<a
 				href={person.href}
-				target="_blank"
 				css={styles.avatar}
-				rel="noreferrer"
+				rel="author"
 				aria-label={`profile for ${person.name}`}
 			>
 				{imageOrPlaceholder}
@@ -154,11 +163,7 @@ export const StructuredByline = ({ byline }: Props) => {
 				</div>
 			)}
 			<div>
-				<div
-					css={css`
-						${headlineMedium15}
-					`}
-				>
+				<div>
 					{byline.fragments.map((fragment, index) => (
 						// eslint-disable-next-line react/no-array-index-key -- members have no common unique identifier
 						<Fragment key={`${index}-${fragment.kind}`}>
@@ -168,10 +173,18 @@ export const StructuredByline = ({ byline }: Props) => {
 								</span>
 							)}
 							{fragment.kind === 'UntaggedContributor' && (
-								<span>{fragment.name}</span>
+								<span css={styles.nameText}>
+									{fragment.name}
+								</span>
 							)}
 							{fragment.kind === 'TaggedContributor' && (
-								<span>{fragment.tag.title}</span>
+								<a
+									css={[styles.nameText, styles.nameLink]}
+									rel="author"
+									href={`https://www.theguardian.com/${fragment.tag.id}`}
+								>
+									{fragment.tag.title}
+								</a>
 							)}
 						</Fragment>
 					))}
