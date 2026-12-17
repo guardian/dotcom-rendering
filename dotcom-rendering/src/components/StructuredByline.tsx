@@ -78,18 +78,32 @@ const Avatar = ({ person, imageUrl }: AvatarData) => {
 			<SvgRoundelDefault />
 		);
 
-	return typeof person?.href === 'string' && person.href !== '' ? (
-		<a
-			href={person.href}
-			target="_blank"
-			css={styles.avatar}
-			rel="noreferrer"
-			aria-label={`profile for ${person.name}`}
-		>
+	if (!person) {
+		return (
+			<div css={styles.avatar} aria-hidden="true">
+				{imageOrPlaceholder}
+			</div>
+		);
+	}
+
+	if (typeof person.href === 'string' && person.href !== '') {
+		return (
+			<a
+				href={person.href}
+				target="_blank"
+				css={styles.avatar}
+				rel="noreferrer"
+				aria-label={`profile for ${person.name}`}
+			>
+				{imageOrPlaceholder}
+			</a>
+		);
+	}
+
+	return (
+		<div css={styles.avatar} aria-label={`avatar for ${person.name}`}>
 			{imageOrPlaceholder}
-		</a>
-	) : (
-		<div css={styles.avatar}>{imageOrPlaceholder}</div>
+		</div>
 	);
 };
 
@@ -128,7 +142,8 @@ export const StructuredByline = ({ byline }: Props) => {
 					{avatars.map((avatar, index) => (
 						<Avatar
 							key={avatar.person?.name ?? `avatar-${index}`}
-							{...avatar}
+							person={avatar.person}
+							imageUrl={avatar.imageUrl}
 						/>
 					))}
 				</div>

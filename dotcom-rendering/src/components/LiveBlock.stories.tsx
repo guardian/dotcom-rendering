@@ -579,6 +579,8 @@ TitleAndContributor.decorators = [
 	]),
 ];
 
+// Stories for structured Bylines
+
 export const BylineWithUntaggedContibutor = () => {
 	const block: Block = {
 		...liveBlock,
@@ -652,6 +654,51 @@ export const BylineWithTaggedContibutor = () => {
 	);
 };
 BylineWithTaggedContibutor.storyName = 'byline with tagged contributor';
+
+export const BylineWithTaggedContributorWithoutImage = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					tag: {
+						properties: {
+							...exampleContributorTags[0].properties,
+							bylineImageUrl: undefined,
+							contributorLargeImagePath: undefined,
+						},
+					},
+				},
+				{ text: ', Deputy Editor' },
+			],
+			context: 'Reporting from the moon',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithTaggedContributorWithoutImage.storyName =
+	'byline with tagged contributor without image';
 
 export const BylineWithTwoTaggedContibutors = () => {
 	const block: Block = {
