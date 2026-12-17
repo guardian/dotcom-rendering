@@ -3,15 +3,6 @@ regions: [eu-west-1]
 allowedStages:
   - CODE
   - PROD
-templates:
-  cloudformation:
-    type: cloud-formation
-    parameters:
-      amiEncrypted: true
-      amiTags:
-        # Keep the Node version in sync with `.nvmrc`
-        Recipe: dotcom-rendering-ARM-jammy-node-24
-        AmigoStage: PROD
 deployments:
   frontend-static:
     type: aws-s3
