@@ -698,6 +698,96 @@ export const BylineWithTwoTaggedContibutors = () => {
 BylineWithTwoTaggedContibutors.storyName =
 	'byline with two tagged contributors';
 
+export const BylineWithOneTaggedAndOneUntaggedContibutors = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					tag: exampleContributorTags[1],
+				},
+				{
+					text: ' and ',
+				},
+				{
+					name: 'Marcel Proust',
+				},
+				{ text: ', Freelancer' },
+			],
+			context: 'Both reporting from the scene',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithOneTaggedAndOneUntaggedContibutors.storyName =
+	'byline with one tagged contributor and then one untagged';
+
+export const BylineWithOneUntaggedAndOneTaggedContibutors = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					name: 'Marcel Proust',
+				},
+				{ text: ', Freelancer' },
+				{
+					text: ' and ',
+				},
+				{
+					tag: exampleContributorTags[1],
+				},
+			],
+			context: 'Both reporting from the scene',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithOneUntaggedAndOneTaggedContibutors.storyName =
+	'byline with one untagged contributor and then one tagged';
+
 export const BylineWithThreeContibutors = () => {
 	const block: Block = {
 		...liveBlock,
