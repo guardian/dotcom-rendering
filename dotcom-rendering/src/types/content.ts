@@ -1,4 +1,5 @@
 import { type CrosswordProps } from '@guardian/react-crossword';
+import { type ElectionComponentsJson } from '../components/ElectionTrackers/electionComponent';
 import type { ArticleFormat } from '../lib/articleFormat';
 import type { VideoPlayerFormat } from './mainMedia';
 
@@ -433,6 +434,7 @@ export interface LinkBlockElement {
 	label: string;
 	linkType: 'ProductButton' | 'StandardButton';
 	priority?: 'Primary' | 'Tertiary';
+	latestPrice?: AffiliateProductPrice;
 }
 
 export interface ListBlockElement {
@@ -580,6 +582,13 @@ export interface RecipeFeaturedImage {
 	width?: number;
 	height?: number;
 	mediaApiUri?: string;
+}
+
+export interface EventGraphicBlockElement {
+	_type: 'model.dotcomrendering.pageElements.EventGraphicBlockElement';
+	elementId: string;
+	components: ElectionComponentsJson;
+	dataUrl: URL;
 }
 
 export interface RecipeBlockElement {
@@ -893,6 +902,12 @@ interface WitnessTypeBlockElement extends ThirdPartyEmbeddedContent {
 export interface CrosswordElement {
 	_type: 'model.dotcomrendering.pageElements.CrosswordElement';
 	crossword: CrosswordProps['data'];
+	restoreCompletion?: boolean;
+	/**
+	 * Set, as `true`, only when this crossword is premium and the puzzles hub
+	 * v3 test is on. Absent otherwise, so the element is as it always was.
+	 */
+	requiresSubscription?: true;
 }
 
 export type FEElement =
@@ -963,7 +978,8 @@ export type FEElement =
 	| ProductBlockElement
 	| ProductSummaryBlockElement
 	| EnhancedProductSummaryElement
-	| RecipeBlockElement;
+	| RecipeBlockElement
+	| EventGraphicBlockElement;
 
 // -------------------------------------
 // Misc
@@ -995,6 +1011,11 @@ export interface ImageSource {
 	srcSet: SrcSetItem[];
 }
 
+export type AffiliateProductPrice = {
+	currencySymbol: string;
+	price: string;
+};
+
 export type ProductDisplayType =
 	| 'InlineOnly'
 	| 'ProductCardOnly'
@@ -1005,6 +1026,7 @@ export type ProductCta = {
 	text: string;
 	retailer: string;
 	price: string;
+	latestPrice?: AffiliateProductPrice;
 };
 
 export type ProductCustomAttribute = {

@@ -1,4 +1,6 @@
-export const usCongressEmpty = {
+import type { ElectionComponentsJson } from '../../../src/components/ElectionTrackers/electionComponent';
+
+export const usCongressEmpty: ElectionComponentsJson = {
 	components: [
 		{
 			kind: 'sideBySide',
@@ -195,6 +197,8 @@ export const usCongressEmpty = {
 			props: {
 				text: 'Full results',
 				link: 'https://www.theguardian.com',
+				description:
+					'Full US Senate, House and governor election results',
 			},
 		},
 	],

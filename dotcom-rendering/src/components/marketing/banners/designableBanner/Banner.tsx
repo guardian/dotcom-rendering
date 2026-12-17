@@ -30,6 +30,7 @@ const styles = {
 		bottom: 0px;
 		max-height: 65vh;
 		max-height: 65svh;
+		overflow-y: auto;
 
 		* {
 			box-sizing: border-box;
@@ -99,7 +100,9 @@ const styles = {
 		${from.wide} {
 			max-width: 1300px;
 			/* the vertical line aligns with that of standard article */
-			grid-template-columns: 219px 1px min(460px) min(380px) auto;
+			grid-template-columns:
+				219px 1px min(460px) min(400px)
+				auto;
 			grid-template-rows: auto auto;
 			grid-template-areas:
 				'logo	vert-line	copy-container	${cardsImageOrSpaceTemplateString}	close-button'

@@ -61,7 +61,7 @@ export const createPuzzlePage = (
 		config: {
 			...Standard.config,
 			contentType: 'Game',
-			serverSideABTests: { 'puzzles-new-hub': 'variant' },
+			serverSideABTests: {},
 		},
 		nav: Standard.nav,
 		pageFooter: Standard.pageFooter,
@@ -70,9 +70,15 @@ export const createPuzzlePage = (
 		instance: {
 			title: `${slug} puzzle`,
 			puzzleDate: '2026-09-11',
+			...(puzzleConfig.iframe.provider === 'moviegrid'
+				? {
+						gameUrl: `https://example.com/moviegrid/${slug}?id=fixture-only`,
+					}
+				: {}),
 			moreFromPuzzlesAndGames: sampleMoreFromPuzzlesAndGames,
 		},
 		isAdFreeUser: false,
+		contributionsServiceUrl: 'https://contributions.guardianapis.com',
 		...overrides,
 	};
 };

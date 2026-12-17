@@ -10,6 +10,17 @@ import {
 	refreshBanners,
 } from './BrazeBannersSystem';
 import type { BrazeInstance } from './initialiseBraze';
+import type { BrazeContentContext } from './suppressBrazeContent';
+
+const makeContentContext = (
+	overrides: Partial<BrazeContentContext> = {},
+): BrazeContentContext => ({
+	contentType: 'Article',
+	tags: [],
+	pageId: 'test/article',
+	sectionId: 'news',
+	...overrides,
+});
 
 jest.mock('../useAuthStatus', () => ({
 	useAuthStatus: () => ({ kind: 'SignedOut' }),
@@ -22,6 +33,30 @@ jest.mock('../useIsInView', () => ({
 jest.mock('../../client/ophan/ophan', () => ({
 	submitComponentEvent: jest.fn(),
 }));
+
+/**
+ * `isDevelopmentDomain()` (`BrazeBannersSystem.tsx`) checks
+ * `window.location.hostname` against a hardcoded list that includes
+ * "localhost" - jsdom's default test hostname - so `brazeBannersSystemLogger`'s
+ * `log`/`info`/`warn` calls fire real, verbose `console.*` output on every
+ * test in this file, as if running on a real dev domain. Overridden here to
+ * a real production hostname instead, so this suite exercises the same
+ * (silent) logging behaviour the code actually has outside development -
+ * not a change to production behaviour, and not console suppression: a
+ * genuine `console.error` (e.g. from `brazeBannersSystemLogger.error`,
+ * which isn't gated by `isDevelopmentDomain()` at all) still prints here,
+ * same as any other test in this codebase.
+ */
+beforeEach(() => {
+	Object.defineProperty(window, 'location', {
+		value: { hostname: 'www.theguardian.com' },
+		writable: true,
+	});
+});
+
+afterEach(() => {
+	jest.restoreAllMocks();
+});
 
 const makeBraze = (requestBannersRefresh = jest.fn()): BrazeInstance =>
 	({ requestBannersRefresh }) as unknown as BrazeInstance;
@@ -141,12 +176,115 @@ describe('Braze Banner placement refreshes', () => {
 				'test-banner',
 				braze,
 				placement,
-				'Article',
 				false,
-				[],
+				makeContentContext(),
 			),
 		).resolves.toEqual({ show: false });
 		expect(getBanner).not.toHaveBeenCalled();
+	});
+});
+
+describe('Braze Banner eligibility suppression', () => {
+	it.each([
+		BrazeBannersSystemPlacementId.Banner,
+		BrazeBannersSystemPlacementId.EndOfArticle,
+	])(
+		'suppresses the %s placement without reading a banner when article has suppressed tag',
+		async (placement) => {
+			const getBanner = jest.fn(() => makeBanner(placement));
+			const braze = {
+				...makeBraze(
+					jest.fn((_ids: string[], success: () => void) => success()),
+				),
+				getBanner,
+			} as BrazeInstance;
+			await refreshBanners(braze, [placement]);
+			expect(isPlacementStale(placement)).toBe(false);
+			const tags = [
+				{ id: 'film/film', type: 'Keyword', title: 'Film' },
+				{ id: 'film/naza', type: 'Keyword', title: 'Naza' },
+			];
+
+			await expect(
+				canShowBrazeBannersSystem(
+					'test',
+					braze,
+					placement,
+					false,
+					makeContentContext({ tags }),
+				),
+			).resolves.toEqual({ show: false });
+			expect(getBanner).not.toHaveBeenCalled();
+		},
+	);
+
+	it.each([
+		BrazeBannersSystemPlacementId.Banner,
+		BrazeBannersSystemPlacementId.EndOfArticle,
+	])(
+		'suppresses the %s placement without reading a banner when pageId is suppressed',
+		async (placement) => {
+			const getBanner = jest.fn(() => makeBanner(placement));
+			const braze = {
+				...makeBraze(
+					jest.fn((_ids: string[], success: () => void) => success()),
+				),
+				getBanner,
+			} as BrazeInstance;
+			await refreshBanners(braze, [placement]);
+			expect(isPlacementStale(placement)).toBe(false);
+			const tags = [
+				{
+					id: 'film/documentary',
+					type: 'Keyword',
+					title: 'Documentary',
+				},
+			];
+
+			await expect(
+				canShowBrazeBannersSystem(
+					'test',
+					braze,
+					placement,
+					false,
+					makeContentContext({ tags, pageId: 'film/naza' }),
+				),
+			).resolves.toEqual({ show: false });
+			expect(getBanner).not.toHaveBeenCalled();
+		},
+	);
+
+	it('allows a banner when neither tag nor pageId is suppressed', async () => {
+		const placement = BrazeBannersSystemPlacementId.Banner;
+		const banner = makeBanner(placement);
+		const getBanner = jest.fn(() => banner);
+		const braze = {
+			...makeBraze(
+				jest.fn((_ids: string[], success: () => void) => success()),
+			),
+			getBanner,
+		} as BrazeInstance;
+		await refreshBanners(braze, [placement]);
+
+		await expect(
+			canShowBrazeBannersSystem(
+				'test',
+				braze,
+				placement,
+				false,
+				makeContentContext({
+					tags: [
+						{
+							id: 'film/documentary',
+							type: 'Keyword',
+							title: 'Documentary',
+						},
+					],
+					pageId: 'uk',
+				}),
+			),
+		).resolves.toMatchObject({ show: true, meta: { banner } });
+		expect(getBanner).toHaveBeenCalledWith(placement);
 	});
 });
 

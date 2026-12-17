@@ -1,4 +1,6 @@
+import { space } from '@guardian/source/foundations';
 import { AdPlaceholder } from '../components/AdPlaceholder.apps';
+import { ProductElement } from '../components/AffiliateProducts/ProductElement';
 import { AudioAtomWrapper } from '../components/AudioAtomWrapper.island';
 import { AudioPlayer } from '../components/AudioPlayer/AudioPlayer';
 import { BlockquoteBlockComponent } from '../components/BlockquoteBlockComponent';
@@ -12,6 +14,7 @@ import { CommentBlockComponent } from '../components/CommentBlockComponent';
 import { CrosswordComponent } from '../components/CrosswordComponent.island';
 import { DividerBlockComponent } from '../components/DividerBlockComponent';
 import { DocumentBlockComponent } from '../components/DocumentBlockComponent.island';
+import { ElectionTrackerWrapper } from '../components/ElectionTrackerWrapper.island';
 import { EmailSignUpWrapper } from '../components/EmailSignUpWrapper.island';
 import { EmbedBlockComponent } from '../components/EmbedBlockComponent.island';
 import { ExplainerAtom } from '../components/ExplainerAtom';
@@ -38,7 +41,6 @@ import { MultiBylines } from '../components/MultiBylines';
 import { MultiImageBlockComponent } from '../components/MultiImageBlockComponent';
 import { NumberedTitleBlockComponent } from '../components/NumberedTitleBlockComponent';
 import { PersonalityQuizAtom } from '../components/PersonalityQuizAtom.island';
-import { ProductElement } from '../components/ProductElement';
 import { ProductSummary } from '../components/ProductSummary.island';
 import { ProfileAtomWrapper } from '../components/ProfileAtomWrapper.island';
 import { PullQuoteBlockComponent } from '../components/PullQuoteBlockComponent';
@@ -437,6 +439,11 @@ export const renderElement = ({
 						elementJs={element.js}
 						elementCss={element.css}
 						customData={element.customData}
+						role={element.role ?? 'inline'}
+						type={element._type}
+						format={format}
+						articleArrangement={articleArrangement}
+						isMainMedia={isMainMedia}
 					/>
 				);
 			}
@@ -449,6 +456,10 @@ export const renderElement = ({
 					elementCss={element.css}
 					title={element.title}
 					customData={element.customData}
+					isInLiveBlog={
+						format.design === ArticleDesign.LiveBlog ||
+						format.design === ArticleDesign.DeadBlog
+					}
 				/>
 			);
 		case 'model.dotcomrendering.pageElements.InteractiveBlockElement': {
@@ -638,6 +649,7 @@ export const renderElement = ({
 					url={element.url}
 					linkType={element.linkType}
 					priority={element.priority}
+					latestPrice={element.latestPrice}
 				/>
 			);
 		case 'model.dotcomrendering.pageElements.ProductBlockElement':
@@ -979,6 +991,7 @@ export const renderElement = ({
 				<Island priority="critical" defer={{ until: 'visible' }}>
 					<CrosswordComponent
 						data={element.crossword}
+						restoreCompletion={element.restoreCompletion}
 						canRenderAds={renderAds}
 					/>
 				</Island>
@@ -999,6 +1012,27 @@ export const renderElement = ({
 					isSensitive={isSensitive}
 					isAcastEnabled={!!switches.acast}
 				/>
+			);
+		case 'model.dotcomrendering.pageElements.EventGraphicBlockElement':
+			return (
+				<div
+					css={{
+						marginBottom: 12,
+						'h3:not(:first-of-type)': {
+							paddingTop: space[4],
+						},
+					}}
+				>
+					<Island priority="feature" defer={{ until: 'visible' }}>
+						<ElectionTrackerWrapper
+							electionDataUrl={element.dataUrl.href}
+							electionComponents={element.components}
+							liveEffects={true}
+							// This trackingLabel is currently just used for liveblog and it's temporary
+							trackingLabel={'liveblog'}
+						/>
+					</Island>
+				</div>
 			);
 		case 'model.dotcomrendering.pageElements.ContentAtomBlockElement':
 		case 'model.dotcomrendering.pageElements.GenericAtomBlockElement':
@@ -1085,7 +1119,14 @@ export const RenderArticleElement = ({
 		idApiUrl,
 	});
 
-	const needsFigure = !bareElements.has(element._type);
+	const isInteractiveAtomInInteractiveGrid =
+		format.design === ArticleDesign.Interactive &&
+		articleArrangement !== undefined &&
+		element._type ===
+			'model.dotcomrendering.pageElements.InteractiveAtomBlockElement';
+
+	const needsFigure =
+		!bareElements.has(element._type) && !isInteractiveAtomInInteractiveGrid;
 
 	const role =
 		'role' in element
@@ -1106,6 +1147,7 @@ export const RenderArticleElement = ({
 			type={element._type}
 			format={format}
 			isTimeline={isTimeline}
+			articleArrangement={articleArrangement}
 		>
 			{el}
 		</Figure>

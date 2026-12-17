@@ -1,12 +1,21 @@
 import { breakpoints } from '@guardian/source/foundations';
-import type { PuzzlesLayoutType } from '../types/puzzlesPage';
+import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
+import {
+	createPuzzlesPage,
+	featuredTriviaPuzzlesContainer,
+	triviaPuzzlesContainer,
+} from '../../fixtures/manual/puzzlesPage';
+import { PuzzlesLayout } from '../layouts/PuzzlesLayout';
+import { maxiCrosswordExperiment } from '../lib/puzzlesHubVersionExperiment';
+import { extractNAV } from '../model/extract-nav';
+import type { PuzzleItem, PuzzlesLayoutType } from '../types/puzzlesPage';
 import { PuzzlesDirectory } from './PuzzlesDirectory';
 
 const layout: PuzzlesLayoutType = {
 	containers: [
 		{
 			id: 'featured',
-			title: 'Today’s featured puzzles',
+			title: 'Featured today',
 			variant: 'featured',
 			enabled: true,
 			content: {
@@ -124,3 +133,160 @@ export const BlueprintDirectory = () => (
 export const AdFree = () => (
 	<PuzzlesDirectory layout={layout} renderAds={false} />
 );
+
+export const TriviaAndQuizzes = () => (
+	<PuzzlesDirectory
+		layout={{ containers: [triviaPuzzlesContainer] }}
+		renderAds={false}
+	/>
+);
+
+export const MovieGridFeatured = () => (
+	<PuzzlesDirectory
+		layout={{ containers: [featuredTriviaPuzzlesContainer] }}
+		renderAds={false}
+	/>
+);
+
+/** The newsletter should align with both edges of the right-hand puzzle card. */
+export const WithNewsletter = () => (
+	<PuzzlesDirectory
+		renderAds={false}
+		layout={{
+			containers: [
+				...layout.containers,
+				{
+					id: 'useful-links',
+					title: 'Useful links',
+					variant: 'supporting',
+					content: { items: [], nestedContainers: [] },
+					supporting: {
+						usefulLinksTitle: 'Useful links',
+						usefulLinks: [
+							{
+								title: 'Support the Guardian',
+								url: 'https://support.theguardian.com',
+							},
+							{
+								title: 'Help centre',
+								url: 'https://help.theguardian.com',
+							},
+						],
+						newsletter: {
+							identityName: 'cluesletter',
+							name: 'Cluesletter',
+							frequency: 'Weekly',
+							description:
+								'Get our puzzles news, clues, competitions and our exclusive Letter Adder game direct to your inbox',
+							illustrationSquare:
+								'https://uploads.guim.co.uk/2026/10/08/5_3_(eeb3139d4b747fcb8cc3674b62e545e961be7b8e).png',
+						},
+						popularTitle: 'Most popular puzzles',
+						popularGroups: [],
+					},
+				},
+			],
+		}}
+	/>
+);
+
+export const SponsoredContainer = () => (
+	<PuzzlesDirectory
+		layout={layout}
+		renderAds={false}
+		containerBranding={{ crosswords: puzzlesBranding }}
+	/>
+);
+
+export const Sponsored = () => {
+	const page = createPuzzlesPage({ layout, isAdFreeUser: true });
+	const config = {
+		...page.config,
+		edition: 'INT' as const,
+		serverSideABTests: {},
+	};
+	return (
+		<PuzzlesLayout
+			puzzlesPage={{ ...page, config }}
+			NAV={extractNAV(page.nav)}
+			branding={puzzlesBranding}
+		/>
+	);
+};
+
+export const MaxiCrossword = () => {
+	const maxi: PuzzleItem = {
+		id: 'maxi',
+		title: 'Maxi',
+		type: 'crossword',
+		set: 'maxi',
+		cardVariant: 'primary',
+		url: '/crosswords/maxi/1',
+		cadence: 'Today',
+		setter: 'Loser',
+	};
+	const page = createPuzzlesPage({
+		isAdFreeUser: true,
+		layout: {
+			containers: [
+				{
+					id: 'featured',
+					title: 'Featured today',
+					variant: 'featured',
+					content: {
+						items: [
+							[
+								{
+									...maxi,
+									id: 'featured-maxi',
+									cardVariant: 'large',
+								},
+							],
+						],
+						nestedContainers: [],
+					},
+				},
+				{
+					id: 'crosswords',
+					title: 'Crosswords',
+					content: {
+						items: [
+							[
+								{
+									...maxi,
+									id: 'primary-maxi',
+									gameStatus: 'completed',
+								},
+							],
+							[
+								{
+									...maxi,
+									id: 'secondary-maxi',
+									cardVariant: 'compact',
+									cadence: 'Mon 16 Nov',
+								},
+							],
+						],
+						nestedContainers: [],
+					},
+				},
+			],
+		},
+	});
+	return (
+		<PuzzlesLayout
+			darkModeAvailable={true}
+			puzzlesPage={{
+				...page,
+				config: {
+					...page.config,
+					serverSideABTests: {
+						[maxiCrosswordExperiment.name]:
+							maxiCrosswordExperiment.variant,
+					},
+				},
+			}}
+			NAV={extractNAV(page.nav)}
+		/>
+	);
+};

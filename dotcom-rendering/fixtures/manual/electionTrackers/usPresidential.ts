@@ -1,4 +1,6 @@
-export const usPresidential = {
+import type { ElectionComponentsJson } from '../../../src/components/ElectionTrackers/electionComponent';
+
+export const usPresidential: ElectionComponentsJson = {
 	components: [
 		{
 			kind: 'progressNumber',
@@ -69,6 +71,7 @@ export const usPresidential = {
 			props: {
 				text: 'Full US election results',
 				link: 'https://www.theguardian.com',
+				description: 'US election results 2024: live tracker',
 			},
 		},
 	],

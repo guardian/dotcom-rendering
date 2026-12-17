@@ -2,7 +2,7 @@
  * @file
  * This file was largely copied from https://github.com/guardian/dotcom-rendering/blob/016de51dc294d3a2895b52091258de0adbadcef5/dotcom-rendering/src/components/SubNav.importable.tsx
  */
-import { css } from '@emotion/react';
+import { css, type SerializedStyles } from '@emotion/react';
 import {
 	breakpoints,
 	from,
@@ -11,27 +11,40 @@ import {
 	textSans14,
 	textSansBold14,
 } from '@guardian/source/foundations';
+import { useEffect, useRef } from 'react';
+import { submitComponentEvent } from '../../../client/ophan/ophan';
 import { grid } from '../../../grid';
+import { isNetworkFront as isANetworkFront } from '../../../lib/edition';
 import { generateImageURL } from '../../../lib/image';
 import { nestedOphanComponents } from '../../../lib/ophan-helpers';
+import { useIsInView } from '../../../lib/useIsInView';
 import { palette as themePalette } from '../../../palette';
 import type {
 	CustomSubnav,
+	CustomSubnavHeader,
 	CustomSubnavImage,
 	RenderingPage,
 } from '../../../types/customSubnav';
+import { useConfig } from '../../ConfigContext';
+
+/**
+ * Where the subnav is rendered. Extends the payload's `RenderingPage` with `card`,
+ * used when a subnav is shown as a mini-nav inside a front card.
+ */
+type SubNavPlacement = RenderingPage | 'card';
 
 type Props = {
 	customSubNav: CustomSubnav;
-	currentNavLink: string;
-	renderingPage: RenderingPage;
+	renderingPage: SubNavPlacement;
+	pageId?: string;
 	hasPageSkin?: boolean;
+	canonicalUrl?: string;
 };
 
 const subNavStyles = css`
-	${textSans14}
+	${textSans14};
 	display: flex;
-	column-gap: ${space[2]}px;
+	column-gap: 10px;
 	color: inherit;
 	min-height: 28px;
 	width: 100%;
@@ -40,6 +53,7 @@ const subNavStyles = css`
 	${from.mobileMedium} {
 		margin-top: ${space[3]}px;
 	}
+
 	${from.tablet} {
 		min-height: 30px;
 	}
@@ -51,18 +65,24 @@ const subNavStylesFromLeftCol = css`
 	}
 `;
 
-/** On articles the header and links sit on a single aligned row. */
-const articleContainerStyles = css`
+/** Header and links sit on a single aligned row (article subnav and card mini-nav). */
+const inlineRowStyles = css`
 	display: flex;
 	align-items: stretch;
+`;
+
+/** Article subnav row heights. */
+const articleRowHeightStyles = css`
 	min-height: 36px;
 
 	${from.mobileMedium} {
 		min-height: 40px;
 	}
+
 	${from.tablet} {
 		min-height: 42px;
 	}
+
 	${from.leftCol} {
 		min-height: 44px;
 	}
@@ -79,20 +99,62 @@ const articleSubNavStyles = css`
 	${from.mobileMedium} {
 		margin-top: 0;
 	}
+
 	${from.leftCol} {
 		margin-top: 0;
 	}
 `;
 
+/** Article subnavs keep a small horizontal gap between the header and the list items. */
+const articleHeaderGapStyles = css`
+	margin-left: ${space[2]}px;
+	padding-left: ${space[2]}px;
+`;
+
+/** The inline links list sizes to its content so it scrolls rather than squashing. */
+const inlineListSizingStyles = css`
+	flex-shrink: 0;
+	width: max-content;
+`;
+
+const cardMiniNavHeaderGapStyles = css`
+	margin-left: ${space[1]}px;
+	padding-left: ${space[1]}px;
+`;
+
+/** Article subnavs have a divider separating the header text from the scrollable list. */
+const articleDividerStyles = css`
+	${articleHeaderGapStyles};
+	border-left: 1px solid ${themePalette('--masthead-nav-lines')};
+`;
+
 const articleHeaderStyles = css`
-	${textSansBold14}
+	${textSansBold14};
 	color: ${themePalette('--custom-subnav-header-text')};
 	display: flex;
 	align-items: center;
 	white-space: nowrap;
-	padding-right: ${space[2]}px;
-	margin-right: ${space[2]}px;
-	border-right: 1px solid ${themePalette('--masthead-nav-lines')};
+	/** Adding top padding to align with the subnav links
+	 * due to the different default layout models unordered lists and anchor tags use
+	 * even if they have the same min-height.
+	 * The 1.1px is selected based on the alignment visually with the subnav links.
+	 */
+	padding-top: 1.1px;
+	padding-right: 0;
+	margin-right: 0;
+`;
+
+const headerTextWrapperStyles = css`
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+`;
+
+/** On fronts the header sits above the links as a large stacked heading. */
+const frontContainerStyles = css`
+	${headlineBold28};
+	margin-top: ${space[2]}px;
+	color: ${themePalette('--masthead-nav-link-text')};
 `;
 
 /**
@@ -127,7 +189,7 @@ const headerImageStyles = css`
 `;
 
 const imageHeaderTextStyles = css`
-	${headlineBold28}
+	${headlineBold28};
 	position: absolute;
 	left: ${space[3]}px;
 	bottom: ${space[1]}px;
@@ -141,18 +203,20 @@ const imageHeaderTextStyles = css`
 const imageListStyles = css`
 	${grid.column.all}
 	grid-row: 2;
-	${textSans14}
+	${textSans14};
 	display: flex;
 	align-items: center;
 	column-gap: ${space[2]}px;
-	min-height: 28px;
+	min-height: 39px;
 	padding: 0 ${space[3]}px;
 
 	${from.mobileLandscape} {
 		padding: 0 ${space[5]}px;
 	}
+
 	${from.tablet} {
-		min-height: 30px;
+		min-height: 44px;
+		padding: 0 ${space[5]}px;
 	}
 `;
 
@@ -213,7 +277,15 @@ const HeaderImage = ({
 
 /** Sets horizontal scrolling behaviour and removes the scrollbar */
 const scrollableSubNavStyles = css`
-	overflow-x: scroll;
+	display: flex;
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	-webkit-mask-image: linear-gradient(
+		to right,
+		black calc(100% - 40px),
+		transparent
+	);
+	mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
 
 	@supports selector(::-webkit-scrollbar) {
 		&::-webkit-scrollbar {
@@ -221,6 +293,10 @@ const scrollableSubNavStyles = css`
 		}
 	}
 	scrollbar-width: none; /* Firefox */
+
+	& > * {
+		flex-shrink: 0;
+	}
 `;
 
 const subnavListItemStyles = css`
@@ -242,28 +318,89 @@ const selectedLink = css`
 	${textSansBold14}
 `;
 
-/** On fronts the header sits above the links as a large stacked heading. */
-const frontContainerStyles = css`
-	${headlineBold28}
-	margin-top: ${space[2]}px;
-	color: ${themePalette('--masthead-nav-link-text')};
+const headerLinkStyles = css`
+	color: inherit;
+	text-decoration: none;
+
+	&:hover {
+		text-decoration: underline;
+	}
 `;
+
+const HeaderText = ({
+	header: { headerText, dotcomPath },
+	cssOverrides,
+}: {
+	header: CustomSubnavHeader;
+	cssOverrides?: SerializedStyles;
+}) => {
+	const link = dotcomPath ? (
+		<a
+			css={[headerLinkStyles, cssOverrides]}
+			data-src-focus-disabled={true}
+			href={dotcomPath}
+			data-link-name={nestedOphanComponents(
+				'header',
+				'custom subnav',
+				headerText,
+			)}
+		>
+			{headerText}
+		</a>
+	) : (
+		<span css={cssOverrides}>{headerText}</span>
+	);
+
+	return <span css={headerTextWrapperStyles}>{link}</span>;
+};
+
+const CustomHeader = (
+	customSubNav: CustomSubnav,
+	cssOverrides: SerializedStyles | undefined,
+) => {
+	return customSubNav.header.showHeaderText ? (
+		<HeaderText header={customSubNav.header} cssOverrides={cssOverrides} />
+	) : undefined;
+};
 
 /**
  * Renders a custom subnav (header + links, images and further data to follow) assigned to fronts or articles.
  */
 export const CustomSubNav = ({
 	customSubNav,
-	currentNavLink,
 	renderingPage,
 	hasPageSkin,
+	pageId,
+	canonicalUrl,
 }: Props) => {
-	const isArticle = renderingPage === 'article';
-	/** DCR receives images for all platforms; only web images are rendered here. */
-	const webImages = (customSubNav.images ?? []).filter((image) =>
-		image.platforms.includes('web'),
-	);
-	const hasHeaderImage = !isArticle && webImages.length > 0;
+	const hasTrackedView = useRef(false);
+	const [isInView, setNode] = useIsInView({});
+	const { renderingTarget } = useConfig();
+	const isNetworkFront = pageId ? isANetworkFront(pageId) : false;
+
+	useEffect(() => {
+		if (isInView !== true || hasTrackedView.current) {
+			return;
+		}
+
+		hasTrackedView.current = true;
+		void submitComponentEvent(
+			{
+				component: {
+					componentType: 'CUSTOM_SUBNAV',
+					id: customSubNav.header.headerText,
+				},
+				action: 'VIEW',
+				value: customSubNav.id,
+			},
+			renderingTarget,
+		);
+	}, [
+		isInView,
+		renderingTarget,
+		customSubNav.header.headerText,
+		customSubNav.id,
+	]);
 
 	const linkItems = customSubNav.links.map(({ linkText, dotcomPath }) => (
 		<li key={dotcomPath} css={subnavListItemStyles}>
@@ -277,7 +414,8 @@ export const CustomSubNav = ({
 					linkText,
 				)}
 			>
-				{linkText === currentNavLink ? (
+				{!isNetworkFront &&
+				(dotcomPath === pageId || dotcomPath === canonicalUrl) ? (
 					<span css={selectedLink}>{linkText}</span>
 				) : (
 					linkText
@@ -286,64 +424,115 @@ export const CustomSubNav = ({
 		</li>
 	));
 
-	if (hasHeaderImage) {
-		return (
-			<div
-				data-component={`custom-subnav-${customSubNav.header.headerText}`}
-				data-component-id={customSubNav.id}
-				data-rendering-page={renderingPage}
-				css={imageNavStyles}
-			>
-				<div css={imageWrapperStyles}>
-					<HeaderImage
-						images={webImages}
-						headerText={customSubNav.header.headerText}
-					/>
-					<span css={imageHeaderTextStyles}>
-						{customSubNav.header.headerText}
-					</span>
-				</div>
-				<ul
-					css={[imageListStyles, scrollableSubNavStyles]}
-					role="list"
-					style={{
-						'--sub-nav-link': themePalette('--sub-nav-link-header'),
-					}}
+	switch (renderingPage) {
+		/** On fronts the header sits above the links as a large stacked heading. */
+		case 'front':
+			/** DCR receives images for all platforms; only web images are rendered here. */
+			const webImages = (customSubNav.images ?? []).filter((image) =>
+				image.platforms.includes('web'),
+			);
+			const hasHeaderImage = webImages.length > 0;
+			if (hasHeaderImage) {
+				return (
+					<div
+						ref={setNode}
+						data-component={`custom-subnav-${customSubNav.header.headerText}`}
+						data-component-id={customSubNav.id}
+						data-rendering-page={renderingPage}
+						css={imageNavStyles}
+					>
+						<div css={imageWrapperStyles}>
+							<HeaderImage
+								images={webImages}
+								headerText={customSubNav.header.headerText}
+							/>
+							{CustomHeader(customSubNav, imageHeaderTextStyles)}
+						</div>
+						<ul
+							css={[imageListStyles, scrollableSubNavStyles]}
+							role="list"
+						>
+							{linkItems}
+						</ul>
+					</div>
+				);
+			}
+			return (
+				<div
+					ref={setNode}
+					data-component={`custom-subnav-${customSubNav.header.headerText}`}
+					data-component-id={customSubNav.id}
+					data-rendering-page={renderingPage}
+					css={frontContainerStyles}
 				>
-					{linkItems}
-				</ul>
-			</div>
-		);
-	}
+					{CustomHeader(customSubNav, undefined)}
+					<ul
+						css={[
+							subNavStyles,
+							!hasPageSkin && subNavStylesFromLeftCol,
+							scrollableSubNavStyles,
+						]}
+						role="list"
+					>
+						{linkItems}
+					</ul>
+				</div>
+			);
 
-	return (
-		<div
-			data-component={`custom-subnav-${customSubNav.header.headerText}`}
-			data-component-id={customSubNav.id}
-			data-rendering-page={renderingPage}
-			css={isArticle ? articleContainerStyles : frontContainerStyles}
-		>
-			{isArticle ? (
-				<span css={articleHeaderStyles}>
-					{customSubNav.header.headerText}
-				</span>
-			) : (
-				customSubNav.header.headerText
-			)}
-			<ul
-				css={[
-					subNavStyles,
-					!hasPageSkin && subNavStylesFromLeftCol,
-					scrollableSubNavStyles,
-					isArticle && articleSubNavStyles,
-				]}
-				role="list"
-				style={{
-					'--sub-nav-link': themePalette('--sub-nav-link-header'),
-				}}
-			>
-				{linkItems}
-			</ul>
-		</div>
-	);
+		/** On articles the header and links sit on one row, separated by a divider. */
+		case 'article':
+			return (
+				<div
+					ref={setNode}
+					data-component={`custom-subnav-${customSubNav.header.headerText}`}
+					data-component-id={customSubNav.id}
+					data-rendering-page={renderingPage}
+					css={[
+						inlineRowStyles,
+						articleRowHeightStyles,
+						scrollableSubNavStyles,
+					]}
+				>
+					{CustomHeader(customSubNav, articleHeaderStyles)}
+					<ul
+						css={[
+							subNavStyles,
+							!hasPageSkin && subNavStylesFromLeftCol,
+							articleSubNavStyles,
+							customSubNav.header.showHeaderText &&
+								articleDividerStyles,
+							inlineListSizingStyles,
+						]}
+						role="list"
+					>
+						{linkItems}
+					</ul>
+				</div>
+			);
+
+		case 'card':
+			return (
+				<div
+					ref={setNode}
+					data-component={`custom-subnav-${customSubNav.header.headerText}`}
+					data-component-id={customSubNav.id}
+					data-rendering-page={renderingPage}
+					css={[inlineRowStyles, scrollableSubNavStyles]}
+				>
+					{CustomHeader(customSubNav, articleHeaderStyles)}
+					<ul
+						css={[
+							subNavStyles,
+							articleSubNavStyles,
+							customSubNav.header.showHeaderText &&
+								cardMiniNavHeaderGapStyles,
+							inlineListSizingStyles,
+						]}
+						role="list"
+					>
+						{linkItems}
+					</ul>
+				</div>
+			);
+	}
 };

@@ -22,10 +22,52 @@ import type { ChoiceCard as _ChoiceCard } from '@guardian/support-dotcom-compone
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect } from 'react';
 import sanitise from 'sanitize-html';
+import { transparentColour } from '../../../lib/transparentColour';
 import { useIsInView } from '../../../lib/useIsInView';
 import type { ChoiceCardDesignSettings } from '../banners/designableBanner/settings';
+import { contentTransitionEasing } from './transitions';
 
 export type ChoiceCard = _ChoiceCard & { defaultExpanded?: boolean };
+
+const choiceCardTransition = `0.2s ${contentTransitionEasing}`;
+
+const styles = {
+	radioGroup: css`
+		margin-top: ${space[6]}px;
+	`,
+	card: css`
+		position: relative;
+		background-color: inherit;
+	`,
+	label: css`
+		display: grid;
+
+		/* Stack children in the same grid cell. */
+		& > span {
+			grid-area: 1 / 1;
+			transition: opacity ${choiceCardTransition};
+		}
+	`,
+	boldLabel: css`
+		font-weight: bold;
+	`,
+	labelOpacity: (isVisible: boolean) => css`
+		/* Regular weight fades out when selected; bold weight fades in. */
+		opacity: ${isVisible ? 1 : 0};
+	`,
+	benefitsContainer: (isExpanded: boolean | undefined) => css`
+		display: grid;
+		grid-template-rows: ${isExpanded === true ? '1fr' : '0fr'};
+		transition: ${choiceCardTransition};
+		transition-property: grid-template-rows;
+	`,
+	benefitsContent: css`
+		overflow: hidden;
+		/* Widen the hidden bounding box to prevent clipping negative margins. */
+		padding: 0 8px;
+		margin: 0 -8px;
+	`,
+};
 
 const benefitsStyles = css`
 	${textSans15};
@@ -75,6 +117,10 @@ const SupportingBenefits = ({
 	benefitsTickColour?: string;
 	choiceCardDesignSettings?: ChoiceCardDesignSettings;
 }) => {
+	if (benefits.length === 0 && (benefitsLabel?.trim() ?? '') === '') {
+		return null;
+	}
+
 	const showTicks = benefits.length > 1;
 	return (
 		<div css={supportingTextStyles}>
@@ -122,6 +168,7 @@ type ThreeTierChoiceCardsProps = {
 	setSelectedChoiceCard: Dispatch<SetStateAction<ChoiceCard | undefined>>;
 	choices: ChoiceCard[];
 	id: 'epic' | 'banner'; // uniquely identify this choice cards component to avoid conflicting with others
+	radioIdPrefix?: string;
 	submitComponentEvent?: (componentEvent: ComponentEvent) => Promise<void>;
 	choiceCardDesignSettings?: ChoiceCardDesignSettings;
 };
@@ -145,6 +192,7 @@ export const ThreeTierChoiceCards = ({
 	setSelectedChoiceCard,
 	choices,
 	id,
+	radioIdPrefix = id,
 	submitComponentEvent,
 	choiceCardDesignSettings,
 }: ThreeTierChoiceCardsProps) => {
@@ -153,33 +201,73 @@ export const ThreeTierChoiceCards = ({
 		threshold: 0,
 	});
 
-	const supportTierChoiceCardStyles = (selected: boolean) => css`
-		display: block;
-		border: ${selected
-			? `2px solid ${
-					choiceCardDesignSettings?.buttonSelectBorderColour ??
-					palette.brand['400']
-				}`
-			: `1px solid ${
-					choiceCardDesignSettings?.buttonBorderColour ??
-					palette.neutral[46]
-				}`};
-		background-color: ${selected
+	const supportTierChoiceCardStyles = (
+		selected: boolean,
+		isEmpty: boolean,
+	) => {
+		const backgroundColour = selected
 			? (choiceCardDesignSettings?.buttonSelectColour ??
 				palette.neutral[100])
-			: (choiceCardDesignSettings?.buttonColour ?? palette.neutral[100])};
-		color: ${selected
-			? (choiceCardDesignSettings?.buttonSelectTextColour ?? 'inherit')
-			: (choiceCardDesignSettings?.buttonTextColour ?? 'inherit')};
-		border-radius: 10px;
-		padding: ${selected
-			? `6px ${space[5]}px 10px ${space[5]}px`
-			: `6px ${space[5]}px`};
-	`;
+			: (choiceCardDesignSettings?.buttonColour ?? palette.neutral[100]);
+		const backgroundOpacity = selected
+			? choiceCardDesignSettings?.buttonSelectOpacity
+			: choiceCardDesignSettings?.buttonOpacity;
+		const hoverColour =
+			choiceCardDesignSettings?.buttonSelectColour ??
+			palette.neutral[100];
+		const hoverOpacity = choiceCardDesignSettings?.buttonSelectOpacity;
+
+		return css`
+			display: block;
+			position: relative;
+			border: none;
+			box-shadow: ${selected
+				? `inset 0 0 0 2px ${
+						choiceCardDesignSettings?.buttonSelectBorderColour ??
+						palette.brand['400']
+					}`
+				: `inset 0 0 0 1px ${
+						choiceCardDesignSettings?.buttonBorderColour ??
+						palette.neutral[46]
+					}`};
+			background-color: ${backgroundOpacity === undefined
+				? backgroundColour
+				: transparentColour(backgroundColour, backgroundOpacity)};
+			color: ${selected
+				? (choiceCardDesignSettings?.buttonSelectTextColour ??
+					'inherit')
+				: (choiceCardDesignSettings?.buttonTextColour ?? 'inherit')};
+			border-radius: 10px;
+			padding: ${selected && !isEmpty
+				? `8px ${space[5] + 2}px 12px ${space[5] + 2}px`
+				: `7px ${space[5] + 1}px`};
+			transition: ${choiceCardTransition};
+			transition-property: color, background-color, box-shadow, padding;
+			${hoverOpacity === undefined
+				? ''
+				: css`
+						&:hover {
+							background-color: ${transparentColour(
+								hoverColour,
+								hoverOpacity,
+							)};
+						}
+					`}
+
+			> div {
+				position: static;
+			}
+
+			> div > label::before {
+				content: '';
+				position: absolute;
+				inset: 0;
+			}
+		`;
+	};
 
 	const labelOverrideStyles = (isSelected: boolean) => css`
 		+ label div {
-			${isSelected ? 'font-weight: bold;' : ''}
 			color: ${isSelected
 				? (choiceCardDesignSettings?.buttonSelectTextColour ??
 					'inherit')
@@ -235,6 +323,7 @@ export const ThreeTierChoiceCards = ({
 			${textSansBold14};
 			color: ${buildTextColour()};
 			position: absolute;
+			pointer-events: none;
 			top: -${space[2]}px;
 			${until.phablet} {
 				right: ${space[3]}px;
@@ -277,11 +366,7 @@ export const ThreeTierChoiceCards = ({
 
 	return (
 		<div ref={setNode}>
-			<RadioGroup
-				cssOverrides={css`
-					margin-top: ${space[6]}px;
-				`}
-			>
+			<RadioGroup cssOverrides={styles.radioGroup}>
 				<Stack space={3}>
 					{(() => {
 						// Identify the selected card by position so duplicate
@@ -302,6 +387,16 @@ export const ThreeTierChoiceCards = ({
 								);
 							}
 						}
+						const hasExplicitDefaultExpanded = choices.some(
+							(choice) => choice.defaultExpanded !== undefined,
+						);
+						const firstPillIndex = choices.findIndex((choice) =>
+							Boolean(choice.pill),
+						);
+						const defaultExpandedIndex =
+							firstPillIndex !== -1
+								? firstPillIndex
+								: Math.floor(choices.length / 2);
 
 						return choices.map((card, index) => {
 							const {
@@ -321,7 +416,7 @@ export const ThreeTierChoiceCards = ({
 							// this, both OneOff cards produced
 							// id="choicecard-banner-OneOff", breaking <label
 							// htmlFor> association and React keys.
-							const radioId = `choicecard-${id}-${supportTier}${
+							const radioId = `choicecard-${radioIdPrefix}-${supportTier}${
 								supportTier !== 'OneOff'
 									? `-${product.ratePlan}`
 									: ''
@@ -329,58 +424,89 @@ export const ThreeTierChoiceCards = ({
 
 							const isExpanded =
 								selected ||
-								(!selectedChoiceCard && card.defaultExpanded);
+								(selectedIndex === -1 &&
+									(hasExplicitDefaultExpanded
+										? card.defaultExpanded === true
+										: index === defaultExpandedIndex));
+							const isEmpty =
+								benefits.length === 0 &&
+								(benefitsLabel == null || benefitsLabel === '');
 
 							return (
-								<div
-									key={radioId}
-									css={css`
-										position: relative;
-										background-color: inherit;
-									`}
-								>
-									{pill && <ChoiceCardPill pill={pill} />}
-									<label
+								<div key={radioId} css={styles.card}>
+									<div
 										css={supportTierChoiceCardStyles(
 											selected,
+											isEmpty,
 										)}
-										htmlFor={radioId}
 									>
 										<Radio
 											label={
-												<span
-													dangerouslySetInnerHTML={{
-														__html: sanitise(label),
-													}}
-												/>
+												<span css={styles.label}>
+													<span
+														css={styles.labelOpacity(
+															!selected,
+														)}
+														dangerouslySetInnerHTML={{
+															__html: sanitise(
+																label,
+															),
+														}}
+													/>
+													<span
+														aria-hidden="true"
+														css={[
+															styles.boldLabel,
+															styles.labelOpacity(
+																selected,
+															),
+														]}
+														dangerouslySetInnerHTML={{
+															__html: sanitise(
+																label,
+															),
+														}}
+													/>
+												</span>
 											}
 											id={radioId}
 											value={radioId}
-											name={`choice-cards-${id}`}
+											name={`choice-cards-${radioIdPrefix}`}
 											cssOverrides={labelOverrideStyles(
 												selected,
 											)}
 											supporting={
-												isExpanded && (
-													<SupportingBenefits
-														benefitsLabel={
-															benefitsLabel as
-																| string
-																| undefined
+												<div
+													aria-hidden={!isExpanded}
+													css={styles.benefitsContainer(
+														isExpanded,
+													)}
+												>
+													<div
+														css={
+															styles.benefitsContent
 														}
-														benefits={benefits}
-														benefitsTickColour={
-															pill
-																? getPillBackgroundColour(
-																		pill,
-																	)
-																: undefined
-														}
-														choiceCardDesignSettings={
-															choiceCardDesignSettings
-														}
-													/>
-												)
+													>
+														<SupportingBenefits
+															benefitsLabel={
+																benefitsLabel as
+																	| string
+																	| undefined
+															}
+															benefits={benefits}
+															benefitsTickColour={
+																pill
+																	? getPillBackgroundColour(
+																			pill,
+																		)
+																	: undefined
+															}
+															choiceCardDesignSettings={
+																choiceCardDesignSettings
+															}
+														/>
+													</div>
+												</div>
 											}
 											checked={selected}
 											onChange={() => {
@@ -388,7 +514,8 @@ export const ThreeTierChoiceCards = ({
 											}}
 											theme={customRadioTheme}
 										/>
-									</label>
+									</div>
+									{pill && <ChoiceCardPill pill={pill} />}
 								</div>
 							);
 						});

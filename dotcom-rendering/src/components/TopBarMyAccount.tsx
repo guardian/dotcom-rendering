@@ -10,10 +10,11 @@ import {
 	textSansBold17,
 	until,
 } from '@guardian/source/foundations';
+import { Hide, SvgPerson } from '@guardian/source/react-components';
 import { useEffect, useState } from 'react';
 import { getZIndex } from '../lib/getZIndex';
+import { getHeaderSignInUrl } from '../lib/headerSignInUrl';
 import type { SignedIn } from '../lib/identity';
-import { createAuthenticationEventParams } from '../lib/identity-component-event';
 import { clearSubscriptionCache } from '../lib/newsletterSubscriptionCache';
 import {
 	addNotificationsToDropdownLinks,
@@ -36,6 +37,8 @@ interface MyAccountProps {
 	discussionApiUrl: string;
 	idApiUrl: string;
 	authStatus: AuthStatusOrPending;
+	showSignInTextOnMobile: boolean;
+	isSignInReady?: boolean;
 }
 
 // when SignedIn, authStatus can only be one of the two SignedIn states
@@ -143,17 +146,50 @@ export const buildIdentityLinks = (
 	}));
 };
 
-const SignIn = ({ idUrl }: { idUrl: string }) => (
-	<a
-		css={myAccountLinkStyles}
-		href={`${idUrl}/signin?INTCMP=DOTCOM_NEWHEADER_SIGNIN&ABCMP=ab-sign-in&${createAuthenticationEventParams(
-			'guardian_signin_header',
-		)}`}
-		data-link-name={nestedOphanComponents('header', 'topbar', 'signin')}
-	>
-		<ProfileIcon /> Sign in
-	</a>
-);
+const SignIn = ({
+	idUrl,
+	showSignInTextOnMobile,
+	isSignInReady,
+}: {
+	idUrl: string;
+	showSignInTextOnMobile: boolean;
+	isSignInReady: boolean;
+}) => {
+	if (!isSignInReady) {
+		return null;
+	}
+
+	return (
+		<a
+			css={[
+				myAccountLinkStyles,
+				desktopSignInLabelStyles,
+				!showSignInTextOnMobile && iconInAccountStyles,
+			]}
+			aria-label={!showSignInTextOnMobile ? 'Sign in' : undefined}
+			href={getHeaderSignInUrl(idUrl)}
+			data-link-name={nestedOphanComponents('header', 'topbar', 'signin')}
+		>
+			{showSignInTextOnMobile ? (
+				<>
+					<ProfileIcon /> Sign in{' '}
+				</>
+			) : (
+				<>
+					<Hide until="tablet">
+						<ProfileIcon /> Sign in
+					</Hide>
+
+					<Hide from="tablet">
+						<div css={signInCircleStyle}>
+							<SvgPerson />
+						</div>
+					</Hide>
+				</>
+			)}
+		</a>
+	);
+};
 
 export const dropDownOverrides = css`
 	color: ${themePalette('--masthead-top-bar-link-text')};
@@ -185,11 +221,52 @@ export const dropDownOverrides = css`
 	}
 `;
 
+const signInCircleStyle = css`
+	display: flex;
+	width: 36px;
+	height: 36px;
+	justify-content: center;
+	align-items: center;
+	border-radius: 50%;
+	border: 1px solid var(--masthead-nav-link-text);
+	background-color: ${themePalette('--masthead-top-bar-background')};
+
+	&& > svg {
+		margin: 0;
+		float: none;
+		flex-shrink: 0;
+		transform: none;
+		width: 22.5px;
+		height: 22.6px;
+		pointer-events: none;
+	}
+`;
+
+const iconInAccountStyles = css`
+	${until.tablet} {
+		padding: 8px 0 8px 0;
+	}
+`;
+
+const desktopSignInLabelStyles = css`
+	${from.tablet} {
+		> span:first-child {
+			display: contents;
+		}
+	}
+`;
+
+const myAccountLabelStyles = css`
+	margin-left: 5px;
+`;
+
 interface SignedInWithNotificationsProps {
 	mmaUrl: string;
 	idUrl: string;
 	notifications: Notification[];
 	authStatus: SignedIn;
+	showSignInTextOnMobile: boolean;
+	isSignInReady?: boolean;
 }
 
 const SignedInWithNotifications = ({
@@ -197,11 +274,19 @@ const SignedInWithNotifications = ({
 	idUrl,
 	notifications,
 	authStatus,
+	showSignInTextOnMobile,
+	isSignInReady = true,
 }: SignedInWithNotificationsProps) => {
 	const userId = authStatus.idToken.claims.legacy_identity_id;
 
 	if (!userId) {
-		return <SignIn idUrl={idUrl} />;
+		return (
+			<SignIn
+				idUrl={idUrl}
+				showSignInTextOnMobile={showSignInTextOnMobile}
+				isSignInReady={isSignInReady}
+			/>
+		);
 	}
 
 	const identityLinks = buildIdentityLinks(mmaUrl, idUrl, userId);
@@ -213,9 +298,14 @@ const SignedInWithNotifications = ({
 
 	return (
 		<div css={myAccountLinkStyles}>
-			<ProfileIcon />
 			<Dropdown
-				label="My account"
+				label={
+					<>
+						<ProfileIcon />
+						<span css={myAccountLabelStyles}>My account</span>
+					</>
+				}
+				ariaLabel="My account"
 				links={identityLinksWithNotifications}
 				id="topbar-my-account"
 				dataLinkName={nestedOphanComponents(
@@ -265,6 +355,8 @@ export const TopBarMyAccount = ({
 	discussionApiUrl,
 	idApiUrl,
 	authStatus,
+	showSignInTextOnMobile,
+	isSignInReady = true,
 }: MyAccountProps) => {
 	const { renderingTarget } = useConfig();
 
@@ -278,9 +370,15 @@ export const TopBarMyAccount = ({
 					idApiUrl={idApiUrl}
 					authStatus={authStatus}
 					renderingTarget={renderingTarget}
+					showSignInTextOnMobile={showSignInTextOnMobile}
+					isSignInReady={isSignInReady}
 				/>
 			) : (
-				<SignIn idUrl={idUrl} />
+				<SignIn
+					idUrl={idUrl}
+					showSignInTextOnMobile={showSignInTextOnMobile}
+					isSignInReady={isSignInReady}
+				/>
 			)}
 		</>
 	);

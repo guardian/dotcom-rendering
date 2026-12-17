@@ -1,4 +1,6 @@
-export const ukGeneralFinal = {
+import type { ElectionComponentsJson } from '../../../src/components/ElectionTrackers/electionComponent';
+
+export const ukGeneralFinal: ElectionComponentsJson = {
 	components: [
 		{
 			kind: 'versus',
@@ -92,6 +94,7 @@ export const ukGeneralFinal = {
 			props: {
 				text: 'See full results',
 				link: 'https://www.theguardian.com',
+				description: 'UK general election results 2024: live tracker',
 			},
 		},
 	],

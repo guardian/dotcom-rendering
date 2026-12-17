@@ -67,17 +67,6 @@ void (async () => {
 	);
 
 	void startup(
-		'dynamicImport',
-		() =>
-			import(/* webpackMode: "eager" */ './dynamicImport').then(
-				({ dynamicImport }) => dynamicImport(),
-			),
-		{
-			priority: 'critical',
-		},
-	);
-
-	void startup(
 		'islands',
 		() =>
 			import(/* webpackMode: "eager" */ './islands/islands').then(
@@ -170,4 +159,14 @@ void (async () => {
 			{ priority: 'feature' },
 		);
 	}
+
+	void startup(
+		'inline1SdcListener',
+		() =>
+			import(
+				/* webpackMode: 'lazy' */
+				'./inline1SdcListener'
+			).then(({ inline1SdcListener }) => inline1SdcListener()),
+		{ priority: 'feature' },
+	);
 })();

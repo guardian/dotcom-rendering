@@ -12,6 +12,7 @@ export interface CustomSubnavLink {
 
 export interface CustomSubnavHeader {
 	headerText: string;
+	showHeaderText: boolean;
 	dotcomPath?: string;
 	copy: string;
 }
@@ -43,7 +44,7 @@ export interface CustomSubnav {
 	header: CustomSubnavHeader;
 	format: 'large' | 'compact';
 	links: CustomSubnavLink[];
-	pages: CustomSubnavTargetedPage[];
+	pages?: CustomSubnavTargetedPage[];
 	images?: CustomSubnavImage[];
 }
 

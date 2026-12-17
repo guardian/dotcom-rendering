@@ -1,13 +1,29 @@
 import { css } from '@emotion/react';
 import { until } from '@guardian/source/foundations';
-import { useEffect, useState } from 'react';
-import { getAuthStatus, subscribeToAuthStateChange } from '../lib/identity';
+import { useEffect, useRef } from 'react';
+import { handleMovieGridAction } from '../lib/movieGridActions';
 import { resolvePuzzleIframeUrl } from '../lib/puzzleIframeUrl';
+import {
+	AMUSELABS_ORIGIN,
+	createAmuseLabsAdapter,
+	handleAmuseLabsMessage,
+} from '../lib/puzzleProgress/adapters/amuseLabs';
+import {
+	createMovieGridAdapter,
+	handleMovieGridMessage,
+	movieGridGames,
+} from '../lib/puzzleProgress/adapters/movieGrid';
+import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
+import type { PuzzleProgressIdentity } from '../lib/puzzleProgress/types';
 import { useMatchMedia } from '../lib/useMatchMedia';
+import { usePuzzleGame } from '../lib/usePuzzleGame';
 import type { PuzzleConfig } from '../model/puzzles/puzzleConfigs';
 import { palette as themePalette } from '../palette';
 
 interface Props {
+	/** Authoritative dated URL from GET /game, when supplied by frontend. */
+	gameUrl?: string;
+	progressIdentity?: PuzzleProgressIdentity;
 	/**
 	 * The puzzle's own `PuzzleConfig`, used to resolve the provider-specific
 	 * iframe URL (`set`/`baseUrl`, etc., see `src/lib/puzzleIframeUrl.ts`)
@@ -46,8 +62,8 @@ type MinHeightTiers = { default: number; tablet: number; mobile: number };
  * not confirmed pixel-for-pixel against a real AmuseLabs/Wordiply embed
  * (see docs/puzzle-page.md's "Iframe height at narrower viewports" -
  * platform access for real measurement is being arranged separately), but
- * are deliberately tuned per puzzle instead of one generic guess for all
- * six.
+ * are deliberately tuned per puzzle instead of one generic guess for every
+ * game.
  *
  * Three tiers, matching AmuseLabs' own responsive reflow breakpoints:
  * - `default`: from `desktop` (980px) up.
@@ -71,7 +87,9 @@ const PUZZLE_MIN_HEIGHTS: Record<string, MinHeightTiers> = {
 	'sudoku-hard': { default: 620, tablet: 520, mobile: 630 },
 	'sudoku-killer': { default: 620, tablet: 520, mobile: 630 },
 	'word-wheel': { default: 600, tablet: 750, mobile: 500 },
-	wordiply: { default: 600, tablet: 600, mobile: 560 },
+	wordiply: { default: 600, tablet: 600, mobile: 600 },
+	'film-reveal': { default: 700, tablet: 700, mobile: 900 },
+	'on-the-ball': { default: 640, tablet: 700, mobile: 900 },
 };
 
 /**
@@ -86,7 +104,7 @@ const PUZZLE_MIN_HEIGHTS: Record<string, MinHeightTiers> = {
  * simply keeps its `PUZZLE_MIN_HEIGHTS` value on touch devices too.
  */
 const PUZZLE_MIN_HEIGHTS_TOUCH: Partial<Record<string, MinHeightTiers>> = {
-	wordiply: { default: 800, tablet: 600, mobile: 500 },
+	wordiply: { default: 800, tablet: 600, mobile: 600 },
 };
 
 const DEFAULT_MIN_HEIGHT = 500;
@@ -204,42 +222,6 @@ export interface PuzzleContextMessage {
 }
 
 /**
- * Reactively resolves the current signed-in user's Guardian identity ID (or
- * `undefined` if signed out/unknown), re-checking whenever the underlying
- * identity-auth client reports an auth state change (e.g. the reader signs
- * in or out while already on this page, via a sign-in modal or another
- * tab) - not just once on mount.
- */
-const usePuzzleUserId = (): string | undefined => {
-	const [userId, setUserId] = useState<string | undefined>(undefined);
-
-	useEffect(() => {
-		let isMounted = true;
-
-		const refresh = () => {
-			void getAuthStatus().then((authStatus) => {
-				if (!isMounted) return;
-				setUserId(
-					authStatus.kind === 'SignedIn'
-						? authStatus.idToken.claims.legacy_identity_id
-						: undefined,
-				);
-			});
-		};
-
-		refresh();
-		const unsubscribe = subscribeToAuthStateChange(refresh);
-
-		return () => {
-			isMounted = false;
-			unsubscribe();
-		};
-	}, []);
-
-	return userId;
-};
-
-/**
  * Reactively resolves whether dark mode is currently actually active:
  * returns `false` immediately (without touching `matchMedia` at all) when
  * `darkModeAvailable` is `false` for this page/request; otherwise reuses
@@ -287,8 +269,9 @@ const buildPuzzleContext = (
 export const buildPuzzleIframeSrc = (
 	puzzleConfig: PuzzleConfig,
 	context: PuzzleContext,
+	gameUrl?: string,
 ): string => {
-	const providerUrl = resolvePuzzleIframeUrl(puzzleConfig, context);
+	const providerUrl = resolvePuzzleIframeUrl(puzzleConfig, context, gameUrl);
 	try {
 		const url = new URL(providerUrl);
 		url.searchParams.set(
@@ -299,6 +282,47 @@ export const buildPuzzleIframeSrc = (
 	} catch {
 		return providerUrl;
 	}
+};
+
+/** Check the iframe's origin/window and reset progress state whenever its URL changes. */
+const usePuzzleMessages = (
+	puzzleConfig: PuzzleConfig,
+	iframeRef: React.RefObject<HTMLIFrameElement>,
+	iframeSrc: string | undefined,
+	progressIdentity?: PuzzleProgressIdentity,
+) => {
+	const isAmuseLabs = puzzleConfig.iframe.provider === 'amuselabs';
+	const movieGrid =
+		puzzleConfig.iframe.provider === 'moviegrid'
+			? movieGridGames[puzzleConfig.slug]
+			: undefined;
+
+	useEffect(() => {
+		const adapter = isAmuseLabs
+			? createAmuseLabsAdapter()
+			: movieGrid && progressIdentity
+				? createMovieGridAdapter(movieGrid, progressIdentity)
+				: undefined;
+		if (!adapter && !movieGrid) return;
+		const origin = isAmuseLabs ? AMUSELABS_ORIGIN : movieGrid?.origin;
+
+		const onMessage = (event: MessageEvent<unknown>) => {
+			if (event.origin !== origin) return;
+			if (event.source !== iframeRef.current?.contentWindow) return;
+
+			if (movieGrid) {
+				void handleMovieGridAction(event.data).catch(console.error);
+			}
+			if (!adapter) return;
+			const progress = isAmuseLabs
+				? handleAmuseLabsMessage(adapter, event.data)
+				: handleMovieGridMessage(adapter, event.data);
+			if (progress) void reportPuzzleProgress(progress);
+		};
+
+		window.addEventListener('message', onMessage);
+		return () => window.removeEventListener('message', onMessage);
+	}, [isAmuseLabs, movieGrid, progressIdentity, iframeRef, iframeSrc]);
 };
 
 const postContextMessage = (
@@ -322,12 +346,13 @@ const postContextMessage = (
  * the puzzle provider two ways:
  * as a `guardian-puzzle-context` query parameter (JSON-encoded) on the
  * iframe `src` (so it is present from the very first request the iframe
- * makes), and via `postMessage` once the iframe has loaded (`{ type:
+ * makes: the iframe has no `src` until the first auth check has resolved,
+ * so it never loads without the reader's `uid` and then again with it), and via `postMessage` once the iframe has loaded (`{ type:
  * 'guardian-puzzle-context', context }` - see `PuzzleContextMessage`).
  * The provider-specific portion of the URL (e.g. AmuseLabs' `uid`/
  * `darkMode=0|1` query params) is resolved separately per provider, see
  * `buildPuzzleIframeSrc`'s doc comment. Because `src` is derived from the
- * reactive `usePuzzleUserId()`/`usePuzzleDarkMode()` results, the iframe is
+ * reactive `usePuzzleGame()`/`usePuzzleDarkMode()` results, the iframe is
  * automatically reloaded by the browser (a fresh `src` triggers a new
  * navigation) whenever the reader's sign-in state or OS colour-scheme
  * preference changes while on the page - no manual reload fallback is
@@ -339,24 +364,69 @@ const postContextMessage = (
  * above) instead of one generic guess for every puzzle.
  */
 export const PuzzleIframe = ({
+	gameUrl,
+	progressIdentity,
 	puzzleConfig,
 	title,
 	darkModeAvailable,
 	puzzleDate,
 }: Props) => {
-	const userId = usePuzzleUserId();
+	const {
+		userId,
+		isResolved,
+		hasError,
+		gameUrl: resolvedGameUrl,
+	} = usePuzzleGame(puzzleConfig.slug, puzzleDate, gameUrl);
 	const darkMode = usePuzzleDarkMode(darkModeAvailable);
 	const context = buildPuzzleContext(userId, darkMode, puzzleDate);
-	const iframeSrc = buildPuzzleIframeSrc(puzzleConfig, context);
+	const iframeRef = useRef<HTMLIFrameElement>(null);
+
+	// API-backed puzzles wait for authentication and their personalised game URL.
+	const shouldLoad =
+		isResolved ||
+		(process.env.NODE_ENV === 'development' && gameUrl === undefined);
+	const iframeSrc =
+		shouldLoad && !hasError
+			? buildPuzzleIframeSrc(puzzleConfig, context, resolvedGameUrl)
+			: undefined;
+
+	usePuzzleMessages(puzzleConfig, iframeRef, iframeSrc, progressIdentity);
+
+	if (hasError) {
+		return (
+			<p role="alert">
+				Unable to load this puzzle. Please reload the page to try again.
+			</p>
+		);
+	}
 
 	return (
 		<iframe
+			ref={iframeRef}
 			css={buildFrameStyles(puzzleConfig.slug)}
+			// Align the puzzle's own light/dark theme with the page. AmuseLabs
+			// follows `prefers-color-scheme` inside the frame (it ignores the
+			// `darkMode` URL param), and Safari only applies the page's
+			// `color-scheme` to the frame when it is set on the iframe itself.
+			style={{ colorScheme: darkMode ? 'dark' : 'light' }}
+			// No `src` until the reader is known, so the puzzle loads once, with
+			// the right `uid`, instead of loading anonymously and then again.
+			// The frame keeps its `min-height`, so nothing shifts when it loads.
 			src={iframeSrc}
 			title={title}
 			loading="lazy"
 			sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-			onLoad={(event) => postContextMessage(event.currentTarget, context)}
+			// The min-heights above are sized so the puzzle never needs to
+			// scroll. Without this, browsers whose scrollbars take up space (for
+			// example Windows) show scrollbars inside the frame, because the
+			// player lays out slightly larger than the frame. Obsolete, but
+			// there is no CSS equivalent for a frame's own document.
+			scrolling="no"
+			onLoad={(event) => {
+				if (shouldLoad) {
+					postContextMessage(event.currentTarget, context);
+				}
+			}}
 		/>
 	);
 };

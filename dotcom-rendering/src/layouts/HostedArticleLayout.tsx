@@ -148,7 +148,6 @@ const onwardContentStyles = css`
 `;
 
 const ctaStyles = css`
-	z-index: 1;
 	${grid.column.all}
 
 	overflow: hidden;
@@ -161,10 +160,9 @@ const ctaStyles = css`
 
 const sideBorders = css`
 	${from.desktop} {
-		/* box-sizing property needed to prevent the width of the grid taking into account the border width */
-		box-sizing: content-box;
-		border-left: 1px solid ${themePalette('--article-border')};
-		border-right: 1px solid ${themePalette('--article-border')};
+		box-shadow:
+			inset 1px 0 ${themePalette('--article-border')},
+			inset -1px 0 ${themePalette('--article-border')};
 	}
 `;
 

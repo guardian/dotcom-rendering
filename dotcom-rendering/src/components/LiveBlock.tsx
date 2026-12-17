@@ -3,6 +3,7 @@ import { isUndefined } from '@guardian/libs';
 import type { ArticleFormat } from '../lib/articleFormat';
 import type { EditionId } from '../lib/edition';
 import { RenderArticleElement } from '../lib/renderElement';
+import { enhanceByline } from '../model/enhanceBylines';
 import type { Block } from '../types/blocks';
 import type { Switches } from '../types/config';
 import { Island } from './Island';
@@ -73,27 +74,30 @@ export const LiveBlock = ({
 			isPinnedPost={isPinnedPost}
 			isOriginalPinnedPost={isOriginalPinnedPost}
 			serverTime={serverTime}
+			byline={block.byline ? enhanceByline(block.byline) : undefined}
 		>
-			{block.elements.map((element, index) => (
-				<RenderArticleElement
-					key={index}
-					format={format}
-					element={element}
-					ajaxUrl={ajaxUrl}
-					host={host}
-					index={index}
-					isMainMedia={false}
-					pageId={pageId}
-					webTitle={webTitle}
-					isAdFreeUser={isAdFreeUser}
-					isSensitive={isSensitive}
-					switches={switches}
-					isPinnedPost={isPinnedPost}
-					editionId={editionId}
-					shouldHideAds={shouldHideAds}
-					idApiUrl={idApiUrl}
-				/>
-			))}
+			{block.elements.map((element, index) => {
+				return (
+					<RenderArticleElement
+						key={index}
+						format={format}
+						element={element}
+						ajaxUrl={ajaxUrl}
+						host={host}
+						index={index}
+						isMainMedia={false}
+						pageId={pageId}
+						webTitle={webTitle}
+						isAdFreeUser={isAdFreeUser}
+						isSensitive={isSensitive}
+						switches={switches}
+						isPinnedPost={isPinnedPost}
+						editionId={editionId}
+						shouldHideAds={shouldHideAds}
+						idApiUrl={idApiUrl}
+					/>
+				);
+			})}
 			<footer
 				css={css`
 					display: flex;

@@ -7,11 +7,10 @@ import {
 	submitClickComponentEvent,
 	submitComponentEvent,
 } from '../client/ophan/ophan';
-import type { ArticleFormat } from '../lib/articleFormat';
+import { ArticleDisplay, type ArticleFormat } from '../lib/articleFormat';
 import { getVideoClient } from '../lib/bridgetApi';
 import { getZIndex } from '../lib/getZIndex';
 import { generateImageURL } from '../lib/image';
-import { useAB } from '../lib/useAB';
 import { useFadeableControls } from '../lib/useFadeableControls';
 import { hasMinimumBridgetVersion } from '../lib/useIsBridgetCompatible';
 import { useIsInView } from '../lib/useIsInView';
@@ -313,12 +312,6 @@ type Props = {
 	role?: RoleType;
 	preventAutoplay: boolean;
 	restrictHeightOnDesktop?: boolean;
-	cardLink?: {
-		headlineText: string;
-		dataLinkName?: string;
-		isExternalLink: boolean;
-	};
-	isInLoopClickTestVariant?: boolean;
 };
 
 export const SelfHostedVideo = ({
@@ -349,23 +342,13 @@ export const SelfHostedVideo = ({
 	role,
 	preventAutoplay,
 	restrictHeightOnDesktop = false,
-	cardLink,
-	isInLoopClickTestVariant,
 }: Props) => {
 	const adapted = useShouldAdapt();
 	const { renderingTarget } = useConfig();
-	const ab = useAB();
-	const isInClickToPlayTest =
-		Boolean(
-			ab?.isUserInTestGroup(
-				'fronts-and-curation-click-to-play',
-				'variant',
-			),
-		) && videoStyle === 'Default';
+
 	const videoStyleSettings: VideoStyleSettings = videoSettingsMap[videoStyle];
 
-	const willAttemptAutoplay =
-		videoStyleSettings.autoplay && !preventAutoplay && !isInClickToPlayTest;
+	const willAttemptAutoplay = videoStyleSettings.autoplay && !preventAutoplay;
 	const isTabletOrAbove = useMatchMedia(removeMediaRulePrefix(from.tablet));
 
 	const videoRef = useRef<HTMLVideoElement>(null);
@@ -395,21 +378,16 @@ export const SelfHostedVideo = ({
 	const isWeb = renderingTarget === 'Web';
 	const isApps = renderingTarget === 'Apps';
 
-	const isLoopClickThroughTestVariant =
-		videoStyle === 'Loop' && isInLoopClickTestVariant;
-
 	/**
 	 * The video will autoplay if all of the following are true:
 	 * - the style of video allows autoplay
 	 * - the parent allows autoplay, i.e. we may not want to autoplay on certain page types
 	 * - autoplay is allowed by the browser, e.g. if "reduce motion" is enabled then we don't autoplay
-	 * - the user is not in the click-to-play test variant
 	 */
 	const shouldAutoplay =
 		videoStyleSettings.autoplay &&
 		!preventAutoplay &&
-		isAutoplayAllowed === true &&
-		!isInClickToPlayTest;
+		isAutoplayAllowed === true;
 
 	const showProgressBar =
 		!hideProgressBar &&
@@ -424,11 +402,17 @@ export const SelfHostedVideo = ({
 		(hasAudio || videoStyleSettings.supportsFullscreen) &&
 		playerState !== 'NOT_STARTED';
 
+	/**
+	 * When the controls are at the top, the bottom of the video is typically obscured
+	 * by other content, e.g. the headline overlay on a feature card, so the subtitles
+	 * are anchored to the top alongside the controls.
+	 */
 	const subtitlesPosition: SubtitlesPosition =
-		videoStyleSettings.useInteractiveProgressBar === true &&
-		controlsPosition === 'bottom'
-			? 'bottom-elevated'
-			: controlsPosition;
+		controlsPosition === 'top'
+			? 'top'
+			: videoStyleSettings.useInteractiveProgressBar === true
+				? 'bottom-elevated'
+				: 'bottom';
 
 	/**
 	 * Show the play icon when the video is not playing, except for when it is scrolled out of view,
@@ -1165,22 +1149,23 @@ export const SelfHostedVideo = ({
 						isInteractive={videoStyleSettings.isInteractive}
 						isFullscreen={isFullscreen}
 						isWebKitFullscreen={isWebKitFullscreen}
-						linkTo={linkTo}
-						cardLink={cardLink}
-						isLoopAndInLoopClickTestVariant={Boolean(
-							isLoopClickThroughTestVariant,
-						)}
 					/>
 				</div>
 			</div>
-			{caption !== undefined && caption !== '' && format && (
-				<Caption
-					captionText={caption}
-					format={format}
-					isMainMedia={isMainMedia}
-					mediaType="SelfHostedVideo"
-				/>
-			)}
+			{caption !== undefined &&
+				caption !== '' &&
+				format &&
+				!(
+					format.display === ArticleDisplay.Immersive && isMainMedia
+				) && (
+					<Caption
+						captionText={caption}
+						format={format}
+						isMainMedia={isMainMedia}
+						mediaType="SelfHostedVideo"
+						showIconBelowLeftCol={!isMainMedia}
+					/>
+				)}
 		</figure>
 	);
 };

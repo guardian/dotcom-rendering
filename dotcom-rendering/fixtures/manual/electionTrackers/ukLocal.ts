@@ -1,4 +1,6 @@
-export const ukLocal = {
+import type { ElectionComponentsJson } from '../../../src/components/ElectionTrackers/electionComponent';
+
+export const ukLocal: ElectionComponentsJson = {
 	components: [
 		{
 			kind: 'changeBars',
@@ -51,6 +53,7 @@ export const ukLocal = {
 			props: {
 				text: 'See full results',
 				link: 'https://www.theguardian.com',
+				description: 'Full local council results for England 2024',
 			},
 		},
 	],

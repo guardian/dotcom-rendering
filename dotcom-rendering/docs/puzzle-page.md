@@ -1,5 +1,153 @@
 # Puzzle Page
 
+## Hub scroll depth
+
+The Web Hub reports Ophan `interaction` events with component
+`puzzles-hub-scroll-depth` and string values `25`, `50`, `75`, `100`.
+Each reached milestone is recorded once per pageview; use the highest value as
+that pageview's maximum observed depth bucket, not an exact percentage.
+
+Depth is the bottom of the viewport divided by the current document height,
+including header and footer. Initial viewport coverage counts, so short pages can
+reach 100% without scrolling. Measurements are batched to animation frames on
+scroll/resize and visibility/page restoration; hidden documents are ignored.
+Previously reported buckets remain reported if late content changes the height.
+Archive and game pages are excluded.
+
+## Game-page interaction context
+
+PDF, print and share/copy controls append labelled puzzle context to the existing
+Ophan `data-link-name`; the `clickComponent` and number of events are unchanged.
+For example:
+
+```text
+puzzles | print-request | slug-sudoku-easy | date-2026-11-09 | provider-amuselabs
+puzzles | share-attempt | copy | ArticleMeta | slug-quick | date-2026-11-08 | provider-guardian-crossword
+```
+
+For iframe pages, slug/provider come from `PuzzleConfig` and date from
+`instance.puzzleDate`. For crossword pages, slug is the `crosswordType` series
+identifier, date is the crossword data timestamp's UTC calendar date, and provider
+is `guardian-crossword`. Iframe providers are `amuselabs`, `wordiply` or `moviegrid`.
+Missing/invalid dates are omitted, never inferred from the URL or today's date.
+Controls without context retain their existing tracking names.
+
+The labelled values are transmitted within an entry of the existing
+`clickLinkNames` array, not new structured Ophan fields. This identifies the source puzzle for host-page actions only.
+
+## Puzzles API URL resolution
+
+Frontend fetches dated puzzles with `GET /game?puzzleType=...&date=YYYY-MM-DD`
+and passes `gameUrl` to `PuzzleIframe`. After authentication resolves, DCR fetches
+the reader's URL through frontend's game proxy.
+
+- Both providers keep the API's `uid` unchanged, even when signed out.
+- DCR never substitutes `legacy_identity_id` or reads `puzzle_id` itself.
+- Both receive `darkMode=0|1`; MovieGrid also receives `platform=web`.
+
+All providers receive `guardian-puzzle-context`. Authentication changes refresh
+the API URL and reset the iframe's progress adapter. Guest progress is not imported
+into an account.
+
+The local URL builders described below remain a compatibility fallback for older
+frontend payloads without `gameUrl`. New frontend pages always supply the API URL
+or return 404/502 before rendering. Deploy this DCR support before the frontend change.
+MovieGrid pages require `instance.gameUrl`; missing or blank URLs return 404.
+DCR never derives MovieGrid puzzle URLs or IDs.
+MovieGrid's `copy_game` and `share_game` messages are handled by the parent page,
+using the existing native-share/clipboard approach. Actions require the expected
+provider origin and this iframe's window, independently of progress identity.
+For local interaction testing, open `/PuzzlePage/http://localhost:9001/<game-path>`
+on DCR's port 3030 so the iframe island can load its JavaScript from the same origin.
+
+Hub progress enrichment also preserves crossword `gameUrl` values exactly, including
+absolute links and dated Genius article paths. Other puzzle card destinations are unchanged.
+
+Archive calendars re-fetch the selected month when restored from the browser's
+back/forward cache. Hub cards and recommendation rails also refresh their progress,
+so recently saved completion ticks appear without a manual reload.
+
+The archive sign-in prompt uses `data-component="puzzles-archive-sign-in"` and
+`data-link-name="puzzles | archive | sign-in"` for standard Ophan click capture.
+This measures link activations, not completed authentication; the existing sign-in
+destination and authentication behaviour are unchanged.
+
+Film Reveal and On the Ball are available to every reader. Hub cards, game pages
+and trivia archives do not require experiment participation.
+
+## Sponsorship
+
+Frontend owns configuration and precedence; DCR renders resolved branding for `editionId` without
+inheriting sponsors. See [frontend's guide](https://github.com/guardian/frontend/blob/main/docs/puzzle-page.md#sponsorship)
+for fields, activation and rollout rules.
+
+| Surface              | Branding path                                                  |
+| -------------------- | -------------------------------------------------------------- |
+| Hub (`/PuzzlesPage`) | `commercialProperties[editionId].branding`                     |
+| Container            | `layout.containers[].commercialProperties[editionId].branding` |
+| Game (`/PuzzlePage`) | `commercialProperties[editionId].branding`                     |
+
+The maps use `Partial<CommercialProperties>` and the shared article schema. Missing properties,
+an empty map or no matching edition means unsponsored; unknown editions and malformed branding
+are rejected. Containers must be top-level `featured` or `standard` sections (including default);
+nested, `ad` and `supporting` sponsorship is rejected. Normal section visibility still applies.
+
+Example payload excerpt (not a complete request):
+
+```json
+{
+	"editionId": "AU",
+	"commercialProperties": {
+		"AU": {
+			"branding": {
+				"brandingType": { "name": "sponsored" },
+				"sponsorName": "Example sponsor",
+				"logo": {
+					"src": "https://example.com/logo.png",
+					"dimensions": { "width": 200, "height": 100 },
+					"link": "https://example.com",
+					"label": "Supported by"
+				},
+				"aboutThisLink": ""
+			},
+			"adTargeting": []
+		}
+	}
+}
+```
+
+Frontend maps `logo.darkSrc` to `logoForDarkBackground` and missing `aboutUri` to an empty
+`aboutThisLink`. Raw configuration blocks are not rendering inputs. Crosswords retain their
+article flow; this configuration does not enable archive sponsorship.
+
+### Presentation and tracking
+
+- Sponsorship remains visible to ad-free readers.
+- Hub branding selects sponsored artwork and hides the first section's top rule. Container branding
+  does not change the header.
+- Hub/game About links require a non-empty URL; containers never show an About link.
+- Games use `ArticleMeta`, a 140px logo-width cap and the puzzle light/dark text palette. When dark
+  mode is enabled, `logoForDarkBackground` can replace the normal logo. Hub/container lockups use
+  `logo.src` in both modes.
+- Logo links use `rel="nofollow"`, an accessible sponsor name and `getOphanComponents`: the tracking
+  prefix is `front-container` for hub/containers and `article-meta` for games.
+
+### Sponsorship checks
+
+From the `dotcom-rendering` sub-directory:
+
+```sh
+pnpm exec jest src/model/validate.puzzlesPage.test.ts src/model/validate.puzzlePage.test.ts \
+  src/layouts/PuzzlesLayout.test.tsx src/layouts/PuzzlePageLayout.test.tsx \
+  src/components/PuzzlesDirectory.test.tsx
+pnpm exec playwright test playwright/tests/puzzles.sponsorship.e2e.spec.ts --output=/tmp/puzzles-sponsorship-results
+```
+
+Browser tests use fixtures to cover edition targeting, ad-free readers, About links and Ophan
+clicks; game clicks wait for the `Branding` island to hydrate. Frontend tests cover precedence.
+For live QA, use the GET proxy below with real frontend/API data and inspect both UI and JSON.
+Use a separate test output directory to preserve screenshots; never commit demo sponsors.
+
 ## What is implemented
 
 Puzzle Page is a single, generic page template for the Guardian's
@@ -20,29 +168,15 @@ entirely on their existing, separate `/crosswords/*` flow
 Article pipeline). That flow is unrelated to Puzzle Page and is not
 described further in this file.
 
-Readers reach individual puzzles via `frontend`'s public, top-level URLs,
-mirroring how crosswords are already routed, e.g. `/sudoku/easy`,
-`/word-wheel`, `/wordiply` (nested only where the puzzle itself has
-variants, like sudoku's difficulty levels). This is separate from the
-Puzzles Hub (the directory/listing page, unrelated to Puzzle Page), which
-stays at `/puzzles-and-games`. None of this is DCR's own routing, it's
-`frontend`'s public URL structure, and does not affect DCR's `/PuzzlePage`
-endpoint/contract at all; it's mentioned here only so example URLs
-elsewhere in this doc stay accurate.
+Readers reach individual puzzles through frontend's dated public URLs, for example
+`/puzzles-and-games/logic-puzzles/sudoku-easy/YYYY-MM-DD` and
+`/puzzles-and-games/word-games/word-wheel/YYYY-MM-DD`. Dateless routes redirect to the relevant
+archive. The hub remains at `/puzzles-and-games`; DCR's rendering endpoint is `/PuzzlePage`.
 
-**Access control is enforced on both sides.** `frontend` gates reader
-access to these routes via its existing `PuzzlesHubExperiment`/
-`puzzles-new-hub` AB test before it ever POSTs to DCR. DCR's own
-`/PuzzlePage` endpoint additionally checks the same `puzzles-new-hub`
-participation itself (via `isPuzzlesHubEnabled`, mirroring
-`/PuzzlesPage`'s hub gate) and returns `404` when it isn't enabled for the
-request, so the endpoint isn't left relying solely on `frontend` never
-calling it (see "Hitting it locally" below).
-
-### The V0 puzzle set
+### Supported puzzle set
 
 The `PuzzleConfig` registry (`src/model/puzzles/puzzleConfigs.ts`) currently
-contains exactly 6 slugs, all rendered via the generic sandboxed
+contains 8 slugs, all rendered via the generic sandboxed
 `PuzzleIframe.island.tsx` component:
 
 | `slug`          | `puzzleGroup`   | provider               |
@@ -53,20 +187,23 @@ contains exactly 6 slugs, all rendered via the generic sandboxed
 | `sudoku-killer` | `logic-puzzles` | AmuseLabs              |
 | `word-wheel`    | `word-games`    | AmuseLabs              |
 | `wordiply`      | `word-games`    | bespoke (wordiply.com) |
+| `film-reveal`   | `trivia`        | MovieGrid              |
+| `on-the-ball`   | `trivia`        | MovieGrid              |
 
-Codeword, futoshiki, suguru, and the trivia/quizzes puzzles (on-the-ball,
-film-reveal) were removed from the registry for V0 and may return later.
+The `trivia` group uses the public `trivia-and-quizzes` route and archive category.
+Codeword, futoshiki and suguru remain outside the registry.
 **`iframe` is a discriminated union keyed by `provider`
-(`PuzzleProvider = 'amuselabs' | 'wordiply'`), each entry holds only the
+(`PuzzleProvider = 'amuselabs' | 'wordiply' | 'moviegrid'`), each entry holds only the
 minimal, provider-specific identity data needed to build its iframe URL,
 not a pre-baked final URL string.** AmuseLabs entries carry a `set`
 identifier (e.g. `'guardian-sudoku-easy'`, `'guardian-killer-sudoku-medium'`);
-Wordiply carries its `baseUrl`. Building the actual URL, including which
+Wordiply carries its `baseUrl`; MovieGrid relies entirely on the API URL.
+Building the actual URL, including which
 query params a given provider does or doesn't accept, is the job of a
 per-provider strategy module, `src/lib/puzzleIframeUrl.ts`, not this
 registry:
 
-- `buildAmuseLabsUrl(config, context)` builds `set`/`embed=1`/`idx=1`,
+- `buildAmuseLabsUrl(config, context)` builds `set`/`embed=1`/`idx=1` (or `id=` when a puzzle date is given, see Open questions),
   then conditionally `uid` (only when signed in, confirmed against the
   native apps' real AmuseLabs integration) and always `darkMode=0|1` (a
   plain literal query value, also confirmed, unlike `uid` this is never
@@ -121,14 +258,10 @@ This starts webpack-dev-server on `http://localhost:3030`
 (`webpack/webpack.config.dev-server.js`).
 
 `src/server/handler.puzzlePage.web.ts` validates the body
-(`validateAsPuzzlePageType`), checks the request's `puzzles-new-hub`
-participation via `isPuzzlesHubEnabled` (`404` if not enabled), looks up
-the `PuzzleConfig` for the request's `slug` (`404` if unknown), and only
-then renders. Fixtures generated below set `serverSideABTests` to
-`{ 'puzzles-new-hub': 'variant' }` so they pass this gate; `NODE_ENV=development`
-also bypasses it locally.
+(`validateAsPuzzlePageType`), looks up the `PuzzleConfig` for the request's
+`slug` (`404` if unknown), and only then renders.
 
-Generate fixture JSON for all 6 slugs using the `tsx` devDependency (no
+Generate fixture JSON for all 8 slugs using the `tsx` devDependency (no
 extra install needed) and `fixtures/manual/puzzlePage.ts`'s
 `createPuzzlePage`/`puzzlePageFixtures`:
 
@@ -139,17 +272,25 @@ import { puzzlePageFixtures } from './fixtures/manual/puzzlePage';
 
 fs.mkdirSync('/tmp/puzzle-fixtures', { recursive: true });
 for (const [slug, page] of Object.entries(puzzlePageFixtures)) {
-	fs.writeFileSync(`/tmp/puzzle-fixtures/${slug}.json`, JSON.stringify(page, null, 2));
+  fs.writeFileSync(`/tmp/puzzle-fixtures/${slug}.json`, JSON.stringify(page, null, 2));
 }
 console.log('wrote', Object.keys(puzzlePageFixtures).length, 'fixtures to /tmp/puzzle-fixtures');
 EOF
 pnpm exec tsx /tmp/dump-puzzle-fixtures.ts
 ```
 
-Then hit the route directly. **This is DCR's own local `POST` endpoint, not
-a real, browsable end-user URL.** `/PuzzlePage` only accepts `POST`
-requests with a JSON body; DCR is not directly browsable by real users
-without `frontend` in front of it constructing and sending that body.
+Production `/PuzzlePage` accepts a JSON `POST`. The development server also supports a browsable
+GET proxy that fetches real JSON from frontend, so screenshots do not require a fixture or hidden
+Playwright request interception. With frontend on port 9000, for example:
+
+```text
+http://localhost:9000/puzzles-and-games/word-games/word-wheel/2026-10-26.json?_edition=AU
+```
+
+Replace the date with a game available in the selected API environment. The hub equivalent uses `/PuzzlesPage/`
+before the frontend hub URL.
+
+For fixture-based testing, POST the generated JSON directly:
 
 | `slug`          | local command                                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -159,9 +300,12 @@ without `frontend` in front of it constructing and sending that body.
 | `sudoku-killer` | `curl -i -X POST http://localhost:3030/PuzzlePage -H "Content-Type: application/json" --data @/tmp/puzzle-fixtures/sudoku-killer.json` |
 | `word-wheel`    | `curl -i -X POST http://localhost:3030/PuzzlePage -H "Content-Type: application/json" --data @/tmp/puzzle-fixtures/word-wheel.json`    |
 | `wordiply`      | `curl -i -X POST http://localhost:3030/PuzzlePage -H "Content-Type: application/json" --data @/tmp/puzzle-fixtures/wordiply.json`      |
+| `film-reveal`   | `curl -i -X POST http://localhost:3030/PuzzlePage -H "Content-Type: application/json" --data @/tmp/puzzle-fixtures/film-reveal.json`   |
+| `on-the-ball`   | `curl -i -X POST http://localhost:3030/PuzzlePage -H "Content-Type: application/json" --data @/tmp/puzzle-fixtures/on-the-ball.json`   |
 
-All six should return `200`, hydrating into a sandboxed iframe pointed at
-that slug's resolved provider URL. An unknown slug (or a known slug renamed
+All eight should return `200`. MovieGrid fixtures use illustrative `example.com`
+URLs; replace `instance.gameUrl` with an API response to preview the real game.
+Other fixtures hydrate into a sandboxed iframe pointed at the resolved provider URL. An unknown slug (or a known slug renamed
 to something else in the request body) returns `404`.
 
 ### How to configure/add a new puzzle
@@ -193,8 +337,7 @@ iframe-based slug already using a supported provider:
       own naming convention matches our internal slug: the killer-sudoku
       incident is a direct, confirmed example of that assumption silently
       being wrong.
-    - **A genuinely new provider** (e.g. MovieGrid, returning in a future
-      version, not in the V0 registry today): needs its own
+    - **A genuinely new provider**: needs its own
       `PuzzleIframeConfig` union variant, its own builder function in
       `src/lib/puzzleIframeUrl.ts`, and a new case in
       `resolvePuzzleIframeUrl`'s dispatcher (the `never` exhaustiveness
@@ -329,21 +472,40 @@ gap later.
 (`src/types/puzzlePage.ts`, validated by `validateAsPuzzlePageType` in
 `src/model/validate.puzzlePage.ts`):
 
-| Field                              | Type                                                   | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ---------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`                               | `string`                                               | Any stable identifier for the page instance.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `slug`                             | `string`                                               | Looked up in the `PuzzleConfig` registry; unknown slug → `404`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `webTitle`                         | `string`                                               | Used for the share button's pre-filled share text/subject only. **Not** used for the `<title>` tag or `og:title`/`twitter:title` (see "SEO" above), those come from the resolved `PuzzleConfig.title` instead.                                                                                                                                                                                                                                                                                                                                                                       |
-| `config`                           | `ConfigType`                                           | Same shape frontend sends for `/Article`, `/PuzzlesPage`, etc. Only checked for a `serverSideABTests: Record<string, string>` shape, content otherwise unused (no AB gate today).                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `nav`                              | `FENavType`                                            | Same shape as other routes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `pageFooter`                       | `FooterType`                                           | Same shape as other routes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `canonicalUrl`                     | `string`                                               | Canonical link tag.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `editionId`                        | `EditionId` (`'UK' \| 'US' \| 'AU' \| 'INT' \| 'EUR'`) | Validated against the known edition set.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `instance.title`                   | `string` (required)                                    | Rendered as the page `<h1>` and the iframe `title` attribute.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `instance.puzzleDate`              | `string?` (e.g. `"2026-09-11"`)                        | Which day's puzzle the reader wants to see. Rendered as a human-readable date (e.g. "11 September 2026") next to the page title, passed through unformatted as `PuzzleContext.puzzleDate` to the puzzle iframe (see below), and used (short-formatted) to resolve the `{date}` placeholder in `PuzzleConfig.title`/`description` (see "SEO" above). `frontend` now always resolves and sends this for every request (its Puzzle Page URLs carry a date segment), though DCR still treats the field as optional and simply omits/tidies up the display/context/SEO value when absent. |
-| `instance.moreFromPuzzlesAndGames` | `PuzzleItem[]?` (from `src/types/puzzlesPage.ts`)      | Rendered as a plain "More from Puzzles & games" list when present and non-empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Field                              | Type                                                      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                               | `string`                                                  | Any stable identifier for the page instance.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `slug`                             | `string`                                                  | Looked up in the `PuzzleConfig` registry; unknown slug → `404`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `webTitle`                         | `string`                                                  | Used for the share button's pre-filled share text/subject only. **Not** used for the `<title>` tag or `og:title`/`twitter:title` (see "SEO" above), those come from the resolved `PuzzleConfig.title` instead.                                                                                                                                                                                                                                                                                                                                                                       |
+| `config`                           | `ConfigType`                                              | Same shape frontend sends for `/Article`, `/PuzzlesPage`, etc. Only checked for a `serverSideABTests: Record<string, string>` shape, content otherwise unused (no AB gate today).                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `nav`                              | `FENavType`                                               | Same shape as other routes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `pageFooter`                       | `FooterType`                                              | Same shape as other routes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `canonicalUrl`                     | `string`                                                  | Canonical link tag.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `editionId`                        | `EditionId` (`'UK' \| 'US' \| 'AU' \| 'INT' \| 'EUR'`)    | Validated against the known edition set.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `instance.title`                   | `string` (required)                                       | Rendered as the page `<h1>` and the iframe `title` attribute.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `instance.puzzleDate`              | `string?` (e.g. `"2026-09-11"`)                           | Which day's puzzle the reader wants to see. Rendered as a human-readable date (e.g. "11 September 2026") next to the page title, passed through unformatted as `PuzzleContext.puzzleDate` to the puzzle iframe (see below), and used (short-formatted) to resolve the `{date}` placeholder in `PuzzleConfig.title`/`description` (see "SEO" above). `frontend` now always resolves and sends this for every request (its Puzzle Page URLs carry a date segment), though DCR still treats the field as optional and simply omits/tidies up the display/context/SEO value when absent. |
+| `instance.moreFromPuzzlesAndGames` | `PuzzleItem[]?` (from `src/types/puzzlesPage.ts`)         | Rendered as a plain "More from Puzzles & games" list when present and non-empty.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `instance.puzzlesSupporting`       | `PuzzleGameSupporting?` (from `src/types/puzzlesPage.ts`) | Rendered as a "Useful links" section (links plus newsletter sign-up) above the footer when present. frontend omits it when it has nothing to show.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `instance.requiresSubscription`    | `boolean?`                                                | Whether the puzzle is premium (only Supporter Plus or Digital Pack readers may play it; the last 7 days counting today, in Europe/London, are free). A property of the puzzle, never of the reader, so it is safe in cached HTML; the backend must compute it, never the browser. Absent means free. Whether the current reader has access is checked client-side, see `docs/premium-puzzles-access-plan.md`.                                                                                                                                                                        |
 
 ### User/context info passed to the puzzle iframe
+
+For pages with `instance.gameUrl` and a puzzle date, `usePuzzleGame` waits for
+Identity authentication, then automatically requests
+`{ajaxUrl}/puzzles-and-games/game/{slug}/{date}.json` for both signed-in and
+signed-out readers. When signed in, it sends the access token in the
+`Authorization` header; signed-out requests omit that header. Frontend forwards
+the request and any supplied token to the Puzzles API's
+`GET /game` and returns a response with `Cache-Control: private, no-store, no-cache`.
+The AJAX router in platform forwards this path, including OPTIONS preflights,
+to frontend's applications service. Deploy that router rule and the frontend
+endpoint before the DCR consumer. The iframe waits for
+the resulting `gameUrl` and preserves the API's `id` and `uid`; DCR does not
+replace `uid` with `legacy_identity_id` or send the token to the iframe.
+Signed-out readers use the anonymous URL returned by that endpoint. Authentication
+changes refresh the selection and discard pending responses from the previous
+session. Failed lookups show an error instead of loading an
+anonymous fallback. Older payloads without `gameUrl` retain the local URL builder.
 
 `src/components/PuzzleIframe.island.tsx` passes a combined `PuzzleContext`
 about the current reader to the puzzle provider two ways:
@@ -368,74 +530,19 @@ interface PuzzleContext {
 }
 ```
 
-- **`userId`** is the reader's `idToken.claims.legacy_identity_id` (resolved
-  via `src/lib/identity.ts`'s `getAuthStatus()`), the same identifier
-  already used to build MyAccount links elsewhere in DCR
-  (`TopBarMyAccount.tsx`). This is **not** the OIDC `sub` claim some other,
-  newer API integrations in DCR use instead. `null` when the reader is
-  signed out.
-- **`darkMode`** is whether dark mode is currently actually active for this
-  reader. Both of the following must be true:
-    1. `darkModeAvailable`, the existing server-side `webx-dark-mode-web` AB
-       test flag for this page/request, already read via `useConfig()` in
-       `PuzzlePage.tsx` and threaded down through `PuzzlePageLayout.tsx` to
-       `PuzzleIframe` the same way it already reaches `rootStyles()` for the
-       page chrome's own dark mode support (see `src/lib/rootStyles.ts`). No
-       new source of truth was introduced for this.
-    2. The reader's OS/browser actually preferring dark
-       (`prefers-color-scheme: dark`), checked reactively via DCR's existing,
-       generic `src/lib/useMatchMedia.ts` hook (already used elsewhere in DCR,
-       e.g. `ArticleMeta.web.tsx`). Not a new media-query mechanism.
+- **`userId`**: `idToken.claims.legacy_identity_id`, or `null` when signed out.
+  This is context only, not the provider's `uid`.
+- **Provider identity**: owned by Puzzle API and preserved in `gameUrl`.
+- **`darkMode`**: enabled only when `darkModeAvailable` is true and the reader's
+  browser prefers dark mode.
+- **`puzzleDate`**: frontend's requested date as `YYYY-MM-DD`, or `null` if absent.
 
-    When `darkModeAvailable` is `false`, `darkMode` is always `false` and the
-    media query isn't even consulted.
+For older payloads without `gameUrl`, AmuseLabs' fallback builder still adds
+`uid` from `userId` when signed in and always adds `darkMode=0|1`. This legacy
+behaviour is unchanged; its identity format remains unconfirmed.
 
-- **`puzzleDate`** is `instance.puzzleDate` passed straight through
-  unformatted (the raw `YYYY-MM-DD` string, not the "11 September 2026"
-  display text rendered next to the title), so third-party providers get
-  the machine-readable form. `null` when `instance.puzzleDate` is absent.
-  DCR does not parse the Puzzle Page URL or own the date-in-path/
-  redirect-to-archive logic itself: it purely receives whatever date
-  `frontend` resolved and sent in the request payload, and passes it on. See
-  `frontend`'s own documentation for how it resolves and redirects on the
-  date-in-URL structure.
-
-**A separate, plain `uid=<userId>` query parameter, and a plain
-`darkMode=0|1` query parameter, are also appended by AmuseLabs' own
-builder (`buildAmuseLabsUrl`, see "The V0 puzzle set" above), alongside
-`guardian-puzzle-context`.** `uid` is only appended when the reader is
-signed in (omitted entirely, not sent as `uid=null` or empty, when signed
-out); `darkMode=0|1` is always appended (never conditionally omitted,
-unlike `uid`). Both are genuinely different, independently-confirmed
-mechanisms from `guardian-puzzle-context` above, and are AmuseLabs-specific,
-**not** sent to Wordiply (which has no confirmed query param support of
-any kind yet): the native (Android/iOS) apps' own real, working AmuseLabs
-integration appends `&uid=<value>` as a plain query parameter when the
-user is authenticated ("If the user is authenticated, we add
-&uid=<puzzleId>") and a `darkMode=0|1` literal value, and DCR adopted the
-same query parameter names/patterns once confirmed. Both are additive,
-not a replacement, `guardian-puzzle-context` still carries its own
-`darkMode`/`puzzleDate` fields too, applied uniformly to every provider
-regardless of what that provider's own builder adds (see "The V0 puzzle
-set" above for why this split exists). `uid`'s value is sourced identically
-to `guardian-puzzle-context.userId` (`idToken.claims.legacy_identity_id`);
-the native apps call their equivalent value a "puzzleId", but there is no
-independent confirmation that identifier format matches ours, only that
-this exact query parameter name/pattern is what they use for their own
-equivalent value (see "Open questions" below).
-
-The iframe reloads automatically whenever any part of the context, `uid`,
-or `darkMode` changes while the reader is already on the page: sign in,
-sign out, switching accounts, or the reader's OS switching light/dark
-theme. The component subscribes to both auth state changes
-(`src/lib/identity.ts`'s `subscribeToAuthStateChange()`, a thin wrapper
-around the `@guardian/identity-auth` client's own
-`authStateManager.subscribe`) and colour-scheme changes (via
-`useMatchMedia`'s own reactivity), and since the iframe's `src` is derived
-directly from the current context, React gives the `<iframe>` a new `src`
-value whenever either changes, which the browser treats as a fresh
-navigation, so no manual reload call is needed. The `postMessage` above
-fires again after every such reload too.
+Auth or theme changes update the iframe URL and reset its progress adapter.
+The context message is sent after each iframe load.
 
 ### Iframe height at narrower viewports
 
@@ -487,8 +594,15 @@ darkMode: boolean, puzzleDate: string | null } }` and the
   neither has been confirmed against what AmuseLabs or Wordiply actually
   expect to receive, including whether `legacy_identity_id` (rather than
   the OIDC `sub` claim) is the right identifier format for the `userId`
-  field within it, and whether either provider's iframe even supports a
-  dark-mode signal in the first place (see the dark-mode bullet below).
+  field within it. On dark mode specifically: AmuseLabs does document a
+  real, confirmed postMessage-based dark-mode API of its own
+  (`{ type: 'updateDarkMode', darkMode: boolean }`) - but it is a
+  completely separate message shape from `guardian-puzzle-context`, isn't
+  sent by DCR today, and needs to be explicitly enabled per series by
+  AmuseLabs before it does anything (see the dark-mode bullet below for
+  detail). Whether `guardian-puzzle-context`'s own `darkMode` field (or
+  anything else in it) does anything at all remains exactly as unconfirmed
+  as before.
   The separate, plain `uid=<userId>` query parameter (see "User/context
   info passed to the puzzle iframe" above), by contrast, **is** confirmed:
   sourced from the native (Android/iOS) apps' own real, working AmuseLabs
@@ -517,36 +631,22 @@ darkMode: boolean, puzzleDate: string | null } }` and the
   for a puzzle's in-progress state to be saved against a Guardian account
   and restored later (e.g. via `postMessage` round-tripping progress data).
   This has been deliberately deferred until such an API exists.
-- **The real AmuseLabs archive URL is still unknown, and today's `idx=1`
-  is a "today only" hack that cannot show a specific past puzzle.**
-  `PuzzleConfig.hasArchive` exists on every registry entry (currently
-  always `true`) but is **not consumed anywhere in rendering.** There is
-  no archive-link UI, and no archive URL field exists in the registry at
-  all. A URL seen during the original proof-of-concept was only there as
-  an illustrative example, not a verified production AmuseLabs archive
-  URL. Per the AmuseLabs integration doc shared by the product team
-  (confirmed against native app behaviour): "The apps currently use
-  `idx=1` for the latest puzzle. Archive URLs should use the stable `id`
-  instead... Do not add `idx=1`, as that selects the latest puzzle instead
-  of the archived one." All 5 of our AmuseLabs entries' `buildAmuseLabsUrl`
-  builder (`src/lib/puzzleIframeUrl.ts`) hardcodes `idx=1`, which is
-  correct only for "today's puzzle" (V0's only real use case), it is
-  **not** valid for showing a specific past date's puzzle. Building
-  calendar/archive functionality (V1) will require swapping `idx=1` for
-  `id={realProviderPuzzleId}` in that one shared builder function (a
-  small, contained change, not a per-entry rewrite, since the builder is
-  the single place that assembles the AmuseLabs URL), where that real
-  per-puzzle id must come from a not-yet-built archive API, it cannot be
-  derived or guessed from a date locally. Treat sourcing that real archive
-  URL/id mechanism from the team as a hard blocker for calendar/archive
-  work, not a nice-to-have. **A related, current gap worth being explicit
-  about**: `instance.puzzleDate` is accepted, displayed next to the title,
-  and passed through to the iframe context (see above), but it does
-  **not** actually change which puzzle instance the iframe shows. The
-  iframe always shows the provider's own "latest" puzzle via `idx=1`,
-  regardless of `puzzleDate`'s value, so the date shown on the page and
-  the puzzle actually embedded can silently diverge once `puzzleDate`
-  ever points anywhere other than today.
+- **AmuseLabs archive: dated puzzles are loaded by stable id.** When
+  `instance.puzzleDate` is a valid `YYYY-MM-DD`, `buildAmuseLabsUrl`
+  (`src/lib/puzzleIframeUrl.ts`) loads that day's puzzle straight from the
+  player: `https://tg.amuselabs.com/guardian/{playerPath}?id={idPrefix}-{YYYYMMDD}&set={set}&embed=1`
+  (e.g. `.../sudoku?id=guardian-sudoku-medium-20261004&set=guardian-sudoku-medium&embed=1`),
+  never combined with `idx=1` (per the AmuseLabs integration doc that
+  would select the latest puzzle instead). The id pattern, `idPrefix` and
+  `playerPath` were confirmed from the real AmuseLabs date-picker's tiles
+  (`data-id`/`data-puzzle-type`) and its click behaviour; they are stored
+  per entry in `AmuseLabsIframeConfig` because they are not always
+  derivable from `set` (killer sudoku: `guardian-ksudoku-medium`; word
+  wheel: `guardian-wordwheel`, player `wordf`). Without a valid date the
+  URL falls back to `date-picker?...&idx=1` ("latest"). Known limits: a
+  date with no published puzzle (e.g. a future date) shows AmuseLabs' own
+  error page, and how far back the archive goes is unverified.
+  `PuzzleConfig.hasArchive` is still not consumed anywhere in rendering.
 - **Today's `puzzleConfigs.ts` registry (with its explicit, per-entry
   `set`/`baseUrl` identity data, resolved into a URL by
   `src/lib/puzzleIframeUrl.ts`) is a deliberate V0-only stopgap, expected
@@ -562,9 +662,8 @@ darkMode: boolean, puzzleDate: string | null } }` and the
   phased: local-device-only first, then a thin API wrapper, then a
   backing database), and confirms the exact real AmuseLabs URL parameter
   conventions already implemented here (`set`, `id` vs `idx=1`, `embed=1`,
-  `uid`, `darkMode=0|1`), plus MovieGrid/sportsreveal's simpler convention
-  (base URL plus a client-added `darkMode` param only, no confirmed `uid`
-  support for those two providers). `puzzleConfigs.ts`'s current registry,
+  `uid`, `darkMode=0|1`). MovieGrid/SportsReveal preserve the API's `uid` and receive
+  client-added `darkMode` and `platform=web` parameters. `puzzleConfigs.ts`'s current registry,
   with its explicit, per-entry identity data, is a deliberate,
   correct-for-now V0 solution, not the intended final architecture. When
   the Puzzles Server/Archive API materialises, this registry's statically
@@ -590,6 +689,41 @@ darkMode: boolean, puzzleDate: string | null } }` and the
   AmuseLabs or Wordiply actually read or honour that signal at all is
   unconfirmed (see the `PuzzleContextMessage` open question above). This has
   not been visually verified in either light or dark mode.
+
+    **AmuseLabs' own, separate, real light/dark-mode API is now confirmed, and
+    DCR does not use it.** Per AmuseLabs' public integration docs
+    (<https://amuselabs.com/docs/integration/iframe-communication/#switching-lightdark-mode>,
+    read 2026-09-25): the parent page can switch an already-loaded puzzle's
+    theme live, without reloading the iframe, by posting
+    `{ type: 'updateDarkMode', darkMode: true | false }` to
+    `iframe.contentWindow`. This is a **different, AmuseLabs-owned message
+    shape**, entirely separate from DCR's own `guardian-puzzle-context`
+    blob above - AmuseLabs' docs don't mention `guardian-puzzle-context` at
+    all, which is consistent with that shape still being unconfirmed. Two
+    things to know before anyone relies on this:
+    1. **It requires prior enablement per series**: AmuseLabs' docs state
+       "Dark mode syncing via `postMessage` must be enabled for your
+       series. Contact us to enable it." - there's no evidence in this
+       codebase or its docs that this has been requested/confirmed for any
+       of the Guardian's series.
+    2. **DCR does not currently send this message at all.** Today, when the
+       reader's OS theme changes while on the page, `PuzzleIframe` instead
+       gives the `<iframe>` a fresh `src` (a new `darkMode=0|1` query
+       param), which the browser treats as a full reload - see "The iframe
+       reloads automatically..." above. That achieves the same
+       reader-visible outcome (correct theme shown) through a different,
+       already-working mechanism, not through this API. Adopting
+       `updateDarkMode` instead (to avoid the reload) would be a genuinely
+       new, separately-scoped change, not something already covered by the
+       existing reload behaviour.
+
+    The same AmuseLabs docs page also documents several iframe→parent
+    message types not currently consumed anywhere in this codebase,
+    including `PUZZLE_PROGRESS` and `PUZZLE_COMPLETE` - worth checking first
+    if "No saved puzzle state / progress persistence" (below) is ever picked
+    up, since it may already be the API that bullet says doesn't exist yet
+    (unconfirmed either way; not read in detail here beyond their names).
+
 - **Responsive/mobile layout has not been explicitly verified** for Puzzle
   Page or the puzzle iframes themselves (which are entirely provider-
   controlled content). This includes the puzzle iframe's own `min-height`
@@ -605,79 +739,16 @@ darkMode: boolean, puzzleDate: string | null } }` and the
   value is `frontend`'s responsibility at the route level (per its own
   task); true calendar/business-logic validity (e.g. "did this puzzle
   actually exist on this date") is not validated anywhere in the stack yet.
-- **DCR's `/PuzzlePage` endpoint now has its own route-level access
-  control**, checking `puzzles-new-hub` participation via
-  `isPuzzlesHubEnabled` and returning `404` when it isn't enabled, in
-  addition to (not instead of) `frontend`'s existing
-  `PuzzlesHubExperiment`/`puzzles-new-hub` gate that decides whether a
-  reader ever reaches one of these puzzle-page URLs in the first place.
-  DCR also has a real, cumulative, code-change-free kill-switch for
-  individual _feature tiers_ within the rendered page, see "Feature-tier
-  rollout gating (v0/v1/v2)" below.
-- **The Puzzles Hub (`src/layouts/PuzzlesLayout.tsx` and friends) is a
-  separate, unrelated feature** (a directory/listing page) and is not
-  documented in this file.
 
-### Feature-tier rollout gating (v0/v1/v2)
+### Puzzles & Games access
 
-The Puzzles & Games rollout uses a 3-tier, **cumulative** AB-test/
-kill-switch structure (`ab-testing/config/abTests.ts`), so any rollout
-phase can be turned on/off, or rolled back to an earlier phase, without
-a DCR code change or redeploy. This is per the product rollout plan (v0 =
-w/c 5 Oct launch, v1 = w/c 12 Oct launch, v2 = no date confirmed yet).
+The hub and its games, archives and navigation are available to every reader.
 
-- **`puzzles-new-hub` (v0, the master switch)**: gates the baseline
-  experience, the new Puzzles Hub page, and the 6 V0 puzzle pages (sudoku
-  x4, word-wheel, wordiply) with no archive, no calendar, no progress
-  indicators, no sign-in prompt, no related-content rail, and a hub
-  sub-nav with no links yet. Turning this off hides everything, including
-  every later tier.
-- **`puzzles-new-hub-v1`**: the w/c 12 Oct layer, **on top of v0**. It does
-  nothing unless `puzzles-new-hub` is _also_ enabled. Activates: full hub
-  sub-nav links, a sign-in-to-track-progress message, a calendar/archive
-  view for crosswords/logic-puzzles/word-games (not Wordiply), progress
-  indicators, the "More from Puzzles & Games" rail, newsletter signup, and
-  changes to the existing crossword page (print CTA repositioning, "play
-  other puzzles" container).
-- **`puzzles-new-hub-v2`**: a future layer, **on top of v0+v1**. It does
-  nothing unless both `puzzles-new-hub` and `puzzles-new-hub-v1` are
-  _also_ enabled. Activates: On the Ball/Film Reveal (Trivia and Quizzes),
-  a "Most played" container, EventKit-driven navigation, migrating
-  existing crossword pages onto the Puzzle Page template, and
-  search-engine mobile app nudges. No launch date confirmed yet; kept at
-  0% until that work begins.
+Two independent server-side A/B tests remain, both with their audience at 0% and
+both always on in local development:
 
-The cumulative design is deliberate: it's impossible to end up with, say,
-v2 features showing while v0 is switched off, since each tier's gate
-function requires every tier below it to also pass. To roll back a single
-phase without a deploy, flip only that tier's `audienceSize`/`status` in
-`abTests.ts` and leave the tier(s) below it untouched (e.g. to roll back
-from v1 to v0, turn off `puzzles-new-hub-v1` only).
-
-The corresponding gate-check helpers live in DCR:
-
-- `isPuzzlesHubEnabled` (`src/lib/puzzlesHubExperiment.ts`), v0 only.
-- `isPuzzlesHubV1Enabled`/`isPuzzlesHubV2Enabled`
-  (`src/lib/puzzlesHubVersionExperiment.ts`), cumulative, as described
-  above.
-
-**Current state**: all three tiers sit at `audienceSize: 0/100`, hidden
-from the public entirely. v0 is now enforced at both layers: `frontend`'s
-route-level `PuzzlesHubExperiment` check decides whether a request reaches
-`/PuzzlePage` at all, and DCR's `handlePuzzlePage` independently checks
-`isPuzzlesHubEnabled` before rendering, so the endpoint isn't left relying
-solely on `frontend` never calling it. On top of that v0 gate,
-`PuzzlePageLayout.tsx`'s "More from Puzzles & Games" rail is further gated
-behind `isPuzzlesHubV1Enabled` (since that rail is v1-scoped, not v0).
-When future v1/v2 work is implemented (calendar, progress indicators,
-sign-in message, on-the-ball/film-reveal, etc.), it should be gated behind
-`isPuzzlesHubV1Enabled`/`isPuzzlesHubV2Enabled` respectively, using the
-helpers above, the same way the related-content rail already is.
-
-**No `frontend` repo changes are needed for any of this.** `frontend`'s
-existing route-level `PuzzlesHubExperiment` gate (already reusing
-`puzzles-new-hub`) is unaffected by `puzzles-new-hub-v1`/
-`puzzles-new-hub-v2` and doesn't need to check them.
+- `puzzles-new-hub-v3` (`isPuzzlesHubV3Enabled`): premium puzzles.
+- `puzzles-crosswords-maxi` (`isMaxiCrosswordEnabled`): the Maxi crossword.
 
 ### SEO risks to revisit before shipping calendar/archive features
 

@@ -13,6 +13,7 @@ import type { EditionId } from '../lib/edition';
 import { clearSubscriptionCache } from '../lib/newsletterSubscriptionCache';
 import { nestedOphanComponents } from '../lib/ophan-helpers';
 import { useAuthStatus } from '../lib/useAuthStatus';
+import { useHydrated } from '../lib/useHydrated';
 import { usePageViewId } from '../lib/usePageViewId';
 import { palette as themePalette } from '../palette';
 import { useConfig } from './ConfigContext';
@@ -32,7 +33,10 @@ interface Props {
 	tagIds?: string[];
 	sectionId?: string;
 	contentType?: string;
+	showReaderRevenueLinks?: boolean;
 }
+
+const SIGN_IN_FALLBACK_TIMEOUT_MS = 2000;
 
 const topBarStyles = css`
 	grid-column: content-start / main-column-end;
@@ -42,9 +46,11 @@ const topBarStyles = css`
 	justify-content: flex-end;
 	box-sizing: border-box;
 	height: 52px;
+
 	${from.tablet} {
 		height: 60px;
 	}
+
 	${from.desktop} {
 		height: 64px;
 	}
@@ -74,11 +80,13 @@ const TopBarLinkContainer = ({
 	alignLeft = false,
 	showVerticalDivider = true,
 	isLastChild = false,
+	isHidden = false,
 	children,
 }: {
 	alignLeft?: boolean;
 	showVerticalDivider?: boolean;
 	isLastChild?: boolean;
+	isHidden?: boolean;
 	children: React.ReactNode;
 }) => (
 	<div
@@ -90,6 +98,10 @@ const TopBarLinkContainer = ({
 				: css`
 						align-items: center;
 					`,
+			isHidden &&
+				css`
+					visibility: hidden;
+				`,
 		]}
 		style={{ paddingRight: isLastChild ? 0 : `${space[3]}px` }}
 	>
@@ -120,16 +132,34 @@ export const TopBar = ({
 	tagIds,
 	sectionId,
 	contentType,
+	showReaderRevenueLinks = true,
 }: Props) => {
 	const authStatus = useAuthStatus();
 	const { renderingTarget } = useConfig();
 	const pageViewId = usePageViewId(renderingTarget);
 
 	const [referrerUrl, setReferrerUrl] = useState('');
+	const [showSignInTextOnMobile, setShowSignInTextOnMobile] = useState<
+		boolean | undefined
+	>();
+	const hasHydrated = useHydrated();
 
 	useEffect(() => {
 		setReferrerUrl(window.location.origin + window.location.pathname);
 	}, []);
+
+	useEffect(() => {
+		if (!showReaderRevenueLinks || showSignInTextOnMobile !== undefined) {
+			return;
+		}
+
+		const timeout = window.setTimeout(() => {
+			console.warn('Support header timed out; showing sign-in text.');
+			setShowSignInTextOnMobile((current) => current ?? true);
+		}, SIGN_IN_FALLBACK_TIMEOUT_MS);
+
+		return () => window.clearTimeout(timeout);
+	}, [showReaderRevenueLinks, showSignInTextOnMobile]);
 
 	useEffect(() => {
 		if (authStatus.kind === 'SignedOut') {
@@ -150,18 +180,23 @@ export const TopBar = ({
 	return (
 		<Grid type="div" hasPageSkin={hasPageSkin}>
 			<div css={topBarStyles}>
-				<TopBarLinkContainer
-					showVerticalDivider={false}
-					alignLeft={true}
-				>
-					<TopBarSupport
-						contributionsServiceUrl={contributionsServiceUrl}
-						pageUrl={referrerUrl}
-						tagIds={tagIds}
-						sectionId={sectionId}
-						contentType={contentType}
-					/>
-				</TopBarLinkContainer>
+				{showReaderRevenueLinks && (
+					<TopBarLinkContainer
+						showVerticalDivider={false}
+						alignLeft={true}
+					>
+						<TopBarSupport
+							contributionsServiceUrl={contributionsServiceUrl}
+							pageUrl={referrerUrl}
+							tagIds={tagIds}
+							sectionId={sectionId}
+							contentType={contentType}
+							onShowSignInTextOnMobileChange={
+								setShowSignInTextOnMobile
+							}
+						/>
+					</TopBarLinkContainer>
+				)}
 
 				<Hide until="desktop">
 					<TopBarLinkContainer>
@@ -178,44 +213,35 @@ export const TopBar = ({
 					</TopBarLinkContainer>
 				</Hide>
 
-				<Hide until="desktop">
-					<TopBarLinkContainer>
-						{
-							/** We replace "Search jobs" with "Newsletters" for AU and US editions */
-							['AU', 'US'].includes(editionId) ? (
-								<TopBarLink
-									dataLinkName={nestedOphanComponents(
-										'header',
-										'topbar',
-										'newsletters',
-									)}
-									href="/email-newsletters"
-								>
-									Newsletters
-								</TopBarLink>
-							) : (
-								<TopBarLink
-									dataLinkName={nestedOphanComponents(
-										'header',
-										'topbar',
-										'job-cta',
-									)}
-									href="https://jobs.theguardian.com"
-								>
-									Search jobs
-								</TopBarLink>
-							)
-						}
-					</TopBarLinkContainer>
-				</Hide>
+				{['AU', 'US'].includes(editionId) && (
+					<Hide until="desktop">
+						<TopBarLinkContainer>
+							<TopBarLink
+								dataLinkName={nestedOphanComponents(
+									'header',
+									'topbar',
+									'newsletters',
+								)}
+								href="/email-newsletters"
+							>
+								Newsletters
+							</TopBarLink>
+						</TopBarLinkContainer>
+					</Hide>
+				)}
 
-				<TopBarLinkContainer isLastChild={true}>
+				<TopBarLinkContainer isLastChild={true} isHidden={!hasHydrated}>
 					<TopBarMyAccount
 						mmaUrl={mmaUrl ?? 'https://manage.theguardian.com'}
 						idUrl={idUrl ?? 'https://profile.theguardian.com'}
 						discussionApiUrl={discussionApiUrl}
 						idApiUrl={idApiUrl}
 						authStatus={authStatus}
+						showSignInTextOnMobile={showSignInTextOnMobile ?? true}
+						isSignInReady={
+							!showReaderRevenueLinks ||
+							showSignInTextOnMobile !== undefined
+						}
 					/>
 				</TopBarLinkContainer>
 			</div>

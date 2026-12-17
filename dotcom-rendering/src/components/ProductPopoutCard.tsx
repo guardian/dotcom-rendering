@@ -15,9 +15,10 @@ import {
 	createAccessibleProductLabel,
 	createStrikeThroughProductLabel,
 	getProductLinkLabelWithPrice,
-} from './Button/productUtils';
+	rewriteLabelWithLatestPrice,
+} from './AffiliateProducts/livePriceUtils';
+import { ProductCardImage } from './AffiliateProducts/ProductCardImage';
 import { getPropsForLinkUrl } from './Button/utils';
-import { ProductCardImage } from './ProductCardImage';
 
 const cardStyles = css`
 	display: flex;
@@ -111,7 +112,11 @@ export const ProductPopoutCard = ({
 			</div>
 			<div css={ctaListStyles}>
 				{product.productCtas.map((cta) => {
-					const label = getProductLinkLabelWithPrice(cta);
+					/* Matches ProductLinkButton, so the popout shows the same live price as the in-article card */
+					const label = rewriteLabelWithLatestPrice(
+						cta.latestPrice,
+						getProductLinkLabelWithPrice(cta),
+					);
 					return (
 						<Link
 							key={cta.url}

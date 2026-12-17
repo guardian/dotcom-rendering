@@ -7,12 +7,15 @@ import {
 	getPathFromManifest,
 } from '../lib/assets';
 import { renderToStringWithEmotion } from '../lib/emotion';
-import { polyfillIO } from '../lib/polyfill.io';
 import { extractNAV } from '../model/extract-nav';
 import { createGuardian } from '../model/guardian';
 import type { Config } from '../types/configContext';
 import type { FEPuzzlesPageType } from '../types/puzzlesPage';
 import { htmlPageTemplate } from './htmlPageTemplate';
+
+export const isPuzzlesDarkModeAvailable = (
+	serverSideABTests: Record<string, string>,
+): boolean => serverSideABTests['webx-dark-mode-web'] === 'enable';
 
 export const renderPuzzlesPage = ({
 	puzzlesPage,
@@ -20,9 +23,12 @@ export const renderPuzzlesPage = ({
 	puzzlesPage: FEPuzzlesPageType;
 }): { html: string; prefetchScripts: string[] } => {
 	const NAV = extractNAV(puzzlesPage.nav);
+	const darkModeAvailable = isPuzzlesDarkModeAvailable(
+		puzzlesPage.config.serverSideABTests,
+	);
 	const config = {
 		renderingTarget: 'Web',
-		darkModeAvailable: false,
+		darkModeAvailable,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: puzzlesPage.editionId,
 	} satisfies Config;
@@ -33,7 +39,6 @@ export const renderPuzzlesPage = ({
 	);
 	const build = getModulesBuild();
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ??

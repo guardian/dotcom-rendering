@@ -1,10 +1,9 @@
 import { css } from '@emotion/react';
 import {
 	from,
-	headlineBold20,
-	headlineBold24,
 	remSpace,
 	palette as sourcePalette,
+	space,
 } from '@guardian/source/foundations';
 import { Hide } from '@guardian/source/react-components';
 import { StraightLines } from '@guardian/source-development-kitchen/react-components';
@@ -13,7 +12,6 @@ import { ArticleContainer } from '../components/ArticleContainer';
 import { ArticleHeadline } from '../components/ArticleHeadline';
 import { ArticleMeta } from '../components/ArticleMeta.web';
 import { ArticleTitle } from '../components/ArticleTitle';
-import { DecideLines } from '../components/DecideLines';
 import { DiscussionLayout } from '../components/DiscussionLayout';
 import { Footer } from '../components/Footer';
 import { GridItem } from '../components/GridItem';
@@ -22,23 +20,38 @@ import { Island } from '../components/Island';
 import { Masthead } from '../components/Masthead/Masthead';
 import { Logo } from '../components/Masthead/Titlepiece/Logo';
 import { PrintButton } from '../components/PrintButton.island';
-import { Rows } from '../components/PuzzleCard';
-import { PuzzleIframe } from '../components/PuzzleIframe.island';
+import { PuzzleAccessGate } from '../components/PuzzleAccessGate.island';
+import { PuzzlesUsefulLinks } from '../components/PuzzlesSupporting';
+import { RelatedPuzzlesRailEnhanced } from '../components/RelatedPuzzlesRailEnhanced.island';
 import { RightColumn } from '../components/RightColumn';
 import { Section } from '../components/Section';
-import { Standfirst } from '../components/Standfirst';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
-import { ArticleDesign, ArticleDisplay, Pillar } from '../lib/articleFormat';
+import {
+	ArticleDesign,
+	ArticleDisplay,
+	type ArticleFormat,
+	Pillar,
+} from '../lib/articleFormat';
 import { canRenderAds } from '../lib/canRenderAds';
 import { shouldShowMobileAboveNavSlot } from '../lib/commercialMobileAboveNavTest';
+import { getContributionsServiceUrl } from '../lib/contributions';
+import { PUZZLE_MODAL_ROOT_ID } from '../lib/puzzleAccess';
+import type { PuzzleActionContext } from '../lib/puzzleActionTracking';
 import { formatPuzzleDate } from '../lib/puzzleDate';
-import { isPuzzlesHubV1Enabled } from '../lib/puzzlesHubVersionExperiment';
-import type { LinkType, NavType, SubNavType } from '../model/extract-nav';
+import { isPuzzlesHubV3Enabled } from '../lib/puzzlesHubVersionExperiment';
+import {
+	PUZZLES_SUBNAV_LINKS,
+	PUZZLES_SUBNAV_PARENT,
+} from '../lib/puzzlesSubNav';
+import { puzzleAccentStyles, puzzlesPageTheme } from '../lib/puzzlesTheme';
+import { enhanceBranding } from '../model/enhanceCommercialProperties';
+import type { NavType, SubNavType } from '../model/extract-nav';
 import type { PuzzleConfig } from '../model/puzzles/puzzleConfigs';
 import { palette as themePalette } from '../palette';
+import type { Branding } from '../types/branding';
 import type { FEPuzzlePageType } from '../types/puzzlePage';
 import type { TagType } from '../types/tag';
-import { BannerWrapper, Stuck } from './lib/stickiness';
+import { BannerWrapper } from './lib/stickiness';
 
 /**
  * A deliberate, near-verbatim structural replica of `CrosswordLayout.tsx`
@@ -54,7 +67,7 @@ import { BannerWrapper, Stuck } from './lib/stickiness';
  *
  * The **one deliberate content difference**, per explicit product/design
  * direction: the crossword game itself (`ArticleBody` rendering the
- * `crossword` block) is replaced by `PuzzleIframe.island` in the `body`
+ * `crossword` block) is replaced by `PuzzleAccessGate.island` (which renders `PuzzleIframe`, or the premium puzzles modal) in the `body`
  * grid area. Puzzle Page is scoped to iframe-based puzzles only; the
  * crossword-only game/data model has no equivalent here.
  *
@@ -77,9 +90,21 @@ import { BannerWrapper, Stuck } from './lib/stickiness';
  * a fixed value instead of a derived one.
  */
 
+const merchandisingAdStyles = css`
+	.ad-slot.ad-slot--rendered {
+		/* Fluid creatives reset the slot's default padding. */
+		padding-bottom: ${space[6]}px;
+
+		&:not([data-label-show='true']) {
+			border-top: 1px solid ${sourcePalette.neutral[86]};
+		}
+	}
+`;
+
 const puzzleGroupLabels: Record<PuzzleConfig['puzzleGroup'], string> = {
 	'logic-puzzles': 'Logic puzzles',
 	'word-games': 'Word games',
+	trivia: 'Trivia & quizzes',
 };
 
 /**
@@ -99,6 +124,8 @@ const puzzleFamilyNames: Record<string, string> = {
 	'sudoku-killer': 'Sudoku',
 	'word-wheel': 'Word wheel',
 	wordiply: 'Wordiply',
+	'film-reveal': 'Film reveal',
+	'on-the-ball': 'On the ball',
 };
 
 /**
@@ -119,68 +146,24 @@ const puzzleHeadlineNames: Record<string, string> = {
 	'sudoku-killer': 'Killer sudoku',
 	'word-wheel': 'Word wheel',
 	wordiply: 'Wordiply',
+	'film-reveal': 'Film reveal',
+	'on-the-ball': 'On the ball',
 };
 
 /**
  * Puzzle Page has no real equivalent of `ArticleDeprecated.guardianBaseURL`
  * (see `docs/puzzle-page.md`'s contract table - it isn't part of
- * `FEPuzzlePageType`). `ArticleTitle` only uses it to build the tag/section
- * link's absolute href, so the real, stable production base URL is
- * hardcoded here rather than leaving it blank.
+ * `FEPuzzlePageType`). `ArticleTitle`/`SeriesSectionLink` build the
+ * series/section link's href as `${guardianBaseURL}/${...}`, so this is
+ * deliberately left empty rather than hardcoded to the production origin:
+ * the series ("Sudoku") and section ("Logic puzzles") links then resolve to
+ * root-relative paths (e.g. `/puzzles-and-games/logic-puzzles/archive`), same-origin
+ * on every environment, exactly like this layout's own hardcoded
+ * `PUZZLES_SUBNAV_LINKS` above - rather than always pointing at
+ * `https://www.theguardian.com` and hijacking local/test environments into
+ * navigating to production.
  */
-const GUARDIAN_BASE_URL = 'https://www.theguardian.com';
-
-/**
- * A hardcoded replica of the real crossword page's header sub-nav row
- * (`Masthead`/`Titlepiece/SubNav.tsx`, fed by `NAV.subNavSections` there -
- * e.g. "Crosswords / Blog / Quick / Sunday quick / ..."), per explicit
- * design direction: the same visual row/pattern, but with Puzzles & Games'
- * own top-level categories instead of Crosswords' own series list.
- *
- * `NAV.subNavSections` (as sent by `frontend`) reflects generic,
- * page-specific navigation `frontend` resolves for its own pages; Puzzle
- * Page requests don't carry a meaningful equivalent of the crossword
- * page's series sub-nav, so this is a fixed, design-provided list instead
- * of anything derived from `NAV`/`FEPuzzlePageType`.
- *
- * "Word games"/"Logic puzzles"/"Trivia & quizzes" link to their hub
- * sub-section paths; per `docs/puzzle-page.md`, those landing pages don't
- * exist yet (they're V1/V2 work) and "Trivia & quizzes" has no puzzles in
- * the current V0 registry at all - these links are included now on
- * explicit design direction, and are expected to 404 until that work
- * ships, exactly like this layout's other pre-existing "not built yet"
- * placeholder links (e.g. the archive-redirect targets documented
- * elsewhere in `docs/puzzle-page.md`).
- */
-const PUZZLES_SUBNAV_PARENT: LinkType = {
-	title: 'Puzzles & games',
-	longTitle: 'Puzzles & games',
-	url: '/puzzles-and-games',
-};
-
-const PUZZLES_SUBNAV_LINKS: LinkType[] = [
-	{ title: 'Crosswords', longTitle: 'Crosswords', url: '/crosswords' },
-	{
-		title: 'Word games',
-		longTitle: 'Word games',
-		url: '/puzzles-and-games/word-games',
-	},
-	{
-		title: 'Logic puzzles',
-		longTitle: 'Logic puzzles',
-		url: '/puzzles-and-games/logic-puzzles',
-	},
-	{
-		title: 'Trivia & quizzes',
-		longTitle: 'Trivia & quizzes',
-		url: '/puzzles-and-games/trivia-and-quizzes',
-	},
-];
-
-const PUZZLES_SUBNAV: SubNavType = {
-	parent: PUZZLES_SUBNAV_PARENT,
-	links: PUZZLES_SUBNAV_LINKS,
-};
+const GUARDIAN_BASE_URL = '';
 
 /**
  * `ArticleHeadline`'s "This article is more than X (days/months/years)
@@ -214,11 +197,9 @@ const AGE_WARNING_SUPPRESSION_TAGS: TagType[] = [
  * `width: 100%` styling needs too, so this reuses that existing,
  * documented case rather than inventing a new one.
  *
- * `theme: Pillar.Lifestyle` matches the real crossword page (Crosswords
- * sits under the Lifestyle pillar/section) - this is what makes
- * `pillarPalette`-driven colours (the share button, print button border,
- * etc, see `paletteDeclarations.ts`) resolve to the pink/purple
- * "lifestyle 400" the design expects, not `Pillar.News`'s red.
+ * `theme` is the same fixed `Pillar.Lifestyle` for every group: it only
+ * provides the page's neutral colours (background, lines). Each group's accent
+ * colour comes from `puzzleAccentStyles`, not from the theme.
  *
  * **Exported** so `PuzzlePage.tsx` can pass this exact same value to
  * `rootStyles()` for its page-wide `<Global>` styles. `themePalette()`
@@ -232,11 +213,11 @@ const AGE_WARNING_SUPPRESSION_TAGS: TagType[] = [
  * with red instead of Lifestyle pink, regardless of what `puzzlePageFormat`
  * itself said.
  */
-export const puzzlePageFormat = {
+export const puzzlePageFormat: ArticleFormat = {
 	display: ArticleDisplay.Standard,
 	design: ArticleDesign.Crossword,
 	theme: Pillar.Lifestyle,
-} as const;
+};
 
 /**
  * Identical to `CrosswordLayout.tsx`'s own `CrosswordGrid`: the same grid
@@ -306,8 +287,14 @@ const maxWidth = css`
  * is hidden entirely for print (see `data-print-layout="hide"` below) -
  * none of that is meaningful on a printed page, and its blue background
  * would waste ink. This is a standalone, print-only stand-in: just the
- * logo, in black, on white. `display: none` on screen; `print.css` flips
- * it to visible only for `@media print`.
+ * logo, in black, on white.
+ *
+ * The `display: none` / `@media print` toggle lives here, in the
+ * component's own (hashed, bundle-invalidated) styles, rather than in the
+ * static `print.css` - a fixed, unhashed filename that is cached by the
+ * CDN/browsers for a year (see `riff-raff.yaml`) and won't pick up changes
+ * on deploy. See commit 500e9f543e ("Relocate due to print stylesheet
+ * caching") for the same issue hit previously.
  */
 const printOnlyLogoContainerStyles = css`
 	display: none;
@@ -316,6 +303,10 @@ const printOnlyLogoContainerStyles = css`
 	svg {
 		width: 180px;
 		fill: ${sourcePalette.neutral[0]};
+	}
+
+	@media print {
+		display: block;
 	}
 `;
 
@@ -338,62 +329,20 @@ const stretchLines = css`
 	}
 `;
 
-const relatedRailStyles = css`
-	display: grid;
-	gap: 16px;
-	padding: 16px 0;
-	${from.leftCol} {
-		grid-template-columns: 160px minmax(0, 1fr);
-		gap: 20px;
-	}
-`;
-
-const relatedRailHeading = css`
-	margin: 0;
-	${headlineBold20};
-	line-height: 1.15;
-	${from.tablet} {
-		${headlineBold24};
-	}
-`;
-
-const relatedRailHeadingLink = css`
-	display: block;
-	color: ${themePalette('--article-section-link-text')};
-	text-decoration: none;
-	:hover {
-		text-decoration: underline;
-	}
-`;
-
 /**
- * Renders `moreFromPuzzlesAndGames` with the exact same card/grid
- * implementation (`Rows`/`PuzzleCard`, `src/components/PuzzleCard.tsx`) the
- * Puzzles Hub listing page uses for its own card rows, per explicit design
- * direction that this rail must look identical to the Hub - rather than a
- * second, independent styling of `PuzzleItem`.
+ * Positioned so the unlock modal, which `PuzzleAccessGate` renders into it
+ * (see `PUZZLE_MODAL_ROOT_ID`), covers exactly the page content and leaves
+ * the header and the footer reachable.
  *
- * The heading itself ("More from" / "Puzzles & games") reuses
- * `--article-section-link-text` - the same pink/lifestyle-pillar token this
- * page's own `ArticleTitle` section link ("Logic puzzles" etc, see
- * `puzzleFamilyTag`) already resolves to - rather than a second, hardcoded
- * colour, so the two pink links on this page can never drift apart.
+ * `position: relative` alone does not create a stacking context, so the
+ * modal's z-index would compete with the header's (for example the expanded
+ * navigation) and cover it. `isolation: isolate` keeps the modal's stacking
+ * inside `<main>`.
  */
-const RelatedPuzzlesRail = ({
-	items,
-}: {
-	items: NonNullable<FEPuzzlePageType['instance']['moreFromPuzzlesAndGames']>;
-}) => (
-	<div css={relatedRailStyles}>
-		<h2 css={relatedRailHeading}>
-			More from{' '}
-			<a css={relatedRailHeadingLink} href={PUZZLES_SUBNAV_PARENT.url}>
-				Puzzles &amp; games
-			</a>
-		</h2>
-		<Rows rows={[items]} />
-	</div>
-);
+const mainStyles = css`
+	position: relative;
+	isolation: isolate;
+`;
 
 /**
  * The `/PuzzlePage` handler resolves and validates the `PuzzleConfig` for
@@ -405,16 +354,33 @@ export type ResolvedPuzzlePage = FEPuzzlePageType & {
 	puzzleConfig: PuzzleConfig;
 };
 
+/**
+ * The separator lines around the meta. Always straight, whatever the group's
+ * theme: `DecideLines` would switch to dotted lines for the sport theme
+ * (logic puzzles), and these pages look the same across groups.
+ */
+const MetaLines = () => (
+	<StraightLines
+		count={4}
+		color={themePalette('--article-meta-lines')}
+		cssOverrides={css`
+			display: block;
+		`}
+	/>
+);
+
 interface Props {
 	puzzlePage: ResolvedPuzzlePage;
 	NAV: NavType;
 	darkModeAvailable: boolean;
+	branding?: Branding;
 }
 
 export const PuzzlePageLayout = ({
 	puzzlePage,
 	NAV,
 	darkModeAvailable,
+	branding,
 }: Props) => {
 	const { config, instance, editionId, puzzleConfig } = puzzlePage;
 	const { isPaidContent, host, hasSurveyAd } = config;
@@ -425,26 +391,18 @@ export const PuzzlePageLayout = ({
 	// Hardcoded permanently off, mirroring exactly how `CrosswordLayout`
 	// gates its own (there, real) `showComments` Section, just with a
 	// fixed value instead of a derived one.
+	// NOTE: if comments are ever enabled, they must also stay off for premium
+	// puzzles (`!requiresSubscription`): the unlock modal covers the
+	// page, so a section the reader cannot reach makes no sense.
 	const showComments = false;
 
-	// The "More from Puzzles & Games" rail is a v1-scoped feature (per the
-	// Puzzles & Games rollout plan - see abTests.ts's puzzles-new-hub-v1
-	// JSDoc), not a v0 one - so it must not render just because
-	// instance.moreFromPuzzlesAndGames happens to be non-empty.
-	// if (instance.moreFromPuzzlesAndGames?.length === 0) {
-	// 	instance.moreFromPuzzlesAndGames = [
-	// 		{
-	// 			id: 'placeholder',
-	// 			title: 'More puzzles coming soon',
-	// 			type: 'Placeholder',
-	// 			set: 'placeholder',
-	// 			cardVariant: 'primary',
-	// 		},
-	// 	];
-	// }
-	const showRelated =
-		!!instance.moreFromPuzzlesAndGames?.length &&
-		isPuzzlesHubV1Enabled(config);
+	// The premium puzzles access control (the unlock modal, the access check
+	// and no ads) only has an effect for readers in `puzzles-new-hub-v3`.
+	// Outside it every puzzle behaves as a free one, whatever `frontend` sends.
+	const requiresSubscription =
+		isPuzzlesHubV3Enabled(config) && instance.requiresSubscription === true;
+
+	const showRelated = !!instance.moreFromPuzzlesAndGames?.length;
 
 	// `FEPuzzlePageType` now carries `isAdFreeUser` (see that field's doc
 	// comment), so `canRenderAds` (the same shared helper every other
@@ -452,15 +410,29 @@ export const PuzzlePageLayout = ({
 	// `Front`/`TagPage`/`SportDataPage`) can gate ads here too, instead of
 	// rendering them unconditionally regardless of whether the reader has
 	// actually paid for an ad-free subscription.
-	const renderAds = canRenderAds(puzzlePage);
+	//
+	// Premium puzzles never render ads: a reader with access is a subscriber
+	// (ad-free), and a reader without access only sees the unlock modal, and
+	// ads behind its overlay could be seen badly and not clicked. This is
+	// decided here, from a property of the puzzle, so the cached HTML holds
+	// nothing about the reader and no ad is requested and then hidden.
+	const renderAds = canRenderAds(puzzlePage) && !requiresSubscription;
 
-	// `getContributionsServiceUrl` reads `config.contributionsServiceUrl`,
-	// a field `ConfigType` doesn't carry for Puzzle Page requests. Hardcoded
-	// to the empty string, same as this layout's previous implementation.
-	const contributionsServiceUrl = '';
+	// Same helper (and `SDC_URL` dev override) as every other layout,
+	// Crosswords included.
+	const contributionsServiceUrl = getContributionsServiceUrl(puzzlePage);
 
 	const labelText = puzzleGroupLabels[puzzleConfig.puzzleGroup];
+	const puzzleGroupPath =
+		puzzleConfig.puzzleGroup === 'trivia'
+			? 'trivia-and-quizzes'
+			: puzzleConfig.puzzleGroup;
 	const displayDate = formatPuzzleDate(instance.puzzleDate);
+	const puzzleTrackingContext: PuzzleActionContext = {
+		slug: puzzleConfig.slug,
+		date: instance.puzzleDate,
+		provider: puzzleConfig.iframe.provider,
+	};
 	const puzzleFamilyName =
 		puzzleFamilyNames[puzzleConfig.slug] ?? instance.title;
 	const puzzleHeadlineText =
@@ -477,7 +449,7 @@ export const PuzzlePageLayout = ({
 	 */
 	const puzzleFamilyTag: TagType[] = [
 		{
-			id: `puzzles-and-games/${puzzleConfig.puzzleGroup}/${puzzleConfig.slug}`,
+			id: `puzzles-and-games/${puzzleGroupPath}/${puzzleConfig.slug}/archive`,
 			type: 'Series',
 			title: puzzleFamilyName,
 		},
@@ -487,40 +459,43 @@ export const PuzzlePageLayout = ({
 	 * `NAV` (`extractNAV(puzzlePage.nav)`) carries whatever generic
 	 * navigation `frontend` resolved for this request; its
 	 * `subNavSections` has no real Puzzle Page equivalent (see
-	 * `PUZZLES_SUBNAV`'s doc comment above). `Masthead`/`Titlepiece`
+	 * `PUZZLES_SUBNAV_PARENT`'s doc comment). `Masthead`/`Titlepiece`
 	 * (header) and the footer's own `SubNav.island` both read
 	 * `subNavSections`/`currentNavLink` straight off the `NavType` they're
 	 * given, so this single override is reused for both, rather than
 	 * duplicating the hardcoded sub-nav in two places.
 	 */
+	const puzzlesSubNav: SubNavType = {
+		parent: PUZZLES_SUBNAV_PARENT,
+		links: PUZZLES_SUBNAV_LINKS,
+	};
+
 	const puzzleNAV: NavType = {
 		...NAV,
-		subNavSections: PUZZLES_SUBNAV,
+		subNavSections: puzzlesSubNav,
 		currentNavLink: labelText,
 	};
 
 	return (
 		<>
 			{renderAds && (
-				<Stuck>
-					<div data-print-layout="hide">
-						<Section
-							fullWidth={true}
-							showTopBorder={false}
-							showSideBorders={false}
-							padSides={false}
-							shouldCenter={false}
-						>
-							<HeaderAdSlot
-								includeMobile={shouldShowMobileAboveNavSlot(
-									config.serverSideABTests[
-										'commercial-mobile-above-nav-test'
-									],
-								)}
-							/>
-						</Section>
-					</div>
-				</Stuck>
+				<div data-print-layout="hide">
+					<Section
+						fullWidth={true}
+						showTopBorder={false}
+						showSideBorders={false}
+						padSides={false}
+						shouldCenter={false}
+					>
+						<HeaderAdSlot
+							includeMobile={shouldShowMobileAboveNavSlot(
+								config.serverSideABTests[
+									'commercial-mobile-above-nav-test'
+								],
+							)}
+						/>
+					</Section>
+				</div>
 			)}
 
 			<div data-print-layout="hide">
@@ -532,12 +507,6 @@ export const PuzzlePageLayout = ({
 					discussionApiUrl={config.discussionApiUrl}
 					idApiUrl={config.idApiUrl}
 					contributionsServiceUrl={contributionsServiceUrl}
-					// `puzzlePageFormat.theme` is always `Pillar.News`
-					// (never `ArticleSpecial.Labs`), so `CrosswordLayout`'s
-					// derived `format.theme !== ArticleSpecial.Labs` check
-					// always evaluates `true` here - hardcoded directly
-					// rather than keeping a comparison TypeScript can prove
-					// is always true.
 					showSubNav={true}
 					showSlimNav={false}
 					hasPageSkin={false}
@@ -546,13 +515,11 @@ export const PuzzlePageLayout = ({
 					tagIds={[]}
 					sectionId={config.section}
 					contentType="Game"
+					canonicalUrl={puzzlePage.canonicalUrl}
 				/>
 			</div>
 
-			<div
-				data-print-layout="print-only"
-				css={printOnlyLogoContainerStyles}
-			>
+			<div css={printOnlyLogoContainerStyles}>
 				<div css={printOnlyLogoStyles}>
 					<Logo />
 				</div>
@@ -567,7 +534,17 @@ export const PuzzlePageLayout = ({
 				)}
 			</div>
 
-			<main data-layout="PuzzlePageLayout">
+			<main
+				id={PUZZLE_MODAL_ROOT_ID}
+				data-layout="PuzzlePageLayout"
+				css={[
+					puzzleAccentStyles(
+						puzzleConfig.puzzleGroup,
+						darkModeAvailable,
+					),
+					mainStyles,
+				]}
+			>
 				<Section
 					fullWidth={true}
 					showTopBorder={false}
@@ -580,9 +557,10 @@ export const PuzzlePageLayout = ({
 							<GridItem area="title" element="aside">
 								<ArticleTitle
 									format={puzzlePageFormat}
+									ophanComponentLink="puzzles | in-page-nav | puzzle-page"
 									tags={puzzleFamilyTag}
 									sectionLabel={labelText}
-									sectionUrl={`puzzles-and-games/${puzzleConfig.puzzleGroup}`}
+									sectionUrl={`puzzles-and-games/${puzzleGroupPath}/archive`}
 									guardianBaseURL={GUARDIAN_BASE_URL}
 								/>
 							</GridItem>
@@ -601,20 +579,7 @@ export const PuzzlePageLayout = ({
 							<GridItem area="standfirst">
 								<div data-print-layout="hide">
 									<Hide until="leftCol">
-										<DecideLines
-											format={puzzlePageFormat}
-											color={themePalette(
-												'--article-meta-lines',
-											)}
-										/>
-									</Hide>
-									<Hide from="desktop">
-										<Standfirst
-											format={puzzlePageFormat}
-											standfirst={
-												'<a href="https://app.adjust.com/16xt6hai" data-link-name="crossword-mobile-link">Download the Guardian app</a> for a better puzzles experience'
-											}
-										/>
+										<MetaLines />
 									</Hide>
 									{/*
 									 * `CrosswordLinks`' one job is a
@@ -641,7 +606,12 @@ export const PuzzlePageLayout = ({
 												priority="feature"
 												defer={{ until: 'visible' }}
 											>
-												<PrintButton />
+												<PrintButton
+													puzzleTrackingSource="puzzle-page"
+													puzzleTrackingContext={
+														puzzleTrackingContext
+													}
+												/>
 											</Island>
 										</div>
 									)}
@@ -650,14 +620,13 @@ export const PuzzlePageLayout = ({
 							<GridItem area="meta" element="aside">
 								<div css={maxWidth}>
 									<div css={stretchLines}>
-										<DecideLines
-											format={puzzlePageFormat}
-											color={themePalette(
-												'--article-meta-lines',
-											)}
-										/>
+										<MetaLines />
 									</div>
 									<ArticleMeta
+										branding={
+											branding &&
+											enhanceBranding(branding)
+										}
 										format={puzzlePageFormat}
 										pageId={puzzlePage.id}
 										webTitle={puzzlePage.webTitle}
@@ -670,6 +639,10 @@ export const PuzzlePageLayout = ({
 										}
 										shortUrlId={config.shortUrlId}
 										hidePreferredSourceOnPrint={true}
+										isPuzzlePage={true}
+										puzzleTrackingContext={
+											puzzleTrackingContext
+										}
 									/>
 								</div>
 							</GridItem>
@@ -685,13 +658,24 @@ export const PuzzlePageLayout = ({
 							 * derived one.
 							 */}
 							<GridItem area="body" element="article">
-								<div css={frameContainerStyles}>
+								{/* The "Skip to main content" link's target (`SkipTo`), which
+										`ArticleBody` provides on article pages but this page has none. */}
+								<div
+									id="maincontent"
+									css={frameContainerStyles}
+								>
 									<ArticleContainer format={puzzlePageFormat}>
-										<Island
-											priority="critical"
-											defer={{ until: 'visible' }}
-										>
-											<PuzzleIframe
+										{/* Not deferred until visible: the iframe has no `src`
+												until this island hydrates and the reader is known,
+												so waiting for the island to be seen would delay
+												the puzzle itself. */}
+										<Island priority="critical">
+											<PuzzleAccessGate
+												pageId={puzzlePage.id}
+												gameUrl={instance.gameUrl}
+												progressIdentity={
+													instance.progressIdentity
+												}
 												puzzleConfig={puzzleConfig}
 												title={instance.title}
 												darkModeAvailable={
@@ -700,6 +684,16 @@ export const PuzzlePageLayout = ({
 												puzzleDate={
 													instance.puzzleDate ?? null
 												}
+												requiresSubscription={
+													requiresSubscription
+												}
+												ajaxUrl={config.ajaxUrl}
+												puzzleId={
+													instance.progressIdentity
+														?.puzzleId
+												}
+												idUrl={config.idUrl}
+												returnToArchivePath={`/puzzles-and-games/${puzzleGroupPath}/archive`}
 											/>
 										</Island>
 									</ArticleContainer>
@@ -731,6 +725,22 @@ export const PuzzlePageLayout = ({
 					</div>
 				</Section>
 
+				{renderAds && (
+					<Hide from="tablet">
+						<Section
+							fullWidth={true}
+							padSides={false}
+							showTopBorder={false}
+							showSideBorders={false}
+							backgroundColour={themePalette('--ad-background')}
+							element="aside"
+							hideFromPrintLayout={true}
+						>
+							<AdSlot position="crossword-banner-mobile" />
+						</Section>
+					</Hide>
+				)}
+
 				<Section
 					fullWidth={true}
 					showTopBorder={false}
@@ -756,9 +766,17 @@ export const PuzzlePageLayout = ({
 								'--article-background',
 							)}
 						>
-							<RelatedPuzzlesRail
-								items={instance.moreFromPuzzlesAndGames ?? []}
-							/>
+							<Island
+								priority="enhancement"
+								defer={{ until: 'visible' }}
+							>
+								<RelatedPuzzlesRailEnhanced
+									source="puzzle-page"
+									items={
+										instance.moreFromPuzzlesAndGames ?? []
+									}
+								/>
+							</Island>
 						</Section>
 					</div>
 				)}
@@ -772,11 +790,15 @@ export const PuzzlePageLayout = ({
 						backgroundColour={themePalette('--ad-background')}
 						element="aside"
 					>
-						<AdSlot
+						<div
+							css={merchandisingAdStyles}
 							data-print-layout="hide"
-							position="merchandising-high"
-							display={puzzlePageFormat.display}
-						/>
+						>
+							<AdSlot
+								position="merchandising-high"
+								display={puzzlePageFormat.display}
+							/>
+						</div>
 					</Section>
 				)}
 
@@ -853,6 +875,24 @@ export const PuzzlePageLayout = ({
 						/>
 					</Section>
 				)}
+
+				{instance.puzzlesSupporting && (
+					<div
+						data-print-layout="hide"
+						// `PuzzlesUsefulLinks` reads the `--puzzles-*` colours,
+						// which only this theme defines (with dark mode when
+						// available). Without it the links stay light in dark mode.
+						css={puzzlesPageTheme(darkModeAvailable)}
+					>
+						<PuzzlesUsefulLinks
+							id="puzzle-page"
+							ophanComponentName="puzzles-useful-links:puzzle-page"
+							title="Useful links"
+							links={instance.puzzlesSupporting.usefulLinks}
+							newsletter={instance.puzzlesSupporting.newsletter}
+						/>
+					</div>
+				)}
 			</main>
 
 			{/*
@@ -861,8 +901,8 @@ export const PuzzlePageLayout = ({
 			 * scrollable copy of the same sub-nav row already shown in the
 			 * header (`Masthead`/`Titlepiece`). Per explicit product
 			 * feedback, that duplicate footer row doesn't make sense for
-			 * Puzzle Page's hardcoded `PUZZLES_SUBNAV` (see its doc
-			 * comment above): the header copy is enough, so this second
+			 * Puzzle Page's hardcoded sub-nav (see `PUZZLES_SUBNAV_PARENT`'s
+			 * doc comment): the header copy is enough, so this second
 			 * rendering is intentionally omitted here rather than blindly
 			 * replicating every `CrosswordLayout` slot.
 			 */}

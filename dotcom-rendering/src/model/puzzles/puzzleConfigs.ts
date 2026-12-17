@@ -10,11 +10,9 @@ import { formatPuzzleDateShort } from '../../lib/puzzleDate';
  * unrelated to this registry and is not unified into Puzzle Page. See
  * `docs/puzzle-page.md` for the full picture.
  *
- * This registry currently only contains the V0 puzzle set (per PR #16700
- * review feedback): sudoku (4 difficulties), word wheel, and wordiply.
- * Codeword, futoshiki, suguru, and the trivia/quizzes puzzles
- * (on-the-ball, film-reveal) were removed for V0 and may return later once
- * the team is ready to support them.
+ * The registry contains sudoku (4 difficulties), word wheel, Wordiply,
+ * and MovieGrid's Film reveal and On the ball. MovieGrid games require an
+ * API-provided `instance.gameUrl`; DCR does not construct their URLs.
  *
  * `iframe` is a discriminated union keyed by `provider`, each entry holds
  * only the minimal, provider-specific identity data needed to build its
@@ -25,19 +23,16 @@ import { formatPuzzleDateShort } from '../../lib/puzzleDate';
  * comment for why this split exists.
  */
 
-export const puzzleGroups = ['logic-puzzles', 'word-games'] as const;
+export const puzzleGroups = ['logic-puzzles', 'word-games', 'trivia'] as const;
 
 export type PuzzleGroup = (typeof puzzleGroups)[number];
 
 /**
  * The set of puzzle iframe providers DCR knows how to build a URL for.
- * Adding a new provider (e.g. `'moviegrid'`/`'sportsreveal'`, documented
- * but not yet in the V0 registry) means adding it here, a new
- * `PuzzleIframeConfig` union variant below, and a new builder function in
- * `src/lib/puzzleIframeUrl.ts`, an additive change, not a rewrite of the
- * existing providers.
+ * Adding a provider means adding a `PuzzleIframeConfig` union variant and
+ * handling its URLs in `src/lib/puzzleIframeUrl.ts`.
  */
-export type PuzzleProvider = 'amuselabs' | 'wordiply';
+export type PuzzleProvider = 'amuselabs' | 'wordiply' | 'moviegrid';
 
 /**
  * AmuseLabs-hosted puzzles (the sudoku variants, word-wheel) are
@@ -54,6 +49,20 @@ export type PuzzleProvider = 'amuselabs' | 'wordiply';
 export interface AmuseLabsIframeConfig {
 	provider: 'amuselabs';
 	set: string;
+	/**
+	 * Prefix of AmuseLabs' stable per-day puzzle id, which is
+	 * `{idPrefix}-{YYYYMMDD}` (e.g. `guardian-sudoku-medium-20261004`).
+	 * Confirmed from the real AmuseLabs picker's tiles. Like `set`, it is
+	 * not always derivable from it: killer sudoku's is `guardian-ksudoku-
+	 * medium` and word wheel's is `guardian-wordwheel`.
+	 */
+	idPrefix: string;
+	/**
+	 * The AmuseLabs player path a dated puzzle is loaded from (e.g.
+	 * `sudoku`, `wordf`), i.e. `/guardian/{playerPath}?id=...`. Confirmed
+	 * from the picker's own tile click behaviour (its `data-puzzle-type`).
+	 */
+	playerPath: string;
 }
 
 /**
@@ -68,7 +77,15 @@ export interface WordiplyIframeConfig {
 	baseUrl: string;
 }
 
-export type PuzzleIframeConfig = AmuseLabsIframeConfig | WordiplyIframeConfig;
+/** MovieGrid's dated URLs are supplied by the Puzzles API, never derived here. */
+export interface MovieGridIframeConfig {
+	provider: 'moviegrid';
+}
+
+export type PuzzleIframeConfig =
+	| AmuseLabsIframeConfig
+	| WordiplyIframeConfig
+	| MovieGridIframeConfig;
 
 export interface PuzzleConfig {
 	slug: string;
@@ -89,9 +106,7 @@ export interface PuzzleConfig {
 	printEnabled: boolean;
 	hasArchive: boolean;
 	/**
-	 * The SEO title template for this puzzle, sourced verbatim from the
-	 * product team's SEO spreadsheet (confirmed against a 60-character
-	 * budget, date included). May contain a `{date}` placeholder token,
+	 * The SEO title template for this puzzle. May contain a `{date}` token,
 	 * substituted at render time (via `resolvePuzzleTitle`) with the
 	 * puzzle's `instance.puzzleDate` formatted as a short "d MMM yy" date
 	 * (e.g. `"15 Sep 26"`, see `formatPuzzleDateShort`). Used for the
@@ -103,10 +118,8 @@ export interface PuzzleConfig {
 	 */
 	title: string;
 	/**
-	 * The SEO meta description template for this puzzle, sourced verbatim
-	 * from the product team's SEO spreadsheet (confirmed against a
-	 * 157-character budget, date included). May contain a `{date}`
-	 * placeholder token, substituted at render time (via
+	 * The SEO meta description template for this puzzle. May contain a
+	 * `{date}` placeholder token, substituted at render time (via
 	 * `resolvePuzzleDescription`) the same way as `title` above. Used as
 	 * the page's `<meta name="description">` (and, derived from it, its
 	 * Open Graph/Twitter card description) - see `render.puzzlePage.web.tsx`.
@@ -139,10 +152,11 @@ const amuseLabsPuzzle = (
 	description: string,
 	set: string,
 	printEnabled: boolean,
+	archive: Pick<AmuseLabsIframeConfig, 'idPrefix' | 'playerPath'>,
 ): PuzzleConfig => ({
 	slug,
 	puzzleGroup,
-	iframe: { provider: 'amuselabs', set },
+	iframe: { provider: 'amuselabs', set, ...archive },
 	shareEnabled: true,
 	printEnabled,
 	hasArchive: true,
@@ -154,11 +168,9 @@ const amuseLabsPuzzle = (
  * The full set of supported Puzzle Page slugs. Keys match each entry's
  * `slug` field (validated at load time by `validatePuzzleConfigs` below).
  *
- * The `title`/`description` copy on every entry below is sourced verbatim
- * from the product team's SEO spreadsheet, do not paraphrase or "improve"
- * it, the wording and character counts have already been confirmed against
- * the spreadsheet's per-page budgets. Each entry's "target search terms"
- * comment is likewise from that spreadsheet's "Search terms" column: it is
+ * AmuseLabs/Wordiply `title`/`description` copy is sourced verbatim from the
+ * product team's SEO spreadsheet: do not paraphrase it. Their "target search
+ * terms" comments are from that spreadsheet's "Search terms" column: each is
  * reference-only context for future copy/content work, not implemented as
  * a `<meta name="keywords">` tag (major search engines ignore that tag
  * entirely, so it provides no real SEO benefit today, see
@@ -179,6 +191,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Easy sudoku {date}. Ease yourself in with this easy sudoku. Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-easy',
 		true,
+		{ idPrefix: 'guardian-sudoku-easy', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
 	// medium sudoku
@@ -189,6 +202,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Medium sudoku {date}. Ready to master the medium sudoku? Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-medium',
 		true,
+		{ idPrefix: 'guardian-sudoku-medium', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
 	// hard sudoku
@@ -199,6 +213,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Hard sudoku {date}. Ready to take on the hard sudoku? Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-hard',
 		true,
+		{ idPrefix: 'guardian-sudoku-hard', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
 	// killer sudoku
@@ -217,6 +232,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Killer sudoku {date}. Killer sudoku adds a twist. Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-killer-sudoku-medium',
 		true,
+		{ idPrefix: 'guardian-ksudoku-medium', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
 	// daily word wheel, word wheel puzzle, word wheel online, word wheel
@@ -233,6 +249,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Word wheel {date}. See how many words you can make out of the nine-letter daily word wheel, including the panagram.',
 		'guardian-word-wheel',
 		false,
+		{ idPrefix: 'guardian-wordwheel', playerPath: 'wordf' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
 	// guardian wordiply, wordiply today
@@ -251,6 +268,28 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		title: 'Wordiply {date} - word game | The Guardian',
 		description:
 			'Wordiply {date}. Guess the longest word in five guesses that includes the starter word. The closer you are, the higher your length score.',
+	},
+	'film-reveal': {
+		slug: 'film-reveal',
+		puzzleGroup: 'trivia',
+		iframe: { provider: 'moviegrid' },
+		shareEnabled: true,
+		printEnabled: false,
+		hasArchive: true,
+		title: 'Film reveal {date} - film quiz | The Guardian',
+		description:
+			'Play Film reveal for {date}, the Guardian’s daily film quiz.',
+	},
+	'on-the-ball': {
+		slug: 'on-the-ball',
+		puzzleGroup: 'trivia',
+		iframe: { provider: 'moviegrid' },
+		shareEnabled: true,
+		printEnabled: false,
+		hasArchive: true,
+		title: 'On the ball {date} - football quiz | The Guardian',
+		description:
+			'Play On the ball for {date}, the Guardian’s daily football quiz.',
 	},
 };
 
@@ -316,6 +355,8 @@ const isValidPuzzleIframeConfig = (iframe: PuzzleIframeConfig): boolean => {
 			return !!iframe.set.trim();
 		case 'wordiply':
 			return !!iframe.baseUrl.trim() && isAbsoluteUrl(iframe.baseUrl);
+		case 'moviegrid':
+			return true;
 		default: {
 			// Exhaustiveness check: adding a new PuzzleProvider without also
 			// adding a validation branch here is a compile error, not a

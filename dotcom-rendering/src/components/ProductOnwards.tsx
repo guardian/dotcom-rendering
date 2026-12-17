@@ -11,7 +11,7 @@ import { grid } from '../grid';
 import type { ArticleFormat } from '../lib/articleFormat';
 import { palette } from '../palette';
 import type { SummaryProduct } from '../types/content';
-import { ProductCarouselCard } from './ProductCarouselCard';
+import { ProductCarouselCard } from './AffiliateProducts/ProductCarouselCard';
 import { ScrollableCarousel } from './ScrollableCarousel';
 
 type Props = {

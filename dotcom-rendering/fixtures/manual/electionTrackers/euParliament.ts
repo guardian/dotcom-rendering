@@ -1,4 +1,6 @@
-export const euParliament = {
+import type { ElectionComponentsJson } from '../../../src/components/ElectionTrackers/electionComponent';
+
+export const euParliament: ElectionComponentsJson = {
 	components: [
 		{
 			kind: 'stackedProgress',
@@ -142,6 +144,8 @@ export const euParliament = {
 			props: {
 				text: 'See full results',
 				link: 'https://www.theguardian.com',
+				description:
+					'Full live results from the European parliament elections 2024',
 			},
 		},
 	],

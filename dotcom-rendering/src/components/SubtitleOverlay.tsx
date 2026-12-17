@@ -9,12 +9,19 @@ import { palette } from '../palette';
 import type { SubtitleSize } from './SelfHostedVideoPlayer';
 
 export type SubtitlesPosition =
+	/**
+	 * Subtitles are anchored to the top, leaving enough room for controls positioned at the top
+	 */
 	| 'top'
 	| 'bottom'
 	/**
 	 * Subtitles are anchored to the bottom, but leave enough room for a tall progress bar
 	 */
-	| 'bottom-elevated';
+	| 'bottom-elevated'
+	/**
+	 * Subtitles are anchored to the top on mobile and bottom on larger screens
+	 */
+	| 'top-on-mobile';
 
 const subtitleOverlayStyles = css`
 	width: 100%;

@@ -9,7 +9,7 @@ import { Hide } from '@guardian/source/react-components';
 import { AdPlaceholder } from '../components/AdPlaceholder.apps';
 import { AdPortals } from '../components/AdPortals.island';
 import { AdSlot } from '../components/AdSlot.web';
-import { AffiliateDisclaimer } from '../components/AffiliateDisclaimer';
+import { AffiliateDisclaimer } from '../components/AffiliateProducts/AffiliateDisclaimer';
 import { AppsFooter } from '../components/AppsFooter.island';
 import { ArticleHeadline } from '../components/ArticleHeadline';
 import { ArticleMetaApps } from '../components/ArticleMeta.apps';
@@ -131,6 +131,7 @@ export const GalleryLayout = (props: WebProps | AppProps) => {
 					pageId={frontendData.pageId}
 					tagIds={frontendData.tags.map((tag) => tag.id)}
 					showSlimNav={!isWorldCup2026}
+					canonicalUrl={frontendData.canonicalUrl}
 				/>
 			) : null}
 			<GalleryLabsHeader
@@ -395,6 +396,7 @@ const BannerAndMasthead = (props: {
 	pageId: string | undefined;
 	tagIds?: string[];
 	showSlimNav?: boolean;
+	canonicalUrl?: string;
 }) => (
 	<div data-print-layout="hide" id="bannerandheader">
 		{props.renderAds ? (
@@ -432,6 +434,7 @@ const BannerAndMasthead = (props: {
 			tagIds={props.tagIds}
 			sectionId={props.config.section}
 			contentType={props.config.contentType}
+			canonicalUrl={props.canonicalUrl}
 		/>
 	</div>
 );
@@ -600,7 +603,6 @@ const WebAdSlot = (props: { adIndex: number }) => (
 		<div
 			css={{
 				'&': css(grid.column.centre),
-				zIndex: 1,
 
 				[from.desktop]: {
 					paddingBottom: space[10],

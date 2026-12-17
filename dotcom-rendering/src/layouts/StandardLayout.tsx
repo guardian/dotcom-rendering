@@ -1,3 +1,4 @@
+import { css, Global } from '@emotion/react';
 import { palette as sourcePalette } from '@guardian/source/foundations';
 import { AdPortals } from '../components/AdPortals.island';
 import { AdSlot, MobileStickyContainer } from '../components/AdSlot.web';
@@ -9,6 +10,9 @@ import { DiscussionLayout } from '../components/DiscussionLayout';
 import { FootballMatchHeaderWrapper } from '../components/FootballMatchHeaderWrapper.island';
 import { Footer } from '../components/Footer';
 import { HeaderAdSlot } from '../components/HeaderAdSlot';
+import { InteractivesDisableArticleSwipeInApps } from '../components/InteractivesDisableArticleSwipe.island';
+import { InteractivesNativePlatformWrapper } from '../components/InteractivesNativePlatformWrapper.island';
+import { InteractivesScrollbarWidth } from '../components/InteractivesScrollbarWidth.island';
 import { Island } from '../components/Island';
 import { LabsHeader } from '../components/LabsHeader';
 import { Masthead } from '../components/Masthead/Masthead';
@@ -19,7 +23,6 @@ import { OnwardsUpper } from '../components/OnwardsUpper.island';
 import { ProductPopout } from '../components/ProductPopout.island';
 import { Section } from '../components/Section';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
-import { SubNav } from '../components/SubNav.island';
 import {
 	ArticleDesign,
 	ArticleDisplay,
@@ -29,12 +32,15 @@ import {
 import { canRenderAds } from '../lib/canRenderAds';
 import { getContributionsServiceUrl } from '../lib/contributions';
 import { decideStoryPackageTrails } from '../lib/decideTrail';
-import { isFilterPageId } from '../lib/theFilter';
+import { hasFilterTag } from '../lib/theFilter';
 import { worldCupTagId } from '../lib/worldCup2026';
 import type { NavType } from '../model/extract-nav';
 import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
 import type { RenderingTarget } from '../types/renderingTarget';
+import { InteractiveArticleGridDeprecated } from './interactives/InteractiveArticleGridDeprecated';
+import { getLayoutType, getMainMediaInfo } from './lib/articleArrangements';
+import { pageSkinContainer } from './lib/pageSkin';
 import { BannerWrapper, Stuck } from './lib/stickiness';
 import { StandardLayoutArticleGrid } from './StandardLayoutArticleGrid';
 
@@ -86,6 +92,14 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 	const isCricketMatchReport =
 		format.design === ArticleDesign.MatchReport && !!cricketMatchHeaderUrl;
 
+	const interactiveLayoutSwitchoverDate = new Date('2026-10-21T00:00:00Z');
+	const firstPublicationDate = new Date(
+		article.firstPublicationDate ?? article.webPublicationDate,
+	);
+	const isInteractive = format.design === ArticleDesign.Interactive;
+	const isLegacyInteractive =
+		firstPublicationDate < interactiveLayoutSwitchoverDate && isInteractive;
+
 	const showComments = article.isCommentable && !isPaidContent;
 
 	const contributionsServiceUrl = getContributionsServiceUrl(article);
@@ -94,21 +108,54 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 
 	const isWorldCup2026 = article.tags.some((tag) => tag.id === worldCupTagId);
 
+	const isFilterArticle = hasFilterTag(article.tags);
+
 	const renderAds = canRenderAds(article);
+	const hasPageSkin =
+		isWeb && renderAds && (article.config.hasPageSkin ?? false);
+
+	const { mainMediaAspectRatio, mainMediaOrientation } =
+		getMainMediaInfo(article);
+	const layoutType = getLayoutType(format, mainMediaOrientation);
 
 	/**
 	 * The popout is a floating, page-level affordance, so it only makes sense
 	 * on The Filter, and only where there is a product list to float over.
 	 */
 	const showProductPopout =
-		isFilterPageId(article.pageId) &&
-		(article.productsForPopout?.length ?? 0) > 0;
+		isFilterArticle && (article.productsForPopout?.length ?? 0) > 0;
 
 	return (
 		<>
+			{hasPageSkin && (
+				<Global
+					styles={css`
+						html,
+						body {
+							overflow-x: clip;
+						}
+					`}
+				/>
+			)}
+			{isInteractive && (
+				<>
+					<InteractivesScrollbarWidth />
+					{isApps && (
+						<>
+							<Island priority="critical">
+								<InteractivesNativePlatformWrapper />
+							</Island>
+							<Island priority="critical">
+								<InteractivesDisableArticleSwipeInApps />
+							</Island>
+						</>
+					)}
+				</>
+			)}
+
 			{isWeb && (
 				<div data-print-layout="hide" id="bannerandheader">
-					{renderAds && (
+					{renderAds && layoutType !== 'immersiveLandscape' && (
 						<Stuck>
 							<Section
 								fullWidth={true}
@@ -121,6 +168,14 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 							</Section>
 						</Stuck>
 					)}
+					{hasPageSkin && (
+						<AdSlot
+							data-print-layout="hide"
+							position="pageskin"
+							display={format.display}
+							hasPageskin={hasPageSkin}
+						/>
+					)}
 					<Masthead
 						nav={props.NAV}
 						editionId={article.editionId}
@@ -130,7 +185,9 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						idApiUrl={article.config.idApiUrl}
 						contributionsServiceUrl={contributionsServiceUrl}
 						showSubNav={
+							format.display !== ArticleDisplay.Immersive &&
 							!isLabs &&
+							!isInteractive &&
 							!isWorldCup2026 &&
 							!props.NAV.customSubNav
 						}
@@ -141,13 +198,17 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 							}
 						}
 						showSlimNav={
-							format.display === ArticleDisplay.Immersive
+							(format.display === ArticleDisplay.Immersive &&
+								!isFilterArticle) ||
+							isInteractive
 						}
+						hasPageSkin={hasPageSkin}
 						hasPageSkinContentSelfConstrain={true}
 						pageId={article.pageId}
 						tagIds={article.tags.map((tag) => tag.id)}
 						sectionId={article.config.section}
 						contentType={article.contentType}
+						canonicalUrl={article.canonicalUrl}
 					/>
 				</div>
 			)}
@@ -161,6 +222,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						borderColour={sourcePalette.neutral[60]}
 						sectionId="labs-header"
 						element="aside"
+						hasPageSkin={hasPageSkin}
 					>
 						<LabsHeader
 							editionId={editionId}
@@ -187,7 +249,10 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				<AdSlot position="survey" display={format.display} />
 			)}
 
-			<main data-layout={contentLayoutName}>
+			<main
+				data-layout={contentLayoutName}
+				css={hasPageSkin && pageSkinContainer}
+			>
 				{isApps && renderAds && (
 					<Island priority="critical">
 						<AdPortals />
@@ -196,11 +261,18 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 
 				{/* This element is used to replace the article with the scorecard when the scorecard tab is clicked */}
 				<div id="article">
-					<StandardLayoutArticleGrid
-						article={article}
-						format={format}
-						renderingTarget={renderingTarget}
-					/>
+					{isLegacyInteractive ? (
+						<InteractiveArticleGridDeprecated {...props} />
+					) : (
+						<StandardLayoutArticleGrid
+							article={article}
+							format={format}
+							renderingTarget={renderingTarget}
+							layoutType={layoutType}
+							mainMediaAspectRatio={mainMediaAspectRatio}
+							hasPageSkin={hasPageSkin}
+						/>
+					)}
 				</div>
 
 				{isWeb && renderAds && !isLabs && (
@@ -248,28 +320,32 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				<Island priority="feature" defer={{ until: 'visible' }}>
-					<OnwardsUpper
-						ajaxUrl={article.config.ajaxUrl}
-						hasRelated={article.hasRelated}
-						hasStoryPackage={article.hasStoryPackage}
-						isAdFreeUser={article.isAdFreeUser}
-						pageId={article.pageId}
-						isPaidContent={!!article.config.isPaidContent}
-						showRelatedContent={article.config.showRelatedContent}
-						keywordIds={article.config.keywordIds}
-						contentType={article.contentType}
-						tags={article.tags}
-						format={format}
-						pillar={format.theme}
-						editionId={article.editionId}
-						shortUrlId={article.config.shortUrlId}
-						discussionApiUrl={article.config.discussionApiUrl}
-						serverTime={serverTime}
-						renderingTarget={renderingTarget}
-						webURL={article.webURL}
-					/>
-				</Island>
+				{!(format.design === ArticleDesign.Picture && isApps) && (
+					<Island priority="feature" defer={{ until: 'visible' }}>
+						<OnwardsUpper
+							ajaxUrl={article.config.ajaxUrl}
+							hasRelated={article.hasRelated}
+							hasStoryPackage={article.hasStoryPackage}
+							isAdFreeUser={article.isAdFreeUser}
+							pageId={article.pageId}
+							isPaidContent={!!article.config.isPaidContent}
+							showRelatedContent={
+								article.config.showRelatedContent
+							}
+							keywordIds={article.config.keywordIds}
+							contentType={article.contentType}
+							tags={article.tags}
+							format={format}
+							pillar={format.theme}
+							editionId={article.editionId}
+							shortUrlId={article.config.shortUrlId}
+							discussionApiUrl={article.config.discussionApiUrl}
+							serverTime={serverTime}
+							renderingTarget={renderingTarget}
+							webURL={article.webURL}
+						/>
+					</Island>
+				)}
 				{showComments && (
 					<Section
 						fullWidth={true}
@@ -345,24 +421,6 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 			</main>
 			{isWeb && (
 				<>
-					{props.NAV.subNavSections && (
-						<Section
-							fullWidth={true}
-							padSides={false}
-							element="aside"
-						>
-							<Island
-								priority="enhancement"
-								defer={{ until: 'visible' }}
-							>
-								<SubNav
-									subNavSections={props.NAV.subNavSections}
-									currentNavLink={props.NAV.currentNavLink}
-									position="footer"
-								/>
-							</Island>
-						</Section>
-					)}
 					<Section
 						fullWidth={true}
 						padSides={false}
@@ -370,6 +428,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						borderColour={sourcePalette.brand[600]}
 						showSideBorders={false}
 						element="footer"
+						hasPageSkin={hasPageSkin}
 					>
 						<Footer
 							pageFooter={article.pageFooter}

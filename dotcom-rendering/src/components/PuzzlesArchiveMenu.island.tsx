@@ -1,11 +1,24 @@
 import { css } from '@emotion/react';
-import { from, palette, space, textSans14 } from '@guardian/source/foundations';
+import {
+	from,
+	palette,
+	space,
+	textSans15,
+	textSansBold17,
+} from '@guardian/source/foundations';
 import { useEffect, useRef } from 'react';
+import {
+	getPuzzleGroupPalette,
+	type PuzzleGroupKey,
+} from '../lib/puzzleGroupPalette';
 import type { PuzzleItem } from '../types/puzzlesPage';
 
 type Props = {
 	archives: PuzzleItem[];
+	/** The puzzle group whose colours the pill takes. Neutral when omitted. */
+	group?: PuzzleGroupKey;
 	label?: string;
+	ophanComponentName?: string;
 };
 
 const getArchiveUrl = (item: PuzzleItem): string | undefined => {
@@ -32,13 +45,12 @@ const getArchiveUrl = (item: PuzzleItem): string | undefined => {
 const wrapperStyles = css`
 	position: relative;
 	display: block;
-	width: max-content;
+	width: 365px;
+	max-width: 100%;
 	margin-top: 20px;
-	margin-left: auto;
 
 	${from.tablet} {
 		margin-top: 28px;
-		margin-left: 0;
 	}
 
 	${from.desktop} {
@@ -46,35 +58,44 @@ const wrapperStyles = css`
 	}
 `;
 
-const summaryStyles = css`
+const summaryStyles = (pillBackground: string, pillColour: string) => css`
 	position: relative;
-	display: inline-flex;
-	min-height: 24px;
+	display: flex;
+	box-sizing: border-box;
+	width: 100%;
+	height: 44px;
 	align-items: center;
+	justify-content: space-between;
 	gap: ${space[2]}px;
-	padding: 0;
+	padding: 10px 22px 10px 20px;
 	border: 0;
-	background: ${palette.neutral[100]};
-	color: ${palette.neutral[7]};
+	border-radius: 40px;
+	background: var(--puzzles-card-background, ${pillBackground});
+	color: var(--puzzles-card-headline-colour, ${pillColour});
 	cursor: pointer;
 	list-style: none;
-	${textSans14};
-	/* Preserve a 44px pointer target around the 24px archive label. */
-	::before {
-		position: absolute;
-		inset: -10px 0;
-		content: '';
-	}
+	${textSansBold17};
 
 	::-webkit-details-marker {
 		display: none;
 	}
 
 	:focus-visible {
-		outline: none;
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
+		outline: 3px solid ${palette.brand[500]};
+		outline-offset: 2px;
 	}
+`;
+
+const labelStyles = css`
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: ${space[2]}px;
+`;
+
+const iconStyles = css`
+	display: block;
+	flex-shrink: 0;
 `;
 
 const arrowStyles = css`
@@ -91,24 +112,33 @@ const menuStyles = css`
 	position: absolute;
 	z-index: 20;
 	top: calc(100% + ${space[1]}px);
+	right: 0;
 	left: 0;
-	min-width: 256px;
 	margin: 0;
 	padding: 0;
-	border: 1px solid ${palette.neutral[86]};
-	background: ${palette.neutral[100]};
+	border: 1px solid var(--puzzles-border-colour, ${palette.neutral[86]});
+	background: var(--puzzles-card-background, ${palette.neutral[100]});
 	list-style: none;
+
+	/* Opens upwards when there is not enough room below (see placeMenu). */
+	&[data-placement='top'] {
+		top: auto;
+		bottom: calc(100% + ${space[1]}px);
+	}
 `;
 
 const linkStyles = css`
 	display: flex;
-	min-height: 60px;
-	align-items: center;
-	padding: 0 ${space[5]}px;
-	border-bottom: 1px solid ${palette.neutral[86]};
-	color: ${palette.neutral[7]};
+	box-sizing: border-box;
+	min-height: 45px;
+	align-items: flex-start;
+	padding: ${space[3]}px ${space[4]}px;
+	border-bottom: 1px solid
+		var(--puzzles-border-colour, ${palette.neutral[86]});
+	color: var(--puzzles-headline-colour, ${palette.neutral[0]});
 	text-decoration: none;
-	${textSans14};
+	${textSans15};
+	line-height: 1.3;
 
 	:hover,
 	:focus-visible {
@@ -123,10 +153,16 @@ const linkStyles = css`
 
 export const PuzzlesArchiveMenu = ({
 	archives,
+	group,
 	label = 'Puzzle archives',
+	ophanComponentName = 'puzzles-archive-menu',
 }: Props) => {
+	const { pill, primary } = group
+		? getPuzzleGroupPalette(group)
+		: { pill: palette.neutral[93], primary: palette.neutral[7] };
 	const detailsRef = useRef<HTMLDetailsElement>(null);
 	const summaryRef = useRef<HTMLElement>(null);
+	const menuRef = useRef<HTMLUListElement>(null);
 
 	useEffect(() => {
 		const close = (event: Event) => {
@@ -158,18 +194,94 @@ export const PuzzlesArchiveMenu = ({
 		const url = getArchiveUrl(archive);
 		return url !== undefined ? [{ archive, url }] : [];
 	});
-	if (validArchives.length < 2) {
+	if (validArchives.length === 0) {
 		return null;
 	}
 
+	/**
+	 * Opens the menu upwards when it does not fit below the label and there
+	 * is more room above it.
+	 */
+	const placeMenu = () => {
+		const menu = menuRef.current;
+		const summary = summaryRef.current;
+		if (!menu || !summary || detailsRef.current?.open !== true) return;
+		const { top, bottom } = summary.getBoundingClientRect();
+		const spaceBelow = window.innerHeight - bottom - space[1];
+		const spaceAbove = top - space[1];
+		menu.dataset.placement =
+			menu.offsetHeight > spaceBelow && spaceAbove > spaceBelow
+				? 'top'
+				: 'bottom';
+	};
+
 	return (
-		<details css={wrapperStyles} ref={detailsRef}>
-			<summary css={summaryStyles} ref={summaryRef}>
-				{label}{' '}
+		<details css={wrapperStyles} onToggle={placeMenu} ref={detailsRef}>
+			<summary css={summaryStyles(pill, primary)} ref={summaryRef}>
+				<span css={labelStyles}>
+					<svg
+						width="24"
+						height="24"
+						viewBox="0 0 24 24"
+						fill="none"
+						xmlns="http://www.w3.org/2000/svg"
+						aria-hidden="true"
+						focusable="false"
+						css={iconStyles}
+					>
+						<path
+							d="M4.72852 6.5459H8.36523V3H15.6377V6.5459H19.2744V3H20.5986L22.002 4.42188V20.5879L20.5986 21.9775L3.4043 22L2.00195 20.5879V4.42188L3.4043 3H4.72852V6.5459ZM3.82227 20.1826H20.1855V9.27344H3.82227V20.1826ZM7.45898 5.63574H5.6416V2H7.45898V5.63574ZM18.3652 5.63574H16.5479V2H18.3652V5.63574Z"
+							fill="currentColor"
+						/>
+						<rect
+							x="6"
+							y="11.1445"
+							width="2.57143"
+							height="2.57143"
+							fill="currentColor"
+						/>
+						<rect
+							x="10.7109"
+							y="11.1445"
+							width="2.57143"
+							height="2.57143"
+							fill="currentColor"
+						/>
+						<rect
+							x="15.4316"
+							y="11.1445"
+							width="2.57143"
+							height="2.57143"
+							fill="currentColor"
+						/>
+						<rect
+							x="6"
+							y="15.4258"
+							width="2.57143"
+							height="2.57143"
+							fill="currentColor"
+						/>
+						<rect
+							x="10.7109"
+							y="15.4258"
+							width="2.57143"
+							height="2.57143"
+							fill="currentColor"
+						/>
+						<rect
+							x="15.4316"
+							y="15.4258"
+							width="2.57143"
+							height="2.57143"
+							fill="currentColor"
+						/>
+					</svg>
+					{label}
+				</span>
 				<svg
-					width="9"
-					height="5"
-					viewBox="0 0 9 5"
+					width="14"
+					height="9"
+					viewBox="0 0 14 9"
 					fill="none"
 					xmlns="http://www.w3.org/2000/svg"
 					aria-hidden="true"
@@ -179,17 +291,23 @@ export const PuzzlesArchiveMenu = ({
 					<path
 						fillRule="evenodd"
 						clipRule="evenodd"
-						d="M3.05176e-05 0.712324L3.82876 5H4.55936L8.38813 0.712328L7.69406 0L4.19403 3L0.694092 0L3.05176e-05 0.712324Z"
-						fill="black"
+						d="M5.02169e-05 1.17214L6.30027 8.22754H7.50246L13.8027 1.17214L12.6606 0L6.90131 4.93653L1.14213 0L5.02169e-05 1.17214Z"
+						fill="currentColor"
 					/>
 				</svg>
 			</summary>
-			<ul aria-label={label} css={menuStyles}>
-				{validArchives.map(({ archive, url }) => (
+			<ul
+				aria-label={label}
+				css={menuStyles}
+				ref={menuRef}
+				data-component={ophanComponentName}
+			>
+				{validArchives.map(({ archive, url }, index) => (
 					<li key={archive.id}>
 						<a
 							css={linkStyles}
 							href={url}
+							data-link-name={`archive | select | item-${archive.id} | position-@${index + 1}`}
 							{...(/^https?:\/\//.test(url)
 								? {
 										rel: 'noopener noreferrer',

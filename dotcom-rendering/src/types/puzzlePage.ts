@@ -1,8 +1,10 @@
 import type { EditionId } from '../lib/edition';
+import type { PuzzleProgressIdentity } from '../lib/puzzleProgress/types';
+import type { CommercialProperties } from './commercial';
 import type { ConfigType } from './config';
 import type { FooterType } from './footer';
 import type { FENavType } from './frontend';
-import type { PuzzleItem } from './puzzlesPage';
+import type { PuzzleGameSupporting, PuzzleItem } from './puzzlesPage';
 
 /**
  * The instance-specific data for a single Puzzle Page: the concrete content
@@ -14,6 +16,10 @@ import type { PuzzleItem } from './puzzlesPage';
  * `/crosswords/*` flow), so this type carries no crossword-specific fields.
  */
 export interface PuzzlePageInstance {
+	/** Dated provider URL resolved by frontend through the Puzzles API. */
+	gameUrl?: string;
+	/** Authoritative anonymous identity for reporting the reader's progress. */
+	progressIdentity?: PuzzleProgressIdentity;
 	title: string;
 	/**
 	 * Which day's puzzle the reader wants to see, as a plain date string
@@ -34,6 +40,21 @@ export interface PuzzlePageInstance {
 	 */
 	puzzleDate?: string;
 	moreFromPuzzlesAndGames?: PuzzleItem[];
+	puzzlesSupporting?: PuzzleGameSupporting;
+	/**
+	 * Whether this puzzle is premium, i.e. only readers with a Supporter Plus
+	 * or Digital Pack subscription may play it (today the puzzles from the
+	 * last 7 days, in the Europe/London timezone, are free).
+	 *
+	 * This is a property of the puzzle, never of the reader, so it is safe in
+	 * the shared, cached HTML. It must be computed by the backend (never in
+	 * the browser, where changing the device clock would unlock every
+	 * puzzle). Whether the current reader has access is a separate, uncached
+	 * question answered client-side, see `PuzzleAccessGate.island.tsx`.
+	 *
+	 * Absent means free, so nothing is blocked until the backend sends it.
+	 */
+	requiresSubscription?: boolean;
 }
 
 /**
@@ -77,4 +98,18 @@ export interface FEPuzzlePageType {
 	 * behaviour (ads always rendered) until `frontend` is updated.
 	 */
 	isAdFreeUser?: boolean;
+	/**
+	 * Base URL of the contributions service (SDC), used by the header and
+	 * banner reader revenue asks. Same field, same value
+	 * (`Configuration.contributionsService.url`) every other DCR page
+	 * contract carries, and what Crosswords already use.
+	 *
+	 * **Optional** only to make the rollout safe: `frontend` has to start
+	 * sending it (a coordinated change), and requiring it here would 500
+	 * every real `/PuzzlePage` request until then. Once `frontend` sends it
+	 * on every request this can become required. Until then an absent value
+	 * falls back to `''`, i.e. the pre-existing (broken) behaviour.
+	 */
+	contributionsServiceUrl?: string;
+	commercialProperties?: Partial<CommercialProperties>;
 }

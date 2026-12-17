@@ -7,6 +7,8 @@ import {
 	textSansBold15,
 } from '@guardian/source/foundations';
 import { SvgNewsletterFilled } from '@guardian/source/react-components';
+import sanitize from 'sanitize-html';
+import { generateImageURL } from '../lib/image';
 import { palette as themePalette } from '../palette';
 
 export type NewsletterSignupCardProps = {
@@ -15,21 +17,27 @@ export type NewsletterSignupCardProps = {
 	description: string;
 	illustrationSquare?: string;
 	children?: React.ReactNode;
+	heading?: string;
 	isSignedIn?: boolean | 'Pending';
 	isModal?: boolean;
 };
 
+/**
+ * The side padding is a variable so a host can tighten it (the Puzzles pages
+ * use 8px); `innerDividerStyles` bleeds by the same amount.
+ */
 const containerStyles = css`
 	clear: left;
 	background-color: ${themePalette('--newsletter-card-background')};
-	padding: ${space[2]}px ${space[3]}px ${space[4]}px ${space[3]}px;
+	padding: ${space[2]}px var(--newsletter-card-inline-padding, ${space[3]}px)
+		${space[4]}px;
 `;
 
 const dividerStyles = css`
 	clear: left;
 	border: none;
 	border-top: 1px solid ${themePalette('--newsletter-card-divider')};
-	margin: ${space[6]}px 0 ${space[2]}px;
+	margin: ${space[2]}px 0;
 `;
 
 const headerStyles = css`
@@ -91,7 +99,8 @@ const badgeStyles = css`
 const innerDividerStyles = css`
 	border: none;
 	border-top: 1px solid ${themePalette('--newsletter-card-divider')};
-	margin: 0 -${space[3]}px ${space[2]}px;
+	margin: 0 calc(var(--newsletter-card-inline-padding, ${space[3]}px) * -1)
+		${space[2]}px;
 `;
 
 const descriptionStyles = css`
@@ -119,6 +128,10 @@ const illustrationStyles = css`
 	}
 `;
 
+// This is used to sanitize the HTML for the title
+// and description to allow for custom styling in RRCP
+const allowedHTMLTags = ['s', 'em', 'strong', 'a'];
+
 const NewsletterSignupHeader = (
 	props: Omit<NewsletterSignupCardProps, 'children'>,
 ) => (
@@ -132,18 +145,36 @@ const NewsletterSignupHeader = (
 				<span css={frequencyLabelStyles}>{props.frequency}</span>
 			</span>
 		</div>
-		<hr css={innerDividerStyles} />
+		<hr css={innerDividerStyles} aria-hidden="true" />
 		<div css={headerStyles}>
 			<div css={titleAndMetaStyles}>
-				<p css={titleStyles}>
-					Sign up to <span>{props.name}</span>
-				</p>
-				<p css={descriptionStyles}>{props.description}</p>
+				<p
+					css={titleStyles}
+					dangerouslySetInnerHTML={{
+						__html: sanitize(
+							props.heading ?? `Sign up to ${props.name}`,
+							{ allowedTags: allowedHTMLTags },
+						),
+					}}
+				></p>
+				<p
+					css={descriptionStyles}
+					dangerouslySetInnerHTML={{
+						__html: sanitize(props.description, {
+							allowedTags: allowedHTMLTags,
+						}),
+					}}
+				></p>
 			</div>
 			{!!props.illustrationSquare && (
 				<img
 					css={illustrationStyles}
-					src={props.illustrationSquare}
+					src={generateImageURL({
+						mainImage: props.illustrationSquare,
+						imageWidth: 100,
+						resolution: 'high',
+						aspectRatio: '1:1',
+					})}
 					alt=""
 					loading="lazy"
 					decoding="async"
@@ -160,6 +191,7 @@ export const NewsletterSignupCard = ({
 	illustrationSquare,
 	children,
 	isSignedIn,
+	heading,
 	isModal = false,
 }: NewsletterSignupCardProps) => {
 	const content = (
@@ -167,6 +199,7 @@ export const NewsletterSignupCard = ({
 			<NewsletterSignupHeader
 				frequency={frequency}
 				name={name}
+				heading={heading}
 				description={description}
 				illustrationSquare={illustrationSquare}
 				isSignedIn={isSignedIn}
@@ -177,7 +210,7 @@ export const NewsletterSignupCard = ({
 
 	return (
 		<>
-			{!isModal && <hr css={dividerStyles} />}
+			{!isModal && <hr css={dividerStyles} aria-hidden="true" />}
 			{content}
 		</>
 	);

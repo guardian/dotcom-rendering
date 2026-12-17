@@ -32,12 +32,17 @@ const ChangeBars = v.object({
 	changes: v.array(Change),
 });
 
+const Heading = v.object({
+	text: v.string(),
+});
+
 const OnwardLink = v.object({
 	link: v.pipe(
 		v.string(),
 		v.transform((l) => new URL(l)),
 	),
 	text: v.string(),
+	description: v.string(),
 });
 
 const ProgressNumber = v.object({
@@ -117,6 +122,10 @@ const ElectionElement = v.variant('kind', [
 		},
 		'Not a ChangeBars element',
 	),
+	v.object({
+		kind: v.literal('heading'),
+		props: Heading,
+	}),
 	v.object(
 		{
 			kind: v.literal('onwardLink'),
@@ -172,9 +181,11 @@ export const Layout = v.variant('kind', [
 ]);
 
 export const ElectionComponent = v.variant('kind', [Layout, ElectionElement]);
+export type ElectionComponent = v.InferOutput<typeof ElectionComponent>;
 
 export const ElectionComponents = v.object({
 	components: v.array(ElectionComponent),
 });
 
-export type ElectionComponent = v.InferOutput<typeof ElectionComponent>;
+export type ElectionComponents = v.InferOutput<typeof ElectionComponents>;
+export type ElectionComponentsJson = v.InferInput<typeof ElectionComponents>;

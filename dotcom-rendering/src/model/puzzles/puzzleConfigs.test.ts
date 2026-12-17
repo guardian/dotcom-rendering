@@ -16,9 +16,24 @@ describe('puzzleConfigs registry', () => {
 				'sudoku-medium',
 				'word-wheel',
 				'wordiply',
+				'film-reveal',
+				'on-the-ball',
 			].sort(),
 		);
 	});
+
+	it.each(['film-reveal', 'on-the-ball'])(
+		'configures %s as a shareable MovieGrid trivia game without print',
+		(slug) => {
+			expect(getPuzzleConfig(slug)).toMatchObject({
+				slug,
+				puzzleGroup: 'trivia',
+				iframe: { provider: 'moviegrid' },
+				shareEnabled: true,
+				printEnabled: false,
+			});
+		},
+	);
 
 	it('does not throw for the current registry', () => {
 		expect(() => validatePuzzleConfigs(puzzleConfigs)).not.toThrow();
@@ -51,7 +66,10 @@ describe('puzzleConfigs registry', () => {
 				...puzzleConfigs,
 				'sudoku-easy': {
 					...puzzleConfigs['sudoku-easy']!,
-					iframe: { provider: 'amuselabs', set: '' },
+					iframe: {
+						...puzzleConfigs['sudoku-easy']!.iframe,
+						set: '',
+					} as never,
 				},
 			}),
 		).toThrow(TypeError);
@@ -63,7 +81,10 @@ describe('puzzleConfigs registry', () => {
 				...puzzleConfigs,
 				'sudoku-easy': {
 					...puzzleConfigs['sudoku-easy']!,
-					iframe: { provider: 'amuselabs', set: '   ' },
+					iframe: {
+						...puzzleConfigs['sudoku-easy']!.iframe,
+						set: '   ',
+					} as never,
 				},
 			}),
 		).toThrow(TypeError);
@@ -249,6 +270,8 @@ describe('puzzleConfigs registry', () => {
 			expect(puzzleConfigs['sudoku-easy']!.iframe).toEqual({
 				provider: 'amuselabs',
 				set: 'guardian-sudoku-easy',
+				idPrefix: 'guardian-sudoku-easy',
+				playerPath: 'sudoku',
 			});
 		});
 
@@ -256,6 +279,8 @@ describe('puzzleConfigs registry', () => {
 			expect(puzzleConfigs['sudoku-medium']!.iframe).toEqual({
 				provider: 'amuselabs',
 				set: 'guardian-sudoku-medium',
+				idPrefix: 'guardian-sudoku-medium',
+				playerPath: 'sudoku',
 			});
 		});
 
@@ -263,6 +288,8 @@ describe('puzzleConfigs registry', () => {
 			expect(puzzleConfigs['sudoku-hard']!.iframe).toEqual({
 				provider: 'amuselabs',
 				set: 'guardian-sudoku-hard',
+				idPrefix: 'guardian-sudoku-hard',
+				playerPath: 'sudoku',
 			});
 		});
 
@@ -270,6 +297,8 @@ describe('puzzleConfigs registry', () => {
 			expect(puzzleConfigs['sudoku-killer']!.iframe).toEqual({
 				provider: 'amuselabs',
 				set: 'guardian-killer-sudoku-medium',
+				idPrefix: 'guardian-ksudoku-medium',
+				playerPath: 'sudoku',
 			});
 		});
 
@@ -277,6 +306,8 @@ describe('puzzleConfigs registry', () => {
 			expect(puzzleConfigs['word-wheel']!.iframe).toEqual({
 				provider: 'amuselabs',
 				set: 'guardian-word-wheel',
+				idPrefix: 'guardian-wordwheel',
+				playerPath: 'wordf',
 			});
 		});
 

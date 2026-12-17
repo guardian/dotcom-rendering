@@ -28,7 +28,6 @@ import {
 	ArticleSpecial,
 	Pillar,
 } from '../lib/articleFormat';
-import { getZIndex } from '../lib/getZIndex';
 import { palette as themePalette } from '../palette';
 import type { StarRating as Rating } from '../types/content';
 import type { TagType } from '../types/tag';
@@ -81,14 +80,22 @@ const isNewsNotCommentOrRecipeOrGallery = (format: ArticleFormat) =>
 	format.design !== ArticleDesign.Recipe &&
 	format.design !== ArticleDesign.Gallery;
 
+const isImmersiveNonNews = (format: ArticleFormat) =>
+	format.display === ArticleDisplay.Immersive && format.theme !== Pillar.News;
+
 const decideHeadlineFont = (format: ArticleFormat) => {
 	const size =
 		format.display === ArticleDisplay.Immersive ||
 		format.design === ArticleDesign.Gallery
 			? 50
 			: 34;
+
 	if (isNewsNotCommentOrRecipeOrGallery(format)) {
 		return size === 50 ? headlineMedium50 : headlineMedium34;
+	}
+
+	if (isImmersiveNonNews(format)) {
+		return size === 50 ? headlineBold50 : headlineBold34;
 	}
 
 	const fontWeight = getFontWeightByDesign(format.design);
@@ -108,8 +115,13 @@ const decideMobileHeadlineFont = (format: ArticleFormat) => {
 		format.design === ArticleDesign.Gallery
 			? 34
 			: 28;
+
 	if (isNewsNotCommentOrRecipeOrGallery(format)) {
 		return size === 34 ? headlineMedium34 : headlineMedium28;
+	}
+
+	if (isImmersiveNonNews(format)) {
+		return size === 34 ? headlineBold34 : headlineBold28;
 	}
 
 	const fontWeight = getFontWeightByDesign(format.design);
@@ -123,7 +135,7 @@ const decideMobileHeadlineFont = (format: ArticleFormat) => {
 	}
 };
 
-const headlineFont = (format: ArticleFormat) => {
+export const headlineFont = (format: ArticleFormat) => {
 	if (format.design === ArticleDesign.Gallery) {
 		return css`
 			${decideMobileHeadlineFont(format)}
@@ -139,6 +151,13 @@ const headlineFont = (format: ArticleFormat) => {
 		}
 	`;
 };
+
+const weekendReadFont = css`
+	${headlineMedium34}
+	${from.leftCol} {
+		${headlineMedium50}
+	}
+`;
 
 const invertedFontLineHeight = css`
 	line-height: 2.1875rem;
@@ -216,73 +235,25 @@ const invertedStyles = css`
 	box-decoration-break: clone;
 `;
 
-const legacyInvertedStyles = css`
-	white-space: pre-wrap;
-	padding-right: ${space[1]}px;
-	padding-bottom: ${space[1]}px;
-	box-shadow: -6px 0 0 ${themePalette('--headline-background')};
-	/* Box decoration is required to push the box shadow out on Firefox */
-	box-decoration-break: clone;
-`;
-
-const legacyImmersiveStyles = css`
-	min-height: 112px;
-	padding-bottom: ${space[6]}px;
-	padding-left: ${space[1]}px;
-
-	${from.mobileLandscape} {
-		padding-left: ${space[3]}px;
-	}
-
-	${from.tablet} {
-		padding-left: ${space[1]}px;
-	}
-
-	margin-right: ${space[5]}px;
-`;
-
-const legacyImmersiveWrapper = css`
-	margin-left: 6px;
-
-	${from.tablet} {
-		margin-left: 16px;
-	}
-
-	${from.leftCol} {
-		margin-left: 25px;
-	}
-
-	flex-grow: 1;
-	z-index: ${getZIndex('articleHeadline')};
-
-	${until.mobileLandscape} {
-		margin-right: 40px;
-	}
-`;
-
-const legacyInvertedText = css`
-	white-space: pre-wrap;
-	padding-bottom: ${space[1]}px;
-	padding-right: ${space[1]}px;
-`;
-
 const darkBackground = css`
 	background-color: ${themePalette('--headline-background')};
 `;
 
-const immersiveDarkBackground = css`
-	background-color: ${themePalette('--headline-background-immersive')};
-`;
-
 const invertedText = css`
 	color: white;
-	background-color: black;
 	white-space: pre-wrap;
 	padding-bottom: ${space[1]}px;
 	padding-left: 12px;
 	padding-right: 18px;
 
-	${from.desktop} {
+	${from.tablet} {
+		margin-left: -20px;
+		padding-top: ${space[1]}px;
+		padding-left: 20px;
+		padding-bottom: ${space[6]}px;
+	}
+
+	${from.leftCol} {
 		margin-left: -10px;
 		padding-left: 10px;
 		padding-right: ${space[1]}px;
@@ -303,7 +274,7 @@ const gridHeadlineTextBelowDesktop = css`
 
 	${until.desktop} {
 		color: white;
-		background-color: ${themePalette('--headline-background-immersive')};
+		background-color: ${themePalette('--headline-background')};
 		white-space: pre-wrap;
 		padding-bottom: ${space[1]}px;
 		padding-left: 12px;
@@ -311,22 +282,9 @@ const gridHeadlineTextBelowDesktop = css`
 	}
 `;
 
-const immersiveHeadlineStyles = (
-	layoutType: LayoutType | undefined,
-	isLegacyImmersive: boolean,
-) => {
-	if (isLegacyImmersive) {
-		return [
-			legacyImmersiveWrapper,
-			darkBackground,
-			css`
-				color: ${themePalette('--headline-colour')};
-			`,
-		];
-	}
-
+const immersiveHeadlineStyles = (layoutType: LayoutType | undefined) => {
 	if (layoutType === 'immersiveLandscape') {
-		return [invertedText, immersiveDarkBackground];
+		return [invertedText, darkBackground];
 	}
 
 	return gridHeadlineTextBelowDesktop;
@@ -347,35 +305,21 @@ const invertedWrapper = css`
 	margin-left: 6px;
 `;
 
-// Due to MainMedia using position: relative, this seems to effect the rendering order
-// To mitigate we use z-index
-// TODO: find a cleaner solution
-const zIndex = css`
-	z-index: 1;
-`;
-
-const ageWarningMargins = (
-	format: ArticleFormat,
-	isLegacyImmersive: boolean,
-) => {
-	if (format.design === ArticleDesign.Gallery) {
+const ageWarningMargins = (format: ArticleFormat) => {
+	if (
+		format.design === ArticleDesign.Gallery ||
+		format.display === ArticleDisplay.Immersive
+	) {
 		return '';
-	}
-	if (format.display === ArticleDisplay.Immersive) {
-		return isLegacyImmersive
-			? css`
-					margin-left: 0;
-					margin-bottom: 0;
-
-					${from.tablet} {
-						margin-left: 10px;
-					}
-
-					${from.leftCol} {
-						margin-left: 20px;
-					}
-				`
-			: '';
+	} else if (
+		format.design === ArticleDesign.Interactive &&
+		format.display === ArticleDisplay.Showcase
+	) {
+		return css`
+			margin-top: -${space[1]}px;
+			margin-left: -10px;
+			margin-bottom: 6px;
+		`;
 	}
 	return css`
 		margin-top: 12px;
@@ -399,14 +343,12 @@ const WithAgeWarning = ({
 	format,
 	children,
 	snapToInverted = false,
-	isLegacyImmersive = false,
 }: {
 	tags: TagType[];
 	webPublicationDateDeprecated: string;
 	format: ArticleFormat;
 	children: React.ReactNode;
 	snapToInverted?: boolean;
-	isLegacyImmersive?: boolean;
 }) => {
 	const age = getAgeWarning(tags, webPublicationDateDeprecated);
 
@@ -415,20 +357,16 @@ const WithAgeWarning = ({
 			<>
 				<div
 					css={[
-						ageWarningMargins(format, isLegacyImmersive),
-						isLegacyImmersive &&
+						ageWarningMargins(format),
+						snapToInverted &&
 							css`
-								background-color: ${themePalette(
-									'--age-warning-wrapper-background',
-								)};
+								${from.tablet} {
+									margin-left: -20px;
+								}
+								${from.leftCol} {
+									margin-left: -10px;
+								}
 							`,
-						snapToInverted && !isLegacyImmersive
-							? css`
-									${from.desktop} {
-										margin-left: -10px;
-									}
-								`
-							: '',
 					]}
 				>
 					<AgeWarning age={age} />
@@ -528,7 +466,30 @@ export const ArticleHeadline = ({
 	starRating,
 }: Props) => {
 	const isInverted = layoutType === 'immersiveLandscape';
-	const isLegacyImmersive = layoutType == null;
+	if (
+		layoutType === 'immersivePortrait' &&
+		format.design === ArticleDesign.WeekendEssay
+	) {
+		return (
+			<div css={decideBottomPadding({ format, hasAvatar })}>
+				<WithAgeWarning
+					tags={tags}
+					webPublicationDateDeprecated={webPublicationDateDeprecated}
+					format={format}
+				>
+					<h1 css={weekendReadFont}>{headlineString}</h1>
+				</WithAgeWarning>
+				{!!byline && (
+					<HeadlineByline
+						format={format}
+						byline={byline}
+						tags={tags}
+						layoutType={layoutType}
+					/>
+				)}
+			</div>
+		);
+	}
 	switch (format.display) {
 		case ArticleDisplay.Immersive: {
 			switch (format.design) {
@@ -554,21 +515,9 @@ export const ArticleHeadline = ({
 										format.theme === ArticleSpecial.Labs
 											? labsFont
 											: headlineFont(format),
-										isLegacyImmersive
-											? [
-													legacyInvertedText,
-													css`
-														color: ${themePalette(
-															'--headline-colour',
-														)};
-													`,
-												]
-											: isInverted
-												? [
-														invertedText,
-														immersiveDarkBackground,
-													]
-												: gridHeadlineText,
+										isInverted
+											? [invertedText, darkBackground]
+											: gridHeadlineText,
 									]}
 								>
 									{headlineString}
@@ -595,26 +544,14 @@ export const ArticleHeadline = ({
 							}
 							format={format}
 							snapToInverted={isInverted}
-							isLegacyImmersive={isLegacyImmersive}
 						>
-							<h1
-								css={[
-									immersiveHeadlineStyles(
-										layoutType,
-										isLegacyImmersive,
-									),
-								]}
-							>
+							<h1 css={[immersiveHeadlineStyles(layoutType)]}>
 								<span
 									css={[
 										format.theme === ArticleSpecial.Labs
 											? jumboLabsFont
 											: headlineFont(format),
 										maxWidth,
-										isLegacyImmersive && [
-											legacyInvertedStyles,
-											legacyImmersiveStyles,
-										],
 										displayBlock,
 									]}
 								>
@@ -626,6 +563,7 @@ export const ArticleHeadline = ({
 									rating={starRating}
 									paddingSize={'large'}
 									size={'large'}
+									layoutType={layoutType}
 								/>
 							)}
 						</WithAgeWarning>
@@ -821,7 +759,6 @@ export const ArticleHeadline = ({
 											: headlineFont(format),
 										invertedWrapper,
 										invertedFontLineHeight,
-										zIndex,
 										css`
 											color: ${themePalette(
 												'--headline-colour',
@@ -973,10 +910,13 @@ export const ArticleHeadline = ({
 				case ArticleDesign.Picture:
 					return (
 						<div
-							css={decideBottomPadding({
-								format,
-								hasAvatar,
-							})}
+							css={[
+								decideBottomPadding({
+									format,
+									hasAvatar,
+								}),
+								maxWidth,
+							]}
 						>
 							<DesignTag format={format} />
 							<h1

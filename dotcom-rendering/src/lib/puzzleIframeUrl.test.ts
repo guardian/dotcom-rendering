@@ -1,3 +1,4 @@
+import type { AmuseLabsIframeConfig } from '../model/puzzles/puzzleConfigs';
 import { puzzleConfigs } from '../model/puzzles/puzzleConfigs';
 import {
 	buildAmuseLabsUrl,
@@ -5,13 +6,15 @@ import {
 	resolvePuzzleIframeUrl,
 } from './puzzleIframeUrl';
 
+const easyConfig = puzzleConfigs['sudoku-easy']!
+	.iframe as AmuseLabsIframeConfig;
+const killerConfig = puzzleConfigs['sudoku-killer']!
+	.iframe as AmuseLabsIframeConfig;
+
 describe('buildAmuseLabsUrl', () => {
 	it('builds the base URL with set/embed/idx when signed out and dark mode off', () => {
 		expect(
-			buildAmuseLabsUrl(
-				{ provider: 'amuselabs', set: 'guardian-sudoku-easy' },
-				{ userId: null, darkMode: false },
-			),
+			buildAmuseLabsUrl(easyConfig, { userId: null, darkMode: false }),
 		).toBe(
 			'https://tg.amuselabs.com/guardian/date-picker?set=guardian-sudoku-easy&embed=1&idx=1&darkMode=0',
 		);
@@ -19,49 +22,120 @@ describe('buildAmuseLabsUrl', () => {
 
 	it('appends uid when signed in', () => {
 		expect(
-			buildAmuseLabsUrl(
-				{ provider: 'amuselabs', set: 'guardian-sudoku-easy' },
-				{ userId: 'user-123', darkMode: false },
-			),
+			buildAmuseLabsUrl(easyConfig, {
+				userId: 'user-123',
+				darkMode: false,
+			}),
 		).toBe(
 			'https://tg.amuselabs.com/guardian/date-picker?set=guardian-sudoku-easy&embed=1&idx=1&uid=user-123&darkMode=0',
 		);
 	});
 
 	it('omits uid entirely when signed out (not uid=null or empty)', () => {
-		const url = buildAmuseLabsUrl(
-			{ provider: 'amuselabs', set: 'guardian-sudoku-easy' },
-			{ userId: null, darkMode: false },
-		);
+		const url = buildAmuseLabsUrl(easyConfig, {
+			userId: null,
+			darkMode: false,
+		});
 		expect(new URL(url).searchParams.has('uid')).toBe(false);
 	});
 
 	it('sends darkMode=1 as a plain literal query value when dark mode is on', () => {
-		const url = buildAmuseLabsUrl(
-			{ provider: 'amuselabs', set: 'guardian-sudoku-easy' },
-			{ userId: null, darkMode: true },
-		);
+		const url = buildAmuseLabsUrl(easyConfig, {
+			userId: null,
+			darkMode: true,
+		});
 		expect(new URL(url).searchParams.get('darkMode')).toBe('1');
 	});
 
 	it('always includes darkMode, unlike uid which is conditional', () => {
-		const url = buildAmuseLabsUrl(
-			{ provider: 'amuselabs', set: 'guardian-sudoku-easy' },
-			{ userId: null, darkMode: false },
-		);
+		const url = buildAmuseLabsUrl(easyConfig, {
+			userId: null,
+			darkMode: false,
+		});
 		expect(new URL(url).searchParams.has('darkMode')).toBe(true);
 	});
 
 	it('combines uid and darkMode when signed in with dark mode on', () => {
 		expect(
-			buildAmuseLabsUrl(
-				{ provider: 'amuselabs', set: 'guardian-killer-sudoku-medium' },
-				{ userId: 'user-123', darkMode: true },
-			),
+			buildAmuseLabsUrl(killerConfig, {
+				userId: 'user-123',
+				darkMode: true,
+			}),
 		).toBe(
 			'https://tg.amuselabs.com/guardian/date-picker?set=guardian-killer-sudoku-medium&embed=1&idx=1&uid=user-123&darkMode=1',
 		);
 	});
+});
+
+describe('buildAmuseLabsUrl with a puzzleDate', () => {
+	it('loads the dated puzzle from the player by id, without idx', () => {
+		expect(
+			buildAmuseLabsUrl(easyConfig, {
+				userId: null,
+				darkMode: false,
+				puzzleDate: '2026-10-04',
+			}),
+		).toBe(
+			'https://tg.amuselabs.com/guardian/sudoku?id=guardian-sudoku-easy-20261004&set=guardian-sudoku-easy&embed=1&darkMode=0',
+		);
+	});
+
+	it('gives different URLs for different dates', () => {
+		const urlFor = (puzzleDate: string) =>
+			buildAmuseLabsUrl(easyConfig, {
+				userId: null,
+				darkMode: false,
+				puzzleDate,
+			});
+		expect(urlFor('2026-10-04')).not.toBe(urlFor('2026-10-31'));
+	});
+
+	it('uses the killer id prefix, which differs from its set', () => {
+		const url = new URL(
+			buildAmuseLabsUrl(killerConfig, {
+				userId: 'user-123',
+				darkMode: true,
+				puzzleDate: '2026-10-04',
+			}),
+		);
+		expect(url.pathname).toBe('/guardian/sudoku');
+		expect(url.searchParams.get('id')).toBe(
+			'guardian-ksudoku-medium-20261004',
+		);
+		expect(url.searchParams.get('set')).toBe(
+			'guardian-killer-sudoku-medium',
+		);
+		expect(url.searchParams.get('uid')).toBe('user-123');
+		expect(url.searchParams.get('darkMode')).toBe('1');
+		expect(url.searchParams.has('idx')).toBe(false);
+	});
+
+	it('uses the wordf player and id prefix for word wheel', () => {
+		const url = new URL(
+			resolvePuzzleIframeUrl(puzzleConfigs['word-wheel']!, {
+				userId: null,
+				darkMode: false,
+				puzzleDate: '2026-10-04',
+			}),
+		);
+		expect(url.pathname).toBe('/guardian/wordf');
+		expect(url.searchParams.get('id')).toBe('guardian-wordwheel-20261004');
+	});
+
+	it.each([null, undefined, '', 'not-a-date', '2026-10-4', '20261004'])(
+		'falls back to the latest puzzle (idx=1) for puzzleDate %p',
+		(puzzleDate) => {
+			expect(
+				buildAmuseLabsUrl(easyConfig, {
+					userId: null,
+					darkMode: false,
+					puzzleDate,
+				}),
+			).toBe(
+				'https://tg.amuselabs.com/guardian/date-picker?set=guardian-sudoku-easy&embed=1&idx=1&darkMode=0',
+			);
+		},
+	);
 });
 
 describe('buildWordiplyUrl', () => {
@@ -165,5 +239,133 @@ describe('resolvePuzzleIframeUrl', () => {
 				{ userId: null, darkMode: false },
 			),
 		).toThrow();
+	});
+});
+
+describe('MovieGrid game URLs', () => {
+	it.each(['film-reveal', 'on-the-ball'])(
+		'preserves API provider identity for signed-out %s',
+		(slug) => {
+			const url = new URL(
+				resolvePuzzleIframeUrl(
+					puzzleConfigs[slug]!,
+					{ userId: null, darkMode: false },
+					`https://example.com/${slug}?id=opaque&uid=previous-reader`,
+				),
+			);
+			expect(url.searchParams.get('uid')).toBe('previous-reader');
+			expect(url.searchParams.get('id')).toBe('opaque');
+		},
+	);
+
+	it.each(['film-reveal', 'on-the-ball'])(
+		'does not replace API provider identity with the internal account for %s',
+		(slug) => {
+			const url = new URL(
+				resolvePuzzleIframeUrl(
+					puzzleConfigs[slug]!,
+					{ userId: 'current-reader', darkMode: false },
+					`https://example.com/${slug}?id=opaque&uid=previous-reader`,
+				),
+			);
+			expect(url.searchParams.get('uid')).toBe('previous-reader');
+			expect(url.searchParams.getAll('uid')).toHaveLength(1);
+			expect(url.searchParams.get('id')).toBe('opaque');
+		},
+	);
+
+	it.each(['film-reveal', 'on-the-ball'])(
+		'requires an API URL for %s rather than guessing a vendor URL',
+		(slug) => {
+			expect(() =>
+				resolvePuzzleIframeUrl(puzzleConfigs[slug]!, {
+					userId: null,
+					darkMode: false,
+				}),
+			).toThrow('MovieGrid requires an API-provided gameUrl.');
+		},
+	);
+
+	it.each([
+		['film-reveal', false],
+		['film-reveal', true],
+		['on-the-ball', false],
+		['on-the-ball', true],
+	] as const)(
+		'preserves the API URL for %s with darkMode %s',
+		(slug, darkMode) => {
+			const url = new URL(
+				resolvePuzzleIframeUrl(
+					puzzleConfigs[slug]!,
+					{ userId: 'reader', darkMode, puzzleDate: '2026-10-28' },
+					`https://example.com/${slug}/opaque-id?token=keep&darkMode=old`,
+				),
+			);
+			expect(url.pathname).toBe(`/${slug}/opaque-id`);
+			expect(Object.fromEntries(url.searchParams)).toEqual({
+				token: 'keep',
+				darkMode: darkMode ? '1' : '0',
+				platform: 'web',
+			});
+		},
+	);
+});
+
+describe('API game URLs', () => {
+	it('preserves the API path, opaque puzzle id and provider parameters', () => {
+		const url = new URL(
+			resolvePuzzleIframeUrl(
+				puzzleConfigs['sudoku-easy']!,
+				{
+					userId: 'reader',
+					darkMode: true,
+					puzzleDate: '2026-09-26',
+				},
+				'https://tg.amuselabs.com/guardian/date-picker?set=api-series&id=opaque-id&embed=1&token=keep&uid=api-user',
+			),
+		);
+		expect(url.pathname).toBe('/guardian/date-picker');
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			set: 'api-series',
+			id: 'opaque-id',
+			embed: '1',
+			token: 'keep',
+			uid: 'api-user',
+			darkMode: '1',
+		});
+	});
+
+	it('preserves the API identity when signed out', () => {
+		const url = new URL(
+			resolvePuzzleIframeUrl(
+				puzzleConfigs['word-wheel']!,
+				{ userId: null, darkMode: false },
+				'https://tg.amuselabs.com/guardian/date-picker?id=opaque&uid=api-user',
+			),
+		);
+		expect(url.searchParams.get('uid')).toBe('api-user');
+		expect(url.searchParams.get('id')).toBe('opaque');
+	});
+
+	it('does not add a session identity when the API URL has no uid', () => {
+		const url = new URL(
+			resolvePuzzleIframeUrl(
+				puzzleConfigs['sudoku-easy']!,
+				{ userId: 'reader', darkMode: false },
+				'https://tg.amuselabs.com/guardian/date-picker?id=opaque',
+			),
+		);
+		expect(url.searchParams.has('uid')).toBe(false);
+	});
+
+	it('leaves Wordiply provider parameters unchanged', () => {
+		const url = 'https://www.wordiply.com/?game=from-api';
+		expect(
+			resolvePuzzleIframeUrl(
+				puzzleConfigs.wordiply!,
+				{ userId: 'reader', darkMode: true },
+				url,
+			),
+		).toBe(url);
 	});
 });

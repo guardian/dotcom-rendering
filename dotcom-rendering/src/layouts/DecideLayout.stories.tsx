@@ -16,7 +16,9 @@ import { LabsImmersiveVictorianWater as LabsImmersiveVictorianWaterFixture } fro
 import { Live as LiveBlogStandardNewsFixture } from '../../fixtures/generated/fe-articles/Live';
 import { LiveBlogSingleContributor as LiveBlogSingleContributorFixture } from '../../fixtures/generated/fe-articles/LiveBlogSingleContributor';
 import { NewsletterSignup as NewsletterSignupStandardSportFixture } from '../../fixtures/generated/fe-articles/NewsletterSignup';
-import { Picture as PictureShowcaseOpinionFixture } from '../../fixtures/generated/fe-articles/Picture';
+import { PictureWithAvatarAndStandfirst } from '../../fixtures/generated/fe-articles/PictureWithAvatarAndStandfirst';
+import { PictureWithAvatarNoStandfirst } from '../../fixtures/generated/fe-articles/PictureWithAvatarNoStandfirst';
+import { PictureWithStandfirstNoAvatar } from '../../fixtures/generated/fe-articles/PictureWithStandfirstNoAvatar';
 import { Recipe as RecipeStandardLifestyleFixture } from '../../fixtures/generated/fe-articles/Recipe';
 import { Standard as StandardStandardNewsFixture } from '../../fixtures/generated/fe-articles/Standard';
 import { Video as VideoStandardNewsFixture } from '../../fixtures/generated/fe-articles/Video';
@@ -34,6 +36,7 @@ import { extractNAV } from '../model/extract-nav';
 import { type Article, enhanceArticleType } from '../types/article';
 import type {
 	ImageBlockElement,
+	MediaAtomBlockElement,
 	ProductSummaryBlockElement,
 } from '../types/content';
 import { DecideLayout, type Props as DecideLayoutProps } from './DecideLayout';
@@ -92,7 +95,7 @@ const HydratedLayout: Decorator<
 };
 
 export default {
-	title: 'Components/DecideLayout',
+	title: 'Layouts/DecideLayout',
 	component: DecideLayout,
 	parameters: {
 		chromatic: {
@@ -158,6 +161,203 @@ const standardImmersiveNewsAppsFixture: Article = {
 	display: ArticleDisplay.Immersive,
 };
 
+const immersiveLandscapeFixture = {
+	...StandardStandardNewsFixture,
+	mainMediaElements: StandardStandardNewsFixture.mainMediaElements.map(
+		(element) =>
+			element._type ===
+			'model.dotcomrendering.pageElements.ImageBlockElement'
+				? {
+						...element,
+						media: {
+							...element.media,
+							allImages: element.media.allImages.map((image) => ({
+								...image,
+								fields: { ...image.fields, aspectRatio: '5:3' },
+							})),
+						},
+					}
+				: element,
+	),
+	config: {
+		...StandardStandardNewsFixture.config,
+	},
+};
+
+export const WebStandardImmersiveNewsLight: Story = {
+	args: {
+		article: {
+			...enhanceArticleType(immersiveLandscapeFixture, 'Web'),
+			display: ArticleDisplay.Immersive,
+		},
+		colourScheme: 'light',
+	},
+	parameters: {
+		...webParameters,
+		chromatic: {
+			viewports: [
+				breakpoints.mobile,
+				breakpoints.mobileMedium,
+				breakpoints.mobileLandscape,
+				breakpoints.phablet,
+				breakpoints.tablet,
+				breakpoints.desktop,
+				breakpoints.leftCol,
+				breakpoints.wide,
+			],
+		},
+	},
+};
+
+const fiveByFourMainMedia = AffiliateProductShowcaseFixture.blocks
+	.flatMap((block) => block.elements)
+	.find(
+		(element): element is ImageBlockElement =>
+			element._type ===
+				'model.dotcomrendering.pageElements.ImageBlockElement' &&
+			element.media.allImages[0]?.fields.aspectRatio === '5:4',
+	);
+
+if (fiveByFourMainMedia == null) {
+	throw new Error('The affiliate showcase fixture must contain a 5:4 image');
+}
+
+export const WebStandardImmersiveNewsFiveByFour: Story = {
+	args: {
+		article: {
+			...enhanceArticleType(
+				{
+					...immersiveLandscapeFixture,
+					mainMediaElements: [fiveByFourMainMedia],
+				},
+				'Web',
+			),
+			display: ArticleDisplay.Immersive,
+		},
+		colourScheme: 'light',
+	},
+	parameters: WebStandardImmersiveNewsLight.parameters,
+};
+
+const recentImmersiveNewsFixture = {
+	...immersiveLandscapeFixture,
+	tags: immersiveLandscapeFixture.tags.filter(
+		(tag) =>
+			tag.type !== 'Series' &&
+			tag.type !== 'Blog' &&
+			!(tag.type === 'Publication' && tag.title === 'The Observer'),
+	),
+	webPublicationDate: '2021-12-31T10:00:00.000Z',
+	webPublicationDateDeprecated: '2021-12-31T10:00:00.000Z',
+	webPublicationDateDisplay: 'Fri 31 Dec 2021 10.00 GMT',
+	webPublicationSecondaryDateDisplay: '',
+};
+
+export const WebRecentImmersiveNewsWithoutSeriesFiveByThree: Story = {
+	name: 'Web Recent Immersive News Without Series (5:3)',
+	args: {
+		article: {
+			...enhanceArticleType(recentImmersiveNewsFixture, 'Web'),
+			display: ArticleDisplay.Immersive,
+		},
+		colourScheme: 'light',
+	},
+	parameters: WebStandardImmersiveNewsLight.parameters,
+};
+
+export const WebRecentImmersiveNewsWithoutSeries: Story = {
+	name: 'Web Recent Immersive News Without Series (5:4)',
+	args: {
+		article: {
+			...enhanceArticleType(
+				{
+					...recentImmersiveNewsFixture,
+					mainMediaElements: [fiveByFourMainMedia],
+				},
+				'Web',
+			),
+			display: ArticleDisplay.Immersive,
+		},
+		colourScheme: 'light',
+	},
+	parameters: WebStandardImmersiveNewsLight.parameters,
+};
+
+const titleOnlyCinemagraphMainMedia = {
+	_type: 'model.dotcomrendering.pageElements.MediaAtomBlockElement',
+	elementId: 'mock-cinemagraph-element',
+	id: 'mock-cinemagraph-atom',
+	assets: [
+		{
+			url: 'https://uploads.guim.co.uk/2025%2F06%2F20%2Ftesting+only%2C+please+ignore--3cb22b60-2c3f-48d6-8bce-38c956907cce-3.mp4',
+			mimeType: 'video/mp4',
+			dimensions: {
+				width: 500,
+				height: 400,
+			},
+			aspectRatio: '5:4',
+			hasAudio: false,
+		},
+	],
+	posterImage: [
+		{
+			url: 'https://media.guim.co.uk/6537e163c9164d25ec6102641f6a04fa5ba76560/0_210_5472_3283/master/5472.jpg',
+			width: 5472,
+		},
+	],
+	title: 'Illustration: Example Studio',
+	duration: 30,
+	videoPlayerFormat: 'Cinemagraph',
+} satisfies MediaAtomBlockElement;
+
+const immersiveTitleOnlyCinemagraphFixture = {
+	...recentImmersiveNewsFixture,
+	headline: 'An immersive feature with a title-only cinemagraph caption',
+	webTitle: 'An immersive feature with a title-only cinemagraph caption',
+	byline: 'Alex Example',
+	author: {
+		byline: 'Alex Example',
+	},
+	tags: recentImmersiveNewsFixture.tags.filter(
+		(tag) => tag.type !== 'Contributor',
+	),
+	mainMediaElements: [titleOnlyCinemagraphMainMedia],
+};
+
+export const WebRecentImmersiveNewsTitleOnlyCinemagraph: Story = {
+	name: 'Web Recent Immersive News With Title-Only Cinemagraph',
+	args: {
+		article: {
+			...enhanceArticleType(immersiveTitleOnlyCinemagraphFixture, 'Web'),
+			display: ArticleDisplay.Immersive,
+		},
+		colourScheme: 'light',
+	},
+	parameters: WebStandardImmersiveNewsLight.parameters,
+};
+
+const weekendEssayArticle: Article = {
+	...WebStandardStandardNewsLight.args.article,
+	design: ArticleDesign.WeekendEssay,
+	display: ArticleDisplay.Standard,
+};
+
+export const WebWeekendEssayWithSeriesAndSection: Story = {
+	args: {
+		article: weekendEssayArticle,
+	},
+	parameters: {
+		...webParameters,
+		chromatic: {
+			viewports: [
+				breakpoints.mobile,
+				breakpoints.tablet,
+				breakpoints.desktop,
+			],
+		},
+	},
+};
+
 export const AppsStandardImmersiveNewsLight: Story = {
 	args: {
 		article: standardImmersiveNewsAppsFixture,
@@ -174,6 +374,38 @@ export const AppsStandardImmersiveNewsDark: Story = {
 	parameters: appsParameters,
 };
 
+const standardShowcaseNewsAppsFixture: Article = {
+	...AppsStandardStandardNewsLight.args.article,
+	display: ArticleDisplay.Showcase,
+};
+
+export const WebStandardShowcaseNewsLight: Story = {
+	args: {
+		article: {
+			...WebStandardStandardNewsLight.args.article,
+			display: ArticleDisplay.Showcase,
+		},
+		colourScheme: 'light',
+	},
+	parameters: webParameters,
+};
+
+export const AppsStandardShowcaseNewsLight: Story = {
+	args: {
+		article: standardShowcaseNewsAppsFixture,
+		colourScheme: 'light',
+	},
+	parameters: appsParameters,
+};
+
+export const AppsStandardShowcaseNewsDark: Story = {
+	args: {
+		article: standardShowcaseNewsAppsFixture,
+		colourScheme: 'dark',
+	},
+	parameters: appsParameters,
+};
+
 export const WebNewsletterSignupStandardSportLight: Story = {
 	args: {
 		article: enhanceArticleType(
@@ -184,9 +416,23 @@ export const WebNewsletterSignupStandardSportLight: Story = {
 	parameters: webParameters,
 };
 
-export const WebPictureShowcaseOpinionLight: Story = {
+export const WebPictureWithAvatarNoStandfirstLight: Story = {
 	args: {
-		article: enhanceArticleType(PictureShowcaseOpinionFixture, 'Web'),
+		article: enhanceArticleType(PictureWithAvatarNoStandfirst, 'Web'),
+	},
+	parameters: webParameters,
+};
+
+export const WebPictureWithAvatarAndStandfirstLight: Story = {
+	args: {
+		article: enhanceArticleType(PictureWithAvatarAndStandfirst, 'Web'),
+	},
+	parameters: webParameters,
+};
+
+export const WebPictureWithStandfirstNoAvatarLight: Story = {
+	args: {
+		article: enhanceArticleType(PictureWithStandfirstNoAvatar, 'Web'),
 	},
 	parameters: webParameters,
 };
@@ -217,17 +463,49 @@ export const WebStandardNewsInterviewLight: Story = {
 	parameters: webParameters,
 };
 
-export const AppsPictureShowcaseOpinionLight = {
+export const AppsPictureWithAvatarNoStandfirstLight = {
 	args: {
-		article: enhanceArticleType(PictureShowcaseOpinionFixture, 'Apps'),
+		article: enhanceArticleType(PictureWithAvatarNoStandfirst, 'Apps'),
 		colourScheme: 'light',
 	},
 	parameters: appsParameters,
 } satisfies Story;
 
-export const AppsPictureShowcaseOpinionDark: Story = {
+export const AppsPictureWithAvatarNoStandfirstDark: Story = {
 	args: {
-		article: AppsPictureShowcaseOpinionLight.args.article,
+		article: AppsPictureWithAvatarNoStandfirstLight.args.article,
+		colourScheme: 'dark',
+	},
+	parameters: appsParameters,
+};
+
+export const AppsPictureWithAvatarAndStandfirstLight = {
+	args: {
+		article: enhanceArticleType(PictureWithAvatarAndStandfirst, 'Apps'),
+		colourScheme: 'light',
+	},
+	parameters: appsParameters,
+} satisfies Story;
+
+export const AppsPictureWithAvatarAndStandfirstDark: Story = {
+	args: {
+		article: AppsPictureWithAvatarAndStandfirstLight.args.article,
+		colourScheme: 'dark',
+	},
+	parameters: appsParameters,
+};
+
+export const AppsPictureWithStandfirstNoAvatarLight = {
+	args: {
+		article: enhanceArticleType(PictureWithStandfirstNoAvatar, 'Apps'),
+		colourScheme: 'light',
+	},
+	parameters: appsParameters,
+} satisfies Story;
+
+export const AppsPictureWithStandfirstNoAvatarDark: Story = {
+	args: {
+		article: AppsPictureWithStandfirstNoAvatarLight.args.article,
 		colourScheme: 'dark',
 	},
 	parameters: appsParameters,
@@ -254,6 +532,24 @@ const portraitMainMedia = PhotoEssayImmersiveLabsFixture.blocks
 if (portraitMainMedia == null) {
 	throw new Error('The Labs fixture must contain a portrait image');
 }
+
+export const WebRecentImmersiveNewsWithoutSeriesFourByFive: Story = {
+	name: 'Web Recent Immersive News Without Series (4:5)',
+	args: {
+		article: {
+			...enhanceArticleType(
+				{
+					...recentImmersiveNewsFixture,
+					mainMediaElements: [portraitMainMedia],
+				},
+				'Web',
+			),
+			display: ArticleDisplay.Immersive,
+		},
+		colourScheme: 'light',
+	},
+	parameters: WebStandardImmersiveNewsLight.parameters,
+};
 
 const photoEssayImmersiveLabsPortraitArticle = enhanceArticleType(
 	{

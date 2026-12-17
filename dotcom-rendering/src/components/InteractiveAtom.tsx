@@ -12,9 +12,11 @@ const containerStyles = css`
 	contain: layout;
 `;
 
-const iframe = css`
+const iframe = (isInLiveBlog?: boolean) => css`
 	width: 100%;
-	background-color: ${palette('--interactive-atom-background')};
+	background-color: ${isInLiveBlog
+		? 'transparent'
+		: palette('--article-background')};
 
 	&.scrolly {
 		position: sticky;
@@ -35,6 +37,7 @@ type InteractiveAtomType = {
 	isMainMedia?: boolean;
 	title: string;
 	customData?: string;
+	isInLiveBlog?: boolean;
 };
 
 export const InteractiveAtom = ({
@@ -45,8 +48,11 @@ export const InteractiveAtom = ({
 	isMainMedia,
 	title,
 	customData,
+	isInLiveBlog,
 }: InteractiveAtomType) => {
-	const { renderingTarget } = useConfig();
+	const { renderingTarget, darkModeAvailable } = useConfig();
+	const forceLightColorScheme =
+		!darkModeAvailable && renderingTarget === 'Web';
 
 	return (
 		<div
@@ -63,13 +69,14 @@ export const InteractiveAtom = ({
 			<iframe
 				title={title}
 				id={id}
-				css={iframe}
+				css={iframe(isInLiveBlog)}
 				srcDoc={unifyPageContent({
 					elementJs,
 					elementCss,
 					elementHtml,
 					renderingTarget,
 					customData,
+					forceLightColorScheme,
 				})}
 				frameBorder="0"
 			/>
