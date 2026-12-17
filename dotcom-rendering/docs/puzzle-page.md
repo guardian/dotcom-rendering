@@ -784,11 +784,14 @@ darkMode: boolean, puzzleDate: string | null } }` and the
 
 The hub and its games, archives and navigation are available to every reader.
 
-Two independent server-side A/B tests remain, both with their audience at 0% and
-both always on in local development:
+Three independent server-side A/B tests remain, all with their audience at 0%:
 
-- `puzzles-new-hub-v3` (`isPuzzlesHubV3Enabled`): premium puzzles.
+- `puzzles-new-hub-v3` (`isPuzzlesHubV3Enabled`): premium puzzles. Always on in
+  local development.
 - `puzzles-crosswords-maxi` (`isMaxiCrosswordEnabled`): the Maxi crossword.
+  Always on in local development.
+- `puzzles-pzlr-games`: the PZLR games (Wordbox and Colour Connect). Gated in
+  `frontend` (`PzlrGamesExperiment`), which is on in its own local development.
 
 ### SEO risks to revisit before shipping calendar/archive features
 
