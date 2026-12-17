@@ -35,7 +35,9 @@ describe('handleMovieGridAction', () => {
 	});
 
 	it('copies the results and provider share link', async () => {
-		await handleMovieGridAction(action);
+		const report = jest.fn();
+		await handleMovieGridAction(action, report);
+		expect(report.mock.calls).toEqual([['copy']]);
 		expect(writeText).toHaveBeenCalledWith(
 			'Film reveal results\nhttps://guardian.go.link/1oRLv',
 		);
@@ -56,7 +58,9 @@ describe('handleMovieGridAction', () => {
 			configurable: true,
 			value: undefined,
 		});
-		await handleMovieGridAction({ ...action, event: 'share_game' });
+		const report = jest.fn();
+		await handleMovieGridAction({ ...action, event: 'share_game' }, report);
+		expect(report.mock.calls).toEqual([['share']]);
 		expect(writeText).toHaveBeenCalledTimes(1);
 	});
 
@@ -79,7 +83,9 @@ describe('handleMovieGridAction', () => {
 		{ ...action, share_url: 'javascript:alert(1)' },
 		{ ...action, share_url: 'not-a-url' },
 	])('ignores unsupported or malformed messages: %p', async (raw) => {
-		await handleMovieGridAction(raw);
+		const report = jest.fn();
+		await handleMovieGridAction(raw, report);
+		expect(report).not.toHaveBeenCalled();
 		expect(writeText).not.toHaveBeenCalled();
 		expect(share).not.toHaveBeenCalled();
 	});

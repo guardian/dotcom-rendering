@@ -4,11 +4,13 @@ import {
 	screen as testScreen,
 	waitFor,
 } from '@testing-library/react';
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { getAuthStatus, subscribeToAuthStateChange } from '../lib/identity';
 import { handleMovieGridAction } from '../lib/movieGridActions';
 import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
 import { useMatchMedia } from '../lib/useMatchMedia';
 import { puzzleConfigs } from '../model/puzzles/puzzleConfigs';
+import { PuzzleAccessGate } from './PuzzleAccessGate.island';
 import {
 	buildFrameStyles,
 	buildPuzzleIframeSrc,
@@ -16,6 +18,7 @@ import {
 	PuzzleIframe,
 } from './PuzzleIframe.island';
 
+jest.mock('../client/ophan/ophan', () => ({ submitComponentEvent: jest.fn() }));
 jest.mock('../lib/identity', () => ({
 	getAuthStatus: jest.fn(),
 	subscribeToAuthStateChange: jest.fn(),
@@ -327,6 +330,7 @@ describe('PuzzleIframe', () => {
 			}),
 		});
 		jest.mocked(handleMovieGridAction).mockResolvedValue(undefined);
+		jest.mocked(submitComponentEvent).mockResolvedValue(undefined);
 	});
 
 	afterEach(() => {
@@ -350,6 +354,246 @@ describe('PuzzleIframe', () => {
 
 	const getDarkModeParamFromSrc = (src: string): string | null =>
 		new URL(src).searchParams.get('darkMode');
+
+	describe('Ophan game events', () => {
+		const open = async (slug: string, gameStatus?: string) => {
+			const config = puzzleConfigs[slug]!;
+			const gameId = `puzzles-and-games/${config.puzzleGroup}/${slug}/2026-11-02`;
+			const origin =
+				slug === 'film-reveal'
+					? 'https://moviegrid.io'
+					: slug === 'on-the-ball'
+						? 'https://sportsreveal.io'
+						: slug === 'wordiply'
+							? 'https://www.wordiply.com'
+							: 'https://tg.amuselabs.com';
+			const gameUrl = `${origin}/game?uid=private`;
+			mockedGetAuthStatus.mockResolvedValue(signedOut());
+			jest.mocked(global.fetch).mockResolvedValueOnce({
+				ok: true,
+				json: async () => ({ gameUrl, gameStatus }),
+			} as Response);
+			const { unmount } = render(
+				<PuzzleAccessGate
+					pageId={`/${gameId}.json`}
+					puzzleConfig={config}
+					title={slug}
+					puzzleDate="2026-11-02"
+					gameUrl={gameUrl}
+					darkModeAvailable={false}
+					ajaxUrl=""
+					idUrl="https://profile.theguardian.com"
+					returnToArchivePath="/archive"
+				/>,
+			);
+			const iframe = testScreen.getByTitle<HTMLIFrameElement>(slug);
+			await waitFor(() => expect(iframe).toHaveAttribute('src'));
+			const send = (
+				data: unknown,
+				from = origin,
+				source = iframe.contentWindow,
+			) => {
+				window.dispatchEvent(
+					new MessageEvent('message', { data, origin: from, source }),
+				);
+			};
+			return { gameId, send, unmount };
+		};
+
+		it.each([
+			['not-started', ['state:started', 'is_complete:false']],
+			['in-progress', ['state:resumed', 'is_complete:false']],
+			['completed', ['state:completed', 'is_complete:true']],
+			['unexpected', []],
+			[undefined, []],
+		] as const)(
+			'reports a direct Wordiply open with API status %s',
+			async (status, labels) => {
+				const { gameId, send } = await open('wordiply', status);
+				send({ event: 'end_game', puzzle: 'film_reveal' });
+				expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+				expect(submitComponentEvent).toHaveBeenCalledWith(
+					{
+						action: 'VIEW',
+						value: gameId,
+						component: {
+							id: 'puzzles-game-open',
+							componentType: 'CONTAINER',
+							labels: [
+								'puzzleTypeL1:word',
+								'puzzleTypeL2:wordiply',
+								'puzzleTypeL3:wordiply',
+								'allowed_to_play:true',
+								...labels,
+							],
+						},
+					},
+					'Web',
+				);
+			},
+		);
+
+		const loadSudoku = JSON.stringify({
+			type: 'PUZZLE_LOAD',
+			id: 'guardian-sudoku-easy-20261102',
+			series: 'guardian-sudoku-easy',
+		});
+		const solved = JSON.stringify({
+			type: 'PUZZLE_COMPLETE',
+			completedCorrectly: true,
+		});
+
+		it('reports a new sudoku finish once even when progress is not saved', async () => {
+			jest.mocked(reportPuzzleProgress).mockResolvedValue(false);
+			const { gameId, send } = await open('sudoku-easy', 'in-progress');
+			send(loadSudoku);
+			send({ type: 'event', gridOffset: 0 });
+			send({ type: 'PUZZLE_COMPLETE', completedCorrectly: false });
+			send(solved, 'https://other.example');
+			send(solved, 'https://tg.amuselabs.com', window);
+			expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+			send(solved);
+			send(solved);
+			expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+			expect(submitComponentEvent).toHaveBeenLastCalledWith(
+				{
+					action: 'DETECT',
+					value: gameId,
+					component: {
+						id: 'puzzles-game-complete',
+						componentType: 'CONTAINER',
+						labels: [
+							'puzzleTypeL1:number',
+							'puzzleTypeL2:sudoku',
+							'puzzleTypeL3:easy_sudoku',
+							'is_complete:true',
+						],
+					},
+				},
+				'Web',
+			);
+		});
+
+		it('ignores a replayed sudoku finish on load even without saved status', async () => {
+			const { send } = await open('sudoku-easy');
+			send(loadSudoku);
+			send(solved);
+			send({ type: 'event', gridOffset: 0 });
+			send(solved);
+			expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+		});
+
+		it('ignores a finish for another sudoku date or difficulty in the same frame', async () => {
+			const { send } = await open('sudoku-easy', 'not-started');
+			send(loadSudoku);
+			send({ type: 'event', gridOffset: 0 });
+			send({
+				type: 'PUZZLE_COMPLETE',
+				series: 'guardian-sudoku-easy',
+				id: 'guardian-sudoku-easy-20261101',
+				completedCorrectly: true,
+			});
+			send({
+				type: 'PUZZLE_COMPLETE',
+				series: 'guardian-sudoku-hard',
+				id: 'guardian-sudoku-hard-20261102',
+				completedCorrectly: true,
+			});
+			expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+			send(solved);
+			expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+		});
+
+		it('counts the final Word wheel word and a following finish message once', async () => {
+			const { send } = await open('word-wheel', 'in-progress');
+			send({
+				type: 'PUZZLE_LOAD',
+				id: 'guardian-wordwheel-20261102',
+				series: 'guardian-word-wheel',
+			});
+			send({ type: 'PUZZLE_PROGRESS', wordsFound: 15, totalWords: 15 });
+			expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+			expect(
+				jest.mocked(submitComponentEvent).mock.calls[1]?.[0].component
+					.labels,
+			).toContain('is_complete:true');
+			send(solved);
+			expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+		});
+
+		it('keeps a confirmed On the Ball solve on the finish, copy and share events', async () => {
+			const actions = jest.requireActual<{
+				handleMovieGridAction: typeof handleMovieGridAction;
+			}>('../lib/movieGridActions');
+			jest.mocked(handleMovieGridAction).mockImplementation(
+				actions.handleMovieGridAction,
+			);
+			const { send } = await open('on-the-ball', 'in-progress');
+			const puzzle = 'on_the_ball';
+			send({ event: 'input', puzzle, correct_guess: true });
+			send({ event: 'end_game', puzzle });
+			send({ event: 'end_game', puzzle });
+			const results = {
+				puzzle,
+				share_text: 'Score',
+				share_url: 'https://guardian.go.link/8FZ5o',
+			};
+			send({ ...results, event: 'copy_game' });
+			send({ ...results, event: 'share_game' });
+			const calls = jest.mocked(submitComponentEvent).mock.calls;
+			expect(calls.map(([event]) => event.component.id)).toEqual([
+				'puzzles-game-open',
+				'puzzles-game-complete',
+				'puzzles-game-copy',
+				'puzzles-game-share',
+			]);
+			for (const [event] of calls.slice(1)) {
+				expect(event.component.labels).toContain('is_complete:true');
+			}
+		});
+
+		it.each([
+			['film-reveal', 'film_reveal'],
+			['on-the-ball', 'on_the_ball'],
+		])(
+			'counts %s Give up without a guess, and skips repeats and reopens',
+			async (slug, puzzle) => {
+				const first = await open(slug, 'not-started');
+				const finish = { event: 'end_game', puzzle };
+				first.send({ event: 'start_game', puzzle });
+				first.send({ ...finish, puzzle: 'another_game' });
+				expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+				first.send(finish);
+				first.send(finish);
+				expect(submitComponentEvent).toHaveBeenCalledTimes(2);
+				const calls = jest.mocked(submitComponentEvent).mock.calls;
+				expect(calls[0]?.[0].component.labels).toContain(
+					'is_complete:false',
+				);
+				expect(calls[1]?.[0].component.labels).not.toEqual(
+					expect.arrayContaining([
+						expect.stringMatching(/^is_complete:/),
+					]),
+				);
+				first.unmount();
+				const reopened = await open(slug, 'completed');
+				reopened.send(finish);
+				expect(submitComponentEvent).toHaveBeenCalledTimes(3);
+				expect(calls[2]?.[0].component.labels).toContain(
+					'state:completed',
+				);
+				expect(calls[2]?.[0].component.labels).not.toEqual(
+					expect.arrayContaining([
+						expect.stringMatching(/^is_complete:/),
+					]),
+				);
+				expect(submitComponentEvent).toHaveBeenLastCalledWith(
+					expect.objectContaining({ action: 'VIEW' }),
+					'Web',
+				);
+			},
+		);
+	});
 
 	it.each(['', 'https://code.api.nextgen.guardianapps.co.uk'])(
 		'loads the API-selected puzzle through ajaxUrl=%s after authentication resolves',
@@ -431,7 +675,10 @@ describe('PuzzleIframe', () => {
 			dispatch(origin, window);
 			expect(handleMovieGridAction).not.toHaveBeenCalled();
 			dispatch(origin, iframe.contentWindow);
-			expect(handleMovieGridAction).toHaveBeenCalledWith(data);
+			expect(handleMovieGridAction).toHaveBeenCalledWith(
+				data,
+				expect.any(Function),
+			);
 			expect(reportPuzzleProgress).not.toHaveBeenCalled();
 			unmount();
 			jest.mocked(handleMovieGridAction).mockClear();
