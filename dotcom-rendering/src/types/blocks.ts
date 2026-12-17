@@ -1,3 +1,4 @@
+import type { FEByline } from './byline';
 import type { FEElement } from './content';
 
 interface MembershipPlaceholder {
@@ -38,4 +39,5 @@ export interface Block {
 	firstPublished?: number;
 	firstPublishedDisplay?: string;
 	contributors?: BlockContributor[];
+	byline?: FEByline;
 }
