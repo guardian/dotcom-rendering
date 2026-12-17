@@ -507,6 +507,100 @@ describe('PuzzleIframe', () => {
 		},
 	);
 
+	describe('PZLR', () => {
+		const pzlrUrl =
+			'https://game.puzzlr.net/?game=wordbox&game-tenant=theguardian&game-level=m9abc12d-xyz4567';
+
+		const renderWordbox = async () => {
+			mockedGetAuthStatus.mockResolvedValue(signedOut());
+			jest.mocked(global.fetch).mockResolvedValueOnce({
+				ok: true,
+				json: () => Promise.resolve({ gameUrl: pzlrUrl }),
+			} as Response);
+			const view = render(
+				<PuzzleIframe
+					puzzleConfig={puzzleConfigs.wordbox!}
+					title="Wordbox"
+					darkModeAvailable={false}
+					puzzleDate="2026-12-16"
+					gameUrl={pzlrUrl}
+				/>,
+			);
+			const iframe = testScreen.getByTitle<HTMLIFrameElement>('Wordbox');
+			await waitFor(() => expect(iframe).toHaveAttribute('src'));
+			return { ...view, iframe };
+		};
+
+		const resizeScripts = () =>
+			document.querySelectorAll(
+				'script[src="https://scripts.puzzlr.net/iframe-resize.js"]',
+			);
+
+		afterEach(() => {
+			for (const script of resizeScripts()) script.remove();
+		});
+
+		it('loads the game sized as an embed, with sharing allowed', async () => {
+			const { iframe } = await renderWordbox();
+			expect(new URL(iframe.src).searchParams.get('game-layout')).toBe(
+				'embedded',
+			);
+			expect(iframe).toHaveAttribute(
+				'allow',
+				'autoplay; clipboard-write; web-share',
+			);
+		});
+
+		it('loads the resize script once, however often the game mounts', async () => {
+			const { unmount } = await renderWordbox();
+			unmount();
+			await renderWordbox();
+			expect(resizeScripts()).toHaveLength(1);
+		});
+
+		it('shows the error message only for an error from its own iframe', async () => {
+			const { iframe } = await renderWordbox();
+			const dispatch = (
+				origin: string,
+				source: Window | null,
+				data: unknown,
+			) =>
+				act(() => {
+					window.dispatchEvent(
+						new MessageEvent('message', { origin, source, data }),
+					);
+				});
+			const error = { source: 'puzzlr', name: 'puzzlr:error', props: {} };
+			dispatch('https://other.example', iframe.contentWindow, error);
+			dispatch('https://game.puzzlr.net', window, error);
+			dispatch('https://game.puzzlr.net', iframe.contentWindow, {
+				source: 'puzzlr',
+				name: 'puzzlr:ready',
+			});
+			expect(testScreen.queryByRole('alert')).not.toBeInTheDocument();
+
+			dispatch('https://game.puzzlr.net', iframe.contentWindow, error);
+			expect(testScreen.getByRole('alert')).toHaveTextContent(
+				'Unable to load this puzzle',
+			);
+			expect(testScreen.queryByTitle('Wordbox')).not.toBeInTheDocument();
+		});
+
+		it('does not load the resize script for other providers', async () => {
+			mockedGetAuthStatus.mockResolvedValue(signedOut());
+			render(
+				<PuzzleIframe
+					puzzleConfig={wordiplyConfig}
+					title="Wordiply"
+					darkModeAvailable={false}
+					puzzleDate={null}
+				/>,
+			);
+			await testScreen.findByTitle('Wordiply');
+			expect(resizeScripts()).toHaveLength(0);
+		});
+	});
+
 	it('does not infer MovieGrid progress identity from the iframe URL', async () => {
 		mockedGetAuthStatus.mockResolvedValue(signedIn('reader'));
 		render(

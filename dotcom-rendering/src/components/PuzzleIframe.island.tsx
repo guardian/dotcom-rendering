@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { until } from '@guardian/source/foundations';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { handleMovieGridAction } from '../lib/movieGridActions';
 import { resolvePuzzleIframeUrl } from '../lib/puzzleIframeUrl';
 import {
@@ -15,6 +15,11 @@ import {
 } from '../lib/puzzleProgress/adapters/movieGrid';
 import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
 import type { PuzzleProgressIdentity } from '../lib/puzzleProgress/types';
+import {
+	isPzlrError,
+	loadPzlrResizeScript,
+	PZLR_ORIGIN,
+} from '../lib/pzlrEmbed';
 import { useMatchMedia } from '../lib/useMatchMedia';
 import { usePuzzleGame } from '../lib/usePuzzleGame';
 import type { PuzzleConfig } from '../model/puzzles/puzzleConfigs';
@@ -90,6 +95,13 @@ const PUZZLE_MIN_HEIGHTS: Record<string, MinHeightTiers> = {
 	wordiply: { default: 600, tablet: 600, mobile: 600 },
 	'film-reveal': { default: 700, tablet: 700, mobile: 900 },
 	'on-the-ball': { default: 640, tablet: 700, mobile: 900 },
+	// Reserves from PZLR's CMS embed code (550 is its default where unconfirmed).
+	// Its resize script then sizes the frame to the game.
+	wordbox: { default: 500, tablet: 500, mobile: 500 },
+	'colour-connect-easy': { default: 550, tablet: 550, mobile: 550 },
+	'colour-connect-medium': { default: 550, tablet: 550, mobile: 550 },
+	'colour-connect-hard': { default: 550, tablet: 550, mobile: 550 },
+	impostors: { default: 550, tablet: 550, mobile: 550 },
 };
 
 /**
@@ -325,6 +337,29 @@ const usePuzzleMessages = (
 	}, [isAmuseLabs, movieGrid, progressIdentity, iframeRef, iframeSrc]);
 };
 
+/** Load PZLR's resize script, and report when its embed cannot show the game. */
+const usePzlrEmbed = (
+	puzzleConfig: PuzzleConfig,
+	iframeRef: React.RefObject<HTMLIFrameElement>,
+	onError: () => void,
+) => {
+	const isPzlr = puzzleConfig.iframe.provider === 'pzlr';
+
+	useEffect(() => {
+		if (!isPzlr) return;
+		loadPzlrResizeScript();
+
+		const onMessage = (event: MessageEvent<unknown>) => {
+			if (event.origin !== PZLR_ORIGIN) return;
+			if (event.source !== iframeRef.current?.contentWindow) return;
+			if (isPzlrError(event.data)) onError();
+		};
+
+		window.addEventListener('message', onMessage);
+		return () => window.removeEventListener('message', onMessage);
+	}, [isPzlr, iframeRef, onError]);
+};
+
 const postContextMessage = (
 	iframe: HTMLIFrameElement,
 	context: PuzzleContext,
@@ -380,6 +415,8 @@ export const PuzzleIframe = ({
 	const darkMode = usePuzzleDarkMode(darkModeAvailable);
 	const context = buildPuzzleContext(userId, darkMode, puzzleDate);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
+	const [providerError, setProviderError] = useState(false);
+	const onProviderError = useCallback(() => setProviderError(true), []);
 
 	// API-backed puzzles wait for authentication and their personalised game URL.
 	const shouldLoad =
@@ -391,8 +428,9 @@ export const PuzzleIframe = ({
 			: undefined;
 
 	usePuzzleMessages(puzzleConfig, iframeRef, iframeSrc, progressIdentity);
+	usePzlrEmbed(puzzleConfig, iframeRef, onProviderError);
 
-	if (hasError) {
+	if (hasError || providerError) {
 		return (
 			<p role="alert">
 				Unable to load this puzzle. Please reload the page to try again.
@@ -415,6 +453,12 @@ export const PuzzleIframe = ({
 			src={iframeSrc}
 			title={title}
 			loading="lazy"
+			// As in PZLR's CMS embed code: its share button copies or shares the reader's result.
+			allow={
+				puzzleConfig.iframe.provider === 'pzlr'
+					? 'autoplay; clipboard-write; web-share'
+					: undefined
+			}
 			sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
 			// The min-heights above are sized so the puzzle never needs to
 			// scroll. Without this, browsers whose scrollbars take up space (for

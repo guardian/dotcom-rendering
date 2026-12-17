@@ -7,7 +7,7 @@ import type {
 /**
  * Per-provider strategy for building a puzzle iframe's `src` URL.
  *
- * Each puzzle iframe provider (AmuseLabs, Wordiply and MovieGrid)
+ * Each puzzle iframe provider (AmuseLabs, Wordiply, MovieGrid and PZLR)
  * has its own, independently-confirmed rules for
  * what query params it accepts and in what form (see the "Puzzles hub 3P
  * API requirements" architecture document): AmuseLabs accepts `set`, `id`
@@ -15,6 +15,8 @@ import type {
  * `darkMode=0|1` (a plain literal value, not a JSON blob). Wordiply has no
  * confirmed query param support of any kind yet. MovieGrid/SportsReveal
  * preserve the API's `uid` and receive client-added `darkMode=0|1` and `platform=web`.
+ * PZLR preserves the API's URL (the same one the apps use) and receives
+ * client-added `game-dark=true|false` and `game-layout=embedded`.
  *
  * Blindly applying the same query params to every provider regardless of
  * what it actually supports is fragile, and was already conceptually
@@ -127,6 +129,13 @@ export const resolvePuzzleIframeUrl = (
 		} else if (config.iframe.provider === 'moviegrid') {
 			url.searchParams.set('darkMode', context.darkMode ? '1' : '0');
 			url.searchParams.set('platform', 'web');
+		} else if (config.iframe.provider === 'pzlr') {
+			url.searchParams.set(
+				'game-dark',
+				context.darkMode ? 'true' : 'false',
+			);
+			// game.puzzlr.net URLs size the game to the viewport by default, here the frame.
+			url.searchParams.set('game-layout', 'embedded');
 		}
 		return url.toString();
 	}
@@ -140,6 +149,8 @@ export const resolvePuzzleIframeUrl = (
 			return buildWordiplyUrl(iframe, context);
 		case 'moviegrid':
 			throw new TypeError('MovieGrid requires an API-provided gameUrl.');
+		case 'pzlr':
+			throw new TypeError('PZLR requires an API-provided gameUrl.');
 		default: {
 			// Exhaustiveness check: adding a new PuzzleProvider without also
 			// adding a case (and builder function) here is a compile error,
