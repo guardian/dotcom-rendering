@@ -225,15 +225,16 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: true,
 	},
 	{
-		name: "commercial-spacefinder-mobile-ad-density",
-		description: "500px minimum distance between mobile inline ads",
+		name: "commercial-spacefinder-mobile-ad-density-holdback",
+		description:
+			"1% holdback group for the 500px minimum distance between mobile inline ads test",
 		owners: ["commercial.dev@guardian.co.uk"],
 		expirationDate: "2027-03-31",
 		type: "client",
 		status: "ON",
-		audienceSize: 0 / 100,
-		audienceSpace: "D",
-		groups: ["control", "variant"],
+		audienceSize: 1 / 100,
+		audienceSpace: "A",
+		groups: ["holdback"],
 		shouldForceMetricsCollection: true,
 	},
 	{
