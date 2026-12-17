@@ -8,6 +8,7 @@ import type {
 	OphanTracking,
 } from '../shared/ArticleCountOptOutPopup';
 import { ArticleCountOptOutPopup } from '../shared/ArticleCountOptOutPopup';
+import { sanitiseRrcp } from './sanitiseRrcp';
 
 export const replaceArticleCountWithLink = (
 	text: string,
@@ -30,7 +31,7 @@ export const replaceArticleCountWithLink = (
 	for (let i = 0; i < parts.length - 1; i += 1) {
 		elements.push(
 			<span
-				dangerouslySetInnerHTML={{ __html: parts[i] as string }}
+				dangerouslySetInnerHTML={sanitiseRrcp(parts[i] as string)}
 				key={key++}
 			/>,
 		);
@@ -46,9 +47,9 @@ export const replaceArticleCountWithLink = (
 	}
 	elements.push(
 		<span
-			dangerouslySetInnerHTML={{
-				__html: parts[parts.length - 1] as string,
-			}}
+			dangerouslySetInnerHTML={sanitiseRrcp(
+				parts[parts.length - 1] as string,
+			)}
 			key={key++}
 		/>,
 	);
@@ -73,9 +74,9 @@ export const replaceArticleCount = (
 	}
 	return (
 		<span
-			dangerouslySetInnerHTML={{
-				__html: text.replace(/%%ARTICLE_COUNT%%/, `${numArticles}`),
-			}}
+			dangerouslySetInnerHTML={sanitiseRrcp(
+				text.replace(/%%ARTICLE_COUNT%%/, `${numArticles}`),
+			)}
 		/>
 	);
 };
