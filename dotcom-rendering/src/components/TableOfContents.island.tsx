@@ -87,9 +87,9 @@ const FILTER_TOC_READING_LINE = FILTER_TOC_SCROLL_OFFSET + space[3];
  * Converts a length written in pixels at the default root font size into the
  * pixels it actually occupies at the reader's root font size.
  *
- * The bar and `scroll-margin-top` are sized in rems, but `IntersectionObserver`
- * only accepts pixels or percentages, so the scroll spy has to scale its line
- * to match or it would drift from where a jump lands a heading.
+ * The bar and `scroll-margin-top` are sized in rems, but headings are measured
+ * in pixels, so the scroll spy has to scale its line to match or it would drift
+ * from where a jump lands a heading.
  */
 const toRootScaledPx = (px: number): number => {
 	const rootFontSize = Number.parseFloat(
@@ -476,11 +476,19 @@ export const TableOfContents = ({
 		};
 	}, []);
 
-	// Track which section the reader is currently in, so that The Filter's bar
-	// can show its heading once pinned. The observer is only used as a cheap
-	// signal that something crossed the bar; the answer itself is worked out by
-	// measuring every heading, which keeps it correct no matter how many
-	// crossed in a single scroll.
+	/**
+	 * Track which section the reader is currently in, so that The Filter's bar
+	 * can show its heading once pinned. The answer is worked out by measuring
+	 * every heading, which keeps it correct no matter how many were passed in a
+	 * single scroll.
+	 *
+	 * It is re-measured on every scroll, at most once a frame, rather than when
+	 * an `IntersectionObserver` reports a heading crossing the bar. A jump to
+	 * somewhere between two headings, such as a product from the product
+	 * popout, can pass a heading that goes straight from below the viewport to
+	 * above it. No heading's visibility changes, so an observer reports
+	 * nothing, and the bar would go on naming the section the reader left.
+	 */
 	useEffect(() => {
 		if (!isFilterArticle) {
 			return;
@@ -509,34 +517,28 @@ export const TableOfContents = ({
 			);
 		};
 
-		const observer = new IntersectionObserver(updateCurrentSection, {
-			// Shrink the observed area to everything below the reading line, so
-			// that we're notified each time a heading crosses it.
-			rootMargin: `-${readingLine}px 0px 0px 0px`,
-			/**
-			 * A heading crossing the line with its lower half still showing is
-			 * only a partial change in how much of it is inside that area, so
-			 * `1` is what reports it. `0` still covers it leaving the area
-			 * entirely, and a heading taller than the area never reaches `1`.
-			 */
-			threshold: [0, 1],
-		});
-
-		for (const section of sections) {
-			observer.observe(section);
-		}
+		let frame: number | undefined;
+		const scheduleUpdate = () => {
+			frame ??= window.requestAnimationFrame(() => {
+				frame = undefined;
+				updateCurrentSection();
+			});
+		};
 
 		/**
 		 * Opening and closing the bar adds and removes its list from the flow
 		 * above the article, moving every heading below it. That is a layout
-		 * change rather than a scroll, so it need not cross the line for any
-		 * heading, and the observer would not report it.
+		 * change rather than a scroll, so it is measured here, on the effect
+		 * re-running, rather than by the listeners.
 		 */
-		const frame = window.requestAnimationFrame(updateCurrentSection);
+		scheduleUpdate();
+		window.addEventListener('scroll', scheduleUpdate, { passive: true });
+		window.addEventListener('resize', scheduleUpdate);
 
 		return () => {
-			window.cancelAnimationFrame(frame);
-			observer.disconnect();
+			window.removeEventListener('scroll', scheduleUpdate);
+			window.removeEventListener('resize', scheduleUpdate);
+			if (frame !== undefined) window.cancelAnimationFrame(frame);
 		};
 	}, [isFilterArticle, tableOfContents, open]);
 

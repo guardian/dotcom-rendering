@@ -97,20 +97,33 @@ type ObserverStub = {
 };
 
 /**
- * The component creates two observers: one watching the `details` element to
- * detect pinning, and one watching the section headings. Only the scroll spy
- * narrows the viewport, so `rootMargin` is what tells them apart; both set a
- * threshold.
+ * The component observes the `details` element to detect pinning. The section
+ * headings are measured on scroll instead.
  */
 const observers: ObserverStub[] = [];
 
-const stickyObserver = () =>
-	observers.find((o) => o.options?.rootMargin === undefined);
-const scrollSpyObserver = () =>
-	observers.find((o) => o.options?.rootMargin !== undefined);
+const stickyObserver = () => observers[0];
+
+/**
+ * Frames are queued and run by hand, so that a test decides when a scheduled
+ * measurement happens, as a browser would on its next paint.
+ */
+const animationFrames: FrameRequestCallback[] = [];
+
+const flushAnimationFrames = () => {
+	act(() => {
+		for (const frame of animationFrames.splice(0)) frame(0);
+	});
+};
 
 beforeEach(() => {
 	observers.length = 0;
+	animationFrames.length = 0;
+
+	jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+		animationFrames.push(callback),
+	);
+	jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
 
 	// @ts-expect-error -- minimal stub, jsdom has no IntersectionObserver
 	window.IntersectionObserver = class {
@@ -153,13 +166,17 @@ const renderWithHeadings = (isFilterArticle: boolean) => {
 	}
 	document.body.append(container);
 
-	return render(
+	const rendered = render(
 		<TableOfContents
 			tableOfContents={items}
 			format={format}
 			isFilterArticle={isFilterArticle}
 		/>,
 	);
+	// The paint after mounting, so that no measurement is left pending.
+	flushAnimationFrames();
+
+	return rendered;
 };
 
 /** Places each heading's top edge at the given distance from the viewport top. */
@@ -182,10 +199,21 @@ const pin = () => {
 	});
 };
 
+/** A scroll, and the frame in which the component measures the headings. */
 const scroll = () => {
 	act(() => {
-		scrollSpyObserver()?.callback([], {} as IntersectionObserver);
+		window.dispatchEvent(new Event('scroll'));
 	});
+	flushAnimationFrames();
+};
+
+/**
+ * Moves the headings the way following an in-page link does: in one go, with
+ * only the scroll it causes to show for it.
+ */
+const jumpTo = (tops: number[]) => {
+	positionHeadings(tops);
+	scroll();
 };
 
 describe('TableOfContents, The Filter variant', () => {
@@ -204,23 +232,20 @@ describe('TableOfContents, The Filter variant', () => {
 		expect(container.querySelector('details')).toHaveAttribute('open');
 	});
 
-	it('observes every section heading', () => {
+	/**
+	 * The line the spy measures against must not sit above where a jump lands
+	 * a heading, or the bar names the section before the one the reader asked
+	 * for.
+	 */
+	it('names the section a jump from the bar lands on', () => {
 		renderWithHeadings(true);
+		pin();
 
-		expect(scrollSpyObserver()?.targets).toHaveLength(items.length);
+		jumpTo([-600, FILTER_TOC_SCROLL_OFFSET, 900]);
 
-		/**
-		 * The line the spy measures against must not sit above where a jump
-		 * lands a heading, or the bar names the section before the one the
-		 * reader asked for.
-		 */
-		const rootMargin = scrollSpyObserver()?.options?.rootMargin ?? '';
-		const line = Number(/^-(\d+)px/.exec(rootMargin)?.[1]);
-		expect(line).toBeGreaterThanOrEqual(FILTER_TOC_SCROLL_OFFSET);
-
-		// `1` is what reports a heading crossing the line while part of it is
-		// still showing, which is when the current section changes.
-		expect(scrollSpyObserver()?.options?.threshold).toEqual([0, 1]);
+		expect(screen.getByRole('button')).toHaveTextContent(
+			'Jump to. Current section: Second section',
+		);
 	});
 
 	it('shows the current section once pinned and collapsed', () => {
@@ -236,6 +261,26 @@ describe('TableOfContents, The Filter variant', () => {
 		expect(
 			screen.getByRole('link', { name: 'Second section' }),
 		).toHaveAttribute('aria-current', 'location');
+	});
+
+	/**
+	 * Following a link to somewhere between two section headings, such as a
+	 * product from the product popout, can carry the reader past a heading
+	 * without any heading coming into view: the one passed goes straight from
+	 * below the viewport to above it. Nothing crosses the bar on screen, but
+	 * the reader is in a new section all the same.
+	 */
+	it('updates the current section after a jump past a heading that never came into view', () => {
+		renderWithHeadings(true);
+		positionHeadings([500, 900, 1400]);
+		pin();
+		scroll();
+
+		jumpTo([-1200, -300, 900]);
+
+		expect(screen.getByRole('button')).toHaveTextContent(
+			'Jump to. Current section: Second section',
+		);
 	});
 
 	it('still reads "Jump to" before the first heading is reached', () => {
@@ -310,10 +355,10 @@ describe('TableOfContents, The Filter variant', () => {
 
 	it('does not track sections on a non-filter article', () => {
 		renderWithHeadings(false);
-
-		expect(scrollSpyObserver()).toBeUndefined();
+		positionHeadings([-100, 10, 800]);
 
 		pin();
+		scroll();
 
 		expect(screen.getByRole('button')).toHaveTextContent('Jump to');
 	});
