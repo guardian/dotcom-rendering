@@ -1,3 +1,4 @@
+import type { Switches } from '../types/config';
 import type { TagType } from '../types/tag';
 
 /**
@@ -16,15 +17,34 @@ export const isFilterPageId = (pageId: string): boolean =>
  * tracking tags. Matching either one counts as Filter content, so prefer this
  * over the pageId when deciding whether something is The Filter.
  */
-const FILTER_TAG_IDS = [
+const UK_FILTER_TAG_IDS = [
 	'thefilter/series/the-filter',
-	'thefilter-us/series/thefilter-us',
 	'tracking/commissioningdesk/the-filter',
+];
+
+const US_FILTER_TAG_IDS = [
+	'thefilter-us/series/thefilter-us',
 	'tracking/commissioningdesk/filter-us',
 ];
 
 export const hasFilterTag = (tags: Array<Pick<TagType, 'id'>>): boolean =>
-	tags.some((tag) => FILTER_TAG_IDS.includes(tag.id));
+	tags.some(
+		(tag) =>
+			UK_FILTER_TAG_IDS.includes(tag.id) ||
+			US_FILTER_TAG_IDS.includes(tag.id),
+	);
+
+export const shouldDisableFilterStrikethrough = (
+	tags: Array<Pick<TagType, 'id'>>,
+	switches: Switches,
+): boolean => {
+	const isUk = tags.some((tag) => UK_FILTER_TAG_IDS.includes(tag.id));
+	const isUs = tags.some((tag) => US_FILTER_TAG_IDS.includes(tag.id));
+
+	if (isUk && !isUs) return switches.affiliateStrikethroughUk !== true;
+	if (isUs && !isUk) return switches.affiliateStrikethroughUs !== true;
+	return true;
+};
 
 export const isRepublished = (
 	firstPublicationDate: string | undefined,
