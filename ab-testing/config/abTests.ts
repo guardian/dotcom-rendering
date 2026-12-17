@@ -48,7 +48,7 @@ const ABTests: ABTest[] = [
 		name: "growth-auxia-banner",
 		description: "Use Auxia API for deciding when to show a RR banner",
 		owners: ["martech.dev@guardian.co.uk"],
-		expirationDate: "2026-12-01",
+		expirationDate: "2027-01-31",
 		type: "client",
 		status: "ON",
 		audienceSize: 1,
@@ -61,7 +61,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Pass hashed email to Ozone via pubProvidedId for audience matching",
 		owners: ["commercial.dev@guardian.co.uk"],
-		status: "OFF",
+		status: "ON",
 		expirationDate: "2027-01-19",
 		type: "client",
 		audienceSize: 0,
@@ -98,7 +98,7 @@ const ABTests: ABTest[] = [
 			"V3 of test to measure the impact of contamination between groups in ab tests",
 		owners: ["commercial.dev@theguardian.com"],
 		status: "ON",
-		expirationDate: "2026-12-01",
+		expirationDate: "2026-12-15",
 		type: "client",
 		audienceSize: 10 / 100,
 		audienceSpace: "A",
@@ -107,9 +107,6 @@ const ABTests: ABTest[] = [
 	},
 	/**
 	 * Puzzles & Games rollout, tier v3: premium puzzles.
-	 *
-	 * Only takes effect when the Puzzles & Games hub is available for the
-	 * reader’s edition.
 	 *
 	 * This tier activates the premium puzzles access control on
 	 * the Puzzle Page: puzzles older than 7 days need a Supporter Plus or
@@ -124,7 +121,7 @@ const ABTests: ABTest[] = [
 	{
 		name: "puzzles-new-hub-v3",
 		description:
-			"Rollout of the premium puzzles access control (modal for puzzles older than 7 days), on top of the edition-gated Puzzles & Games hub",
+			"Rollout of the premium puzzles access control (modal for puzzles older than 7 days)",
 		owners: ["puzzles.team@guardian.co.uk"],
 		status: "ON",
 		expirationDate: "2026-12-31",
@@ -135,25 +132,40 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: false,
 	},
 	{
-		name: "fronts-and-curation-card-mini-nav",
-		description: "Opt-in preview of mini subnavs on front cards",
-		owners: ["fronts.and.curation@guardian.co.uk"],
+		name: "puzzles-crosswords-maxi",
+		description:
+			"Internal opt-in testing of the Maxi crossword in Puzzles & Games",
+		owners: ["puzzles.team@guardian.co.uk"],
 		status: "ON",
-		expirationDate: "2026-12-16",
+		expirationDate: "2026-12-31",
 		type: "server",
 		audienceSize: 0 / 100,
+		audienceSpace: "B",
 		groups: ["control", "variant"],
 		shouldForceMetricsCollection: false,
 	},
 	{
-		name: "fronts-and-curation-card-naza-thrasher",
-		description: "Opt-in preview of NAZA thrasher on fronts",
-		owners: ["fronts.and.curation@guardian.co.uk"],
+		name: "puzzles-pzlr-games",
+		description:
+			"Internal opt-in testing of the PZLR games (Wordbox and Colour Connect) in Puzzles & Games",
+		owners: ["puzzles.team@guardian.co.uk"],
 		status: "ON",
-		expirationDate: "2026-12-16",
+		expirationDate: "2027-03-31",
 		type: "server",
 		audienceSize: 0 / 100,
-		groups: ["show-thrasher"],
+		audienceSpace: "B",
+		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
+	},
+	{
+		name: "fronts-and-curation-card-mini-nav",
+		description: "Opt-in preview of mini subnavs on front cards",
+		owners: ["fronts.and.curation@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2027-02-01",
+		type: "server",
+		audienceSize: 0 / 100,
+		groups: ["control", "variant"],
 		shouldForceMetricsCollection: false,
 	},
 	{
@@ -177,7 +189,7 @@ const ABTests: ABTest[] = [
 		owners: ["commercial.dev@guardian.co.uk"],
 		expirationDate: "2027-01-19",
 		type: "client",
-		status: "ON",
+		status: "OFF",
 		audienceSize: 15 / 100,
 		audienceSpace: "B",
 		groups: [
@@ -191,7 +203,7 @@ const ABTests: ABTest[] = [
 		name: "commercial-mobile-above-nav-test",
 		description: "Test adding the mobile-above-nav ad slot to mobile pages",
 		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2026-11-30",
+		expirationDate: "2027-01-20",
 		type: "server",
 		status: "ON",
 		audienceSize: 0 / 100,
@@ -210,26 +222,6 @@ const ABTests: ABTest[] = [
 		audienceSize: 0 / 100,
 		audienceSpace: "A",
 		groups: ["control", "variant"],
-		shouldForceMetricsCollection: true,
-	},
-	{
-		name: "commercial-header-bidder-timeouts",
-		description:
-			"Test to measure the impact of changing the Prebid and APS timeout value.",
-		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2027-01-19",
-		type: "client",
-		status: "OFF",
-		audienceSize: 2.1 / 100, // 0.35% in each variant
-		audienceSpace: "A",
-		groups: [
-			"variant-500",
-			"variant-750",
-			"variant-1000",
-			"variant-1250",
-			"control", // 1500ms timeout
-			"variant-1650",
-		],
 		shouldForceMetricsCollection: true,
 	},
 	{
@@ -278,7 +270,8 @@ const ABTests: ABTest[] = [
 		expirationDate: "2027-01-06",
 		type: "client",
 		status: "ON",
-		audienceSize: 0,
+		audienceSize: 25 / 100,
+		audienceSpace: "B",
 		groups: ["enable"],
 	},
 	{
@@ -296,7 +289,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Testing the AI generated storylines component on tag pages",
 		owners: ["ai.dev@guardian.co.uk"],
-		expirationDate: `2026-11-30`,
+		expirationDate: `2027-01-30`,
 		type: "server",
 		status: "ON",
 		audienceSize: 0 / 100,
@@ -315,6 +308,18 @@ const ABTests: ABTest[] = [
 		audienceSize: 0,
 		audienceSpace: "A",
 		groups: ["control", "variant-primary", "variant-primary-secondary"],
+	},
+	{
+		name: "newsletters-page-redesign",
+		description:
+			"Staff opt-in preview of the redesigned /email-newsletters page. Control is the existing page, variant is the new page.",
+		owners: ["newsletters.dev@guardian.co.uk"],
+		status: "ON",
+		expirationDate: "2027-02-28",
+		type: "server",
+		audienceSize: 0 / 100,
+		groups: ["control", "variant"],
+		shouldForceMetricsCollection: false,
 	},
 ];
 

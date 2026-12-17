@@ -70,12 +70,12 @@ describe('puzzle sharing', () => {
 			);
 			expect(control).toHaveAttribute(
 				'data-link-name',
-				`puzzles | share-attempt | ${method} | ArticleMeta | slug-quick | date-2026-11-09 | provider-guardian-crossword`,
+				`puzzles | share-attempt | ${method} | ArticleMeta | slug-quick | date-2026-11-09 | provider-guardian-crossword | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword`,
 			);
 			if (method === 'email') {
 				expect(control).toHaveAttribute(
 					'href',
-					`mailto:?subject=Quick crossword&body=${shareUrl}`,
+					`mailto:?subject=${encodeURIComponent('Quick crossword')}&body=${encodeURIComponent(shareUrl)}`,
 				);
 			} else {
 				fireEvent.click(control);

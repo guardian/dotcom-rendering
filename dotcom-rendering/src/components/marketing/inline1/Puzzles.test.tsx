@@ -24,13 +24,14 @@ describe('Puzzles CTA', () => {
 			submitComponentEvent,
 			variant: {
 				name: 'control',
+				uuid: 'fd5d98a0-a015-4df9-bc23-20bda68f35dd',
 				message: { type: 'Inline1PuzzlesMessage' },
 			},
 		};
 		const { rerender } = render(<Puzzles {...props} />);
 
 		const link = screen.getByRole('link', {
-			name: 'Visit the Guardian puzzles and games hub.',
+			name: 'Play now',
 		});
 		const url = new URL(link.getAttribute('href') ?? '');
 		expect(url.origin).toBe('https://www.theguardian.com');
@@ -59,7 +60,7 @@ describe('Puzzles CTA', () => {
 		const urlWithoutPageViewId = new URL(
 			screen
 				.getByRole('link', {
-					name: 'Visit the Guardian puzzles and games hub.',
+					name: 'Play now',
 				})
 				.getAttribute('href') ?? '',
 		);

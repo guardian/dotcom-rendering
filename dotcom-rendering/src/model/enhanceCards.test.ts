@@ -940,32 +940,6 @@ describe('Enhance Cards', () => {
 			).toEqual({ headline: 'Headline B', uuid: 'uuid' });
 		});
 
-		it('returns the variant headline & test uuid on the AU front', () => {
-			expect(
-				getFrontEditorialTestData(
-					cardWithEditorialTest,
-					{
-						'fronts-and-curation-editorial-test': 'a',
-					},
-					true,
-					'au',
-				),
-			).toEqual({ headline: 'Headline A', uuid: 'uuid' });
-		});
-
-		it('returns undefined on a front outside the US and AU rollout, even if it is in the list of fronts this test can run on.', () => {
-			expect(
-				getFrontEditorialTestData(
-					cardWithEditorialTest,
-					{
-						'fronts-and-curation-editorial-test': 'a',
-					},
-					true,
-					'uk',
-				),
-			).toEqual(undefined);
-		});
-
 		it('returns undefined if the bucket name does not match a variant meta id', () => {
 			expect(
 				getFrontEditorialTestData(

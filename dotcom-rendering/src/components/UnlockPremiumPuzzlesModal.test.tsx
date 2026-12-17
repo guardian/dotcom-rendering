@@ -1,9 +1,29 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { submitComponentEvent } from '../client/ophan/ophan';
+import { ConfigProvider } from './ConfigContext';
 import { UnlockPremiumPuzzlesModal } from './UnlockPremiumPuzzlesModal';
 
-const renderModal = (returnUrl?: string, intcmp?: string) =>
-	render(
+jest.mock('../client/ophan/ophan', () => ({
+	submitComponentEvent: jest.fn(),
+}));
+
+/** The modal reads the rendering target from the config, to send its events. */
+const withConfig = (ui: React.ReactNode) => (
+	<ConfigProvider
+		value={{
+			renderingTarget: 'Web',
+			darkModeAvailable: false,
+			assetOrigin: '/',
+			editionId: 'UK',
+		}}
+	>
+		{ui}
+	</ConfigProvider>
+);
+
+const modal = (returnUrl?: string, intcmp?: string) =>
+	withConfig(
 		<UnlockPremiumPuzzlesModal
 			idUrl="https://profile.theguardian.com"
 			returnUrl={returnUrl}
@@ -12,7 +32,97 @@ const renderModal = (returnUrl?: string, intcmp?: string) =>
 		/>,
 	);
 
+const renderModal = (returnUrl?: string, intcmp?: string) =>
+	render(modal(returnUrl, intcmp));
+
+beforeEach(() => {
+	jest.clearAllMocks();
+});
+
 describe('UnlockPremiumPuzzlesModal', () => {
+	describe('tracking', () => {
+		const event = (
+			action: 'VIEW' | 'CLICK',
+			id: string,
+			campaignCode?: string,
+		) => ({
+			component: {
+				componentType: 'ACQUISITIONS_OTHER',
+				id,
+				...(campaignCode !== undefined ? { campaignCode } : {}),
+			},
+			action,
+		});
+
+		it('reports a view when the modal is shown, with the campaign code', () => {
+			renderModal(undefined, 'puzzles_sudoku-easy');
+
+			expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+			expect(submitComponentEvent).toHaveBeenCalledWith(
+				event('VIEW', 'puzzles-premium-modal', 'puzzles_sudoku-easy'),
+				'Web',
+			);
+		});
+
+		it('leaves the campaign code out when there is none', () => {
+			renderModal();
+
+			expect(submitComponentEvent).toHaveBeenCalledWith(
+				event('VIEW', 'puzzles-premium-modal'),
+				'Web',
+			);
+		});
+
+		it('reports the view once, however often the modal re-renders', () => {
+			const { rerender } = renderModal(undefined, 'puzzles_sudoku-easy');
+			rerender(modal(undefined, 'puzzles_sudoku-easy'));
+			rerender(
+				modal('https://www.theguardian.com/x', 'puzzles_sudoku-easy'),
+			);
+
+			expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+		});
+
+		it('reports a click on each link', () => {
+			renderModal(undefined, 'puzzles_sudoku-easy');
+			jest.clearAllMocks();
+
+			fireEvent.click(screen.getByRole('link', { name: 'Subscribe' }));
+			fireEvent.click(
+				screen.getByRole('link', { name: 'Return to puzzle archive' }),
+			);
+			fireEvent.click(screen.getByRole('link', { name: 'sign in' }));
+
+			expect(submitComponentEvent).toHaveBeenNthCalledWith(
+				1,
+				event(
+					'CLICK',
+					'puzzles-premium-modal-subscribe',
+					'puzzles_sudoku-easy',
+				),
+				'Web',
+			);
+			expect(submitComponentEvent).toHaveBeenNthCalledWith(
+				2,
+				event(
+					'CLICK',
+					'puzzles-premium-modal-archive',
+					'puzzles_sudoku-easy',
+				),
+				'Web',
+			);
+			expect(submitComponentEvent).toHaveBeenNthCalledWith(
+				3,
+				event(
+					'CLICK',
+					'puzzles-premium-modal-sign-in',
+					'puzzles_sudoku-easy',
+				),
+				'Web',
+			);
+		});
+	});
+
 	it('sends the same return URL to Support and to Identity', () => {
 		const returnUrl = 'https://www.theguardian.com/puzzles-and-games/x';
 		renderModal(returnUrl);
@@ -74,11 +184,13 @@ describe('UnlockPremiumPuzzlesModal', () => {
 
 	it('tells a signed in reader that their account has no access', () => {
 		render(
-			<UnlockPremiumPuzzlesModal
-				idUrl="https://profile.theguardian.com"
-				isSignedIn={true}
-				returnToArchivePath="/puzzles-and-games/logic-puzzles/archive"
-			/>,
+			withConfig(
+				<UnlockPremiumPuzzlesModal
+					idUrl="https://profile.theguardian.com"
+					isSignedIn={true}
+					returnToArchivePath="/puzzles-and-games/logic-puzzles/archive"
+				/>,
+			),
 		);
 		expect(
 			screen.getByText(/Your current account doesn't include/),
@@ -304,11 +416,13 @@ describe('UnlockPremiumPuzzlesModal', () => {
 
 		it('uses the dark colours from the design when dark mode is available', () => {
 			render(
-				<UnlockPremiumPuzzlesModal
-					idUrl="https://profile.theguardian.com"
-					darkModeAvailable={true}
-					returnToArchivePath="/puzzles-and-games/logic-puzzles/archive"
-				/>,
+				withConfig(
+					<UnlockPremiumPuzzlesModal
+						idUrl="https://profile.theguardian.com"
+						darkModeAvailable={true}
+						returnToArchivePath="/puzzles-and-games/logic-puzzles/archive"
+					/>,
+				),
 			);
 			const css = renderedCss();
 

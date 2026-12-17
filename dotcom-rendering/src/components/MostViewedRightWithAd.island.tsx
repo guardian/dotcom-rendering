@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { space } from '@guardian/source/foundations';
 import { type ArticleFormat } from '../lib/articleFormat';
 import { RightAdsPlaceholder } from './AdPlaceholder.apps';
 import { AdSlot } from './AdSlot.web';
@@ -57,6 +58,7 @@ export const MostViewedRightWithAd = ({
 				height: ${isApps ? '100%' : `min(100%, ${MAX_HEIGHT_PX}px)`};
 				display: flex;
 				flex-direction: column;
+				gap: ${space[6]}px;
 			`}
 		>
 			{renderAds ? (

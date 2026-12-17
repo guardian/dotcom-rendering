@@ -56,12 +56,24 @@ export const puzzlesPageTheme = (
 					--puzzles-card-cadence-colour: ${palette.neutral[97]};
 					--puzzles-card-headline-colour: ${palette.neutral[97]};
 					--puzzles-card-text-colour: ${palette.neutral[86]};
+					--puzzles-maxi-headline-colour: ${getPuzzleGroupPalette(
+						'crosswords',
+					).accent};
+					--puzzles-maxi-card-radius: 8px;
+					--puzzles-maxi-played-background: ${palette.success[500]};
+					--puzzles-maxi-played-check: ${palette.neutral[20]};
 					--puzzles-headline-colour: ${palette.neutral[97]};
 					--puzzles-text-colour: ${palette.neutral[86]};
 					--puzzles-supporting-text-colour: ${palette.neutral[86]};
 					--puzzles-border-colour: ${palette.neutral[46]};
 					--puzzles-unavailable-day-border: ${palette.neutral[20]};
 					--puzzles-unavailable-day-text: ${palette.neutral[60]};
+					--puzzles-available-day-background: ${palette.sport[300]};
+					--puzzles-supporter-exclusive-icon-background: ${palette
+						.neutral[38]};
+					--puzzles-supporter-exclusive-lock: ${palette.neutral[86]};
+					--puzzles-supporter-exclusive-day-number: ${palette
+						.neutral[73]};
 					--puzzles-completed-day-background: ${palette.success[300]};
 					--puzzles-completed-day-icon: ${successTick};
 					--puzzles-in-progress-day-background: ${palette

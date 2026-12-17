@@ -456,6 +456,10 @@ export const renderElement = ({
 					elementCss={element.css}
 					title={element.title}
 					customData={element.customData}
+					isInLiveBlog={
+						format.design === ArticleDesign.LiveBlog ||
+						format.design === ArticleDesign.DeadBlog
+					}
 				/>
 			);
 		case 'model.dotcomrendering.pageElements.InteractiveBlockElement': {
@@ -987,6 +991,7 @@ export const renderElement = ({
 				<Island priority="critical" defer={{ until: 'visible' }}>
 					<CrosswordComponent
 						data={element.crossword}
+						restoreCompletion={element.restoreCompletion}
 						canRenderAds={renderAds}
 					/>
 				</Island>

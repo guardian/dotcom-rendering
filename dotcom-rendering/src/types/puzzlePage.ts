@@ -98,5 +98,18 @@ export interface FEPuzzlePageType {
 	 * behaviour (ads always rendered) until `frontend` is updated.
 	 */
 	isAdFreeUser?: boolean;
+	/**
+	 * Base URL of the contributions service (SDC), used by the header and
+	 * banner reader revenue asks. Same field, same value
+	 * (`Configuration.contributionsService.url`) every other DCR page
+	 * contract carries, and what Crosswords already use.
+	 *
+	 * **Optional** only to make the rollout safe: `frontend` has to start
+	 * sending it (a coordinated change), and requiring it here would 500
+	 * every real `/PuzzlePage` request until then. Once `frontend` sends it
+	 * on every request this can become required. Until then an absent value
+	 * falls back to `''`, i.e. the pre-existing (broken) behaviour.
+	 */
+	contributionsServiceUrl?: string;
 	commercialProperties?: Partial<CommercialProperties>;
 }

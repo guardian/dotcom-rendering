@@ -92,6 +92,8 @@ export type PuzzlesArchivePuzzle = {
 	set: string;
 	/** Path of this puzzle's own archive page, e.g. `/puzzles-and-games/crosswords/quick/archive`. */
 	path: string;
+	/** First publication date, inclusive (YYYY-MM-DD). */
+	startDate?: string;
 };
 
 export type PuzzlesArchiveItem = {

@@ -70,6 +70,7 @@ const render = <P extends object>(
 	// override ad-slot style in parent element
 	slot.style.textAlign = 'left';
 	slot.style.minHeight = 'auto';
+	slot.removeAttribute('aria-hidden');
 	if (slot.parentElement) {
 		// remove the default background color
 		slot.parentElement.style.backgroundColor = 'transparent';
@@ -81,26 +82,37 @@ const render = <P extends object>(
 	);
 };
 
-const fetchAndRender = (slot: HTMLElement, props: Inline1Props): void => {
+const fetchAndRender = (
+	slot: HTMLElement,
+	props: Inline1Props,
+	bid?: string,
+): void => {
 	void fetchComponent(props.variant.message).then((Component) => {
 		if (Component) {
 			const enrichedProps: Inline1Props = {
-				submitComponentEvent: (componentEvent: ComponentEvent) =>
-					submitComponentEvent(componentEvent, 'Web'),
 				...props,
+				submitComponentEvent: (componentEvent: ComponentEvent) => {
+					const event =
+						componentEvent.action === 'INSERT' && bid !== undefined
+							? { ...componentEvent, value: bid }
+							: componentEvent;
+					return props.submitComponentEvent
+						? props.submitComponentEvent(event)
+						: submitComponentEvent(event, 'Web');
+				},
 			};
 			render(Component, enrichedProps, slot);
 		}
 	});
 };
 
-const handleEvent = (event: CustomEvent<{ props: Inline1Props }>): void => {
+const handleEvent = (event: WindowEventMap['commercial.sdc-render']): void => {
 	// The event should have been dispatched on the ad slot element
 	const slot = event.target;
 	if (!(slot instanceof HTMLElement)) return;
 
 	window.removeEventListener('commercial.sdc-render', handleEvent);
-	fetchAndRender(slot, event.detail.props);
+	fetchAndRender(slot, event.detail.props, event.detail.bid);
 };
 
 /**
@@ -109,7 +121,8 @@ const handleEvent = (event: CustomEvent<{ props: Inline1Props }>): void => {
  * If the commercial bundle wants the page to render a component from SDC then
  * it sends an event on the ad slot element, and also records the request on
  * `window.guardian.commercial.sdc.inline1`. This is to avoid a race between this
- * function and the commercial script.
+ * function and the commercial script. Both should carry the SDC response's `data.bid`
+ * alongside the component props for INSERT tracking.
  */
 export const inline1SdcListener = (): Promise<void> => {
 	// Check if the commercial bundle has already sent an event
@@ -117,7 +130,7 @@ export const inline1SdcListener = (): Promise<void> => {
 	if (request) {
 		const slot = document.getElementById(request.slotId);
 		if (slot) {
-			fetchAndRender(slot, request.props);
+			fetchAndRender(slot, request.props, request.bid);
 		}
 	} else {
 		// No event yet, set up the listener

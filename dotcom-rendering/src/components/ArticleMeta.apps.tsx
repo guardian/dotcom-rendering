@@ -381,7 +381,11 @@ export const ArticleMetaApps = ({
 				{format.design !== ArticleDesign.Gallery && (
 					<StraightLines
 						cssOverrides={[
-							stretchLines,
+							layoutType == 'interactiveTopHat'
+								? css`
+										grid-column: 3;
+									`
+								: stretchLines,
 							css`
 								grid-row: 4 / -4;
 							`,
