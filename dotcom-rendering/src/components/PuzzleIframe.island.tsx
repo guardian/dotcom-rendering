@@ -28,6 +28,7 @@ import {
 } from '../lib/puzzleTracking';
 import {
 	isPzlrError,
+	isPzlrResize,
 	loadPzlrResizeScript,
 	PZLR_ORIGIN,
 } from '../lib/pzlrEmbed';
@@ -110,8 +111,8 @@ const PUZZLE_MIN_HEIGHTS: Record<string, MinHeightTiers> = {
 	wordiply: { default: 600, tablet: 600, mobile: 600 },
 	'film-reveal': { default: 700, tablet: 700, mobile: 900 },
 	'on-the-ball': { default: 640, tablet: 700, mobile: 900 },
-	// Reserves from PZLR's CMS embed code (550 is its default where unconfirmed).
-	// Its resize script then sizes the frame to the game.
+	// Reserves from PZLR's CMS embed code (550 is its default where unconfirmed),
+	// held only until the game sizes the frame (see `usePzlrEmbed`).
 	wordbox: { default: 500, tablet: 500, mobile: 500 },
 	'colour-connect-easy': { default: 550, tablet: 550, mobile: 550 },
 	'colour-connect-medium': { default: 550, tablet: 550, mobile: 550 },
@@ -443,13 +444,18 @@ const usePuzzleMessages = (
 	]);
 };
 
-/** Load PZLR's resize script, and report when its embed cannot show the game. */
+/**
+ * Load PZLR's resize script, and report when its embed cannot show the game.
+ * Returns whether the game has sized its frame yet: until then the frame
+ * keeps its reserved `min-height`, which must not stop it shrinking after.
+ */
 const usePzlrEmbed = (
 	puzzleConfig: PuzzleConfig,
 	iframeRef: React.RefObject<HTMLIFrameElement>,
 	onError: () => void,
-) => {
+): boolean => {
 	const isPzlr = puzzleConfig.iframe.provider === 'pzlr';
+	const [sized, setSized] = useState(false);
 
 	useEffect(() => {
 		if (!isPzlr) return;
@@ -459,12 +465,28 @@ const usePzlrEmbed = (
 			if (event.origin !== PZLR_ORIGIN) return;
 			if (event.source !== iframeRef.current?.contentWindow) return;
 			if (isPzlrError(event.data)) onError();
+			if (isPzlrResize(event.data)) setSized(true);
 		};
 
 		window.addEventListener('message', onMessage);
 		return () => window.removeEventListener('message', onMessage);
 	}, [isPzlr, iframeRef, onError]);
+
+	return sized;
 };
+
+/** Once the game sizes its frame, the reserve no longer applies at any width. */
+const sizedByProviderStyles = css`
+	min-height: 0;
+
+	${until.desktop} {
+		min-height: 0;
+	}
+
+	${until.tablet} {
+		min-height: 0;
+	}
+`;
 
 const postContextMessage = (
 	iframe: HTMLIFrameElement,
@@ -547,7 +569,11 @@ export const PuzzleIframe = ({
 		iframeSrc,
 		game,
 	);
-	usePzlrEmbed(puzzleConfig, iframeRef, onProviderError);
+	const sizedByProvider = usePzlrEmbed(
+		puzzleConfig,
+		iframeRef,
+		onProviderError,
+	);
 
 	if (hasError || providerError) {
 		return (
@@ -560,7 +586,10 @@ export const PuzzleIframe = ({
 	return (
 		<iframe
 			ref={iframeRef}
-			css={buildFrameStyles(puzzleConfig.slug)}
+			css={[
+				buildFrameStyles(puzzleConfig.slug),
+				sizedByProvider && sizedByProviderStyles,
+			]}
 			// Align the puzzle's own light/dark theme with the page. AmuseLabs
 			// follows `prefers-color-scheme` inside the frame (it ignores the
 			// `darkMode` URL param), and Safari only applies the page's

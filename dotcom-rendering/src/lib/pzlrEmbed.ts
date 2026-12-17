@@ -41,3 +41,19 @@ export const isPzlrEvent = (data: unknown): data is PzlrEvent =>
  */
 export const isPzlrError = (data: unknown): boolean =>
 	isPzlrEvent(data) && data.name === 'puzzlr:error';
+
+/**
+ * The game has told the page its height, which `iframe-resize.js` sets on the
+ * frame. Utility messages carry `provider` rather than `source`.
+ * https://docs.puzzlr.net/reference/events/#container-utility-messages
+ */
+export const isPzlrResize = (data: unknown): boolean =>
+	typeof data === 'object' &&
+	data !== null &&
+	'provider' in data &&
+	data.provider === 'puzzlr' &&
+	'type' in data &&
+	data.type === 'resize' &&
+	'height' in data &&
+	typeof data.height === 'number' &&
+	data.height > 0;

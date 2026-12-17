@@ -833,6 +833,34 @@ describe('PuzzleIframe', () => {
 			expect(testScreen.queryByTitle('Wordbox')).not.toBeInTheDocument();
 		});
 
+		it('keeps its reserved height only until its own game sizes the frame', async () => {
+			const { iframe } = await renderWordbox();
+			const minHeight = () => getComputedStyle(iframe).minHeight;
+			const resize = (origin: string, source: Window | null) =>
+				act(() => {
+					window.dispatchEvent(
+						new MessageEvent('message', {
+							origin,
+							source,
+							data: {
+								provider: 'puzzlr',
+								type: 'resize',
+								gameName: 'wordbox',
+								height: 392,
+							},
+						}),
+					);
+				});
+			expect(minHeight()).toBe('500px');
+
+			resize('https://other.example', iframe.contentWindow);
+			resize('https://game.puzzlr.net', window);
+			expect(minHeight()).toBe('500px');
+
+			resize('https://game.puzzlr.net', iframe.contentWindow);
+			expect(minHeight()).toBe('0');
+		});
+
 		it('does not load the resize script for other providers', async () => {
 			mockedGetAuthStatus.mockResolvedValue(signedOut());
 			render(

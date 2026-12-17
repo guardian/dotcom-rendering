@@ -104,7 +104,8 @@ using the existing native-share/clipboard approach. Actions require the expected
 provider origin and this iframe's window, independently of progress identity.
 PZLR pages also require `instance.gameUrl`, and DCR never derives their URLs.
 Each PZLR page loads `https://scripts.puzzlr.net/iframe-resize.js` once, which sizes
-the iframe to the game. The iframe allows `autoplay; clipboard-write; web-share`, matching
+the iframe to the game. The frame's per-slug `min-height` only reserves space while the game
+loads: it drops once the game sends its first `resize`, so a shorter game leaves no gap. The iframe allows `autoplay; clipboard-write; web-share`, matching
 PZLR's CMS embed code; the share button needs the last two. A `puzzlr:error` from the page's own PZLR iframe (origin
 `https://game.puzzlr.net`) replaces the iframe with the usual error message.
 `game-analytics-consent` is not sent yet, so PZLR uses its counters tier.
