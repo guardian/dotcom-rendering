@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { until } from '@guardian/source/foundations';
 import { useEffect, useRef } from 'react';
+import { getAmuseLabsCalendarPath } from '../lib/amuseLabsNavigation';
 import { handleMovieGridAction } from '../lib/movieGridActions';
 import { resolvePuzzleIframeUrl } from '../lib/puzzleIframeUrl';
 import {
@@ -298,17 +299,40 @@ const usePuzzleMessages = (
 			: undefined;
 
 	useEffect(() => {
+		if (!iframeSrc) return;
+		const iframeOrigin = new URL(iframeSrc).origin;
+		// Staging is accepted only when this iframe actually embeds staging.
+		const isAmuseLabsStaging =
+			isAmuseLabs && iframeOrigin === 'https://staging.amuselabs.com';
 		const adapter = isAmuseLabs
 			? createAmuseLabsAdapter()
 			: movieGrid && progressIdentity
 				? createMovieGridAdapter(movieGrid, progressIdentity)
 				: undefined;
 		if (!adapter && !movieGrid) return;
-		const origin = isAmuseLabs ? AMUSELABS_ORIGIN : movieGrid?.origin;
+		const origin = isAmuseLabsStaging
+			? iframeOrigin
+			: isAmuseLabs
+				? AMUSELABS_ORIGIN
+				: movieGrid?.origin;
 
 		const onMessage = (event: MessageEvent<unknown>) => {
 			if (event.origin !== origin) return;
 			if (event.source !== iframeRef.current?.contentWindow) return;
+			if (iframeOrigin !== origin) return;
+
+			if (isAmuseLabs) {
+				const calendarPath = getAmuseLabsCalendarPath(
+					event.data,
+					puzzleConfig.slug,
+				);
+				if (calendarPath) {
+					window.location.assign(calendarPath);
+					return;
+				}
+				// These fixtures must never write staging progress to the live API.
+				if (isAmuseLabsStaging) return;
+			}
 
 			if (movieGrid) {
 				void handleMovieGridAction(event.data).catch(console.error);
@@ -322,7 +346,14 @@ const usePuzzleMessages = (
 
 		window.addEventListener('message', onMessage);
 		return () => window.removeEventListener('message', onMessage);
-	}, [isAmuseLabs, movieGrid, progressIdentity, iframeRef, iframeSrc]);
+	}, [
+		isAmuseLabs,
+		movieGrid,
+		progressIdentity,
+		iframeRef,
+		iframeSrc,
+		puzzleConfig.slug,
+	]);
 };
 
 const postContextMessage = (
