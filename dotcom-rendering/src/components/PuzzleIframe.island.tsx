@@ -415,7 +415,7 @@ export const PuzzleIframe = ({
 			src={iframeSrc}
 			title={title}
 			loading="lazy"
-			sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+			sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals"
 			// The min-heights above are sized so the puzzle never needs to
 			// scroll. Without this, browsers whose scrollbars take up space (for
 			// example Windows) show scrollbars inside the frame, because the
