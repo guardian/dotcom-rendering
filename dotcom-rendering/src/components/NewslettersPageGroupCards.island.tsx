@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { from, space, until } from '@guardian/source/foundations';
+import { between, from, space, until } from '@guardian/source/foundations';
 import { useEffect, useRef } from 'react';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import { newslettersPageRedesignExperiment } from '../lib/newslettersPageRedesignExperiment';
@@ -18,9 +18,10 @@ type Props = {
 };
 
 /**
- * One column on mobile, two from tablet and four from desktop, with
- * 20px between columns and 16px between rows. Cards fill their grid cell so
- * cards in the same row share a height.
+ * One column on mobile, two from tablet and four from desktop. Columns are
+ * 20px apart with a vertical divider centred in the gap. Rows are 12px apart
+ * on mobile, 20px on tablet and 24px from desktop. Cards fill their grid cell
+ * so cards in the same row share a height.
  */
 const gridStyles = css`
 	display: grid;
@@ -32,26 +33,64 @@ const gridStyles = css`
 
 	${from.tablet} {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: ${space[4]}px ${space[5]}px;
+		gap: ${space[5]}px;
 	}
 
 	${from.desktop} {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
+		row-gap: ${space[6]}px;
 	}
 `;
 
+/** Centres a 1px divider in the 20px gap to the left of a cell. */
+const dividerOffset = space[5] / 2 + 0.5;
+
 /**
- * On mobile, stacked cards are separated by a rule above each cell. The rule
- * is decoration of the grid cell rather than part of the card.
+ * The rules are decoration of the grid cell rather than part of the card:
+ * - below desktop, each card has a rule above it;
+ * - from tablet, every card except the first in its row has a vertical
+ *   divider to its left, spanning the full height of the row.
  */
 const cellStyles = css`
+	position: relative;
 	box-sizing: border-box;
 	min-width: 0;
+
 	${until.desktop} {
 		border-top: 1px solid ${palette('--newsletters-page-card-border')};
 		padding-top: ${space[2]}px;
 	}
+
+	${from.tablet} {
+		::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: -${dividerOffset}px;
+			width: 1px;
+			background-color: ${palette('--newsletters-page-card-border')};
+		}
+	}
+
+	${between.tablet.and.desktop} {
+		/* Start level with the rule above the card */
+		::before {
+			top: -1px;
+		}
+
+		:nth-of-type(2n + 1)::before {
+			display: none;
+		}
+	}
+
+	${from.desktop} {
+		:nth-of-type(4n + 1)::before {
+			display: none;
+		}
+	}
 `;
+
 type CardProps = {
 	newsletter: Newsletter;
 	cardPosition: number;
@@ -72,6 +111,7 @@ const TrackedCard = ({
 	groupPosition,
 	abTestVariant,
 }: CardProps) => {
+	// Same threshold as the existing page's `NewsletterCard`
 	const [hasBeenSeen, setIsInViewRef] = useIsInView({ threshold: 0.9 });
 	const hasReportedSeen = useRef(false);
 	const { renderingTarget } = useConfig();
