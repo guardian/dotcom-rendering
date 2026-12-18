@@ -59,11 +59,16 @@ const leftColumnStyles = css`
 `;
 /**
  * Replaces Section's vertical margins (8px above, 36px below) with Figma's:
- * 8px above and 24px between the last card and the next section's rule
+ * 8px above, and between the last card and the next section's rule 40px on
+ * mobile and 24px from 660px
  */
 const contentStyles = css`
 	padding-top: ${space[2]}px;
-	padding-bottom: ${space[6]}px;
+	padding-bottom: ${space[10]}px;
+
+	${from.phablet} {
+		padding-bottom: ${space[6]}px;
+	}
 `;
 
 type TitleProps = {
