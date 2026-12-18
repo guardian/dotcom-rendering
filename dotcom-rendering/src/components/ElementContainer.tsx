@@ -40,6 +40,8 @@ type Props = {
 	backgroundColour?: string;
 	innerBackgroundColour?: string;
 	borderColour?: string;
+	/** Overrides `borderColour` for the top border only */
+	topBorderColour?: string;
 	children?: React.ReactNode;
 	shouldCenter?: boolean;
 	element?:
@@ -73,6 +75,7 @@ export const ElementContainer = ({
 	padSides = true,
 	padBottom = false,
 	borderColour,
+	topBorderColour,
 	backgroundColour,
 	innerBackgroundColour,
 	shouldCenter = true,
@@ -106,6 +109,7 @@ export const ElementContainer = ({
 				id={sectionId}
 				style={{
 					borderColor: borderColour,
+					borderTopColor: topBorderColour,
 					backgroundColor: innerBackgroundColour,
 				}}
 				css={[
