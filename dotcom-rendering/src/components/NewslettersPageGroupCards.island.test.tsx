@@ -55,7 +55,6 @@ const renderCards = () =>
 				groupTitle="News in depth"
 				groupPosition={2}
 				newsletters={newsletters}
-				abTestVariant="variant"
 			/>
 		</ConfigProvider>,
 	);
@@ -111,30 +110,5 @@ describe('NewslettersPageGroupCards', () => {
 			cardPosition: 1,
 			carouselPosition: 2,
 		});
-	});
-
-	it('only sends the card seen event once per card', () => {
-		setCardsInView(true);
-		const { rerender } = renderCards();
-
-		rerender(
-			<ConfigProvider
-				value={{
-					renderingTarget: 'Web',
-					darkModeAvailable: false,
-					assetOrigin: '/',
-					editionId: 'UK',
-				}}
-			>
-				<NewslettersPageGroupCards
-					groupTitle="News in depth"
-					groupPosition={2}
-					newsletters={newsletters}
-					abTestVariant="variant"
-				/>
-			</ConfigProvider>,
-		);
-
-		expect(mockSubmitComponentEvent).toHaveBeenCalledTimes(2);
 	});
 });

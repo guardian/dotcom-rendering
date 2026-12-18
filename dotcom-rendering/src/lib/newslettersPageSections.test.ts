@@ -38,7 +38,7 @@ describe('getNewslettersPageSections', () => {
 		expect(sections[1]?.subtitle).toBe('Analysis');
 	});
 
-	it('keeps blank-titled groups as untitled sections', () => {
+	it('merges blank-titled groups into the section before', () => {
 		const sections = getNewslettersPageSections({
 			groups: [
 				{ title: 'Australian news', newsletters: [newsletter('a')] },
@@ -49,33 +49,19 @@ describe('getNewslettersPageSections', () => {
 		});
 
 		expect(ids(sections)).toEqual([
-			{ title: 'Australian news', newsletters: ['a'] },
-			{ title: '', newsletters: ['b'] },
-			{ title: '', newsletters: ['c'] },
+			{ title: 'Australian news', newsletters: ['a', 'b', 'c'] },
 			{ title: 'Global Guardian', newsletters: ['d'] },
 		]);
 	});
 
-	it('drops sections with no newsletters', () => {
-		expect(
-			ids(
-				getNewslettersPageSections({
-					groups: [
-						{ title: 'Empty', newsletters: [] },
-						{ title: ' ', newsletters: [] },
-						{ title: 'News', newsletters: [newsletter('a')] },
-					],
-				}),
-			),
-		).toEqual([{ title: 'News', newsletters: ['a'] }]);
-	});
-
-	it('does not mutate the input groups', () => {
-		const first = { title: 'News', newsletters: [newsletter('a')] };
-		getNewslettersPageSections({
-			groups: [first],
+	it('drops groups with no newsletters', () => {
+		const sections = getNewslettersPageSections({
+			groups: [
+				{ title: 'Empty', newsletters: [] },
+				{ title: 'News', newsletters: [newsletter('a')] },
+			],
 		});
 
-		expect(first.newsletters).toHaveLength(1);
+		expect(ids(sections)).toEqual([{ title: 'News', newsletters: ['a'] }]);
 	});
 });

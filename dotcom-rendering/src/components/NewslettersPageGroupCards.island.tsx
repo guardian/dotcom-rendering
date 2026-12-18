@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { between, from, space, until } from '@guardian/source/foundations';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import { newslettersPageRedesignExperiment } from '../lib/newslettersPageRedesignExperiment';
 import { useIsInView } from '../lib/useIsInView';
@@ -13,15 +13,11 @@ type Props = {
 	groupTitle: string;
 	groupPosition: number;
 	newsletters: Newsletter[];
-	/** The reader's group in the `newsletters-page-redesign` A/B test */
-	abTestVariant: string;
 };
 
 /**
- * One column on mobile, two from 660px (phablet) and four from desktop. Columns are
- * 20px apart with a vertical divider centred in the gap. Rows are 12px apart
- * on mobile, 20px from 660px and 24px from desktop. Cards fill their grid cell
- * so cards in the same row share a height.
+ * One column on mobile, two from phablet and four from desktop. Cards fill
+ * their grid cell so cards in the same row share a height.
  */
 const gridStyles = css`
 	display: grid;
@@ -42,8 +38,8 @@ const gridStyles = css`
 	}
 `;
 
-/** Centres a 1px divider in the 20px gap to the left of a cell. */
-const dividerOffset = space[5] / 2 + 0.5;
+/** Puts a 1px divider halfway across the 20px gap to the left of a cell. */
+const dividerOffset = space[5] / 2;
 
 /** A 1px rule above a row, then 8px */
 const rowRuleOffset = 1 + space[2];
@@ -128,7 +124,6 @@ type CardProps = {
 	cardPosition: number;
 	groupTitle: string;
 	groupPosition: number;
-	abTestVariant: string;
 };
 
 /**
@@ -141,16 +136,14 @@ const TrackedCard = ({
 	cardPosition,
 	groupTitle,
 	groupPosition,
-	abTestVariant,
 }: CardProps) => {
-	// Same threshold as the existing page's `NewsletterCard`
+	// Same threshold as the existing page's `NewsletterCard`. Without
+	// `repeat`, `useIsInView` only becomes true once, so this fires once.
 	const [hasBeenSeen, setIsInViewRef] = useIsInView({ threshold: 0.9 });
-	const hasReportedSeen = useRef(false);
 	const { renderingTarget } = useConfig();
 
 	useEffect(() => {
-		if (hasBeenSeen !== true || hasReportedSeen.current) return;
-		hasReportedSeen.current = true;
+		if (hasBeenSeen !== true) return;
 
 		void submitComponentEvent(
 			{
@@ -169,7 +162,7 @@ const TrackedCard = ({
 				}),
 				abTest: {
 					name: newslettersPageRedesignExperiment.name,
-					variant: abTestVariant,
+					variant: newslettersPageRedesignExperiment.variant,
 				},
 			},
 			renderingTarget,
@@ -180,7 +173,6 @@ const TrackedCard = ({
 		groupTitle,
 		cardPosition,
 		groupPosition,
-		abTestVariant,
 		renderingTarget,
 	]);
 
@@ -205,7 +197,6 @@ export const NewslettersPageGroupCards = ({
 	groupTitle,
 	groupPosition,
 	newsletters,
-	abTestVariant,
 }: Props) => (
 	<ul css={gridStyles}>
 		{newsletters.map((newsletter, index) => (
@@ -215,7 +206,6 @@ export const NewslettersPageGroupCards = ({
 				cardPosition={index}
 				groupTitle={groupTitle}
 				groupPosition={groupPosition}
-				abTestVariant={abTestVariant}
 			/>
 		))}
 	</ul>

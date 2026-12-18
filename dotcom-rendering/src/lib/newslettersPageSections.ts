@@ -9,20 +9,37 @@ export type NewslettersPageSection = {
 
 /**
  * Turns the configured groups into the topic sections shown on the
- * redesigned page, keeping the configured order. Sections with no
- * newsletters are dropped.
+ * redesigned page, keeping the configured order. Groups with no newsletters
+ * are dropped.
  *
- * Some editions (e.g. Australia) split a topic across several groups with a
- * blank title (`' '`) so the existing page can show it in short carousels.
- * For now each of those groups is its own untitled section.
+ * Some editions (e.g. Australia) split a topic across several groups, with
+ * a blank title (`' '`) on all but the first, so the existing page can show
+ * it in short carousels. Those groups are merged into the section before.
  */
 export const getNewslettersPageSections = ({
 	groups,
-}: GroupedNewsletters): NewslettersPageSection[] =>
-	groups
-		.filter((group) => group.newsletters.length > 0)
-		.map((group) => ({
-			title: group.title.trim(),
-			subtitle: group.subtitle,
-			newsletters: [...group.newsletters],
-		}));
+}: GroupedNewsletters): NewslettersPageSection[] => {
+	const sections: NewslettersPageSection[] = [];
+
+	for (const group of groups) {
+		if (group.newsletters.length === 0) continue;
+
+		const title = group.title.trim();
+		const previous = sections.at(-1);
+
+		if (title === '' && previous) {
+			previous.newsletters = [
+				...previous.newsletters,
+				...group.newsletters,
+			];
+		} else {
+			sections.push({
+				title,
+				subtitle: group.subtitle,
+				newsletters: group.newsletters,
+			});
+		}
+	}
+
+	return sections;
+};

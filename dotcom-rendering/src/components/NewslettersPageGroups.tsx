@@ -15,8 +15,6 @@ import { Section } from './Section';
 
 type Props = {
 	groupedNewsletters: GroupedNewsletters;
-	/** The reader's group in the `newsletters-page-redesign` A/B test */
-	abTestVariant: string;
 };
 
 const titleStyles = css`
@@ -30,26 +28,20 @@ const subtitleStyles = css`
 	${textSans15};
 	color: ${palette('--newsletters-page-card-description')};
 `;
-/**
- * Below wide the title sits above the grid. The space below it follows
- * Figma: 12px on mobile, 20px from 660px and 10px on desktop.
- */
+/** Below wide the title sits above the grid */
 const aboveGridStyles = css`
 	margin-bottom: ${space[3]}px;
 	${from.phablet} {
 		margin-bottom: ${space[5]}px;
 	}
 	${from.desktop} {
-		margin-bottom: 10px;
+		margin-bottom: ${space[2]}px;
 	}
 	${from.wide} {
 		display: none;
 	}
 `;
-/**
- * From wide the title is in the left column instead, lined up with the top
- * of the cards
- */
+/** From wide the title is in the left column, level with the cards */
 const leftColumnStyles = css`
 	padding-top: ${space[2]}px;
 
@@ -58,13 +50,10 @@ const leftColumnStyles = css`
 	}
 `;
 /**
- * Replaces Section's vertical margins (8px above, 36px below) with Figma's:
- * 8px above, and between the last card and the next section's rule 40px on
- * mobile and 24px from 660px.
+ * Replaces Section's vertical margins with the spacing from the design.
  *
- * From wide, a vertical line separates the title column from the cards. It
- * runs alongside the cards only, leaving a gap above and below it so it
- * doesn't touch the section's horizontal rules.
+ * From wide, a vertical line separates the title column from the cards,
+ * stopping short of the section's horizontal rules.
  */
 const contentStyles = css`
 	position: relative;
@@ -79,11 +68,9 @@ const contentStyles = css`
 		::before {
 			content: '';
 			position: absolute;
-			/* Matches the padding above and below the cards */
 			top: ${space[2]}px;
 			bottom: ${space[6]}px;
-			/* 9px to the left of the cards, as in Figma */
-			left: -9px;
+			left: -${space[5] / 2}px;
 			width: 1px;
 			background-color: ${palette('--newsletters-page-card-border')};
 		}
@@ -95,8 +82,8 @@ type TitleProps = {
 	subtitle?: string;
 };
 /**
- * The topic title, in Text Sans Bold 20 as in Figma. `Section`'s own title is
- * a larger headline style, so it isn't used here.
+ * `Section`'s own title is a larger headline style than the design, so it
+ * isn't used here.
  */
 const SectionTitle = ({ title, subtitle }: TitleProps) => (
 	<>
@@ -111,10 +98,7 @@ const SectionTitle = ({ title, subtitle }: TitleProps) => (
  * for the reader's edition. Unlike the existing page there are no carousels:
  * each section shows all of its newsletters in a responsive grid.
  */
-export const NewslettersPageGroups = ({
-	groupedNewsletters,
-	abTestVariant,
-}: Props) => (
+export const NewslettersPageGroups = ({ groupedNewsletters }: Props) => (
 	<>
 		{getNewslettersPageSections(groupedNewsletters).map(
 			(section, index) => (
@@ -153,7 +137,6 @@ export const NewslettersPageGroups = ({
 								groupTitle={section.title}
 								groupPosition={index}
 								newsletters={section.newsletters}
-								abTestVariant={abTestVariant}
 							/>
 						</Island>
 					</div>

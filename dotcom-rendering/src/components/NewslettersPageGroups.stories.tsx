@@ -46,7 +46,6 @@ const illustration =
  */
 export const Default = meta.story({
 	args: {
-		abTestVariant: 'variant',
 		groupedNewsletters: {
 			groups: [
 				{
@@ -100,7 +99,7 @@ export const Default = meta.story({
 							illustration,
 						),
 						newsletter(
-							'trump-on-trial',
+							'long-name',
 							'The Europe and Middle East morning briefing newsletter',
 							'Every weekday',
 							'A long description that wraps over several lines to check that text never overlaps the image or the sign-up button in a narrow column.',
@@ -125,6 +124,55 @@ export const Default = meta.story({
 							index % 2 === 0 ? illustration : undefined,
 						),
 					),
+				},
+			],
+		},
+	},
+});
+
+/**
+ * Some editions (e.g. Australia) split a topic across groups with a blank
+ * title. These are shown as one section.
+ */
+export const BlankTitledGroups = meta.story({
+	args: {
+		groupedNewsletters: {
+			groups: [
+				{
+					title: 'Australian news and politics',
+					newsletters: [
+						newsletter(
+							'morning-mail',
+							'Morning Mail',
+							'Every weekday',
+							'Get early news, analysis and exclusives.',
+							illustration,
+						),
+						newsletter(
+							'politics-really',
+							'Politics, really',
+							'Weekly',
+							'The week in Australian politics.',
+						),
+					],
+				},
+				{
+					title: ' ',
+					newsletters: [
+						newsletter(
+							'weekly-beast',
+							'The Weekly Beast',
+							'Weekly',
+							'The week in Australian media.',
+							illustration,
+						),
+						newsletter(
+							'clear-air-australia',
+							'Clear Air',
+							'Weekly',
+							'Climate and environment news.',
+						),
+					],
 				},
 			],
 		},

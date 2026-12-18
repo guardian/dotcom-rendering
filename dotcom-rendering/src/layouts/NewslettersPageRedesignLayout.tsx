@@ -5,7 +5,6 @@ import { NewslettersPageGroups } from '../components/NewslettersPageGroups';
 import { NewslettersPageHeader } from '../components/NewslettersPageHeader';
 import { Section } from '../components/Section';
 import { getContributionsServiceUrl } from '../lib/contributions';
-import { newslettersPageRedesignExperiment } from '../lib/newslettersPageRedesignExperiment';
 import type { NavType } from '../model/extract-nav';
 import type { DCRNewslettersPageType } from '../types/newslettersPage';
 
@@ -62,7 +61,6 @@ export const NewslettersPageRedesignLayout = ({
 				/>
 				<NewslettersPageGroups
 					groupedNewsletters={newslettersPage.groupedNewsletters}
-					abTestVariant={newslettersPageRedesignExperiment.variant}
 				/>
 			</main>
 

@@ -412,6 +412,15 @@ requests.push(
  * have quite different layouts (AU has many untitled groups), so we
  * generate a fixture for each.
  */
+/**
+ * Frontend sends more properties than DCR reads, so keep only those in the
+ * schema for the newsletters fixtures to type-check
+ */
+const pickKnown = (data, schema) =>
+	Object.fromEntries(
+		Object.entries(data).filter(([key]) => key in schema.properties),
+	);
+
 const newslettersEditions = ['UK', 'AU'];
 
 for (const edition of newslettersEditions) {
@@ -428,15 +437,6 @@ for (const edition of newslettersEditions) {
 						`Expected editionId ${edition} but received ${json.editionId}`,
 					);
 				}
-
-				// Frontend sends more properties than DCR reads, so keep only
-				// those in FENewslettersPageType for the fixture to type-check
-				const pickKnown = (data, schema) =>
-					Object.fromEntries(
-						Object.entries(data).filter(
-							([key]) => key in schema.properties,
-						),
-					);
 
 				const page = {
 					...pickKnown(json, newslettersPageSchema),
