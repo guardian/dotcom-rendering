@@ -37,6 +37,7 @@ import type { NavType } from '../model/extract-nav';
 import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
 import type { RenderingTarget } from '../types/renderingTarget';
+import { FullPageInteractiveArticle } from './interactives/FullPageInteractiveArticle';
 import { InteractiveArticleGridDeprecated } from './interactives/InteractiveArticleGridDeprecated';
 import { getLayoutType, getMainMediaInfo } from './lib/articleArrangements';
 import { pageSkinContainer } from './lib/pageSkin';
@@ -98,6 +99,8 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 	const isInteractive = format.design === ArticleDesign.Interactive;
 	const isLegacyInteractive =
 		firstPublicationDate < interactiveLayoutSwitchoverDate && isInteractive;
+	const isFullPageInteractive =
+		format.design === ArticleDesign.FullPageInteractive;
 
 	const showComments = article.isCommentable && !isPaidContent;
 
@@ -192,7 +195,8 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						showSlimNav={
 							(format.display === ArticleDisplay.Immersive &&
 								!isFilterArticle) ||
-							isInteractive
+							isInteractive ||
+							isFullPageInteractive
 						}
 						hasPageSkin={hasPageSkin}
 						hasPageSkinContentSelfConstrain={true}
@@ -255,6 +259,11 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				<div id="article">
 					{isLegacyInteractive ? (
 						<InteractiveArticleGridDeprecated {...props} />
+					) : isFullPageInteractive ? (
+						<FullPageInteractiveArticle
+							article={article}
+							format={format}
+						/>
 					) : (
 						<StandardLayoutArticleGrid
 							article={article}
@@ -267,7 +276,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					)}
 				</div>
 
-				{isWeb && renderAds && !isLabs && (
+				{isWeb && renderAds && !isLabs && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						padSides={false}
@@ -284,7 +293,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{article.storyPackage && (
+				{article.storyPackage && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						backgroundColour={themePalette(
@@ -312,33 +321,37 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{!(format.design === ArticleDesign.Picture && isApps) && (
-					<Island priority="feature" defer={{ until: 'visible' }}>
-						<OnwardsUpper
-							ajaxUrl={article.config.ajaxUrl}
-							hasRelated={article.hasRelated}
-							hasStoryPackage={article.hasStoryPackage}
-							isAdFreeUser={article.isAdFreeUser}
-							pageId={article.pageId}
-							isPaidContent={!!article.config.isPaidContent}
-							showRelatedContent={
-								article.config.showRelatedContent
-							}
-							keywordIds={article.config.keywordIds}
-							contentType={article.contentType}
-							tags={article.tags}
-							format={format}
-							pillar={format.theme}
-							editionId={article.editionId}
-							shortUrlId={article.config.shortUrlId}
-							discussionApiUrl={article.config.discussionApiUrl}
-							serverTime={serverTime}
-							renderingTarget={renderingTarget}
-							webURL={article.webURL}
-						/>
-					</Island>
-				)}
-				{showComments && (
+				{!(format.design === ArticleDesign.Picture && isApps) &&
+					!isFullPageInteractive && (
+						<Island priority="feature" defer={{ until: 'visible' }}>
+							<OnwardsUpper
+								ajaxUrl={article.config.ajaxUrl}
+								hasRelated={article.hasRelated}
+								hasStoryPackage={article.hasStoryPackage}
+								isAdFreeUser={article.isAdFreeUser}
+								pageId={article.pageId}
+								isPaidContent={!!article.config.isPaidContent}
+								showRelatedContent={
+									article.config.showRelatedContent
+								}
+								keywordIds={article.config.keywordIds}
+								contentType={article.contentType}
+								tags={article.tags}
+								format={format}
+								pillar={format.theme}
+								editionId={article.editionId}
+								shortUrlId={article.config.shortUrlId}
+								discussionApiUrl={
+									article.config.discussionApiUrl
+								}
+								serverTime={serverTime}
+								renderingTarget={renderingTarget}
+								webURL={article.webURL}
+							/>
+						</Island>
+					)}
+
+				{showComments && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						sectionId="comments"
@@ -367,7 +380,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{!isPaidContent && (
+				{!isPaidContent && !isFullPageInteractive && (
 					<Section
 						title="Most viewed"
 						padContent={false}
@@ -395,7 +408,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{isWeb && renderAds && !isLabs && (
+				{isWeb && renderAds && !isLabs && !isFullPageInteractive && (
 					<Section
 						fullWidth={true}
 						padSides={false}
