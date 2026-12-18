@@ -1,3 +1,11 @@
+import { css } from '@emotion/react';
+import {
+	from,
+	space,
+	textSans15,
+	textSansBold20,
+	until,
+} from '@guardian/source/foundations';
 import { getNewslettersPageSections } from '../lib/newslettersPageSections';
 import { palette } from '../palette';
 import type { GroupedNewsletters } from '../types/newslettersPage';
@@ -11,6 +19,60 @@ type Props = {
 	abTestVariant: string;
 };
 
+const titleStyles = css`
+	margin: 0;
+	${textSansBold20};
+	color: ${palette('--newsletters-page-header-text')};
+	overflow-wrap: break-word;
+`;
+const subtitleStyles = css`
+	margin: 0;
+	${textSans15};
+	color: ${palette('--newsletters-page-card-description')};
+`;
+/**
+ * Below leftCol the title sits above the grid. The space below it follows
+ * Figma: 12px on mobile, 20px from 660px and 10px on desktop.
+ */
+const aboveGridStyles = css`
+	margin-bottom: ${space[3]}px;
+	${from.phablet} {
+		margin-bottom: ${space[5]}px;
+	}
+	${from.desktop} {
+		margin-bottom: 10px;
+	}
+	${from.leftCol} {
+		display: none;
+	}
+`;
+/**
+ * From leftCol the title is in the left column instead, lined up with the top
+ * of the cards
+ */
+const leftColumnStyles = css`
+	padding-top: ${space[2]}px;
+
+	${until.leftCol} {
+		display: none;
+	}
+`;
+type TitleProps = {
+	title: string;
+	subtitle?: string;
+};
+/**
+ * The topic title, in Text Sans Bold 20 as in Figma. `Section`'s own title is
+ * a larger headline style, so it isn't used here.
+ */
+const SectionTitle = ({ title, subtitle }: TitleProps) => (
+	<>
+		<h2 css={titleStyles}>{title}</h2>
+		{subtitle !== undefined && subtitle !== '' && (
+			<p css={subtitleStyles}>{subtitle}</p>
+		)}
+	</>
+);
 /**
  * Every newsletter, listed under its topic heading in the order configured
  * for the reader's edition. Unlike the existing page there are no carousels:
@@ -26,14 +88,30 @@ export const NewslettersPageGroups = ({
 				<Section
 					// Titles aren't unique, but every section has a newsletter
 					key={section.newsletters[0]?.identityName ?? section.title}
-					title={section.title || undefined}
-					description={section.subtitle}
+					leftContent={
+						section.title !== '' && (
+							<div css={leftColumnStyles}>
+								<SectionTitle
+									title={section.title}
+									subtitle={section.subtitle}
+								/>
+							</div>
+						)
+					}
 					ophanComponentName="newsletters-page-topic"
 					ophanComponentLink={section.title || undefined}
 					topBorderColour={palette(
 						'--newsletters-page-section-border',
 					)}
 				>
+					{section.title !== '' && (
+						<div css={aboveGridStyles}>
+							<SectionTitle
+								title={section.title}
+								subtitle={section.subtitle}
+							/>
+						</div>
+					)}
 					<Island priority="feature" defer={{ until: 'visible' }}>
 						<NewslettersPageGroupCards
 							groupTitle={section.title}
