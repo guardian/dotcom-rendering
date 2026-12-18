@@ -1,22 +1,34 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { submitComponentEvent } from '../client/ophan/ophan';
+import type { GameStatus } from '../lib/puzzleProgress/types';
 import { puzzleEvent, type PuzzleTrackingContext } from '../lib/puzzleTracking';
 
-export const usePuzzleOpenTracking = (
+export const useReportPuzzleOpen = (
 	{ series, gameId }: PuzzleTrackingContext,
 	access: boolean | 'pending' | undefined,
 ) => {
 	const reported = useRef<string>();
-	useEffect(() => {
-		if (access === 'pending' || reported.current === gameId) {
-			return;
-		}
-		reported.current = gameId;
-		void submitComponentEvent(
-			puzzleEvent('VIEW', { series, gameId }, access),
-			'Web',
-		).catch(() => undefined);
-	}, [access, gameId, series]);
+	return useCallback(
+		(status?: GameStatus) => {
+			if (access === 'pending' || reported.current === gameId) {
+				return;
+			}
+			reported.current = gameId;
+			void submitComponentEvent(
+				puzzleEvent('VIEW', { series, gameId }, access, status),
+				'Web',
+			).catch(() => undefined);
+		},
+		[access, gameId, series],
+	);
+};
+
+export const usePuzzleOpenTracking = (
+	puzzle: PuzzleTrackingContext,
+	access: boolean | 'pending' | undefined,
+) => {
+	const reportOpen = useReportPuzzleOpen(puzzle, access);
+	useEffect(() => reportOpen(), [reportOpen]);
 };
 
 /** Ungated crossword pages have no client-side access decision to wait for. */

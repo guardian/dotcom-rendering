@@ -10,9 +10,9 @@ import {
 import { SvgGuardianLogo } from '@guardian/source/react-components';
 import { LinkButton } from '@guardian/source/react-components';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types/props/inline1';
-import sanitize from 'sanitize-html';
 import { InlineSkipToWrapper } from '../../InlineSkipToWrapper';
 import type { ReactComponent } from '../lib/ReactComponent';
+import { sanitiseRrcp } from '../lib/sanitiseRrcp';
 import { enrichSupportUrl } from '../lib/tracking';
 import type { ImageAttrs } from '../shared/ResponsiveImage';
 import { ResponsiveImage } from '../shared/ResponsiveImage';
@@ -120,10 +120,6 @@ const desktopImageStyles = css`
 		}
 	}
 `;
-
-// This is used to sanitize the HTML for the title
-// and description to allow for custom styling in RRCP
-const allowedHTMLTags = ['s', 'em', 'strong', 'a'];
 
 interface HexColourWithStrings {
 	r: string;
@@ -264,11 +260,7 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 								style={{
 									'--heading-text': colours.basic.headerText,
 								}}
-								dangerouslySetInnerHTML={{
-									__html: sanitize(heading, {
-										allowedTags: allowedHTMLTags,
-									}),
-								}}
+								dangerouslySetInnerHTML={sanitiseRrcp(heading)}
 							/>
 						)
 					)}
@@ -276,11 +268,7 @@ export const SupporterRevenue: ReactComponent<Inline1Props> = ({
 					<p
 						css={bodyStyles}
 						style={{ '--body-text': colours.basic.bodyText }}
-						dangerouslySetInnerHTML={{
-							__html: sanitize(body, {
-								allowedTags: allowedHTMLTags,
-							}),
-						}}
+						dangerouslySetInnerHTML={sanitiseRrcp(body)}
 					/>
 
 					<div css={ctaContainerStyles}>
