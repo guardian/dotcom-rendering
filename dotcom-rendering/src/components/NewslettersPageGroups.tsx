@@ -71,6 +71,17 @@ const contentStyles = css`
 	}
 `;
 
+/**
+ * From phablet the page header has its own bottom border. Pull the sections up
+ * by 1px so the first section's top rule sits on it, rather than drawing a
+ * second line just below it.
+ */
+const overlapHeaderBorderStyles = css`
+	${from.phablet} {
+		margin-top: -1px;
+	}
+`;
+
 type TitleProps = {
 	title: string;
 	subtitle?: string;
@@ -96,7 +107,7 @@ export const NewslettersPageGroups = ({
 	groupedNewsletters,
 	abTestVariant,
 }: Props) => (
-	<>
+	<div css={overlapHeaderBorderStyles}>
 		{getNewslettersPageSections(groupedNewsletters).map(
 			(section, index) => (
 				<Section
@@ -141,5 +152,5 @@ export const NewslettersPageGroups = ({
 				</Section>
 			),
 		)}
-	</>
+	</div>
 );
