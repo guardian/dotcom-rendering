@@ -1,4 +1,5 @@
 import { getNewslettersPageSections } from '../lib/newslettersPageSections';
+import { palette } from '../palette';
 import type { GroupedNewsletters } from '../types/newslettersPage';
 import { Island } from './Island';
 import { NewslettersPageGroupCards } from './NewslettersPageGroupCards.island';
@@ -29,6 +30,9 @@ export const NewslettersPageGroups = ({
 					description={section.subtitle}
 					ophanComponentName="newsletters-page-topic"
 					ophanComponentLink={section.title || undefined}
+					topBorderColour={palette(
+						'--newsletters-page-section-border',
+					)}
 				>
 					<Island priority="feature" defer={{ until: 'visible' }}>
 						<NewslettersPageGroupCards

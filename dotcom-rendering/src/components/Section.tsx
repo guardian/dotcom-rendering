@@ -59,6 +59,8 @@ type Props = {
 	backgroundColour?: string;
 	/** The colour of borders can be overriden */
 	borderColour?: string;
+	/** Overrides `borderColour` for the top border only */
+	topBorderColour?: string;
 	/** A React component can be passed to be inserted inside the left column */
 	leftContent?: React.ReactNode;
 	children?: React.ReactNode;
@@ -237,6 +239,7 @@ export const Section = ({
 	padContent = true,
 	verticalMargins = true,
 	borderColour,
+	topBorderColour,
 	backgroundColour,
 	children,
 	leftContent,
@@ -268,6 +271,7 @@ export const Section = ({
 				padSides={padSides}
 				padBottom={padBottom}
 				borderColour={borderColour ?? palette('--article-border')}
+				topBorderColour={topBorderColour}
 				backgroundColour={
 					backgroundColour ?? palette('--section-background')
 				}
@@ -296,6 +300,7 @@ export const Section = ({
 			showTopBorder={showTopBorder}
 			padSides={padSides}
 			borderColour={borderColour ?? palette('--article-border')}
+			topBorderColour={topBorderColour}
 			backgroundColour={
 				backgroundColour ?? palette('--section-background')
 			}
