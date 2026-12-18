@@ -77,6 +77,7 @@ import {
 } from '../layouts/lib/interactiveLegacyStyling';
 import type { Switches } from '../types/config';
 import type { FEElement, RoleType, StarRating } from '../types/content';
+import type { AspectRatio } from '../types/front';
 import {
 	ArticleDesign,
 	type ArticleFormat,
@@ -112,6 +113,7 @@ type Props = {
 	contentLayout?: string;
 	articleArrangement?: LayoutType;
 	idApiUrl?: string;
+	mobileAspectRatio?: AspectRatio;
 };
 
 // updateRole modifies the role of an element in a way appropriate for most
@@ -184,6 +186,7 @@ export const renderElement = ({
 	contentLayout,
 	articleArrangement,
 	idApiUrl,
+	mobileAspectRatio,
 }: Props) => {
 	const isBlog =
 		format.design === ArticleDesign.LiveBlog ||
@@ -984,6 +987,7 @@ export const renderElement = ({
 						hidePillOnMobile={false}
 						contentType={contentType}
 						contentLayout={contentLayout}
+						mobileAspectRatio={mobileAspectRatio}
 					/>
 				</Island>
 			);
@@ -1089,6 +1093,7 @@ export const RenderArticleElement = ({
 	contentLayout,
 	articleArrangement,
 	idApiUrl,
+	mobileAspectRatio,
 }: Props) => {
 	const withUpdatedRole = updateRole(element, format);
 
@@ -1118,6 +1123,7 @@ export const RenderArticleElement = ({
 		contentLayout,
 		articleArrangement,
 		idApiUrl,
+		mobileAspectRatio,
 	});
 
 	const isInteractiveAtomInInteractiveGrid =

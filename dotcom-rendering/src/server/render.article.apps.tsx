@@ -32,9 +32,13 @@ export const renderArticle = (
 } => {
 	const { design, frontendData, theme } = article;
 	const renderingTarget = 'Apps';
+	const isGuDoc = frontendData.tags.some(
+		(tag) => tag.id === 'news/series/the-guardian-documentary',
+	);
 	const config: Config = {
 		renderingTarget,
 		darkModeAvailable: true,
+		forceDark: isGuDoc,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
 		disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
