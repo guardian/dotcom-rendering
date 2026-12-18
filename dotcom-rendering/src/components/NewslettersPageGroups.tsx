@@ -60,14 +60,33 @@ const leftColumnStyles = css`
 /**
  * Replaces Section's vertical margins (8px above, 36px below) with Figma's:
  * 8px above, and between the last card and the next section's rule 40px on
- * mobile and 24px from 660px
+ * mobile and 24px from 660px.
+ *
+ * From wide, a vertical line separates the title column from the cards. It
+ * runs alongside the cards only, leaving a gap above and below it so it
+ * doesn't touch the section's horizontal rules.
  */
 const contentStyles = css`
+	position: relative;
 	padding-top: ${space[2]}px;
 	padding-bottom: ${space[10]}px;
 
 	${from.phablet} {
 		padding-bottom: ${space[6]}px;
+	}
+
+	${from.wide} {
+		::before {
+			content: '';
+			position: absolute;
+			/* Matches the padding above and below the cards */
+			top: ${space[2]}px;
+			bottom: ${space[6]}px;
+			/* 9px to the left of the cards, as in Figma */
+			left: -9px;
+			width: 1px;
+			background-color: ${palette('--newsletters-page-card-border')};
+		}
 	}
 `;
 
