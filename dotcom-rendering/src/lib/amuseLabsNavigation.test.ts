@@ -16,14 +16,21 @@ describe('getAmuseLabsCalendarPath', () => {
 	])(
 		'resolves %s to its calendar on the current site',
 		(type, slug, group) => {
-			expect(
-				getAmuseLabsCalendarPath(JSON.stringify(message(type)), slug),
-			).toBe(`/puzzles-and-games/${group}/${slug}/archive`);
+			for (const raw of [message(type), JSON.stringify(message(type))]) {
+				expect(getAmuseLabsCalendarPath(raw, slug)).toBe(
+					`/puzzles-and-games/${group}/${slug}/archive`,
+				);
+			}
 		},
 	);
 
 	it.each([
-		message(),
+		{ ...message(), type: 'PUZZLE_COMPLETE' },
+		{ ...message(), destination: 'https://example.com' },
+		message('WORDWHEEL'),
+		message('UNKNOWN'),
+		message('__proto__'),
+		{ ...message(), puzzleType: null },
 		undefined,
 		null,
 		'{',

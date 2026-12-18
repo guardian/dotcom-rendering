@@ -8,12 +8,11 @@ const calendars = {
 	WORDWHEEL: ['word-games', 'word-wheel'],
 } as const;
 
-/** Resolve only the agreed JSON-string contract, for the game currently embedded. */
+/** Resolve JSON strings or object payloads for the game currently embedded. */
 export const getAmuseLabsCalendarPath = (
 	raw: unknown,
 	slug: string,
 ): string | undefined => {
-	if (typeof raw !== 'string') return undefined;
 	const message = parseAmuseLabsMessage(raw);
 	if (
 		message?.type !== 'NAVIGATE' ||

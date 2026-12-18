@@ -21,10 +21,20 @@ for (const origin of [
 		}) => {
 			await disableCMP(context);
 			const calendar = `/puzzles-and-games/${group}/${slug}/archive`;
+			const message = JSON.stringify({
+				type: 'NAVIGATE',
+				destination: 'calendar',
+				puzzleType,
+			});
+			// Cover object payloads from staging and the agreed JSON strings from production.
+			const payload =
+				origin === 'https://staging.amuselabs.com'
+					? message
+					: `JSON.stringify(${message})`;
 			await context.route(`${origin}/**`, (route) =>
 				route.fulfill({
 					contentType: 'text/html',
-					body: `<button onclick='parent.postMessage(JSON.stringify({type:"NAVIGATE",destination:"calendar",puzzleType:"${puzzleType}"}),${JSON.stringify(ORIGIN)})'>More Puzzles</button>`,
+					body: `<button onclick='parent.postMessage(${payload},${JSON.stringify(ORIGIN)})'>More Puzzles</button>`,
 				}),
 			);
 			await page.route(`**${calendar}`, (route) =>
