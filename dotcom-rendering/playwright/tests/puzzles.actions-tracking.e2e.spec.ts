@@ -24,6 +24,7 @@ const configOverrides = {
 const loadActions = async (
 	page: Page,
 	source: PuzzleActionSource = 'puzzle-page',
+	restricted = false,
 ) => {
 	const impression = interceptOphanRequest({
 		page,
@@ -39,10 +40,15 @@ const loadActions = async (
 				configOverrides,
 				feFixture: {
 					...puzzle,
-					id: puzzlePath,
+					config: {
+						...puzzle.config,
+						serverSideABTests: { 'puzzles-new-hub-v3': 'variant' },
+					},
+					id: `/${puzzlePath}`,
 					isAdFreeUser: true,
 					instance: {
 						...puzzle.instance,
+						requiresSubscription: restricted,
 						puzzleDate: date,
 						moreFromPuzzlesAndGames: [],
 					},
@@ -135,6 +141,54 @@ test.describe('Puzzle PDF and share tracking', () => {
 		);
 	});
 
+	for (const game of [
+		{
+			source: 'crossword-page',
+			id: crosswordPath,
+			levels: ['word', 'crossword', 'quick_crossword'],
+			allowed: true,
+		},
+		{
+			source: 'puzzle-page',
+			id: puzzlePath,
+			levels: ['number', 'sudoku', 'easy_sudoku'],
+			allowed: false,
+		},
+	] as const) {
+		test(`reports the game type and access on opening ${game.id}`, async ({
+			page,
+		}) => {
+			const open = interceptOphanRequest({
+				page,
+				path: ADDITIONAL_REQUEST_PATH,
+				searchParamMatcher: (params) =>
+					params
+						.get('componentEvent')
+						?.includes('puzzles-game-open') === true,
+			});
+			const [request] = await Promise.all([
+				open,
+				loadActions(page, game.source, !game.allowed),
+			]);
+			expect(
+				JSON.parse(
+					new URL(request.url()).searchParams.get('componentEvent')!,
+				),
+			).toMatchObject({
+				action: 'VIEW',
+				value: game.id,
+				component: {
+					id: 'puzzles-game-open',
+					labels: [
+						...game.levels.map(
+							(v, i) => `puzzleTypeL${i + 1}:${v}`,
+						),
+						`allowed_to_play:${game.allowed}`,
+					],
+				},
+			});
+		});
+	}
 	test('tracks crossword PDF opening and keeps its exact destination and new-tab behaviour', async ({
 		context,
 		page,
@@ -160,7 +214,7 @@ test.describe('Puzzle PDF and share tracking', () => {
 			{
 				component: 'puzzles-actions:crossword-page',
 				names: [
-					'puzzles | pdf-open | slug-quick | date-2026-11-08 | provider-guardian-crossword',
+					'puzzles | pdf-open | slug-quick | date-2026-11-08 | provider-guardian-crossword | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 				],
 			},
 		]);
@@ -183,7 +237,7 @@ test.describe('Puzzle PDF and share tracking', () => {
 			{
 				component: 'puzzles-actions:puzzle-page',
 				names: [
-					'puzzles | share-attempt | copy | ArticleMeta | slug-sudoku-easy | date-2026-11-09 | provider-amuselabs',
+					'puzzles | share-attempt | copy | ArticleMeta | slug-sudoku-easy | date-2026-11-09 | provider-amuselabs | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
 				],
 			},
 		]);

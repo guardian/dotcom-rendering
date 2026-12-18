@@ -40,3 +40,23 @@ export const WithStruckThroughLabel = {
 		label: '~£10~ £5 at Amazon',
 	},
 } satisfies Story;
+
+export const WithLivePrice = {
+	args: {
+		label: '£10 at Amazon',
+		latestPrice: { currencySymbol: '£', price: '5' },
+	},
+	parameters: {
+		config: { disableAffiliateStrikethrough: true },
+	},
+} satisfies Story;
+
+export const WithLivePriceAndStrikethrough = {
+	args: {
+		label: '£10 at Amazon',
+		latestPrice: { currencySymbol: '£', price: '5' },
+	},
+	parameters: {
+		config: { disableAffiliateStrikethrough: false },
+	},
+} satisfies Story;

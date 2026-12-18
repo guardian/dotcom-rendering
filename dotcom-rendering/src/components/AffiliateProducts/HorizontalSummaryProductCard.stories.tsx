@@ -42,4 +42,20 @@ export const WithLivePrice = meta.story({
 			ctaIndex: 0,
 		},
 	},
+	parameters: {
+		config: { disableAffiliateStrikethrough: true },
+	},
+});
+
+export const WithLivePriceAndStrikethrough = meta.story({
+	args: {
+		...meta.input.args,
+		product: {
+			productBlock: { ...exampleLivePricingProduct, h2Id: 'example-1' },
+			ctaIndex: 0,
+		},
+	},
+	parameters: {
+		config: { disableAffiliateStrikethrough: false },
+	},
 });

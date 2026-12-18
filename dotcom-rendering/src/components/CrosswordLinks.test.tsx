@@ -16,7 +16,7 @@ describe('crossword PDF tracking', () => {
 			screen.getByRole('link', { name: 'Print version' }),
 		).toHaveAttribute(
 			'data-link-name',
-			'puzzles | pdf-open | slug-cryptic | date-2024-11-03 | provider-guardian-crossword',
+			'puzzles | pdf-open | slug-cryptic | date-2024-11-03 | provider-guardian-crossword | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:cryptic_crossword',
 		);
 	});
 });

@@ -1,12 +1,13 @@
 import { css } from '@emotion/react';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useEffect } from 'react';
 import { getPuzzleIntcmp } from '../lib/puzzlesAcquisition';
 import { renderInModalRoot, usePuzzleAccess } from '../lib/usePuzzleAccess';
 import { palette as themePalette } from '../palette';
 import { buildFrameStyles, PuzzleIframe } from './PuzzleIframe.island';
+import { useReportPuzzleOpen } from './PuzzleOpenTracking.island';
 import { UnlockPremiumPuzzlesModal } from './UnlockPremiumPuzzlesModal';
 
-type Props = ComponentProps<typeof PuzzleIframe> &
+type Props = Omit<ComponentProps<typeof PuzzleIframe>, 'tracking'> &
 	Pick<
 		ComponentProps<typeof UnlockPremiumPuzzlesModal>,
 		'idUrl' | 'returnToArchivePath'
@@ -21,6 +22,7 @@ type Props = ComponentProps<typeof PuzzleIframe> &
 		 * with it so the API can find the puzzle.
 		 */
 		puzzleId?: string;
+		pageId: string;
 	};
 
 // Themed so the placeholder follows the page in dark mode: the same light
@@ -47,21 +49,38 @@ const placeholderStyles = css`
 export const PuzzleAccessGate = ({
 	requiresSubscription = false,
 	ajaxUrl,
+	pageId,
 	puzzleId,
 	puzzleDate,
 	idUrl,
 	returnToArchivePath,
 	...iframeProps
 }: Props) => {
-	const { view, authState } = usePuzzleAccess({
+	const { view, authState, trackingAccess } = usePuzzleAccess({
 		requiresSubscription,
 		ajaxUrl,
 		puzzleId,
 		puzzleDate,
 	});
 
+	const puzzle = {
+		series: iframeProps.puzzleConfig.slug,
+		gameId: pageId.replace(/^\//, '').replace(/\.json$/, ''),
+	};
+	const reportOpen = useReportPuzzleOpen(puzzle, trackingAccess);
+	// Blocked readers never mount the iframe or receive a game status.
+	useEffect(() => {
+		if (view === 'modal') reportOpen();
+	}, [view, reportOpen]);
+
 	if (view === 'board') {
-		return <PuzzleIframe {...iframeProps} puzzleDate={puzzleDate} />;
+		return (
+			<PuzzleIframe
+				{...iframeProps}
+				puzzleDate={puzzleDate}
+				tracking={{ gameId: puzzle.gameId, reportOpen }}
+			/>
+		);
 	}
 
 	return (
@@ -75,6 +94,7 @@ export const PuzzleAccessGate = ({
 			{view === 'modal' &&
 				renderInModalRoot(
 					<UnlockPremiumPuzzlesModal
+						puzzle={puzzle}
 						idUrl={idUrl}
 						intcmp={getPuzzleIntcmp(iframeProps.puzzleConfig.slug)}
 						isSignedIn={authState?.reader.isSignedIn}
