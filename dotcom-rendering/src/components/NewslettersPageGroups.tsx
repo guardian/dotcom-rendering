@@ -31,7 +31,7 @@ const subtitleStyles = css`
 	color: ${palette('--newsletters-page-card-description')};
 `;
 /**
- * Below leftCol the title sits above the grid. The space below it follows
+ * Below wide the title sits above the grid. The space below it follows
  * Figma: 12px on mobile, 20px from 660px and 10px on desktop.
  */
 const aboveGridStyles = css`
@@ -42,18 +42,18 @@ const aboveGridStyles = css`
 	${from.desktop} {
 		margin-bottom: 10px;
 	}
-	${from.leftCol} {
+	${from.wide} {
 		display: none;
 	}
 `;
 /**
- * From leftCol the title is in the left column instead, lined up with the top
+ * From wide the title is in the left column instead, lined up with the top
  * of the cards
  */
 const leftColumnStyles = css`
 	padding-top: ${space[2]}px;
 
-	${until.leftCol} {
+	${until.wide} {
 		display: none;
 	}
 `;
@@ -100,6 +100,7 @@ export const NewslettersPageGroups = ({
 					}
 					ophanComponentName="newsletters-page-topic"
 					ophanComponentLink={section.title || undefined}
+					hideLeftColUntilWide={true}
 					topBorderColour={palette(
 						'--newsletters-page-section-border',
 					)}

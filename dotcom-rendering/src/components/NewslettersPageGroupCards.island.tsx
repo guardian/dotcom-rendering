@@ -18,9 +18,9 @@ type Props = {
 };
 
 /**
- * One column on mobile, two from tablet and four from desktop. Columns are
+ * One column on mobile, two from 660px (phablet) and four from desktop. Columns are
  * 20px apart with a vertical divider centred in the gap. Rows are 12px apart
- * on mobile, 20px on tablet and 24px from desktop. Cards fill their grid cell
+ * on mobile, 20px from 660px and 24px from desktop. Cards fill their grid cell
  * so cards in the same row share a height.
  */
 const gridStyles = css`
@@ -31,7 +31,7 @@ const gridStyles = css`
 	padding: 0;
 	list-style: none;
 
-	${from.tablet} {
+	${from.phablet} {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: ${space[5]}px;
 	}
@@ -51,7 +51,7 @@ const rowRuleOffset = 1 + space[2];
 /**
  * The rules are decoration of the grid cell rather than part of the card:
  * - below desktop, each card has a rule above it;
- * - from tablet, every card except the first in its row has a vertical
+ * - from phablet, every card except the first in its row has a vertical
  *   divider to its left, spanning the height of the card;
  * - from desktop, every row after the first has a rule across its full width.
  */
@@ -65,7 +65,7 @@ const cellStyles = css`
 		padding-top: ${space[2]}px;
 	}
 
-	${from.tablet} {
+	${from.phablet} {
 		::before {
 			content: '';
 			position: absolute;
@@ -77,7 +77,7 @@ const cellStyles = css`
 		}
 	}
 
-	${between.tablet.and.desktop} {
+	${between.phablet.and.desktop} {
 		/* Start level with the rule above the card */
 		::before {
 			top: -1px;
