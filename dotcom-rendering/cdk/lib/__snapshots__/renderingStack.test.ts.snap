@@ -2234,7 +2234,7 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
         "ManagedInstancesCapacityProviderC2946447",
       ],
       "Properties": {
-        "MaxCapacity": 3,
+        "MaxCapacity": 30,
         "MinCapacity": 1,
         "ResourceId": {
           "Fn::Join": [
