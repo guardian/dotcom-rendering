@@ -1,6 +1,4 @@
-import path from 'node:path';
-import { isObject } from '@guardian/libs';
-import type { Configuration, Layout, LoggingEvent } from 'log4js';
+import type { Configuration, LoggingEvent } from 'log4js';
 import { addLayout, configure, getLogger, shutdown } from 'log4js';
 import { type DCRLoggingStore, loggingStore } from './logging-store';
 
@@ -38,28 +36,6 @@ const logFields = (logEvent: LoggingEvent): LogFields => {
 	};
 };
 
-const consoleLayout: Layout = {
-	type: 'pattern',
-	pattern: '%d{hh:mm:ss.SSS} %[[%p]%] - %x{message}',
-	tokens: {
-		message: (logEvent: LoggingEvent) => {
-			const fields = logFields(logEvent);
-
-			if (fields.request !== undefined && isObject(fields.response)) {
-				const status =
-					typeof fields.response.status === 'number'
-						? fields.response.status
-						: '[status missing]';
-				const requestPath = fields.request.path ?? '[path missing]';
-
-				return `${status} response for ${requestPath}`;
-			} else {
-				return logEvent.data;
-			}
-		},
-	},
-};
-
 addLayout('json', () => {
 	return (logEvent) => {
 		return JSON.stringify(logFields(logEvent));
@@ -75,49 +51,6 @@ const disableLog4js: Configuration = {
 		off: { appenders: ['console'], level: 'off' },
 	},
 };
-
-function configureLog4jsEC2() {
-	const logName = `dotcom-rendering.log`;
-
-	const logLocation =
-		process.env.NODE_ENV === 'production' &&
-		!process.env.DISABLE_LOGGING_AND_METRICS
-			? `/var/log/dotcom-rendering/${logName}`
-			: `${path.resolve('logs')}/${logName}`;
-
-	configure({
-		appenders: {
-			console: {
-				type: 'console',
-				layout: consoleLayout,
-			},
-			fileAppender: {
-				type: 'file',
-				filename: logLocation,
-				maxLogSize: '5M',
-				backups: 5,
-				compress: true,
-				layout: { type: 'json', separator: ',' },
-				// Owner Read & Write, Group Read
-				mode: 0o640,
-			},
-			out: {
-				type: 'stdout',
-				layout: { type: 'json', separator: ',' },
-			},
-		},
-		categories: {
-			default: { appenders: ['out'], level: 'off' },
-			production: { appenders: ['out', 'fileAppender'], level: 'info' },
-			code: { appenders: ['out', 'fileAppender'], level: 'debug' },
-			development: { appenders: ['console'], level: 'debug' },
-		},
-		// log4js cluster mode handling does not work as it prevents
-		// logs from processes other than the main process from
-		// writing to the log.
-		disableClustering: true,
-	});
-}
 
 function configureLog4jsECS() {
 	configure({
@@ -155,14 +88,7 @@ if (process.env.DISABLE_LOGGING_AND_METRICS === 'true') {
 	configure(disableLog4js);
 } else {
 	// See https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-environment-variables.html
-	const runningInECS =
-		process.env.AWS_EXECUTION_ENV?.startsWith('AWS_ECS_') === true;
-
-	if (runningInECS) {
-		configureLog4jsECS();
-	} else {
-		configureLog4jsEC2();
-	}
+	configureLog4jsECS();
 }
 
 const getLoggerCategory = (): string => {
