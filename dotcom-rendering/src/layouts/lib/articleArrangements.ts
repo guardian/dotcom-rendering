@@ -419,11 +419,13 @@ export const gridItemCss = (
 	layoutType: LayoutType,
 	format?: ArticleFormat,
 	hasPageSkin = false,
+	isWonderSeries = false,
 ): SerializedStyles => {
 	const areaOverrides = layoutCssMaps[layoutType][area] ?? {};
 	const weekendReadStyles =
-		layoutType === 'immersivePortrait' &&
-		format?.design === ArticleDesign.WeekendEssay
+		(layoutType === 'immersivePortrait' &&
+			format?.design === ArticleDesign.WeekendEssay) ||
+		isWonderSeries
 			? immersiveWeekendReadBelowDesktop[area]
 			: undefined;
 
