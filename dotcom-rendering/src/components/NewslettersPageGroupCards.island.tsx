@@ -45,11 +45,15 @@ const gridStyles = css`
 /** Centres a 1px divider in the 20px gap to the left of a cell. */
 const dividerOffset = space[5] / 2 + 0.5;
 
+/** A 1px rule above each row after the first on desktop, then 8px */
+const rowRuleOffset = 1 + space[2];
+
 /**
  * The rules are decoration of the grid cell rather than part of the card:
  * - below desktop, each card has a rule above it;
  * - from tablet, every card except the first in its row has a vertical
- *   divider to its left, spanning the full height of the row.
+ *   divider to its left, spanning the height of the card;
+ * - from desktop, every row after the first has a rule across its full width.
  */
 const cellStyles = css`
 	position: relative;
@@ -87,6 +91,26 @@ const cellStyles = css`
 	${from.desktop} {
 		:nth-of-type(4n + 1)::before {
 			display: none;
+		}
+
+		/* Every row after the first sits below a rule */
+		:nth-of-type(n + 5) {
+			padding-top: ${rowRuleOffset}px;
+
+			::before {
+				top: ${rowRuleOffset}px;
+			}
+		}
+
+		/* The first card in the row draws the rule across all four columns */
+		:nth-of-type(4n + 5)::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: calc(400% + ${3 * space[5]}px);
+			height: 1px;
+			background-color: ${palette('--newsletters-page-card-border')};
 		}
 	}
 `;

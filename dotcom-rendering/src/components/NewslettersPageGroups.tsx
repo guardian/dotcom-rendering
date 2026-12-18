@@ -27,7 +27,6 @@ export const NewslettersPageGroups = ({
 					key={section.newsletters[0]?.identityName ?? section.title}
 					title={section.title || undefined}
 					description={section.subtitle}
-					leftColSize="wide"
 					ophanComponentName="newsletters-page-topic"
 					ophanComponentLink={section.title || undefined}
 				>
