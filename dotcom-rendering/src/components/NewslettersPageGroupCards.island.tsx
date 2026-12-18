@@ -45,12 +45,24 @@ const gridStyles = css`
 /** Centres a 1px divider in the 20px gap to the left of a cell. */
 const dividerOffset = space[5] / 2 + 0.5;
 
-/** A 1px rule above each row after the first on desktop, then 8px */
+/** A 1px rule above a row, then 8px */
 const rowRuleOffset = 1 + space[2];
+
+/** A rule across a whole row, drawn by the first card in the row */
+const rowRule = (columns: number) => css`
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: calc(${columns * 100}% + ${(columns - 1) * space[5]}px);
+	height: 1px;
+	background-color: ${palette('--newsletters-page-card-border')};
+`;
 
 /**
  * The rules are decoration of the grid cell rather than part of the card:
- * - below desktop, each card has a rule above it;
+ * - on mobile, each card has a rule above it;
+ * - from phablet to desktop, every row has a rule across its full width;
  * - from phablet, every card except the first in its row has a vertical
  *   divider to its left, spanning the height of the card;
  * - from desktop, every row after the first has a rule across its full width.
@@ -60,7 +72,7 @@ const cellStyles = css`
 	box-sizing: border-box;
 	min-width: 0;
 
-	${until.desktop} {
+	${until.phablet} {
 		border-top: 1px solid ${palette('--newsletters-page-card-border')};
 		padding-top: ${space[2]}px;
 	}
@@ -78,13 +90,15 @@ const cellStyles = css`
 	}
 
 	${between.phablet.and.desktop} {
-		/* Start level with the rule above the card */
-		::before {
-			top: -1px;
-		}
+		padding-top: ${rowRuleOffset}px;
 
 		:nth-of-type(2n + 1)::before {
 			display: none;
+		}
+
+		/* The first card in the row draws the rule across both columns */
+		:nth-of-type(2n + 1)::after {
+			${rowRule(2)}
 		}
 	}
 
@@ -104,13 +118,7 @@ const cellStyles = css`
 
 		/* The first card in the row draws the rule across all four columns */
 		:nth-of-type(4n + 5)::after {
-			content: '';
-			position: absolute;
-			top: 0;
-			left: 0;
-			width: calc(400% + ${3 * space[5]}px);
-			height: 1px;
-			background-color: ${palette('--newsletters-page-card-border')};
+			${rowRule(4)}
 		}
 	}
 `;
