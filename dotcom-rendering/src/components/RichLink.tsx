@@ -165,11 +165,13 @@ const readMoreText: (contentType: string) => string = (contentType) => {
 	}
 };
 
-const getContributors = (tags: TagType[]): string =>
-	tags
-		.filter(isContributor)
-		.map(({ title }) => title)
-		.join(' and ');
+const getContributors = (tags: TagType[]): string => {
+	const names = tags.filter(isContributor).map(({ title }) => title);
+	const last = names.pop();
+	if (last === undefined) return '';
+	if (names.length === 0) return last;
+	return `${names.join(', ')} and ${last}`;
+};
 
 const imageStyles = css`
 	width: 100%;

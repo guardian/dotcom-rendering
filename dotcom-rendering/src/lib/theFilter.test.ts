@@ -1,4 +1,9 @@
-import { hasFilterTag, isFilterPageId, isRepublished } from './theFilter';
+import {
+	hasFilterTag,
+	isFilterPageId,
+	isRepublished,
+	shouldDisableFilterStrikethrough,
+} from './theFilter';
 
 describe('isFilterPageId', () => {
 	it('returns true for a UK Filter article pageId', () => {
@@ -69,6 +74,61 @@ describe('hasFilterTag', () => {
 
 	it('returns false for no tags', () => {
 		expect(hasFilterTag([])).toBe(false);
+	});
+});
+
+describe('shouldDisableFilterStrikethrough', () => {
+	it.each([
+		['UK series off', ['thefilter/series/the-filter'], false, true, true],
+		[
+			'UK desk on',
+			['tracking/commissioningdesk/the-filter'],
+			true,
+			false,
+			false,
+		],
+		[
+			'US series on',
+			['thefilter-us/series/thefilter-us'],
+			false,
+			true,
+			false,
+		],
+		[
+			'US desk off',
+			['tracking/commissioningdesk/filter-us'],
+			true,
+			false,
+			true,
+		],
+		['unknown', [], true, true, true],
+		['unrelated tag', ['technology/technology'], true, true, true],
+		[
+			'conflicting regions',
+			[
+				'thefilter/series/the-filter',
+				'tracking/commissioningdesk/filter-us',
+			],
+			true,
+			true,
+			true,
+		],
+	])('%s', (_description, ids, uk, us, expected) => {
+		expect(
+			shouldDisableFilterStrikethrough(
+				ids.map((id) => ({ id })),
+				{ affiliateStrikethroughUk: uk, affiliateStrikethroughUs: us },
+			),
+		).toBe(expected);
+	});
+
+	it('disables strikethrough when a market switch is unavailable', () => {
+		expect(
+			shouldDisableFilterStrikethrough(
+				[{ id: 'thefilter-us/series/thefilter-us' }],
+				{},
+			),
+		).toBe(true);
 	});
 });
 

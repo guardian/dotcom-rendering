@@ -44,7 +44,7 @@ export class AbTestingDeploymentLambda extends GuStack {
 			fileName: "lambda.zip",
 			handler: "index.handler",
 			app: lambdaFunctionName,
-			runtime: Runtime.NODEJS_22_X,
+			runtime: Runtime.NODEJS_26_X,
 			memorySize: 256,
 			environment: {
 				STAGE: this.stage,

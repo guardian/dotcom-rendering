@@ -15,6 +15,7 @@ import { Island } from '../components/Island';
 import { Masthead } from '../components/Masthead/Masthead';
 import { PuzzlesArchiveCalendar } from '../components/PuzzlesArchiveCalendar.island';
 import { PuzzlesArchiveDescription } from '../components/PuzzlesArchiveDescription.island';
+import { PuzzlesArchiveBranding } from '../components/PuzzlesBranding';
 import { RelatedPuzzlesRailEnhanced } from '../components/RelatedPuzzlesRailEnhanced.island';
 import { Section } from '../components/Section';
 import { ArticleDisplay } from '../lib/articleFormat';
@@ -27,6 +28,7 @@ import {
 import { puzzlesPageTheme } from '../lib/puzzlesTheme';
 import type { NavType } from '../model/extract-nav';
 import { palette as themePalette } from '../palette';
+import type { Branding } from '../types/branding';
 import type { FEPuzzlesPageType, PuzzlesArchive } from '../types/puzzlesPage';
 import { Stuck } from './lib/stickiness';
 
@@ -121,7 +123,7 @@ const headingStyles = css`
 		}
 	}
 	${from.leftCol} {
-		h1 {
+		> div {
 			grid-column: 1;
 		}
 		p {
@@ -192,10 +194,12 @@ export const PuzzlesArchiveLayout = ({
 	darkModeAvailable = false,
 	puzzlesPage,
 	NAV,
+	branding,
 }: {
 	darkModeAvailable?: boolean;
 	puzzlesPage: FEPuzzlesPageType;
 	NAV: NavType;
+	branding?: Branding;
 }) => {
 	const archive = puzzlesPage.archive;
 	if (!archive) return null;
@@ -252,7 +256,14 @@ export const PuzzlesArchiveLayout = ({
 				<div css={pageStyles}>
 					<div css={topStyles}>
 						<header css={headingStyles}>
-							<h1>{archive.title}</h1>
+							<div>
+								<h1>{archive.title}</h1>
+								{branding && (
+									<PuzzlesArchiveBranding
+										branding={branding}
+									/>
+								)}
+							</div>
 							<p>
 								<Island priority="critical">
 									<PuzzlesArchiveDescription

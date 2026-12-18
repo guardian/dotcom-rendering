@@ -30,7 +30,7 @@ jobs:
           cache: true
 
       - name: Pull Image
-        uses: guardian/actions-ecr/pull@v2.0.0
+        uses: guardian/actions-ecr/pull@v2.1.0
         id: pull-image
         with:
           app: dotcom-rendering
@@ -56,16 +56,6 @@ jobs:
       - name: Construct EC2 artifacts
         working-directory: dotcom-rendering
         run: make riffraff-bundle
-
-      # We want to avoid uploading the uncompressed files to our riffraff bucket
-      # so we create our tarball outside the folder, then delete the contents of
-      # the folder, and finally move the tarball into the folder.
-      - name: Compress article-rendering app server files
-        working-directory: dotcom-rendering/target
-        run: |
-          tar -zcf article-rendering.tar.gz article-rendering
-          rm -r article-rendering/*
-          mv article-rendering.tar.gz article-rendering/
 
       # All rendering apps deployment
       - name: Upload rendering apps to RiffRaff
