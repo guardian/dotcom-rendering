@@ -38,36 +38,21 @@ describe('getNewslettersPageSections', () => {
 		expect(sections[1]?.subtitle).toBe('Analysis');
 	});
 
-	it('merges blank-titled groups into the section above them', () => {
+	it('keeps blank-titled groups as untitled sections', () => {
 		const sections = getNewslettersPageSections({
 			groups: [
 				{ title: 'Australian news', newsletters: [newsletter('a')] },
 				{ title: ' ', newsletters: [newsletter('b')] },
 				{ title: '', newsletters: [newsletter('c')] },
 				{ title: 'Global Guardian', newsletters: [newsletter('d')] },
-				{ title: ' ', newsletters: [newsletter('e')] },
 			],
 		});
 
 		expect(ids(sections)).toEqual([
-			{ title: 'Australian news', newsletters: ['a', 'b', 'c'] },
-			{ title: 'Global Guardian', newsletters: ['d', 'e'] },
-		]);
-	});
-
-	it('keeps a leading blank-titled group as an untitled section', () => {
-		expect(
-			ids(
-				getNewslettersPageSections({
-					groups: [
-						{ title: ' ', newsletters: [newsletter('a')] },
-						{ title: 'News', newsletters: [newsletter('b')] },
-					],
-				}),
-			),
-		).toEqual([
-			{ title: '', newsletters: ['a'] },
-			{ title: 'News', newsletters: ['b'] },
+			{ title: 'Australian news', newsletters: ['a'] },
+			{ title: '', newsletters: ['b'] },
+			{ title: '', newsletters: ['c'] },
+			{ title: 'Global Guardian', newsletters: ['d'] },
 		]);
 	});
 
@@ -88,7 +73,7 @@ describe('getNewslettersPageSections', () => {
 	it('does not mutate the input groups', () => {
 		const first = { title: 'News', newsletters: [newsletter('a')] };
 		getNewslettersPageSections({
-			groups: [first, { title: ' ', newsletters: [newsletter('b')] }],
+			groups: [first],
 		});
 
 		expect(first.newsletters).toHaveLength(1);

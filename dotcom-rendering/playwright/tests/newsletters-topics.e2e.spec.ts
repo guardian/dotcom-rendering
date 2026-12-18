@@ -35,7 +35,7 @@ const loadVariant = async (
 	});
 };
 
-/** Topic titles in configured order; blank titles continue the topic above */
+/** Topic titles in configured order; blank-titled groups have no heading */
 const expectedTitles = (fixture: FENewslettersPageType) =>
 	(fixture.layout?.groups ?? [])
 		.map(({ title }) => title.trim())
