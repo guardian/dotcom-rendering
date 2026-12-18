@@ -17,6 +17,7 @@ type Props = {
 const styles = {
 	aside: css`
 		display: flex;
+		align-items: center;
 		padding-bottom: ${space[4]}px;
 		border-bottom: 1px solid ${palette('--branding-border')};
 		margin-bottom: ${space[4]}px;

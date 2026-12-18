@@ -880,6 +880,49 @@ export const BylineWithThreeContibutors = () => {
 };
 BylineWithThreeContibutors.storyName = 'byline with three contributors';
 
+export const BylineWithVeryLongText = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{ name: 'Joe Bloggs' },
+				{
+					text: ', Senior Executive Vice President of Editorial Management',
+				},
+				{ text: ' and ' },
+				{ name: 'Andrea Elizabeth Georgina Harricout-Dusseldorf' },
+				{
+					text: ', San Fernando del Valle de Catamarca correspondent',
+				},
+			],
+			context: 'Taking over from Jane Doe',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithVeryLongText.storyName = 'byline with very long text';
+
 export const TitleAndBylineWithTaggedContibutor = () => {
 	const block: Block = {
 		...liveBlock,
