@@ -57,6 +57,15 @@ const leftColumnStyles = css`
 		display: none;
 	}
 `;
+/**
+ * Replaces Section's vertical margins (8px above, 36px below) with Figma's:
+ * 8px above and 24px between the last card and the next section's rule
+ */
+const contentStyles = css`
+	padding-top: ${space[2]}px;
+	padding-bottom: ${space[6]}px;
+`;
+
 type TitleProps = {
 	title: string;
 	subtitle?: string;
@@ -101,26 +110,29 @@ export const NewslettersPageGroups = ({
 					ophanComponentName="newsletters-page-topic"
 					ophanComponentLink={section.title || undefined}
 					hideLeftColUntilWide={true}
+					verticalMargins={false}
 					topBorderColour={palette(
 						'--newsletters-page-section-border',
 					)}
 				>
-					{section.title !== '' && (
-						<div css={aboveGridStyles}>
-							<SectionTitle
-								title={section.title}
-								subtitle={section.subtitle}
+					<div css={contentStyles}>
+						{section.title !== '' && (
+							<div css={aboveGridStyles}>
+								<SectionTitle
+									title={section.title}
+									subtitle={section.subtitle}
+								/>
+							</div>
+						)}
+						<Island priority="feature" defer={{ until: 'visible' }}>
+							<NewslettersPageGroupCards
+								groupTitle={section.title}
+								groupPosition={index}
+								newsletters={section.newsletters}
+								abTestVariant={abTestVariant}
 							/>
-						</div>
-					)}
-					<Island priority="feature" defer={{ until: 'visible' }}>
-						<NewslettersPageGroupCards
-							groupTitle={section.title}
-							groupPosition={index}
-							newsletters={section.newsletters}
-							abTestVariant={abTestVariant}
-						/>
-					</Island>
+						</Island>
+					</div>
 				</Section>
 			),
 		)}
