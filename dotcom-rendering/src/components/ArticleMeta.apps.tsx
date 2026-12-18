@@ -254,10 +254,9 @@ export const ArticleMetaApps = ({
 	headline,
 	mainMediaElements,
 }: Props) => {
-	const isImmersiveGrid = layoutType?.startsWith('immersive') ?? false;
 	const soleContributor = getSoleContributor(tags, byline);
 	const authorName = soleContributor?.title ?? 'Author Image';
-	const avatarUrl = shouldShowAvatar(format, isImmersiveGrid)
+	const avatarUrl = shouldShowAvatar(format)
 		? soleContributor?.bylineLargeImageUrl
 		: undefined;
 
@@ -282,8 +281,7 @@ export const ArticleMetaApps = ({
 	const isImmersiveOrAnalysisWithMultipleAuthors =
 		(isAnalysis || isImmersive) && !!byline && isUndefined(soleContributor);
 
-	const showContributor =
-		shouldShowContributor(format, isImmersiveGrid) && !!byline;
+	const showContributor = shouldShowContributor(format) && !!byline;
 
 	const shouldShowListenToArticleButton =
 		!!pageId && !(isLiveBlog || isPicture || isGallery || isVideo);
@@ -338,7 +336,6 @@ export const ArticleMetaApps = ({
 							byline={byline}
 							tags={tags}
 							format={format}
-							layoutType={layoutType}
 						/>
 					)}
 					{!showContributor &&
