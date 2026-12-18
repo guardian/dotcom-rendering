@@ -4,7 +4,6 @@ import {
 	headlineLight17,
 	headlineMedium34,
 	headlineMedium42,
-	palette as sourcePalette,
 	space,
 } from '@guardian/source/foundations';
 import { SvgNewsletterFilled } from '@guardian/source/react-components';
@@ -42,8 +41,8 @@ const badgeStyles = css`
 	align-items: center;
 	justify-content: center;
 	border-radius: 50%;
-	background: ${sourcePalette.brand[400]};
-	color: ${sourcePalette.neutral[100]};
+	background: ${palette('--newsletters-page-header-badge-background')};
+	color: ${palette('--newsletters-page-header-badge-icon')};
 	svg {
 		width: 23px;
 		height: 23px;
@@ -57,7 +56,7 @@ const badgeStyles = css`
 `;
 const titleStyles = css`
 	margin: 0;
-	color: ${sourcePalette.neutral[7]};
+	color: ${palette('--newsletters-page-header-text')};
 	${headlineMedium34}
 	${from.desktop} {
 		${headlineMedium42}
@@ -78,7 +77,7 @@ const bottomRowStyles = css`
 `;
 const introStyles = css`
 	margin: 0;
-	color: ${sourcePalette.neutral[7]};
+	color: ${palette('--newsletters-page-header-text')};
 	/* Figma uses Guardian Headline Regular 17px, which has no Source preset. */
 	${headlineLight17}
 `;

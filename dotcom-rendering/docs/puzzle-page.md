@@ -35,6 +35,46 @@ Controls without context retain their existing tracking names.
 The labelled values are transmitted within an entry of the existing
 `clickLinkNames` array, not new structured Ophan fields. This identifies the source puzzle for host-page actions only.
 
+## Embedded game events
+
+Ophan receives `CONTAINER` component events with the public game path in
+`value` and the existing `puzzleTypeL1`, `puzzleTypeL2` and `puzzleTypeL3`
+labels. The events exclude provider URLs, reader IDs and shared results.
+
+- `puzzles-game-open` (`VIEW`) records one opening per game on the page,
+  including direct visits and blocked attempts. It includes `allowed_to_play`
+  when known. The existing game lookup supplies the initial status.
+  `not-started`, `in-progress` and `completed` map to `state:started`,
+  `state:resumed` and `state:completed` respectively. Missing or unrecognised
+  status leaves the label absent. An open alone does not establish play.
+- `puzzles-game-complete` (`DETECT`) records a finish once, independently of
+  saving progress. A game already marked completed on opening is excluded.
+- `puzzles-game-copy` and `puzzles-game-share` (`CLICK`) identify the in-game
+  action the reader chose. A Share that falls back to copying counts as one
+  Share. The host page controls keep their separate link tracking.
+
+When the outcome is known, open, finish, copy and share events carry
+`is_complete:true` for a solved puzzle or `is_complete:false` for a new or
+unfinished one. An unknown outcome leaves the label absent. Count new finishes
+using `puzzles-game-complete` because reopening or sharing a solved puzzle can
+also report `is_complete:true`.
+
+Only messages from the current iframe window and expected origin are accepted.
+
+- **Sudoku and Word wheel (AmuseLabs)** can replay `PUZZLE_COMPLETE` on load,
+  so a new finish requires an interaction in the frame. Finding the last word
+  via `PUZZLE_PROGRESS` also counts. Incorrect solutions are ignored. The web
+  integration has no confirmed copy or share message for these games.
+- **Film Reveal and On the Ball (MovieGrid)** send `end_game` for a finish,
+  including a confirmed Give up, even without a guess. They also send
+  `copy_game` and `share_game`. The loading signal `start_game` adds no open.
+  Neither `end_game` alone nor a saved MovieGrid status of `completed` proves
+  a solve. A correct player guess confirms an On the Ball solve for the finish
+  and subsequent result actions. A single correct film only fills one cell,
+  so Film Reveal leaves the outcome unknown at the end of the game.
+- **Wordiply** has open tracking only. The current web integration has no
+  confirmed message for a finish, copy or share.
+
 ## Puzzles API URL resolution
 
 Frontend fetches dated puzzles with `GET /game?puzzleType=...&date=YYYY-MM-DD`
@@ -744,11 +784,14 @@ darkMode: boolean, puzzleDate: string | null } }` and the
 
 The hub and its games, archives and navigation are available to every reader.
 
-Two independent server-side A/B tests remain, both with their audience at 0% and
-both always on in local development:
+Three independent server-side A/B tests remain, all with their audience at 0%:
 
-- `puzzles-new-hub-v3` (`isPuzzlesHubV3Enabled`): premium puzzles.
+- `puzzles-new-hub-v3` (`isPuzzlesHubV3Enabled`): premium puzzles. Always on in
+  local development.
 - `puzzles-crosswords-maxi` (`isMaxiCrosswordEnabled`): the Maxi crossword.
+  Always on in local development.
+- `puzzles-pzlr-games`: the PZLR games (Wordbox and Colour Connect). Gated in
+  `frontend` (`PzlrGamesExperiment`), which is on in its own local development.
 
 ### SEO risks to revisit before shipping calendar/archive features
 

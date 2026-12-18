@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
-import { palette, space, textSans15 } from '@guardian/source/foundations';
+import { space, textSans15 } from '@guardian/source/foundations';
 import { Link, SvgChevronRightSingle } from '@guardian/source/react-components';
+import { palette } from '../palette';
 
 const linkContainerStyles = css`
 	flex: 0 0 auto;
@@ -12,13 +13,13 @@ const linkStyles = css`
 	align-items: center;
 	gap: ${space[2]}px;
 	padding-bottom: 3px;
-	border-bottom: 1px solid ${palette.brand[400]};
-	color: ${palette.brand[400]};
+	border-bottom: 1px solid ${palette('--newsletters-page-header-link')};
+	color: ${palette('--newsletters-page-header-link')};
 	text-decoration: none;
 	/* Figma uses Text Sans 16px, which has no Source preset. */
 	${textSans15}
 	:hover {
-		color: ${palette.brand[400]};
+		color: ${palette('--newsletters-page-header-link')};
 		text-decoration: none;
 	}
 `;

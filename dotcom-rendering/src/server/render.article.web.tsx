@@ -19,7 +19,7 @@ import {
 import { isEditionId } from '../lib/edition';
 import { renderToStringWithEmotion } from '../lib/emotion';
 import { getCurrentPillar } from '../lib/layoutHelpers';
-import { polyfillIO } from '../lib/polyfill.io';
+import { shouldDisableFilterStrikethrough } from '../lib/theFilter';
 import { extractNAV } from '../model/extract-nav';
 import { createGuardian as createWindowGuardian } from '../model/guardian';
 import type { Article } from '../types/article';
@@ -61,6 +61,10 @@ export const renderArticle = ({
 		darkModeAvailable,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
+		disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
+			frontendData.tags,
+			frontendData.config.switches,
+		),
 	};
 
 	const { html, extractedCss } = renderToStringWithEmotion(
@@ -112,7 +116,6 @@ export const renderArticle = ({
 	 * Scripts will be executed in the order they appear in this array
 	 */
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ??
@@ -310,6 +313,10 @@ export const renderHostedContent = ({
 		darkModeAvailable,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
+		disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
+			frontendData.tags,
+			frontendData.config.switches,
+		),
 	};
 
 	const { html, extractedCss } = renderToStringWithEmotion(
@@ -360,7 +367,6 @@ export const renderHostedContent = ({
 	 * Scripts will be executed in the order they appear in this array
 	 */
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ??

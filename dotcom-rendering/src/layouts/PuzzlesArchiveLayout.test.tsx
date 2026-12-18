@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { palette } from '@guardian/source/foundations';
 import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
 import { Island } from '../components/Island';
 import { SubNav } from '../components/Masthead/Titlepiece/SubNav';
@@ -193,6 +194,47 @@ describe('PuzzlesArchiveLayout', () => {
 				name: 'Word games',
 			}),
 		).toBeInTheDocument();
+	});
+
+	it('renders the sponsor and Learn more link under the title only when branding is provided', () => {
+		const { rerender } = render(
+			<PuzzlesArchiveLayout
+				NAV={nav}
+				puzzlesPage={page() as never}
+				branding={puzzlesBranding}
+			/>,
+		);
+		const header = within(
+			screen
+				.getByRole('heading', { level: 1, name: 'Word games' })
+				.closest('header')!,
+		);
+		expect(header.getByText('Supported by')).toBeInTheDocument();
+		expect(
+			header.getByRole('link', {
+				name: 'Visit the Example sponsor website',
+			}),
+		).toHaveAttribute('href', 'https://example.com');
+		expect(
+			header.getByRole('link', { name: 'Learn more' }),
+		).toHaveAttribute('href', puzzlesBranding.aboutThisLink);
+
+		rerender(
+			<PuzzlesArchiveLayout
+				NAV={nav}
+				puzzlesPage={page() as never}
+				branding={{ ...puzzlesBranding, aboutThisLink: '' }}
+			/>,
+		);
+		expect(screen.getByText('Supported by')).toBeInTheDocument();
+		expect(
+			screen.queryByRole('link', { name: 'Learn more' }),
+		).not.toBeInTheDocument();
+
+		rerender(
+			<PuzzlesArchiveLayout NAV={nav} puzzlesPage={page() as never} />,
+		);
+		expect(screen.queryByText('Supported by')).not.toBeInTheDocument();
 	});
 
 	it('passes the archive source into the More-from island', () => {

@@ -16,6 +16,18 @@ Among other tasks performed by the commercial modules we have
 - Populate ad slots (dynamic and static ones)
 - Load tracking scripts
 
+## Filter live-price strikethrough
+
+The Frontend switchboard controls live-price strikethrough independently for
+Filter articles: `affiliate-strikethrough-uk` and `affiliate-strikethrough-us`. On
+enables it; off silently replaces an old price with the latest price instead.
+Their safe states are UK off and US on. Articles with missing or conflicting
+Filter market tags, or an unavailable market switch, do not show
+strikethrough.
+
+Deploy the Frontend switch definitions before the DCR change. Otherwise the
+switches are unavailable and strikethrough is disabled in both markets.
+
 ## Working within Frontend, shared libraries
 
 As a result of architectural decision, dotcom-rendering currently makes use of frontend existing commercial modules. This means that when modifying any of those libraries it is important to check that your changes have not broken anything in Dotcom Rendering (see section "Development change checklist" for some pointers).

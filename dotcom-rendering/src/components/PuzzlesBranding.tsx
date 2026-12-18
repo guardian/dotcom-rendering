@@ -8,6 +8,7 @@ import {
 } from '@guardian/source/foundations';
 import { getOphanComponents } from '../lib/labs';
 import { puzzlesContainerStyles } from '../lib/puzzlesContainerStyles';
+import { enhanceBranding } from '../model/enhanceCommercialProperties';
 import type { Branding } from '../types/branding';
 
 // Sits in the clear bottom-left area of the sponsored header artwork.
@@ -71,41 +72,59 @@ const aboutStyles = css`
 	}
 `;
 
-const aboutLinkStyles = css`
+const learnMoreStyles = css`
 	${textSans12};
 	color: var(--puzzles-text-colour, ${palette.neutral[7]});
+	text-decoration: underline;
 `;
 
+// Right of the title and centred below leftCol; left-aligned under the title from leftCol.
 const containerLockupStyles = css`
 	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
 	align-items: center;
-	gap: 7px;
+	gap: ${space[1]}px;
+	text-align: center;
 	white-space: nowrap;
 	color: var(--puzzles-text-colour, ${palette.neutral[7]});
-	a {
-		text-decoration: none;
-	}
 	${from.leftCol} {
-		flex-direction: column;
 		align-items: flex-start;
 		margin-top: ${space[3]}px;
+		text-align: left;
 	}
 `;
 
+// Always stacked and left-aligned under the archive page title.
+const archiveLockupStyles = css`
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: ${space[1]}px;
+	padding-top: ${space[3]}px;
+	white-space: nowrap;
+	color: var(--puzzles-text-colour, ${palette.neutral[7]});
+`;
+
+// Sized by the logo's own dimensions, as in article "Supported by" branding.
 const containerLogoStyles = css`
 	display: block;
-	width: auto;
+	max-width: 100%;
 	height: auto;
-	max-width: 100px;
-	max-height: 40px;
-	object-fit: contain;
-	${from.leftCol} {
-		max-width: 120px;
-		max-height: 60px;
-	}
+`;
+
+const logoLinkStyles = css`
+	text-decoration: none;
 `;
 
 type Props = { branding: Branding };
+
+const LearnMoreLink = ({ branding }: Props) =>
+	branding.aboutThisLink.length > 0 ? (
+		<a css={learnMoreStyles} href={branding.aboutThisLink}>
+			Learn more
+		</a>
+	) : null;
 
 const SponsorLogoLink = ({
 	branding,
@@ -117,6 +136,7 @@ const SponsorLogoLink = ({
 	});
 	return (
 		<a
+			css={logoLinkStyles}
 			href={branding.logo.link}
 			rel="nofollow"
 			aria-label={`Visit the ${branding.sponsorName} website`}
@@ -150,9 +170,7 @@ export const PuzzlesBranding = ({ branding }: Props) => (
 
 export const PuzzlesBrandingAboutLink = ({ branding }: Props) => (
 	<div css={[alignedStyles, aboutStyles]} data-print-layout="hide">
-		<a css={aboutLinkStyles} href={branding.aboutThisLink}>
-			About this content
-		</a>
+		<LearnMoreLink branding={branding} />
 	</div>
 );
 
@@ -160,8 +178,20 @@ export const PuzzlesContainerBranding = ({ branding }: Props) => (
 	<div css={containerLockupStyles} data-print-layout="hide">
 		<span css={labelStyles}>{branding.logo.label}</span>
 		<SponsorLogoLink
-			branding={branding}
+			branding={enhanceBranding(branding)}
 			imageStyles={containerLogoStyles}
 		/>
+		<LearnMoreLink branding={branding} />
+	</div>
+);
+
+export const PuzzlesArchiveBranding = ({ branding }: Props) => (
+	<div css={archiveLockupStyles} data-print-layout="hide">
+		<span css={labelStyles}>{branding.logo.label}</span>
+		<SponsorLogoLink
+			branding={enhanceBranding(branding)}
+			imageStyles={containerLogoStyles}
+		/>
+		<LearnMoreLink branding={branding} />
 	</div>
 );
