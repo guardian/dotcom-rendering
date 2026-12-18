@@ -7,10 +7,10 @@ import {
 	textSansItalic17,
 	until,
 } from '@guardian/source/foundations';
-import type { LayoutType } from '../layouts/lib/articleArrangements';
 import { interactiveLegacyClasses } from '../layouts/lib/interactiveLegacyStyling';
 import {
 	ArticleDesign,
+	ArticleDisplay,
 	type ArticleFormat,
 	ArticleSpecial,
 } from '../lib/articleFormat';
@@ -105,17 +105,9 @@ type Props = {
 	source?: string;
 	tags: TagType[];
 	format: ArticleFormat;
-	layoutType?: LayoutType;
 };
 
-export const Contributor = ({
-	byline,
-	tags,
-	format,
-	source,
-	layoutType,
-}: Props) => {
-	const isImmersiveGrid = layoutType?.startsWith('immersive') ?? false;
+export const Contributor = ({ byline, tags, format, source }: Props) => {
 	return (
 		<address
 			data-component="meta-byline"
@@ -134,7 +126,7 @@ export const Contributor = ({
 						labsBylineStyles(format.design),
 					format.design === ArticleDesign.LiveBlog &&
 						standfirstColourBelowDesktop,
-					isImmersiveGrid &&
+					format.display === ArticleDisplay.Immersive &&
 						getSoleContributor(tags, byline) &&
 						css`
 							${from.leftCol} {
