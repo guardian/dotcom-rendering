@@ -7,6 +7,7 @@ import {
 	type ArticleFormat,
 } from '../lib/articleFormat';
 import type { EditionId } from '../lib/edition';
+import { getZIndex } from '../lib/getZIndex';
 import { RenderArticleElement } from '../lib/renderElement';
 import { palette } from '../palette';
 import type { Switches } from '../types/config';
@@ -43,30 +44,16 @@ const padBottom = css`
 	padding-bottom: ${space[1]}px;
 `;
 
-const immersiveWrapper = css`
-	/*
-        Immersive main media is wrapped in a flex div with height 100vw and then
-        we use this grow here to ensure the content fills the available height
-    */
-	flex-grow: 1;
-	/* Prevent the immersive image 100vh from spilling into main content */
-	overflow: hidden;
-`;
-
-const chooseWrapper = (
-	format: ArticleFormat,
-	articleArrangement?: LayoutType,
-) => {
-	if (articleArrangement === 'interactiveTopHat') {
+const chooseWrapper = (format: ArticleFormat, isWonderSeries: boolean) => {
+	if (isWonderSeries) {
 		return '';
 	}
 	switch (format.display) {
-		case ArticleDisplay.Immersive:
-			return immersiveWrapper;
 		case ArticleDisplay.Standard: {
 			switch (format.design) {
 				case ArticleDesign.LiveBlog:
 				case ArticleDesign.DeadBlog:
+				case ArticleDesign.WeekendEssay:
 					return '';
 				case ArticleDesign.Video:
 				case ArticleDesign.Audio:
@@ -84,6 +71,7 @@ const chooseWrapper = (
 		case ArticleDisplay.Showcase:
 			switch (format.design) {
 				case ArticleDesign.Picture:
+				case ArticleDesign.Interactive:
 					return '';
 				default:
 					return noGutters;
@@ -108,6 +96,47 @@ const weekendReadFrame = css`
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
+	}
+`;
+
+const wonderCorner =
+	'https://uploads.guim.co.uk/2026/12/18/wonder-series-corner.png';
+const wonderFlower = 'https://uploads.guim.co.uk/2026/12/18/wonder-flower.png';
+
+const wonderSeriesFrame = css`
+	position: relative;
+	overflow: visible; /* the decorations overhang the frame */
+	container-type: inline-size; /* needed so cqw is relative to this frame */
+
+	/* Tuning knobs, all relative to the frame's width */
+	--corner-overhang: 7cqw; /* how far the corner sticks out below the frame */
+	--flower-width: 30cqw;
+	--flower-top: -10cqw;
+	--flower-overhang: 0cqw; /* how far the flower sticks out to the left */
+
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		pointer-events: none;
+		z-index: ${getZIndex('banner')};
+		background-repeat: no-repeat;
+	}
+
+	/* Corner: the box extends below the frame, the image sits at the bottom of the box */
+	&::before {
+		inset: 0 0 calc(-1 * var(--corner-overhang)) -3cqw;
+		background-image: url(${wonderCorner});
+		background-position: bottom left;
+		background-size: 103%;
+	}
+
+	/* Flower: the box extends left of the frame, the image sits at the left of the box */
+	&::after {
+		inset: 0 0 0 calc(-1 * var(--flower-overhang));
+		background-image: url(${wonderFlower});
+		background-position: left top var(--flower-top);
+		background-size: var(--flower-width) auto;
 	}
 `;
 
@@ -146,14 +175,16 @@ export const MainMedia = ({
 	contentLayout,
 	articleArrangement,
 }: Props) => {
+	const isWonderSeries = true;
 	return (
 		<div
 			css={[
 				mainMedia,
-				chooseWrapper(format, articleArrangement),
+				chooseWrapper(format, isWonderSeries),
 				articleArrangement === 'immersivePortrait' &&
 					format.design === ArticleDesign.WeekendEssay &&
 					weekendReadFrame,
+				isWonderSeries && wonderSeriesFrame,
 			]}
 		>
 			{elements.map((element, index) => (

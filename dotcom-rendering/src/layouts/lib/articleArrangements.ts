@@ -306,7 +306,7 @@ const immersivePortraitCss: LayoutCssMap = {
 const immersiveWeekendReadBelowDesktop: Partial<Record<Area, string>> = {
 	title: `grid-row: 1; ${grid.column.centre} align-self: start; padding-bottom: 0;`,
 	headline: `grid-row: 2; ${grid.column.centre} margin-top: 0;`,
-	media: 'grid-row: 3;',
+	media: `grid-row: 3; ${grid.column.centre}`,
 	caption: 'grid-row: 4;',
 	standfirst: 'grid-row: 5;',
 	meta: 'grid-row: 6;',
@@ -419,11 +419,13 @@ export const gridItemCss = (
 	layoutType: LayoutType,
 	format?: ArticleFormat,
 	hasPageSkin = false,
+	isWonderSeries = false,
 ): SerializedStyles => {
 	const areaOverrides = layoutCssMaps[layoutType][area] ?? {};
 	const weekendReadStyles =
-		layoutType === 'immersivePortrait' &&
-		format?.design === ArticleDesign.WeekendEssay
+		(layoutType === 'immersivePortrait' &&
+			format?.design === ArticleDesign.WeekendEssay) ||
+		isWonderSeries
 			? immersiveWeekendReadBelowDesktop[area]
 			: undefined;
 

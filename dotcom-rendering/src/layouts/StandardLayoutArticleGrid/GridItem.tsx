@@ -27,7 +27,7 @@ export const GridItem = ({
 }: GridItemProps) => (
 	<Element
 		data-gu-name={area}
-		css={gridItemCss(area, layoutType, format, hasPageSkin)}
+		css={gridItemCss(area, layoutType, format, hasPageSkin, true)}
 		className={className}
 	>
 		{children}
