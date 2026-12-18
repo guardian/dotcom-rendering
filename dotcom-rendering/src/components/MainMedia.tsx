@@ -7,6 +7,7 @@ import {
 	type ArticleFormat,
 } from '../lib/articleFormat';
 import type { EditionId } from '../lib/edition';
+import { getZIndex } from '../lib/getZIndex';
 import { RenderArticleElement } from '../lib/renderElement';
 import { palette } from '../palette';
 import type { Switches } from '../types/config';
@@ -50,7 +51,7 @@ const immersiveWrapper = css`
     */
 	flex-grow: 1;
 	/* Prevent the immersive image 100vh from spilling into main content */
-	overflow: hidden;
+	/* overflow: hidden; */
 `;
 
 const chooseWrapper = (
@@ -111,6 +112,43 @@ const weekendReadFrame = css`
 	}
 `;
 
+const wonderCorner =
+	'https://uploads.guim.co.uk/2026/12/18/wonder-series-corner.png';
+const wonderFlower = 'https://uploads.guim.co.uk/2026/12/18/wonder-flower.png';
+
+const wonderSeriesFrame = css`
+	position: relative;
+	padding: 10px;
+	${from.wide} {
+		padding: 15px;
+	}
+
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		pointer-events: none;
+		z-index: ${getZIndex('banner')};
+		background-repeat: no-repeat;
+	}
+
+	/* corner */
+	&::before {
+		inset: 0 0 -20px 0;
+		background-image: url(${wonderCorner});
+		background-position: bottom left;
+		background-size: 100%;
+	}
+
+	/* flower */
+	&::after {
+		inset: 0 0 0 -70px;
+		background-image: url(${wonderFlower});
+		background-position: left top 30px;
+		background-size: 180px auto;
+	}
+`;
+
 type Props = {
 	format: ArticleFormat;
 	elements: FEElement[];
@@ -146,6 +184,7 @@ export const MainMedia = ({
 	contentLayout,
 	articleArrangement,
 }: Props) => {
+	const isWonderSeries = true;
 	return (
 		<div
 			css={[
@@ -154,6 +193,7 @@ export const MainMedia = ({
 				articleArrangement === 'immersivePortrait' &&
 					format.design === ArticleDesign.WeekendEssay &&
 					weekendReadFrame,
+				isWonderSeries && wonderSeriesFrame,
 			]}
 		>
 			{elements.map((element, index) => (
