@@ -262,14 +262,15 @@ const ABTests: ABTest[] = [
 		groups: ["enable"],
 	},
 	{
-		name: "commercial-doubleVerify-ad-filter",
-		description: "Double Verify Ad filter for the US",
+		name: "commercial-holdback-doubleVerify-ias",
+		description:
+			"Holdback test for Double Verify and IAS Ad filter for the US",
 		owners: ["commercial.dev@guardian.co.uk"],
 		expirationDate: "2026-12-16",
 		type: "client",
 		status: "ON",
 		audienceSize: 5 / 100,
-		groups: ["control", "variant"],
+		groups: ["ias-only", "doubleverify-only"],
 	},
 	{
 		name: "newsroom-ai-tag-page-storylines",
