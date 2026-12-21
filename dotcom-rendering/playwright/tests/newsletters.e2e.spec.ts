@@ -183,4 +183,119 @@ test.describe('All newsletters page redesign', () => {
 			'Opinion AUS',
 		]);
 	});
+
+	test.describe('topic navigation', () => {
+		const topicNav = (page: Page) =>
+			page.locator('[data-component="newsletters-page-topic-nav"]');
+
+		const currentPill = (page: Page) =>
+			topicNav(page).locator('a[aria-current="location"]');
+
+		test('links to every topic, in order, between the header and the first topic', async ({
+			context,
+			page,
+		}) => {
+			await loadNewslettersPage(context, page);
+
+			const nav = topicNav(page);
+			await expect(nav).toContainText('Explore newsletters by topic');
+			expect(await nav.getByRole('link').allInnerTexts()).toEqual(
+				await topicTitles(page),
+			);
+			await expect(currentPill(page)).toHaveCount(0);
+
+			const navBox = await nav.boundingBox();
+			const headerBox = await page
+				.getByTestId('newsletters-page-redesign')
+				.locator('header')
+				.boundingBox();
+			const firstTopicBox = await page
+				.locator('section#topic-get-started')
+				.boundingBox();
+			expect(navBox!.y).toBeGreaterThanOrEqual(
+				headerBox!.y + headerBox!.height - 1,
+			);
+			expect(firstTopicBox!.y).toBeGreaterThanOrEqual(
+				navBox!.y + navBox!.height - 1,
+			);
+		});
+
+		test('jumps to a topic, clear of the bar, which sticks and selects it', async ({
+			context,
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await loadNewslettersPage(context, page);
+
+			const nav = topicNav(page);
+			await nav.getByRole('link', { name: 'Sport', exact: true }).click();
+
+			await expect(nav).toHaveAttribute('data-stuck', 'true');
+			await expect(nav).toContainText('Jump to topic');
+			await expect(currentPill(page)).toHaveText('Sport');
+
+			const navBox = await nav.boundingBox();
+			const headingBox = await page
+				.locator('section#topic-sport')
+				.getByRole('heading', { level: 2 })
+				.boundingBox();
+			expect(Math.round(navBox!.y)).toBe(0);
+			expect(headingBox!.y).toBeGreaterThanOrEqual(navBox!.height);
+		});
+
+		test('follows the topic in view as the reader scrolls', async ({
+			context,
+			page,
+		}) => {
+			await loadNewslettersPage(context, page);
+
+			await page
+				.locator('section#topic-in-depth')
+				.scrollIntoViewIfNeeded();
+			await page.evaluate(() =>
+				document
+					.getElementById('topic-in-depth')
+					?.scrollIntoView({ block: 'start' }),
+			);
+			await expect(currentPill(page)).toHaveText('In depth');
+
+			await page.evaluate(() =>
+				document
+					.getElementById('topic-weekend-reads')
+					?.scrollIntoView({ block: 'start' }),
+			);
+			await expect(currentPill(page)).toHaveText('Weekend reads');
+		});
+
+		test('scrolls the pills sideways on mobile, without the page overflowing', async ({
+			context,
+			page,
+		}) => {
+			await page.setViewportSize({ width: 375, height: 812 });
+			await loadNewslettersPage(context, page);
+
+			const pillRow = topicNav(page).getByRole('navigation');
+			const { rowOverflows, pageOverflows } = await pillRow.evaluate(
+				(row) => ({
+					rowOverflows: row.scrollWidth > row.clientWidth,
+					pageOverflows:
+						document.documentElement.scrollWidth >
+						document.documentElement.clientWidth,
+				}),
+			);
+			expect(rowOverflows).toBe(true);
+			expect(pageOverflows).toBe(false);
+
+			await page.evaluate(() =>
+				document
+					.getElementById('topic-limited-series')
+					?.scrollIntoView({ block: 'start' }),
+			);
+			const lastPill = topicNav(page).getByRole('link', {
+				name: 'Limited series',
+			});
+			await expect(lastPill).toHaveAttribute('aria-current', 'location');
+			await expect(lastPill).toBeInViewport();
+		});
+	});
 });

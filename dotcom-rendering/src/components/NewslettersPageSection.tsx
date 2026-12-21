@@ -2,8 +2,11 @@ import { css } from '@emotion/react';
 import { from, space, textSansBold20 } from '@guardian/source/foundations';
 import { grid } from '../grid';
 import { palette } from '../palette';
+import { NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT } from './NewslettersPageTopicNav.island';
 
 type Props = {
+	/** The anchor that the topic navigation links to */
+	id: string;
 	title: string;
 	children: React.ReactNode;
 };
@@ -85,10 +88,17 @@ const contentStyles = css`
 
 const sectionStyles = css`
 	background-color: ${palette('--section-background')};
+	/* Lands the section's top rule just under the sticky topic navigation */
+	scroll-margin-top: ${NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT.mobile}px;
+
+	${from.phablet} {
+		scroll-margin-top: ${NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT.fromPhablet}px;
+	}
 `;
 
-export const NewslettersPageSection = ({ title, children }: Props) => (
+export const NewslettersPageSection = ({ id, title, children }: Props) => (
 	<section
+		id={id}
 		data-component="newsletters-page-topic"
 		data-link-name={title || undefined}
 		css={sectionStyles}

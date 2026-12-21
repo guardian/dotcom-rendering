@@ -64,4 +64,24 @@ describe('getNewslettersPageSections', () => {
 
 		expect(ids(sections)).toEqual([{ title: 'News', newsletters: ['a'] }]);
 	});
+
+	it('gives each section a unique anchor id from its title', () => {
+		const sections = getNewslettersPageSections({
+			groups: [
+				{ title: ' ', newsletters: [newsletter('a')] },
+				{ title: 'Data & Technology', newsletters: [newsletter('b')] },
+				{ title: 'Café culture', newsletters: [newsletter('c')] },
+				{ title: 'Sport', newsletters: [newsletter('d')] },
+				{ title: 'Sport', newsletters: [newsletter('e')] },
+			],
+		});
+
+		expect(sections.map(({ id }) => id)).toEqual([
+			'topic-1',
+			'topic-data-technology',
+			'topic-cafe-culture',
+			'topic-sport',
+			'topic-sport-2',
+		]);
+	});
 });

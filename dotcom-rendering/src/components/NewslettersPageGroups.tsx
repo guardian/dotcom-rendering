@@ -3,18 +3,29 @@ import type { GroupedNewsletters } from '../types/newslettersPage';
 import { Island } from './Island';
 import { NewslettersPageGroupCards } from './NewslettersPageGroupCards.island';
 import { NewslettersPageSection } from './NewslettersPageSection';
+import { NewslettersPageTopicNav } from './NewslettersPageTopicNav.island';
 
 type Props = {
 	groupedNewsletters: GroupedNewsletters;
 };
 
-export const NewslettersPageGroups = ({ groupedNewsletters }: Props) => (
-	<>
-		{getNewslettersPageSections(groupedNewsletters).map(
-			(section, index) => (
+export const NewslettersPageGroups = ({ groupedNewsletters }: Props) => {
+	const sections = getNewslettersPageSections(groupedNewsletters);
+	const topics = sections
+		.filter(({ title }) => title !== '')
+		.map(({ id, title }) => ({ id, title }));
+
+	return (
+		<>
+			{topics.length > 0 && (
+				<Island priority="feature" defer={{ until: 'visible' }}>
+					<NewslettersPageTopicNav topics={topics} />
+				</Island>
+			)}
+			{sections.map((section, index) => (
 				<NewslettersPageSection
-					// Titles aren't unique, but every section has a newsletter
-					key={section.newsletters[0]?.identityName ?? section.title}
+					key={section.id}
+					id={section.id}
 					title={section.title}
 				>
 					<Island priority="feature" defer={{ until: 'visible' }}>
@@ -25,7 +36,7 @@ export const NewslettersPageGroups = ({ groupedNewsletters }: Props) => (
 						/>
 					</Island>
 				</NewslettersPageSection>
-			),
-		)}
-	</>
-);
+			))}
+		</>
+	);
+};
