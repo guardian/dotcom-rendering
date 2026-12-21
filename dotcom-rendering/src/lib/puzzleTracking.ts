@@ -99,6 +99,7 @@ export const puzzleEvent = (
 	{ gameId, series }: PuzzleTrackingContext,
 	allowed: boolean | undefined,
 	status?: GameStatus,
+	progressLabels: string[] = [],
 ): ComponentEvent => ({
 	component: {
 		componentType: 'CONTAINER',
@@ -111,6 +112,7 @@ export const puzzleEvent = (
 			...(allowed === undefined ? [] : [`allowed_to_play:${allowed}`]),
 			...(status ? [`state:${gameState[status]}`] : []),
 			...completionLabels(initialPuzzleCompletion(series, status)),
+			...progressLabels,
 		],
 	},
 	action,
