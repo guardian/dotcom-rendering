@@ -13,7 +13,10 @@ import { loadPage } from '../lib/load-page';
 const loadNewslettersPage = async (
 	context: BrowserContext,
 	page: Page,
-	feFixture: FENewslettersPageType,
+	{
+		group = newslettersPageRedesignExperiment.variant,
+		feFixture = AllNewslettersUK,
+	}: { group?: string; feFixture?: FENewslettersPageType } = {},
 ) => {
 	await disableCMP(context);
 	await loadPage({
@@ -22,9 +25,7 @@ const loadNewslettersPage = async (
 		overrides: {
 			feFixture,
 			configOverrides: {
-				serverSideABTests: newslettersPageRedesignParticipation(
-					newslettersPageRedesignExperiment.variant,
-				),
+				serverSideABTests: newslettersPageRedesignParticipation(group),
 			},
 		},
 	});
@@ -56,11 +57,76 @@ const newslettersInTopic = (page: Page, title: string) =>
 		.allInnerTexts();
 
 test.describe('All newsletters page redesign', () => {
+	test('shows the redesigned page in the variant', async ({
+		context,
+		page,
+	}) => {
+		await loadNewslettersPage(context, page);
+
+		const main = page.getByTestId('newsletters-page-redesign');
+
+		await expect(main).toBeVisible();
+		await expect(
+			main.getByRole('heading', {
+				level: 1,
+				name: 'Newsletters',
+				exact: true,
+			}),
+		).toBeVisible();
+		await expect(
+			main.getByText(
+				/^Choose from \d+ available newsletters\. The best Guardian journalism, free to your inbox\.$/,
+			),
+		).toBeVisible();
+	});
+
+	test('links to newsletter preferences in Manage My Account', async ({
+		context,
+		page,
+	}) => {
+		await loadNewslettersPage(context, page);
+
+		const manageLink = page
+			.getByTestId('newsletters-page-redesign')
+			.getByRole('link', { name: 'Manage my newsletters' });
+
+		await expect(manageLink).toHaveAttribute(
+			'href',
+			'https://manage.theguardian.com/email-prefs',
+		);
+		await expect(manageLink).toHaveAttribute(
+			'data-link-name',
+			'manage-my-newsletters',
+		);
+	});
+
+	test('shows the existing page in the control group', async ({
+		context,
+		page,
+	}) => {
+		await loadNewslettersPage(context, page, {
+			group: newslettersPageRedesignExperiment.control,
+		});
+
+		await expect(
+			page.getByRole('heading', {
+				level: 1,
+				name: 'Newsletters',
+				exact: true,
+			}),
+		).toBeVisible();
+		await expect(page.getByTestId('newsletters-page-redesign')).toHaveCount(
+			0,
+		);
+	});
+
 	test('lists the UK newsletters under their topics', async ({
 		context,
 		page,
 	}) => {
-		await loadNewslettersPage(context, page, AllNewslettersUK);
+		await loadNewslettersPage(context, page, {
+			feFixture: AllNewslettersUK,
+		});
 
 		expect(await topicTitles(page)).toEqual([
 			'Get started',
@@ -88,7 +154,9 @@ test.describe('All newsletters page redesign', () => {
 		context,
 		page,
 	}) => {
-		await loadNewslettersPage(context, page, AllNewslettersAU);
+		await loadNewslettersPage(context, page, {
+			feFixture: AllNewslettersAU,
+		});
 
 		expect(await topicTitles(page)).toEqual([
 			'Australian news and politics',

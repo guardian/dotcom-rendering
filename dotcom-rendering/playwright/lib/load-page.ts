@@ -3,6 +3,7 @@ import { ORIGIN } from '../../playwright.config';
 import type { FEArticle } from '../../src/frontend/feArticle';
 import type { FEFront } from '../../src/frontend/feFront';
 import {
+	validateAsAllEditorialNewslettersPageType,
 	validateAsFEArticle,
 	validateAsFEFront,
 	validateAsPuzzlesPageType,
@@ -106,6 +107,8 @@ const validateJson = (path: string, json: unknown): FEModel => {
 		return validateAsPuzzlesPageType(json);
 	} else if (path.startsWith('/PuzzlePage')) {
 		return validateAsPuzzlePageType(json);
+	} else if (path.startsWith('/EmailNewsletters')) {
+		return validateAsAllEditorialNewslettersPageType(json);
 	}
 	throw new Error(`Unsupported URL for validating payload for: ${path}`);
 };

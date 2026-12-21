@@ -4,7 +4,6 @@ import {
 	space,
 	textSans15,
 	textSansBold20,
-	until,
 } from '@guardian/source/foundations';
 import { getNewslettersPageSections } from '../lib/newslettersPageSections';
 import { palette } from '../palette';
@@ -44,10 +43,6 @@ const aboveGridStyles = css`
 /** From wide the title is in the left column, level with the cards */
 const leftColumnStyles = css`
 	padding-top: ${space[2]}px;
-
-	${until.wide} {
-		display: none;
-	}
 `;
 /**
  * Replaces Section's vertical margins with the spacing from the design.

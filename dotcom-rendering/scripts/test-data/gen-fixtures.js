@@ -407,12 +407,6 @@ requests.push(
 );
 
 /**
- * The all newsletters page is the same URL for every edition, with Frontend
- * choosing the edition from the GU_EDITION cookie. The UK and AU editions
- * have quite different layouts (AU has many untitled groups), so we
- * generate a fixture for each.
- */
-/**
  * Frontend sends more properties than DCR reads, so keep only those in the
  * schema for the newsletters fixtures to type-check
  */
@@ -421,6 +415,12 @@ const pickKnown = (data, schema) =>
 		Object.entries(data).filter(([key]) => key in schema.properties),
 	);
 
+/**
+ * The all newsletters page is the same URL for every edition, with Frontend
+ * choosing the edition from the GU_EDITION cookie. The UK and AU editions
+ * have quite different layouts (AU has many untitled groups), so we
+ * generate a fixture for each.
+ */
 const newslettersEditions = ['UK', 'AU'];
 
 for (const edition of newslettersEditions) {
