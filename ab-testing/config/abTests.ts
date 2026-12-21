@@ -266,7 +266,7 @@ const ABTests: ABTest[] = [
 		description:
 			"Holdback test for Double Verify and IAS Ad filter for the US",
 		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2026-12-16",
+		expirationDate: "2027-01-25",
 		type: "client",
 		status: "ON",
 		audienceSize: 5 / 100,
