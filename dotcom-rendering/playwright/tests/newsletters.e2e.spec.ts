@@ -241,6 +241,12 @@ test.describe('All newsletters page redesign', () => {
 				.boundingBox();
 			expect(Math.round(navBox!.y)).toBe(0);
 			expect(headingBox!.y).toBeGreaterThanOrEqual(navBox!.height);
+
+			// The section's top rule is visible below the bar and its own rule
+			const sectionBox = await page
+				.locator('section#topic-sport')
+				.boundingBox();
+			expect(sectionBox!.y).toBeGreaterThan(navBox!.height + 1);
 		});
 
 		test('follows the topic in view as the reader scrolls', async ({

@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { from, space, textSansBold20 } from '@guardian/source/foundations';
 import { grid } from '../grid';
 import { palette } from '../palette';
-import { NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT } from './NewslettersPageTopicNav.island';
+import { NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN } from './NewslettersPageTopicNav.island';
 
 type Props = {
 	/** The anchor that the topic navigation links to */
@@ -88,11 +88,11 @@ const contentStyles = css`
 
 const sectionStyles = css`
 	background-color: ${palette('--section-background')};
-	/* Lands the section's top rule just under the sticky topic navigation */
-	scroll-margin-top: ${NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT.mobile}px;
+	/* Lands the section's top rule just below the sticky topic navigation */
+	scroll-margin-top: ${NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN.mobile}px;
 
 	${from.phablet} {
-		scroll-margin-top: ${NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT.fromPhablet}px;
+		scroll-margin-top: ${NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN.fromPhablet}px;
 	}
 `;
 

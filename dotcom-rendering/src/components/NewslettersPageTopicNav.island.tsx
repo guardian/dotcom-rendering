@@ -59,14 +59,18 @@ const stuckHeight = ({
 }: Spacing) =>
 	paddingTop + LABEL_HEIGHT + labelGap.stuck + pillHeight + paddingBottom;
 
+/** The bar's bottom rule, once stuck */
+const BOTTOM_RULE = 1;
+
 /**
- * The height of the bar once it's stuck to the top of the viewport. Topic
- * sections use it for their `scroll-margin-top`, so that following a pill
- * lands the section's top rule just under the bar.
+ * How far below the top of the viewport a topic section lands when the reader
+ * follows its pill: below the stuck bar and its bottom rule, with a gap, so
+ * that the section's own top rule stays visible. Topic sections use it for
+ * their `scroll-margin-top`.
  */
-export const NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT = {
-	mobile: stuckHeight(spacing.mobile),
-	fromPhablet: stuckHeight(spacing.fromPhablet),
+export const NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN = {
+	mobile: stuckHeight(spacing.mobile) + BOTTOM_RULE + space[2],
+	fromPhablet: stuckHeight(spacing.fromPhablet) + BOTTOM_RULE + space[2],
 };
 
 /** Allowance for sub-pixel rounding in layout measurements. */
@@ -81,7 +85,8 @@ const stickyStyles = css`
 
 /** A bottom rule, drawn as a shadow so it doesn't change the bar's height */
 const stuckStyles = css`
-	box-shadow: 0 1px 0 ${palette('--newsletters-page-topic-nav-border')};
+	box-shadow: 0 ${BOTTOM_RULE}px 0
+		${palette('--newsletters-page-topic-nav-border')};
 `;
 
 const marginStyles = (state: 'resting' | 'stuck') => css`
@@ -409,7 +414,7 @@ const useCentredCurrentPill = (
  * the current one in view.
  *
  * Topic sections need `scroll-margin-top` set to
- * `NEWSLETTERS_PAGE_TOPIC_NAV_HEIGHT`, so they don't land under the bar.
+ * `NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN`, so they don't land under the bar.
  */
 export const NewslettersPageTopicNav = ({ topics }: Props) => {
 	const barRef = useRef<HTMLDivElement>(null);
