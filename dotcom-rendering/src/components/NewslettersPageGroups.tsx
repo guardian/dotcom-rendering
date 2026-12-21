@@ -27,7 +27,6 @@ const subtitleStyles = css`
 	${textSans15};
 	color: ${palette('--newsletters-page-card-description')};
 `;
-/** Below wide the title sits above the grid */
 const aboveGridStyles = css`
 	margin-bottom: ${space[3]}px;
 	${from.phablet} {
@@ -40,7 +39,6 @@ const aboveGridStyles = css`
 		display: none;
 	}
 `;
-/** From wide the title is in the left column, level with the cards */
 const leftColumnStyles = css`
 	padding-top: ${space[2]}px;
 `;
@@ -88,11 +86,6 @@ const SectionTitle = ({ title, subtitle }: TitleProps) => (
 		)}
 	</>
 );
-/**
- * Every newsletter, listed under its topic heading in the order configured
- * for the reader's edition. Unlike the existing page there are no carousels:
- * each section shows all of its newsletters in a responsive grid.
- */
 export const NewslettersPageGroups = ({ groupedNewsletters }: Props) => (
 	<>
 		{getNewslettersPageSections(groupedNewsletters).map(

@@ -15,10 +15,6 @@ type Props = {
 	newsletters: Newsletter[];
 };
 
-/**
- * One column on mobile, two from phablet and four from desktop. Cards fill
- * their grid cell so cards in the same row share a height.
- */
 const gridStyles = css`
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -103,7 +99,6 @@ const cellStyles = css`
 			display: none;
 		}
 
-		/* Every row after the first sits below a rule */
 		:nth-of-type(n + 5) {
 			padding-top: ${rowRuleOffset}px;
 

@@ -21,7 +21,6 @@ const meta = preview.meta({
 	},
 });
 
-/** The UK edition: one titled group per topic */
 export const UKEdition = meta.story({
 	args: {
 		groupedNewsletters:
