@@ -1,12 +1,10 @@
-import jsdom from 'jsdom';
+import { JSDOM } from 'jsdom';
 import { formatPrice } from '../lib/formatPrice';
 import type {
 	FEElement,
 	ProductBlockElement,
 	ProductCta,
 } from '../types/content';
-
-const { JSDOM } = jsdom;
 
 type ElementsEnhancer = (elements: FEElement[]) => FEElement[];
 
