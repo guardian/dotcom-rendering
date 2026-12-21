@@ -1,12 +1,16 @@
 import '@testing-library/jest-dom';
 import type { CrosswordProps } from '@guardian/react-crossword';
 import { act, render, screen, waitFor } from '@testing-library/react';
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { getAdFreeCookie } from '../client/userFeatures/cookies/adFree';
 import { getAuthStatus, subscribeToAuthStateChange } from '../lib/identity';
 import type * as PuzzleAccess from '../lib/puzzleAccess';
 import { fetchPuzzleAccess } from '../lib/puzzleAccess';
 import { CrosswordAccessGate } from './CrosswordAccessGate.island';
 
+jest.mock('../client/ophan/ophan', () => ({
+	submitComponentEvent: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock('../lib/identity', () => ({
 	getAuthStatus: jest.fn(),
 	subscribeToAuthStateChange: jest.fn(() => () => undefined),
@@ -89,6 +93,21 @@ describe('CrosswordAccessGate', () => {
 		);
 		expect(screen.queryByTestId('board')).not.toBeInTheDocument();
 		expect(mockedFetchPuzzleAccess).not.toHaveBeenCalled();
+		expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+		expect(
+			jest.mocked(submitComponentEvent).mock.calls[0]?.[0],
+		).toMatchObject({
+			value: 'crosswords/quick/28000',
+			component: {
+				id: 'puzzles-game-open',
+				labels: [
+					'puzzleTypeL1:word',
+					'puzzleTypeL2:crossword',
+					'puzzleTypeL3:quick_crossword',
+					'allowed_to_play:false',
+				],
+			},
+		});
 	});
 
 	it('tells the modal which crossword series the reader came from', async () => {
