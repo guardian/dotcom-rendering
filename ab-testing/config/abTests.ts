@@ -265,7 +265,7 @@ const ABTests: ABTest[] = [
 		name: "commercial-doubleVerify-ad-filter",
 		description: "Double Verify Ad filter for the US",
 		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2026-12-16",
+		expirationDate: "2027-01-14",
 		type: "client",
 		status: "ON",
 		audienceSize: 5 / 100,
