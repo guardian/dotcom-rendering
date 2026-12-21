@@ -19,7 +19,7 @@ const ids = (sections: ReturnType<typeof getNewslettersPageSections>) =>
 	}));
 
 describe('getNewslettersPageSections', () => {
-	it('keeps titled groups in their configured order', () => {
+	it('keeps titled groups in their configured order without subtitles', () => {
 		const sections = getNewslettersPageSections({
 			groups: [
 				{ title: 'Get started', newsletters: [newsletter('a')] },
@@ -35,7 +35,7 @@ describe('getNewslettersPageSections', () => {
 			{ title: 'Get started', newsletters: ['a'] },
 			{ title: 'In depth', newsletters: ['b', 'c'] },
 		]);
-		expect(sections[1]?.subtitle).toBe('Analysis');
+		expect(sections[1]).not.toHaveProperty('subtitle');
 	});
 
 	it('merges blank-titled groups into the section before', () => {

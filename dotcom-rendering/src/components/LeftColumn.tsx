@@ -87,15 +87,7 @@ type Props = {
 	size?: LeftColSize;
 	verticalMargins?: boolean;
 	hasPageSkin?: boolean;
-	/** Hide the column until the wide breakpoint, instead of until leftCol */
-	hideUntilWide?: boolean;
 };
-
-const hiddenUntilWide = css`
-	${until.wide} {
-		display: none;
-	}
-`;
 
 export const LeftColumn = ({
 	children,
@@ -104,14 +96,12 @@ export const LeftColumn = ({
 	size = 'compact',
 	verticalMargins = true,
 	hasPageSkin = false,
-	hideUntilWide = false,
 }: Props) => {
 	return (
 		<div
 			css={[
 				positionRelative,
 				leftWidth(size, hasPageSkin),
-				hideUntilWide && hiddenUntilWide,
 				borderType === 'full' && fullRightBorder(borderColour),
 				verticalMargins &&
 					css`

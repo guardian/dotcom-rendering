@@ -34,10 +34,6 @@ const loadNewslettersPage = async (
 	});
 };
 
-/**
- * Each title is rendered twice with one hidden by CSS, so only headings
- * exposed to assistive technology are matched
- */
 const topicTitles = (page: Page) =>
 	page
 		.getByTestId('newsletters-page-redesign')

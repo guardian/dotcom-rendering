@@ -3,7 +3,6 @@ import type { GroupedNewsletters } from '../types/newslettersPage';
 
 export type NewslettersPageSection = {
 	title: string;
-	subtitle?: string;
 	newsletters: Newsletter[];
 };
 
@@ -31,7 +30,6 @@ export const getNewslettersPageSections = ({
 		} else {
 			sections.push({
 				title,
-				subtitle: group.subtitle,
 				newsletters: group.newsletters,
 			});
 		}

@@ -59,8 +59,6 @@ type Props = {
 	backgroundColour?: string;
 	/** The colour of borders can be overriden */
 	borderColour?: string;
-	/** Overrides `borderColour` for the top border only */
-	topBorderColour?: string;
 	/** A React component can be passed to be inserted inside the left column */
 	leftContent?: React.ReactNode;
 	children?: React.ReactNode;
@@ -68,11 +66,6 @@ type Props = {
 	stretchRight?: boolean;
 	/** Some page types have a different left column width */
 	leftColSize?: LeftColSize;
-	/**
-	 * Only show the left column from the wide breakpoint. Below that the
-	 * content takes the full width.
-	 */
-	hideLeftColUntilWide?: boolean;
 	format?: ArticleFormat;
 	/** The string used to set the `data-component` Ophan attribute */
 	ophanComponentName?: string;
@@ -244,13 +237,11 @@ export const Section = ({
 	padContent = true,
 	verticalMargins = true,
 	borderColour,
-	topBorderColour,
 	backgroundColour,
 	children,
 	leftContent,
 	stretchRight = false,
 	leftColSize,
-	hideLeftColUntilWide = false,
 	format,
 	ophanComponentLink,
 	ophanComponentName,
@@ -277,7 +268,6 @@ export const Section = ({
 				padSides={padSides}
 				padBottom={padBottom}
 				borderColour={borderColour ?? palette('--article-border')}
-				topBorderColour={topBorderColour}
 				backgroundColour={
 					backgroundColour ?? palette('--section-background')
 				}
@@ -306,7 +296,6 @@ export const Section = ({
 			showTopBorder={showTopBorder}
 			padSides={padSides}
 			borderColour={borderColour ?? palette('--article-border')}
-			topBorderColour={topBorderColour}
 			backgroundColour={
 				backgroundColour ?? palette('--section-background')
 			}
@@ -324,7 +313,6 @@ export const Section = ({
 					borderType={centralBorder}
 					borderColour={borderColour ?? palette('--article-border')}
 					size={leftColSize}
-					hideUntilWide={hideLeftColUntilWide}
 					verticalMargins={verticalMargins}
 					hasPageSkin={hasPageSkin}
 				>
