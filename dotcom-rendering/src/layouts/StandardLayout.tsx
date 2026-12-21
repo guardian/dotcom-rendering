@@ -478,7 +478,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 								products={article.productsForPopout ?? []}
 								format={format}
 								title="Everything we recommend"
-								triggerLabel="Jump to our picks"
+								triggerLabel="Everything we recommend"
 							/>
 						</Island>
 					)}

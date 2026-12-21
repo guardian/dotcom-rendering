@@ -146,7 +146,7 @@ export const ProductPopoutCard = ({
 				data-link-name="product popout jump to product"
 				data-ignore="global-link-styling"
 			>
-				Jump to our review
+				Read our review
 			</Link>
 		</div>
 	);

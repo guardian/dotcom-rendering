@@ -50,7 +50,7 @@ const meta = preview.meta({
 	args: {
 		products: examplePopoutProducts,
 		title: 'Everything we recommend',
-		triggerLabel: 'See all our picks',
+		triggerLabel: 'Everything we recommend',
 		format,
 	},
 	decorators: [rootPaletteDecorator],
@@ -102,17 +102,4 @@ const mobileStickyAdDecorator = (Story: () => JSX.Element) => (
 export const WithMobileStickyAd = meta.story({
 	decorators: [mobileStickyAdDecorator],
 	globals: { viewport: { value: 'mobileMedium' } },
-});
-
-/** Alternative wordings for the trigger, to compare side by side. */
-export const CtaWordingJumpToPicks = meta.story({
-	args: { triggerLabel: 'Jump to our picks' },
-});
-
-export const CtaWordingTheShortlist = meta.story({
-	args: { triggerLabel: 'The shortlist' },
-});
-
-export const CtaWordingAllProducts = meta.story({
-	args: { triggerLabel: 'All 7 products' },
 });

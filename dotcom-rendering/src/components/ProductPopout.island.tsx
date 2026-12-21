@@ -41,9 +41,59 @@ const useMobileStickyAdHeight = (): number => {
 	return height;
 };
 
+/**
+ * Whether the reader has scrolled past the article's main media, so that the
+ * trigger doesn't float over the headline and hero image, most noticeably on
+ * immersive articles, where the main media fills the first screen.
+ *
+ * Past means the bottom of the media has gone above the top of the viewport,
+ * and scrolling back up over it hides the trigger again. An observer is enough
+ * here, even for a jump straight from the top of the page into the body: the
+ * media goes from on screen to off it, which is a change it reports, and its
+ * first report gives the right answer on load, including when the page opens
+ * partway down at an anchor.
+ *
+ * Starts `false`, so the server-rendered trigger is hidden until the island has
+ * hydrated and measured, rather than showing over the media and then vanishing.
+ * Where there is nothing to measure against, the trigger is simply shown.
+ */
+const useHasScrolledPastMainMedia = (): boolean => {
+	const [hasScrolledPast, setHasScrolledPast] = useState(false);
+
+	useEffect(() => {
+		const mainMedia = document.querySelector('[data-gu-name="media"]');
+		if (!mainMedia || typeof IntersectionObserver === 'undefined') {
+			setHasScrolledPast(true);
+			return;
+		}
+
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry) return;
+			setHasScrolledPast(
+				!entry.isIntersecting && entry.boundingClientRect.bottom <= 0,
+			);
+		});
+		observer.observe(mainMedia);
+
+		return () => observer.disconnect();
+	}, []);
+
+	return hasScrolledPast;
+};
+
 const triggerContainerStyles = (bottomOffset: number, isHidden: boolean) => css`
 	position: fixed;
 	visibility: ${isHidden ? 'hidden' : 'visible'};
+	opacity: ${isHidden ? 0 : 1};
+	/* Fades in and out. Visibility switches at the end of a fade out, so the
+	trigger stays clickable and announced only while it can be seen. */
+	transition:
+		bottom 150ms ease,
+		opacity 150ms ease,
+		visibility 150ms;
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
 	bottom: ${bottomOffset + space[3]}px;
 	left: 0;
 	right: 0;
@@ -51,7 +101,6 @@ const triggerContainerStyles = (bottomOffset: number, isHidden: boolean) => css`
 	justify-content: center;
 	pointer-events: none;
 	z-index: ${getZIndex('mobileSticky')};
-	transition: bottom 150ms ease;
 `;
 
 const triggerStyles = css`
@@ -125,7 +174,7 @@ const cardGridStyles = css`
 type Props = {
 	products: PopoutProduct[];
 	format: ArticleFormat;
-	/** The label on the floating trigger, eg 'See all our picks' */
+	/** The label on the floating trigger, eg 'Everything we recommend' */
 	triggerLabel: string;
 	/** The heading inside the popout */
 	title: string;
@@ -139,6 +188,7 @@ export const ProductPopout = ({
 }: Props) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const mobileStickyAdHeight = useMobileStickyAdHeight();
+	const hasScrolledPastMainMedia = useHasScrolledPastMainMedia();
 	const triggerRef = useRef<HTMLButtonElement>(null);
 
 	const close = useCallback(() => setIsOpen(false), []);
@@ -155,7 +205,10 @@ export const ProductPopout = ({
 	return (
 		<>
 			<div
-				css={triggerContainerStyles(mobileStickyAdHeight, isOpen)}
+				css={triggerContainerStyles(
+					mobileStickyAdHeight,
+					isOpen || !hasScrolledPastMainMedia,
+				)}
 				data-print-layout="hide"
 			>
 				<button
