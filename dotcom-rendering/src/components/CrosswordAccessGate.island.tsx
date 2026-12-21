@@ -1,13 +1,13 @@
 import { css } from '@emotion/react';
 import type { CrosswordProps } from '@guardian/react-crossword';
 import { palette as sourcePalette } from '@guardian/source/foundations';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useEffect } from 'react';
 import { getCrosswordAccessIdentity } from '../lib/puzzleProgress/adapters/crossword';
 import { getCrosswordIntcmp } from '../lib/puzzlesAcquisition';
 import { renderInModalRoot, usePuzzleAccess } from '../lib/usePuzzleAccess';
 import { palette as themePalette } from '../palette';
 import { CrosswordComponent } from './CrosswordComponent.island';
-import { usePuzzleOpenTracking } from './PuzzleOpenTracking.island';
+import { useReportPuzzleOpen } from './PuzzleOpenTracking.island';
 import { UnlockPremiumPuzzlesModal } from './UnlockPremiumPuzzlesModal';
 
 type Props = Pick<
@@ -64,11 +64,16 @@ export const CrosswordAccessGate = ({
 		series: `crossword-${data.crosswordType}`,
 		gameId: pageId,
 	};
-	usePuzzleOpenTracking(puzzle, trackingAccess);
+	const reportOpen = useReportPuzzleOpen(puzzle, trackingAccess);
+	useEffect(() => {
+		if (view === 'modal') reportOpen();
+	}, [view, reportOpen]);
 
 	if (view === 'board') {
 		return (
 			<CrosswordComponent
+				pageId={pageId}
+				reportOpen={reportOpen}
 				data={data}
 				canRenderAds={false}
 				restoreCompletion={true}
