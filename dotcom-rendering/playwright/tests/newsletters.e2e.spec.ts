@@ -10,6 +10,9 @@ import type { FENewslettersPageType } from '../../src/types/newslettersPage';
 import { disableCMP } from '../lib/cmp';
 import { loadPage } from '../lib/load-page';
 
+const newslettersPath =
+	'/EmailNewsletters/https://www.theguardian.com/email-newsletters';
+
 const loadNewslettersPage = async (
 	context: BrowserContext,
 	page: Page,
@@ -21,7 +24,7 @@ const loadNewslettersPage = async (
 	await disableCMP(context);
 	await loadPage({
 		page,
-		path: '/EmailNewsletters/https://www.theguardian.com/email-newsletters',
+		path: newslettersPath,
 		overrides: {
 			feFixture,
 			configOverrides: {
