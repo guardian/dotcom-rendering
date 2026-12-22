@@ -9,9 +9,8 @@ type Props = {
 };
 
 /**
- * Uses the standard Guardian grid, which the Figma designs follow at every
- * breakpoint. Unlike fronts, the title only moves into the left column from
- * `wide`; below that it sits above the cards.
+ * Uses the standard Guardian grid. Unlike fronts, the title only moves into
+ * the left column from `wide`; below that it sits above the cards.
  */
 const layoutStyles = css`
 	${grid.paddedContainer}
@@ -66,7 +65,7 @@ const contentStyles = css`
 	position: relative;
 
 	${from.wide} {
-		/* Four 220px cards, leaving the last grid column empty as in Figma */
+		/* Four 220px cards, leaving the last grid column empty */
 		${grid.span('centre-column-start', 12)}
 		grid-row: 1;
 

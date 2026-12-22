@@ -19,7 +19,7 @@ const bannerStyles = css`
 	${center}
 	box-sizing: border-box;
 	background: ${palette('--newsletters-page-header-background')};
-	/* Figma uses a 10px edge inset on small mobiles; not a Source spacing token. */
+	/* A 10px edge inset on small mobiles; not a Source spacing token. */
 	padding: ${space[10]}px 10px;
 	${from.phablet} {
 		padding: ${space[10]}px ${space[5]}px;
@@ -31,7 +31,7 @@ const bannerStyles = css`
 const titleRowStyles = css`
 	display: flex;
 	align-items: center;
-	/* Figma uses a 10px gap between badge and title; not a Source spacing token. */
+	/* A 10px gap between badge and title; not a Source spacing token. */
 	gap: 10px;
 `;
 const badgeStyles = css`
@@ -80,7 +80,7 @@ const bottomRowStyles = css`
 const introStyles = css`
 	margin: 0;
 	color: ${palette('--newsletters-page-header-text')};
-	/* Figma uses Guardian Headline Regular 17px, which has no Source preset. */
+	/* Guardian Headline Regular 17px has no Source preset. */
 	${headlineLight17}
 `;
 type Props = {

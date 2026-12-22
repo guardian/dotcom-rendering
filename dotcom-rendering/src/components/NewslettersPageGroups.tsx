@@ -12,11 +12,7 @@ export const NewslettersPageGroups = ({ groupedNewsletters }: Props) => (
 	<>
 		{getNewslettersPageSections(groupedNewsletters).map(
 			(section, index) => (
-				<NewslettersPageSection
-					// Titles aren't unique, but every section has a newsletter
-					key={section.newsletters[0]?.identityName ?? section.title}
-					title={section.title}
-				>
+				<NewslettersPageSection key={section.id} title={section.title}>
 					<Island priority="feature" defer={{ until: 'visible' }}>
 						<NewslettersPageGroupCards
 							groupTitle={section.title}
