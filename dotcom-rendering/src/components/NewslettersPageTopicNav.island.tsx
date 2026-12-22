@@ -1,5 +1,5 @@
 import type { SerializedStyles } from '@emotion/react';
-import { css } from '@emotion/react';
+import { css, Global } from '@emotion/react';
 import {
 	from,
 	height,
@@ -35,8 +35,8 @@ const FOCUS_ROOM = 2;
  * The bar is the same height whether or not it's stuck. Its stuck state is
  * set by JavaScript, but it sticks with CSS alone, e.g. when a reader follows
  * a pill before the island hydrates. If its height changed with that state,
- * topic sections' `scroll-margin-top` couldn't match it, and the bar would
- * cover the top rule of the topic jumped to.
+ * the page's `scroll-padding-top` couldn't match it, and the bar would cover
+ * the top rule of the topic jumped to.
  */
 const spacing = {
 	mobile: {
@@ -72,17 +72,22 @@ const barHeight = ({
 const ROUNDING_TOLERANCE = 1;
 
 /**
- * How far below the top of the viewport a topic section lands when the reader
- * follows its pill: just under the stuck bar, so that the section's own top
- * rule sits along the bar's bottom edge. The page scrolls in whole pixels but
- * sections can sit at fractional offsets, so this allows for rounding, which
- * could otherwise tuck the rule under the bar. Topic sections use it for their
- * `scroll-margin-top`.
+ * Keeps the bar clear of whatever the browser scrolls into view: a topic the
+ * reader jumps to, whose top rule then sits along the bar's bottom edge, an
+ * element that gets keyboard focus, or the next page of content. The page
+ * scrolls in whole pixels but sections can sit at fractional offsets, so this
+ * allows for rounding, which could otherwise tuck the rule under the bar.
  */
-export const NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN = {
-	mobile: barHeight(spacing.mobile) + ROUNDING_TOLERANCE,
-	fromPhablet: barHeight(spacing.fromPhablet) + ROUNDING_TOLERANCE,
-};
+const scrollPaddingStyles = css`
+	html {
+		scroll-padding-top: ${barHeight(spacing.mobile) + ROUNDING_TOLERANCE}px;
+
+		${from.phablet} {
+			scroll-padding-top: ${barHeight(spacing.fromPhablet) +
+			ROUNDING_TOLERANCE}px;
+		}
+	}
+`;
 
 const stickyStyles = css`
 	position: sticky;
@@ -319,7 +324,7 @@ const useScrollState = (
 		// The line a section has to reach to become the current one: where
 		// following its pill lands it.
 		const selectionLine = parseFloat(
-			window.getComputedStyle(firstSection).scrollMarginTop,
+			window.getComputedStyle(document.documentElement).scrollPaddingTop,
 		);
 
 		setCurrentTopicId(
@@ -421,8 +426,8 @@ const useCentredCurrentPill = (
  * the topic they're in. On narrow screens the pills scroll sideways, keeping
  * the current one in view.
  *
- * Topic sections need `scroll-margin-top` set to
- * `NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN`, so they don't land under the bar.
+ * While it's on the page, it sets the page's `scroll-padding-top` so that the
+ * browser doesn't scroll anything under it.
  */
 export const NewslettersPageTopicNav = ({ topics }: Props) => {
 	const barRef = useRef<HTMLDivElement>(null);
@@ -433,6 +438,7 @@ export const NewslettersPageTopicNav = ({ topics }: Props) => {
 
 	return (
 		<>
+			<Global styles={scrollPaddingStyles} />
 			<div
 				ref={barRef}
 				css={stickyStyles}

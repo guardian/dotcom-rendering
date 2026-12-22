@@ -8,7 +8,7 @@ const topics = [
 	{ id: 'topic-sport', title: 'Sport' },
 ];
 
-const SCROLL_MARGIN = 70;
+const SCROLL_PADDING = 70;
 
 /** Fakes the layout: where the bar and each section are in the viewport */
 const setLayout = ({
@@ -49,11 +49,7 @@ const renderNav = () =>
 		<>
 			<NewslettersPageTopicNav topics={topics} />
 			{topics.map(({ id, title }) => (
-				<section
-					key={id}
-					id={id}
-					style={{ scrollMarginTop: `${SCROLL_MARGIN}px` }}
-				>
+				<section key={id} id={id}>
 					{title}
 				</section>
 			))}
@@ -111,7 +107,7 @@ describe('NewslettersPageTopicNav', () => {
 
 	it('offers to jump to a topic, and selects the current topic, once stuck', () => {
 		renderNav();
-		setLayout({ barTop: 0, sectionTops: [-400, SCROLL_MARGIN, 600] });
+		setLayout({ barTop: 0, sectionTops: [-400, SCROLL_PADDING, 600] });
 		scrollPage();
 
 		expect(screen.getByText('Jump to topic')).toBeInTheDocument();
