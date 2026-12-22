@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { between, from, space, until } from '@guardian/source/foundations';
+import { from, space } from '@guardian/source/foundations';
 import { useEffect } from 'react';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import { newslettersPageRedesignExperiment } from '../lib/newslettersPageRedesignExperiment';
@@ -15,17 +15,33 @@ type Props = {
 	newsletters: Newsletter[];
 };
 
+/** The gap between columns. Dividers sit halfway across it. */
+const columnGap = space[5];
+
+/** A 1px rule above each row, then 8px before the cards */
+const rowRuleOffset = 1 + space[2];
+
+/**
+ * Every card draws a rule above it and a divider to its left. Clipping the
+ * list to its own box hides the ones on the outer edges (above the first row
+ * and left of the first column), so the same styles work for any number of
+ * columns.
+ */
 const gridStyles = css`
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: ${space[3]}px;
-	margin: 0;
+	margin: -${rowRuleOffset}px 0 0;
 	padding: 0;
 	list-style: none;
+	/* Hides the overhangs and stops them widening the page */
+	overflow: hidden;
+	/* Also hides the rule above the first row */
+	clip-path: inset(${rowRuleOffset}px 0 0);
 
 	${from.phablet} {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: ${space[5]}px;
+		gap: ${columnGap}px;
 	}
 
 	${from.desktop} {
@@ -34,83 +50,38 @@ const gridStyles = css`
 	}
 `;
 
-/** Puts a 1px divider halfway across the 20px gap to the left of a cell. */
-const dividerOffset = space[5] / 2;
-
-/** A 1px rule above a row, then 8px */
-const rowRuleOffset = 1 + space[2];
-
-/** A rule across a whole row, drawn by the first card in the row */
-const rowRule = (columns: number) => css`
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: calc(${columns * 100}% + ${(columns - 1) * space[5]}px);
-	height: 1px;
-	background-color: ${palette('--newsletters-page-card-border')};
-`;
-
-/**
- * The rules are decoration of the grid cell rather than part of the card:
- * - on mobile, each card has a rule above it;
- * - from phablet to desktop, every row has a rule across its full width;
- * - from phablet, every card except the first in its row has a vertical
- *   divider to its left, spanning the height of the card;
- * - from desktop, every row after the first has a rule across its full width.
- */
 const cellStyles = css`
 	position: relative;
 	box-sizing: border-box;
 	min-width: 0;
+	padding-top: ${rowRuleOffset}px;
 
-	${until.phablet} {
-		border-top: 1px solid ${palette('--newsletters-page-card-border')};
-		padding-top: ${space[2]}px;
+	::before,
+	::after {
+		content: '';
+		position: absolute;
+		background-color: ${palette('--newsletters-page-card-border')};
 	}
 
-	${from.phablet} {
-		::before {
-			content: '';
-			position: absolute;
-			top: 0;
-			bottom: 0;
-			left: -${dividerOffset}px;
-			width: 1px;
-			background-color: ${palette('--newsletters-page-card-border')};
-		}
+	/* The rule above the card, running into the gaps so each row has one line */
+	::after {
+		top: 0;
+		left: -${columnGap / 2}px;
+		right: -${columnGap / 2}px;
+		height: 1px;
 	}
 
-	${between.phablet.and.desktop} {
-		padding-top: ${rowRuleOffset}px;
-
-		:nth-of-type(2n + 1)::before {
-			display: none;
-		}
-
-		/* The first card in the row draws the rule across both columns */
-		:nth-of-type(2n + 1)::after {
-			${rowRule(2)}
-		}
+	/* Carry the rule across the rest of a short last row */
+	:last-child::after {
+		right: -100vw;
 	}
 
-	${from.desktop} {
-		:nth-of-type(4n + 1)::before {
-			display: none;
-		}
-
-		:nth-of-type(n + 5) {
-			padding-top: ${rowRuleOffset}px;
-
-			::before {
-				top: ${rowRuleOffset}px;
-			}
-		}
-
-		/* The first card in the row draws the rule across all four columns */
-		:nth-of-type(4n + 5)::after {
-			${rowRule(4)}
-		}
+	/* The divider to the left of the card, starting below the rule */
+	::before {
+		top: ${rowRuleOffset}px;
+		bottom: 0;
+		left: -${columnGap / 2}px;
+		width: 1px;
 	}
 `;
 
