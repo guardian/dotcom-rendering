@@ -25,24 +25,26 @@ const FOCUS_ROOM = 2;
  * The bar's vertical spacing, from the Figma designs. Below phablet the pills
  * are taller, to be easier to tap.
  *
- * The label sits further from the pills before the bar sticks. Whatever is
- * taken off that gap when the bar sticks is added to its bottom margin, so the
- * bar takes up the same space either way and the page doesn't jump.
+ * The bar is the same height whether or not it's stuck. Its stuck state is
+ * set by JavaScript, but it sticks with CSS alone, e.g. when a reader follows
+ * a pill before the island hydrates. If its height changed with that state,
+ * topic sections' `scroll-margin-top` couldn't match it, and the bar would
+ * cover the top rule of the topic jumped to.
  */
 const spacing = {
 	mobile: {
 		paddingTop: space[3],
-		labelGap: { resting: space[3], stuck: space[2] },
+		labelGap: space[2],
 		pillHeight: 36,
 		paddingBottom: space[3],
-		marginBottom: { resting: space[3], stuck: space[4] },
+		marginBottom: space[3],
 	},
 	fromPhablet: {
 		paddingTop: space[2],
-		labelGap: { resting: space[5], stuck: space[2] },
+		labelGap: space[2],
 		pillHeight: 24,
 		paddingBottom: space[3],
-		marginBottom: { resting: 28, stuck: 40 },
+		marginBottom: 28,
 	},
 } as const;
 
@@ -51,30 +53,29 @@ const LABEL_HEIGHT = 18;
 
 type Spacing = (typeof spacing)[keyof typeof spacing];
 
-const stuckHeight = ({
+const barHeight = ({
 	paddingTop,
 	labelGap,
 	pillHeight,
 	paddingBottom,
 }: Spacing) =>
-	paddingTop + LABEL_HEIGHT + labelGap.stuck + pillHeight + paddingBottom;
-
-/** The bar's bottom rule, once stuck */
-const BOTTOM_RULE = 1;
-
-/**
- * How far below the top of the viewport a topic section lands when the reader
- * follows its pill: below the stuck bar and its bottom rule, with a gap, so
- * that the section's own top rule stays visible. Topic sections use it for
- * their `scroll-margin-top`.
- */
-export const NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN = {
-	mobile: stuckHeight(spacing.mobile) + BOTTOM_RULE + space[2],
-	fromPhablet: stuckHeight(spacing.fromPhablet) + BOTTOM_RULE + space[2],
-};
+	paddingTop + LABEL_HEIGHT + labelGap + pillHeight + paddingBottom;
 
 /** Allowance for sub-pixel rounding in layout measurements. */
 const ROUNDING_TOLERANCE = 1;
+
+/**
+ * How far below the top of the viewport a topic section lands when the reader
+ * follows its pill: just under the stuck bar, so that the section's own top
+ * rule sits along the bar's bottom edge. The page scrolls in whole pixels but
+ * sections can sit at fractional offsets, so this allows for rounding, which
+ * could otherwise tuck the rule under the bar. Topic sections use it for their
+ * `scroll-margin-top`.
+ */
+export const NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN = {
+	mobile: barHeight(spacing.mobile) + ROUNDING_TOLERANCE,
+	fromPhablet: barHeight(spacing.fromPhablet) + ROUNDING_TOLERANCE,
+};
 
 const stickyStyles = css`
 	position: sticky;
@@ -83,17 +84,22 @@ const stickyStyles = css`
 	background-color: ${palette('--newsletters-page-topic-nav-background')};
 `;
 
-/** A bottom rule, drawn as a shadow so it doesn't change the bar's height */
-const stuckStyles = css`
-	box-shadow: 0 ${BOTTOM_RULE}px 0
-		${palette('--newsletters-page-topic-nav-border')};
-`;
-
-const marginStyles = (state: 'resting' | 'stuck') => css`
-	margin-bottom: ${spacing.mobile.marginBottom[state]}px;
+/**
+ * The space between the bar and the first topic. It's an element rather than
+ * the bar's margin so that it can carry the side borders, which would
+ * otherwise break between the bar and the first topic.
+ */
+const spacerStyles = css`
+	${center}
+	box-sizing: border-box;
+	height: ${spacing.mobile.marginBottom}px;
 
 	${from.phablet} {
-		margin-bottom: ${spacing.fromPhablet.marginBottom[state]}px;
+		height: ${spacing.fromPhablet.marginBottom}px;
+	}
+
+	${from.tablet} {
+		border-inline: 1px solid ${palette('--article-border')};
 	}
 `;
 
@@ -115,14 +121,14 @@ const containerStyles = css`
 	}
 `;
 
-const labelStyles = (state: 'resting' | 'stuck') => css`
-	margin: 0 0 ${spacing.mobile.labelGap[state] - FOCUS_ROOM}px;
+const labelStyles = css`
+	margin: 0 0 ${spacing.mobile.labelGap - FOCUS_ROOM}px;
 	${textSans14};
 	line-height: ${LABEL_HEIGHT}px;
 	color: ${palette('--newsletters-page-topic-nav-text')};
 
 	${from.phablet} {
-		margin-bottom: ${spacing.fromPhablet.labelGap[state] - FOCUS_ROOM}px;
+		margin-bottom: ${spacing.fromPhablet.labelGap - FOCUS_ROOM}px;
 	}
 `;
 
@@ -197,9 +203,14 @@ const listStyles = css`
 	list-style: none;
 `;
 
+/**
+ * Block-level, so each row is exactly a pill high. An inline pill would sit
+ * in a line box as tall as the page font's, which varies, and so would the
+ * bar's height, letting it cover the top rule of the topic jumped to.
+ */
 const pillStyles = css`
 	${textSans14};
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	box-sizing: border-box;
 	white-space: nowrap;
@@ -423,52 +434,55 @@ export const NewslettersPageTopicNav = ({ topics }: Props) => {
 	const { canScrollPrev, canScrollNext } = useScrollableSides(scrollerRef);
 	useCentredCurrentPill(scrollerRef, currentTopicId);
 
-	const state = isStuck ? 'stuck' : 'resting';
-
 	return (
-		<div
-			ref={barRef}
-			css={[stickyStyles, isStuck && stuckStyles, marginStyles(state)]}
-			data-component="newsletters-page-topic-nav"
-			data-stuck={isStuck}
-		>
-			<div css={containerStyles}>
-				<p css={labelStyles(state)} aria-hidden="true">
-					{isStuck ? 'Jump to topic' : 'Explore newsletters by topic'}
-				</p>
-				<div
-					css={[
-						fadeStyles,
-						canScrollPrev && showFadeStyles.prev,
-						canScrollNext && showFadeStyles.next,
-					]}
-				>
-					<nav
-						ref={scrollerRef}
-						css={scrollerStyles}
-						aria-label="Newsletter topics"
+		<>
+			<div
+				ref={barRef}
+				css={stickyStyles}
+				data-component="newsletters-page-topic-nav"
+				data-stuck={isStuck}
+			>
+				<div css={containerStyles}>
+					<p css={labelStyles} aria-hidden="true">
+						{isStuck
+							? 'Jump to topic'
+							: 'Explore newsletters by topic'}
+					</p>
+					<div
+						css={[
+							fadeStyles,
+							canScrollPrev && showFadeStyles.prev,
+							canScrollNext && showFadeStyles.next,
+						]}
 					>
-						<ul css={listStyles}>
-							{topics.map(({ id, title }, index) => (
-								<li key={id}>
-									<a
-										href={`#${id}`}
-										css={pillStyles}
-										aria-current={
-											id === currentTopicId
-												? 'location'
-												: undefined
-										}
-										data-link-name={`newsletters-topic-nav-${index}-${id}`}
-									>
-										{title}
-									</a>
-								</li>
-							))}
-						</ul>
-					</nav>
+						<nav
+							ref={scrollerRef}
+							css={scrollerStyles}
+							aria-label="Newsletter topics"
+						>
+							<ul css={listStyles}>
+								{topics.map(({ id, title }, index) => (
+									<li key={id}>
+										<a
+											href={`#${id}`}
+											css={pillStyles}
+											aria-current={
+												id === currentTopicId
+													? 'location'
+													: undefined
+											}
+											data-link-name={`newsletters-topic-nav-${index}-${id}`}
+										>
+											{title}
+										</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+					</div>
 				</div>
 			</div>
-		</div>
+			<div css={spacerStyles} />
+		</>
 	);
 };

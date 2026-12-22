@@ -59,6 +59,13 @@ export const NewslettersPageRedesignLayout = ({
 					)}
 					mmaUrl={config.mmaUrl}
 				/>
+				{/*
+				 * The Featured section goes here, between the header and the
+				 * topic navigation that `NewslettersPageGroups` starts with.
+				 * Like the header, it should draw its own side and bottom
+				 * borders from phablet up, as the topic navigation has no top
+				 * rule.
+				 */}
 				<NewslettersPageGroups
 					groupedNewsletters={newslettersPage.groupedNewsletters}
 				/>
