@@ -8196,10 +8196,6 @@ const paletteColours = {
 		light: () => sourcePalette.neutral[100],
 		dark: () => sourcePalette.neutral[10],
 	},
-	'--newsletters-page-topic-nav-text': {
-		light: () => sourcePalette.neutral[7],
-		dark: () => sourcePalette.neutral[86],
-	},
 	'--newsletters-page-topic-pill-active-background': {
 		light: () => sourcePalette.brand[400],
 		dark: () => sourcePalette.neutral[86],

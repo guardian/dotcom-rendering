@@ -273,7 +273,7 @@ const getMaxScrollLeft = (nav: HTMLElement): number =>
  * Wraps `callback` so that however often it's scheduled, e.g. on every scroll
  * event, it runs at most once per animation frame.
  */
-export const throttleToAnimationFrame = (callback: () => void) => {
+const throttleToAnimationFrame = (callback: () => void) => {
 	let frame: number | undefined;
 
 	const schedule = () => {
@@ -334,9 +334,18 @@ const scrollByOneItem = (nav: HTMLElement, direction: ScrollDirection) => {
 	});
 };
 
-/** Tracks the section of the article that the reader is in. */
-const useCurrentSectionId = (
+const getScrollMargin = () => HORIZONTAL_TABLE_OF_CONTENTS_SCROLL_MARGIN;
+
+/**
+ * Tracks the section of the article that the reader is in.
+ *
+ * @param getSelectionLine Returns the line that a heading has to reach for its
+ * section to become the current one. Define it outside the component, so that
+ * it doesn't change between renders.
+ */
+export const useCurrentSectionId = (
 	tableOfContents: TableOfContentsItem[],
+	getSelectionLine = getScrollMargin,
 ): string | undefined => {
 	const [currentSectionId, setCurrentSectionId] = useState<string>();
 
@@ -354,7 +363,7 @@ const useCurrentSectionId = (
 						id: heading.id,
 						top: heading.getBoundingClientRect().top,
 					})),
-					HORIZONTAL_TABLE_OF_CONTENTS_SCROLL_MARGIN,
+					getSelectionLine(),
 				),
 			);
 		const { schedule, cancel } = throttleToAnimationFrame(
@@ -370,7 +379,7 @@ const useCurrentSectionId = (
 			window.removeEventListener('resize', schedule);
 			cancel();
 		};
-	}, [tableOfContents]);
+	}, [tableOfContents, getSelectionLine]);
 
 	return currentSectionId;
 };

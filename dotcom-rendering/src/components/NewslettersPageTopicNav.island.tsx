@@ -1,5 +1,4 @@
 import { css, Global } from '@emotion/react';
-import { isNonNullable } from '@guardian/libs';
 import {
 	from,
 	height,
@@ -9,16 +8,16 @@ import {
 } from '@guardian/source/foundations';
 import type { ThemeButton } from '@guardian/source/react-components';
 import { LinkButton } from '@guardian/source/react-components';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
+import { grid } from '../grid';
 import { getZIndex } from '../lib/getZIndex';
-import { newslettersPageGrid } from '../lib/newslettersPageGrid';
 import { palette } from '../palette';
 import {
-	getCurrentSectionId,
-	throttleToAnimationFrame,
 	useCentredCurrentLink,
+	useCurrentSectionId,
 	useScrollableSides,
 } from './HorizontalTableOfContents.island';
+import { fullWidthStyles } from './NewslettersPageSection';
 
 export type NewslettersPageTopic = {
 	/** The id of the topic section that the pill links to */
@@ -88,7 +87,8 @@ const stickyStyles = css`
 `;
 
 const containerStyles = css`
-	${newslettersPageGrid.container}
+	${grid.paddedContainer}
+	${grid.outerRules()}
 	padding: ${spacing.mobile.paddingTop}px 0 ${PADDING_BOTTOM}px;
 
 	${from.phablet} {
@@ -102,7 +102,8 @@ const containerStyles = css`
  * between the bar and the first topic.
  */
 const spacerStyles = css`
-	${newslettersPageGrid.container}
+	${grid.paddedContainer}
+	${grid.outerRules()}
 	height: ${spacing.mobile.marginBottom}px;
 
 	${from.phablet} {
@@ -111,11 +112,11 @@ const spacerStyles = css`
 `;
 
 const labelStyles = css`
-	${newslettersPageGrid.fullWidth}
+	${fullWidthStyles}
 	margin: 0 0 ${LABEL_GAP}px;
 	${textSans14};
 	line-height: ${LABEL_HEIGHT}px;
-	color: ${palette('--newsletters-page-topic-nav-text')};
+	color: ${palette('--newsletters-page-header-text')};
 `;
 
 /**
@@ -123,7 +124,8 @@ const labelStyles = css`
  * positioned, so they're drawn over the pills without needing a z-index.
  */
 const fadeStyles = css`
-	${newslettersPageGrid.fullWidth}
+	${fullWidthStyles}
+	min-width: 0;
 	position: relative;
 
 	&::before,
@@ -188,7 +190,7 @@ const listStyles = css`
 `;
 
 const pillTheme: Partial<ThemeButton> = {
-	textTertiary: palette('--newsletters-page-topic-nav-text'),
+	textTertiary: palette('--newsletters-page-header-text'),
 	backgroundTertiary: palette('--newsletters-page-topic-nav-background'),
 	backgroundTertiaryHover: palette(
 		'--newsletters-page-topic-pill-hover-background',
@@ -224,49 +226,13 @@ const pillStyles = css`
 `;
 
 /**
- * Tracks the topic the reader is in: the last one whose top has reached the
- * page's `scroll-padding-top`, which is where following its pill lands it.
+ * The topic the reader is in is the last one whose top has reached the page's
+ * `scroll-padding-top`, which is where following its pill lands it.
  */
-const useCurrentTopicId = (topics: NewslettersPageTopic[]) => {
-	const [currentTopicId, setCurrentTopicId] = useState<string>();
-
-	useEffect(() => {
-		const sections = topics
-			.map(({ id }) => document.getElementById(id))
-			.filter(isNonNullable);
-
-		if (sections.length === 0) return;
-
-		const update = () => {
-			const selectionLine = parseFloat(
-				window.getComputedStyle(document.documentElement)
-					.scrollPaddingTop,
-			);
-			setCurrentTopicId(
-				getCurrentSectionId(
-					sections.map((section) => ({
-						id: section.id,
-						top: section.getBoundingClientRect().top,
-					})),
-					Number.isNaN(selectionLine) ? 0 : selectionLine,
-				),
-			);
-		};
-		const { schedule, cancel } = throttleToAnimationFrame(update);
-
-		update();
-		window.addEventListener('scroll', schedule, { passive: true });
-		window.addEventListener('resize', schedule);
-
-		return () => {
-			window.removeEventListener('scroll', schedule);
-			window.removeEventListener('resize', schedule);
-			cancel();
-		};
-	}, [topics]);
-
-	return currentTopicId;
-};
+const getSelectionLine = () =>
+	parseFloat(
+		window.getComputedStyle(document.documentElement).scrollPaddingTop,
+	) || 0;
 
 /**
  * A row of pills linking to the topic sections of the All Newsletters page.
@@ -280,7 +246,7 @@ const useCurrentTopicId = (topics: NewslettersPageTopic[]) => {
  */
 export const NewslettersPageTopicNav = ({ topics }: Props) => {
 	const scrollerRef = useRef<HTMLElement>(null);
-	const currentTopicId = useCurrentTopicId(topics);
+	const currentTopicId = useCurrentSectionId(topics, getSelectionLine);
 	const { canScrollPrev, canScrollNext } = useScrollableSides(scrollerRef);
 	useCentredCurrentLink(scrollerRef, currentTopicId);
 
