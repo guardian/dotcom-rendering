@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { from, space, textSansBold20 } from '@guardian/source/foundations';
-import { center } from '../lib/center';
+import { grid } from '../grid';
 import { palette } from '../palette';
 
 type Props = {
@@ -8,36 +8,42 @@ type Props = {
 	children: React.ReactNode;
 };
 
+/**
+ * Uses the standard Guardian grid, which the Figma designs follow at every
+ * breakpoint. Unlike fronts, the title only moves into the left column from
+ * `wide`; below that it sits above the cards.
+ */
 const layoutStyles = css`
-	${center}
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	border-top: 1px solid ${palette('--newsletters-page-section-border')};
-	padding: ${space[2]}px ${space[5]}px ${space[10]}px;
-
-	${from.mobileLandscape} {
-		padding-inline: 30px;
-	}
+	${grid.paddedContainer}
+	${grid.outerRules()}
+	border-top: 1px solid ${palette('--card-border-top')};
+	padding: ${space[2]}px 0 ${space[10]}px;
 
 	${from.phablet} {
 		padding-bottom: ${space[6]}px;
 	}
+`;
 
-	${from.tablet} {
-		border-inline: 1px solid ${palette('--article-border')};
+/** Spans the full width of the grid */
+const fullWidthStyles = css`
+	${grid.column.centre}
+
+	${from.desktop} {
+		${grid.between('centre-column-start', 'right-column-end')}
 	}
 
-	${from.wide} {
-		/* Match the page's 230px left column and 68px right rail. */
-		grid-template-columns: 220px minmax(0, 1fr);
-		column-gap: ${space[5]}px;
-		padding-left: ${space[5]}px;
-		padding-right: 98px;
+	${from.leftCol} {
+		${grid.between('left-column-start', 'right-column-end')}
 	}
 `;
 
 const headingStyles = css`
-	margin-bottom: ${space[3]}px;
+	${fullWidthStyles}
+	grid-row: 1;
+	margin: 0 0 ${space[3]}px;
+	${textSansBold20};
+	color: ${palette('--newsletters-page-header-text')};
+	overflow-wrap: break-word;
 
 	${from.phablet} {
 		margin-bottom: ${space[5]}px;
@@ -48,52 +54,47 @@ const headingStyles = css`
 	}
 
 	${from.wide} {
+		${grid.column.left}
 		margin-bottom: 0;
 	}
 `;
 
 const contentStyles = css`
+	${fullWidthStyles}
+	grid-row: 2;
 	min-width: 0;
 	position: relative;
 
 	${from.wide} {
-		grid-column: 2;
+		/* Four 220px cards, leaving the last grid column empty as in Figma */
+		${grid.span('centre-column-start', 12)}
+		grid-row: 1;
 
+		/* Divider between the title and the cards, halfway across the gap */
 		::before {
 			content: '';
 			position: absolute;
 			top: 0;
 			bottom: 0;
-			left: -${space[5] / 2}px;
+			left: calc(${grid.columnGap} / -2);
 			width: 1px;
 			background-color: ${palette('--newsletters-page-card-border')};
 		}
 	}
 `;
 
+const sectionStyles = css`
+	background-color: ${palette('--section-background')};
+`;
+
 export const NewslettersPageSection = ({ title, children }: Props) => (
 	<section
 		data-component="newsletters-page-topic"
 		data-link-name={title || undefined}
-		css={css`
-			background-color: ${palette('--section-background')};
-		`}
+		css={sectionStyles}
 	>
 		<div css={layoutStyles}>
-			{title !== '' && (
-				<div css={headingStyles}>
-					<h2
-						css={css`
-							margin: 0;
-							${textSansBold20};
-							color: ${palette('--newsletters-page-header-text')};
-							overflow-wrap: break-word;
-						`}
-					>
-						{title}
-					</h2>
-				</div>
-			)}
+			{title !== '' && <h2 css={headingStyles}>{title}</h2>}
 			<div css={contentStyles}>{children}</div>
 		</div>
 	</section>

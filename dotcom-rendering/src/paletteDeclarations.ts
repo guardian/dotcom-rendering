@@ -8192,10 +8192,6 @@ const paletteColours = {
 		light: () => sourcePalette.neutral[7],
 		dark: () => sourcePalette.neutral[86],
 	},
-	'--newsletters-page-section-border': {
-		light: () => sourcePalette.neutral[73],
-		dark: () => sourcePalette.neutral[46],
-	},
 	'--numbered-list-heading': {
 		light: numberedListHeadingLight,
 		dark: numberedListHeadingDark,
