@@ -652,40 +652,39 @@ type TeamCrestProps = {
  * football match header we should refactor this into a single crest component
  * that supports cricket and football, as well as other sports in the future.
  */
-const TeamCrest = (props: TeamCrestProps) => {
-	const mainImage = crestUrl(props.teamId)?.toString();
+export const TeamCrest = (props: TeamCrestProps) => {
+	const lowRes = getCrestURL(props.teamId, props.width, 'low');
+	const highRes = getCrestURL(props.teamId, props.width, 'high');
 
-	if (mainImage === undefined) {
+	if (lowRes === undefined || highRes === undefined) {
 		return null;
 	}
 
-	const lowRes = generateImageURL({
-		mainImage,
-		imageWidth: props.width,
-		resolution: 'low',
-	});
-	const highRes = generateImageURL({
-		mainImage,
-		imageWidth: props.width,
-		resolution: 'high',
-	});
-
 	return (
 		<img
-			srcSet={`${lowRes}, ${highRes} 2x`}
-			src={lowRes}
+			srcSet={`${lowRes.href}, ${highRes.href} 2x`}
+			src={lowRes.href}
 			alt={props.altText}
 			className={props.className}
 		/>
 	);
 };
 
-const crestUrl = (teamId: string): URL | undefined => {
+const getCrestURL = (
+	teamId: string,
+	width: number,
+	resolution: 'low' | 'high',
+): URL | undefined => {
+	const baseURL = `https://i.guim.co.uk/img/sport/cricket/crests/${teamId}.png`;
+	const params = new URLSearchParams({
+		width: width.toString(),
+		dpr: String(resolution === 'high' ? 2 : 1),
+		s: 'none',
+		crop: 'none',
+	});
+
 	try {
-		return new URL(
-			`${teamId}.png`,
-			`https://sport.guim.co.uk/cricket/crests/`,
-		);
+		return new URL(`${baseURL}?${params.toString()}`);
 	} catch (e) {
 		return undefined;
 	}
