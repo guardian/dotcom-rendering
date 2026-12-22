@@ -188,13 +188,11 @@ test.describe('All newsletters page redesign', () => {
 			page.locator('[data-component="newsletters-page-topic-nav"]');
 		const currentPill = (page: Page) =>
 			topicNav(page).locator('a[aria-current="location"]');
-		const scrollToTopic = (page: Page, id: string) =>
-			page.evaluate(
-				(topicId) =>
-					document
-						.getElementById(topicId)
-						?.scrollIntoView({ block: 'start' }),
-				id,
+		const topicSection = (page: Page, title: string) =>
+			page.locator(`section[data-link-name="${title}"]`);
+		const scrollToTopic = (page: Page, title: string) =>
+			topicSection(page, title).evaluate((section) =>
+				section.scrollIntoView({ block: 'start' }),
 			);
 		test('links to every topic, with none selected above the topics', async ({
 			context,
@@ -220,7 +218,7 @@ test.describe('All newsletters page redesign', () => {
 			await expect(currentPill(page)).toHaveText('Sport');
 			// The section's top rule is visible below the bar
 			const navBox = await nav.boundingBox();
-			const sectionBox = await page.locator('#topic-sport').boundingBox();
+			const sectionBox = await topicSection(page, 'Sport').boundingBox();
 			expect(sectionBox!.y).toBeGreaterThanOrEqual(
 				navBox!.y + navBox!.height,
 			);
@@ -230,9 +228,9 @@ test.describe('All newsletters page redesign', () => {
 			page,
 		}) => {
 			await loadNewslettersPage(context, page);
-			await scrollToTopic(page, 'topic-in-depth');
+			await scrollToTopic(page, 'In depth');
 			await expect(currentPill(page)).toHaveText('In depth');
-			await scrollToTopic(page, 'topic-weekend-reads');
+			await scrollToTopic(page, 'Weekend reads');
 			await expect(currentPill(page)).toHaveText('Weekend reads');
 		});
 		test('keeps the current pill in view on mobile, without the page overflowing', async ({
@@ -241,7 +239,7 @@ test.describe('All newsletters page redesign', () => {
 		}) => {
 			await page.setViewportSize({ width: 375, height: 812 });
 			await loadNewslettersPage(context, page);
-			await scrollToTopic(page, 'topic-limited-series');
+			await scrollToTopic(page, 'Limited series');
 			await expect(currentPill(page)).toHaveText('Limited series');
 			await expect(currentPill(page)).toBeInViewport();
 			expect(

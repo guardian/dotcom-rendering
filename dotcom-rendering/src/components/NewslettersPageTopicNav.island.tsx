@@ -42,9 +42,8 @@ const LABEL_GAP = space[2];
 const PADDING_BOTTOM = space[3];
 
 /**
- * The bar's vertical spacing, from the Figma designs. The pills are Source's
- * small buttons below phablet, to be easier to tap, and extra-small from
- * phablet.
+ * The bar's vertical spacing. The pills are Source's small buttons below
+ * phablet, to be easier to tap, and extra-small from phablet.
  */
 const spacing = {
 	mobile: {
@@ -308,7 +307,7 @@ export const NewslettersPageTopicNav = ({ topics }: Props) => {
 							aria-label="Newsletter topics"
 						>
 							<ul css={listStyles}>
-								{topics.map(({ id, title }, index) => (
+								{topics.map(({ id, title }) => (
 									<li key={id}>
 										<LinkButton
 											href={`#${id}`}
@@ -321,7 +320,7 @@ export const NewslettersPageTopicNav = ({ topics }: Props) => {
 													? 'location'
 													: undefined
 											}
-											data-link-name={`newsletters-topic-nav-${index}-${id}`}
+											data-link-name={`newsletters-topic-nav-${id}`}
 										>
 											{title}
 										</LinkButton>

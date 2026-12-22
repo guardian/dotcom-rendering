@@ -4,8 +4,8 @@ import { grid } from '../grid';
 
 /**
  * The redesigned All Newsletters page lays its topic navigation and topic
- * sections out on the standard Guardian grid, which the Figma designs follow
- * at every breakpoint, so that their edges and side rules line up.
+ * sections out on the standard Guardian grid, so that their edges and side
+ * rules line up.
  */
 export const newslettersPageGrid = {
 	/** A grid container with the grid's side rules from tablet up */

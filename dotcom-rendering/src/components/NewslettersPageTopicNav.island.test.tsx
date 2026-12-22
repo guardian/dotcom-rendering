@@ -24,7 +24,7 @@ describe('NewslettersPageTopicNav', () => {
 		expect(links[1]).toHaveAttribute('href', '#topic-in-depth');
 		expect(links[1]).toHaveAttribute(
 			'data-link-name',
-			'newsletters-topic-nav-1-topic-in-depth',
+			'newsletters-topic-nav-topic-in-depth',
 		);
 	});
 

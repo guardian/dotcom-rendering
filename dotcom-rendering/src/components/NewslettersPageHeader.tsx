@@ -13,7 +13,7 @@ import { NewslettersManageLink } from './NewslettersManageLink';
 /**
  * The banner follows the page grid (740/980/1140/1300) rather than bleeding
  * to the viewport edge, and has left, right and bottom borders from phablet
- * up, as in the Figma designs.
+ * up.
  */
 const bannerStyles = css`
 	${center}
