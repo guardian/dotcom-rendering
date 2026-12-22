@@ -220,14 +220,9 @@ const pillStyles = css`
 	}
 `;
 
-/**
- * A topic is current once its top reaches the page's `scroll-padding-top`.
- * The extra pixel allows for sections at fractional offsets.
- */
+/** A topic is current once its top reaches the page's `scroll-padding-top` */
 const getSelectionLine = () =>
-	(parseFloat(
-		window.getComputedStyle(document.documentElement).scrollPaddingTop,
-	) || 0) + 1;
+	parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
 
 /**
  * A row of pills linking to the topic sections of the All Newsletters page.
