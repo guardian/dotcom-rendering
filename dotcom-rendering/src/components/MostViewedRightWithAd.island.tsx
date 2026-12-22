@@ -1,10 +1,13 @@
 import { css } from '@emotion/react';
+import { isUndefined } from '@guardian/libs';
 import { space } from '@guardian/source/foundations';
+import { useEffect, useState } from 'react';
 import { type ArticleFormat } from '../lib/articleFormat';
+import { useAdBlockInUse } from '../lib/useAdBlockInUse';
 import { RightAdsPlaceholder } from './AdPlaceholder.apps';
 import { AdSlot } from './AdSlot.web';
 import { useConfig } from './ConfigContext';
-import { MostViewedRightWrapper } from './MostViewedRightWrapper';
+import { MostViewedRight } from './MostViewedRight';
 
 type Props = {
 	format: ArticleFormat;
@@ -44,6 +47,41 @@ export const MostViewedRightWithAd = ({
 	const componentDataAttribute = 'most-viewed-right-container';
 	const { renderingTarget } = useConfig();
 	const isApps = renderingTarget === 'Apps';
+	const adBlockerDetected = useAdBlockInUse();
+	const [heightIsAvailable, setHeightIsAvailable] = useState<boolean>(false);
+
+	// We don't always show the most viewed component - it depends on the length of the article
+	// This effect determines whether to show the most viewed, depending on the computed height of the container
+	useEffect(() => {
+		const containingElement = document.querySelector<HTMLDivElement>(
+			`[data-container="${componentDataAttribute}"]`,
+		);
+		const height = containingElement?.getBoundingClientRect().height;
+
+		const articleBodyStart = document
+			.querySelector('[data-gu-name="body"]')
+			?.getBoundingClientRect().y;
+		const firstImmersiveWeightingStart = document
+			.querySelector('[data-spacefinder-role="immersive"]')
+			?.getBoundingClientRect().y;
+
+		const availableSpaceBeforeImmersive =
+			// If there is no immersive weighted image in the article, default to true
+			isUndefined(firstImmersiveWeightingStart) ||
+			// Otherwise, check if there's enough space
+			firstImmersiveWeightingStart - (articleBodyStart ?? 0) >
+				MAX_HEIGHT_PX;
+
+		setHeightIsAvailable(
+			!isUndefined(height) &&
+				height >= MAX_HEIGHT_PX &&
+				!!availableSpaceBeforeImmersive,
+		);
+	}, [componentDataAttribute]);
+
+	if (!heightIsAvailable) {
+		return null;
+	}
 
 	return (
 		<div
@@ -71,11 +109,15 @@ export const MostViewedRightWithAd = ({
 			) : null}
 
 			{!isPaidContent && !shouldHideMostViewed && (
-				<MostViewedRightWrapper
-					maxHeightPx={MAX_HEIGHT_PX}
-					componentDataAttribute={componentDataAttribute}
-					renderAds={renderAds}
-				/>
+				<div
+					css={css`
+						height: auto;
+					`}
+				>
+					<MostViewedRight
+						stickToTop={!!adBlockerDetected || !renderAds}
+					/>
+				</div>
 			)}
 
 			{isApps && <RightAdsPlaceholder />}
