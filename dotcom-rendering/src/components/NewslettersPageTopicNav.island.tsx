@@ -80,7 +80,13 @@ const stickyStyles = css`
 	top: 0;
 	z-index: ${getZIndex('newslettersPageTopicNav')};
 	background-color: ${palette('--newsletters-page-topic-nav-background')};
-	/* A bottom rule that doesn't add to the bar's height */
+`;
+
+/**
+ * A bottom rule for once the topics scroll under the bar. It doesn't add to
+ * the bar's height, and lines up with the top rule of the topic in view.
+ */
+const bottomRuleStyles = css`
 	box-shadow: 0 1px 0 ${palette('--card-border-top')};
 `;
 
@@ -241,7 +247,12 @@ export const NewslettersPageTopicNav = ({ topics }: Props) => {
 		<>
 			<Global styles={scrollPaddingStyles} />
 			<div css={stickyStyles} data-component="newsletters-page-topic-nav">
-				<div css={containerStyles}>
+				<div
+					css={[
+						containerStyles,
+						currentTopicId !== undefined && bottomRuleStyles,
+					]}
+				>
 					<p css={labelStyles} aria-hidden="true">
 						{currentTopicId === undefined
 							? 'Explore newsletters by topic'
