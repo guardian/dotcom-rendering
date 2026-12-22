@@ -1,10 +1,16 @@
 import type { SerializedStyles } from '@emotion/react';
 import { css } from '@emotion/react';
-import { from, space, textSans14, until } from '@guardian/source/foundations';
+import {
+	from,
+	height,
+	space,
+	textSans14,
+	until,
+} from '@guardian/source/foundations';
 import type { RefObject } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { center } from '../lib/center';
 import { getZIndex } from '../lib/getZIndex';
+import { newslettersPageGrid } from '../lib/newslettersPageGrid';
 import { palette } from '../palette';
 import { getCurrentSectionId } from './HorizontalTableOfContents.island';
 
@@ -23,7 +29,8 @@ const FOCUS_ROOM = 2;
 
 /**
  * The bar's vertical spacing, from the Figma designs. Below phablet the pills
- * are taller, to be easier to tap.
+ * are taller, to be easier to tap. Their heights match Source's small and
+ * extra-small buttons.
  *
  * The bar is the same height whether or not it's stuck. Its stuck state is
  * set by JavaScript, but it sticks with CSS alone, e.g. when a reader follows
@@ -35,14 +42,14 @@ const spacing = {
 	mobile: {
 		paddingTop: space[3],
 		labelGap: space[2],
-		pillHeight: 36,
+		pillHeight: height.ctaSmall,
 		paddingBottom: space[3],
 		marginBottom: space[3],
 	},
 	fromPhablet: {
 		paddingTop: space[2],
 		labelGap: space[2],
-		pillHeight: 24,
+		pillHeight: height.ctaXsmall,
 		paddingBottom: space[3],
 		marginBottom: 28,
 	},
@@ -90,38 +97,27 @@ const stickyStyles = css`
  * otherwise break between the bar and the first topic.
  */
 const spacerStyles = css`
-	${center}
-	box-sizing: border-box;
+	${newslettersPageGrid.container}
 	height: ${spacing.mobile.marginBottom}px;
 
 	${from.phablet} {
 		height: ${spacing.fromPhablet.marginBottom}px;
 	}
-
-	${from.tablet} {
-		border-inline: 1px solid ${palette('--article-border')};
-	}
 `;
 
 const containerStyles = css`
-	${center}
-	box-sizing: border-box;
-	/* Figma uses a 10px edge inset on small mobiles; not a Source spacing token. */
-	padding: ${spacing.mobile.paddingTop}px 10px
+	${newslettersPageGrid.container}
+	padding: ${spacing.mobile.paddingTop}px 0
 		${spacing.mobile.paddingBottom - FOCUS_ROOM}px;
 
 	${from.phablet} {
-		padding: ${spacing.fromPhablet.paddingTop}px ${space[5]}px
-			${spacing.fromPhablet.paddingBottom - FOCUS_ROOM}px;
-	}
-
-	/* Continues the topic sections' side borders */
-	${from.tablet} {
-		border-inline: 1px solid ${palette('--article-border')};
+		padding-top: ${spacing.fromPhablet.paddingTop}px;
+		padding-bottom: ${spacing.fromPhablet.paddingBottom - FOCUS_ROOM}px;
 	}
 `;
 
 const labelStyles = css`
+	${newslettersPageGrid.fullWidth}
 	margin: 0 0 ${spacing.mobile.labelGap - FOCUS_ROOM}px;
 	${textSans14};
 	line-height: ${LABEL_HEIGHT}px;
@@ -149,6 +145,7 @@ const fadeWidth = 101;
  * positioned, so they're drawn over the pills without needing a z-index.
  */
 const fadeStyles = css`
+	${newslettersPageGrid.fullWidth}
 	position: relative;
 
 	&::before,

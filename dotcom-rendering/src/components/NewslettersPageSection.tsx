@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { from, space, textSansBold20 } from '@guardian/source/foundations';
 import { grid } from '../grid';
+import { newslettersPageGrid } from '../lib/newslettersPageGrid';
 import { palette } from '../palette';
 import { NEWSLETTERS_PAGE_TOPIC_SCROLL_MARGIN } from './NewslettersPageTopicNav.island';
 
@@ -17,8 +18,7 @@ type Props = {
  * `wide`; below that it sits above the cards.
  */
 const layoutStyles = css`
-	${grid.paddedContainer}
-	${grid.outerRules()}
+	${newslettersPageGrid.container}
 	border-top: 1px solid ${palette('--card-border-top')};
 	padding: ${space[2]}px 0 ${space[10]}px;
 
@@ -27,21 +27,8 @@ const layoutStyles = css`
 	}
 `;
 
-/** Spans the full width of the grid */
-const fullWidthStyles = css`
-	${grid.column.centre}
-
-	${from.desktop} {
-		${grid.between('centre-column-start', 'right-column-end')}
-	}
-
-	${from.leftCol} {
-		${grid.between('left-column-start', 'right-column-end')}
-	}
-`;
-
 const headingStyles = css`
-	${fullWidthStyles}
+	${newslettersPageGrid.fullWidth}
 	grid-row: 1;
 	margin: 0 0 ${space[3]}px;
 	${textSansBold20};
@@ -63,9 +50,8 @@ const headingStyles = css`
 `;
 
 const contentStyles = css`
-	${fullWidthStyles}
+	${newslettersPageGrid.fullWidth}
 	grid-row: 2;
-	min-width: 0;
 	position: relative;
 
 	${from.wide} {
