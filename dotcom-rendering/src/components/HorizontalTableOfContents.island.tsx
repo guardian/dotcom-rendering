@@ -340,8 +340,7 @@ const getScrollMargin = () => HORIZONTAL_TABLE_OF_CONTENTS_SCROLL_MARGIN;
  * Tracks the section of the article that the reader is in.
  *
  * @param getSelectionLine Returns the line that a heading has to reach for its
- * section to become the current one. Define it outside the component, so that
- * it doesn't change between renders.
+ * section to become the current one.
  */
 export const useCurrentSectionId = (
 	tableOfContents: TableOfContentsItem[],

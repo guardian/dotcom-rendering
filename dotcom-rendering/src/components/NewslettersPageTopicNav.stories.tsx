@@ -18,9 +18,6 @@ const meta = preview.meta({
 	},
 });
 
-/**
- * The pills scroll sideways, with a fade, where they don't all fit.
- */
 export const UKEdition = meta.story({
 	args: {
 		topics: [

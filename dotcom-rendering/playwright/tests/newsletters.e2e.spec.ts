@@ -216,11 +216,12 @@ test.describe('All newsletters page redesign', () => {
 			await nav.getByRole('link', { name: 'Sport', exact: true }).click();
 			await expect(nav).toContainText('Jump to topic');
 			await expect(currentPill(page)).toHaveText('Sport');
-			// The section's top rule is visible below the bar
+			// The section starts at the bar's bottom rule, not under the bar.
+			// The 1px allows for sections at fractional offsets.
 			const navBox = await nav.boundingBox();
 			const sectionBox = await topicSection(page, 'Sport').boundingBox();
 			expect(sectionBox!.y).toBeGreaterThanOrEqual(
-				navBox!.y + navBox!.height,
+				navBox!.y + navBox!.height - 1,
 			);
 		});
 		test('follows the topic in view as the reader scrolls', async ({

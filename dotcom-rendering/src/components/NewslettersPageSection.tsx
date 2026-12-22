@@ -4,7 +4,6 @@ import { grid } from '../grid';
 import { palette } from '../palette';
 
 type Props = {
-	/** The anchor that the topic navigation links to */
 	id: string;
 	title: string;
 	children: React.ReactNode;

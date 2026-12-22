@@ -19,7 +19,7 @@ import {
 } from './HorizontalTableOfContents.island';
 import { fullWidthStyles } from './NewslettersPageSection';
 
-export type NewslettersPageTopic = {
+type NewslettersPageTopic = {
 	/** The id of the topic section that the pill links to */
 	id: string;
 	title: string;
@@ -40,10 +40,7 @@ const LABEL_HEIGHT = 18;
 const LABEL_GAP = space[2];
 const PADDING_BOTTOM = space[3];
 
-/**
- * The bar's vertical spacing. The pills are Source's small buttons below
- * phablet, to be easier to tap, and extra-small from phablet.
- */
+/** The bar's vertical spacing */
 const spacing = {
 	mobile: {
 		paddingTop: space[3],
@@ -65,16 +62,15 @@ const barHeight = ({
 
 /**
  * Keeps the bar clear of whatever the browser scrolls into view: a topic the
- * reader jumps to, whose top rule then sits along the bar's bottom edge, or
- * an element that gets keyboard focus. The extra pixel allows for sections at
- * fractional offsets, which could otherwise tuck the rule under the bar.
+ * reader jumps to, whose top rule then lines up with the bar's bottom rule, or
+ * an element that gets keyboard focus.
  */
 const scrollPaddingStyles = css`
 	html {
-		scroll-padding-top: ${barHeight(spacing.mobile) + 1}px;
+		scroll-padding-top: ${barHeight(spacing.mobile)}px;
 
 		${from.phablet} {
-			scroll-padding-top: ${barHeight(spacing.fromPhablet) + 1}px;
+			scroll-padding-top: ${barHeight(spacing.fromPhablet)}px;
 		}
 	}
 `;
@@ -84,6 +80,8 @@ const stickyStyles = css`
 	top: 0;
 	z-index: ${getZIndex('newslettersPageTopicNav')};
 	background-color: ${palette('--newsletters-page-topic-nav-background')};
+	/* A bottom rule that doesn't add to the bar's height */
+	box-shadow: 0 1px 0 ${palette('--card-border-top')};
 `;
 
 const containerStyles = css`
@@ -119,10 +117,7 @@ const labelStyles = css`
 	color: ${palette('--newsletters-page-header-text')};
 `;
 
-/**
- * Fades over the ends of the pills, where there's more to scroll to. They're
- * positioned, so they're drawn over the pills without needing a z-index.
- */
+/** Fades over the ends of the pills, where there's more to scroll to */
 const fadeStyles = css`
 	${fullWidthStyles}
 	min-width: 0;
@@ -199,9 +194,9 @@ const pillTheme: Partial<ThemeButton> = {
 };
 
 /**
- * Source's extra-small tertiary button, in the regular weight of the designs
- * and at the small button's size below phablet. It's block-level so that each
- * row is exactly a pill high, which keeps the bar's height fixed.
+ * Source's extra-small tertiary button in a regular weight, at the small
+ * button's size below phablet so it's easier to tap. It's displayed as flex
+ * so that each row is exactly a pill high, which keeps the bar's height fixed.
  */
 const pillStyles = css`
 	${textSans14};
@@ -226,13 +221,13 @@ const pillStyles = css`
 `;
 
 /**
- * The topic the reader is in is the last one whose top has reached the page's
- * `scroll-padding-top`, which is where following its pill lands it.
+ * A topic is current once its top reaches the page's `scroll-padding-top`.
+ * The extra pixel allows for sections at fractional offsets.
  */
 const getSelectionLine = () =>
-	parseFloat(
+	(parseFloat(
 		window.getComputedStyle(document.documentElement).scrollPaddingTop,
-	) || 0;
+	) || 0) + 1;
 
 /**
  * A row of pills linking to the topic sections of the All Newsletters page.
@@ -240,9 +235,6 @@ const getSelectionLine = () =>
  * It sits between the page header and the first topic, then sticks to the top
  * of the viewport, where it highlights the topic the reader is in. On narrow
  * screens the pills scroll sideways, keeping the current one in view.
- *
- * While it's on the page, it sets the page's `scroll-padding-top` so that the
- * browser doesn't scroll anything under it.
  */
 export const NewslettersPageTopicNav = ({ topics }: Props) => {
 	const scrollerRef = useRef<HTMLElement>(null);

@@ -11,6 +11,7 @@ type Props = {
 
 export const NewslettersPageGroups = ({ groupedNewsletters }: Props) => {
 	const sections = getNewslettersPageSections(groupedNewsletters);
+	// Only the id and title, to keep the newsletters out of the island's props
 	const topics = sections
 		.filter(({ title }) => title !== '')
 		.map(({ id, title }) => ({ id, title }));
