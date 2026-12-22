@@ -1,10 +1,12 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { AllNewslettersAU } from '../../fixtures/generated/fe-newsletters/AllNewslettersAU';
 import { AllNewslettersUK } from '../../fixtures/generated/fe-newsletters/AllNewslettersUK';
 import {
 	newslettersPageRedesignExperiment,
 	newslettersPageRedesignParticipation,
 } from '../../src/lib/newslettersPageRedesignExperiment';
+import type { FENewslettersPageType } from '../../src/types/newslettersPage';
 import { disableCMP } from '../lib/cmp';
 import { loadPage } from '../lib/load-page';
 
@@ -14,14 +16,17 @@ const newslettersPath =
 const loadNewslettersPage = async (
 	context: BrowserContext,
 	page: Page,
-	group: string,
+	{
+		group = newslettersPageRedesignExperiment.variant,
+		feFixture = AllNewslettersUK,
+	}: { group?: string; feFixture?: FENewslettersPageType } = {},
 ) => {
 	await disableCMP(context);
 	await loadPage({
 		page,
 		path: newslettersPath,
 		overrides: {
-			feFixture: AllNewslettersUK,
+			feFixture,
 			configOverrides: {
 				serverSideABTests: newslettersPageRedesignParticipation(group),
 			},
@@ -29,16 +34,33 @@ const loadNewslettersPage = async (
 	});
 };
 
+const topicTitles = (page: Page) =>
+	page
+		.getByTestId('newsletters-page-redesign')
+		.locator('section')
+		.getByRole('heading', { level: 2 })
+		.allInnerTexts();
+
+const newslettersInTopic = (page: Page, title: string) =>
+	page
+		.getByTestId('newsletters-page-redesign')
+		.locator('section')
+		.filter({
+			has: page.getByRole('heading', {
+				level: 2,
+				name: title,
+				exact: true,
+			}),
+		})
+		.getByRole('heading', { level: 3 })
+		.allInnerTexts();
+
 test.describe('All newsletters page redesign', () => {
 	test('shows the redesigned page in the variant', async ({
 		context,
 		page,
 	}) => {
-		await loadNewslettersPage(
-			context,
-			page,
-			newslettersPageRedesignExperiment.variant,
-		);
+		await loadNewslettersPage(context, page);
 
 		const main = page.getByTestId('newsletters-page-redesign');
 
@@ -61,11 +83,7 @@ test.describe('All newsletters page redesign', () => {
 		context,
 		page,
 	}) => {
-		await loadNewslettersPage(
-			context,
-			page,
-			newslettersPageRedesignExperiment.variant,
-		);
+		await loadNewslettersPage(context, page);
 
 		const manageLink = page
 			.getByTestId('newsletters-page-redesign')
@@ -85,11 +103,9 @@ test.describe('All newsletters page redesign', () => {
 		context,
 		page,
 	}) => {
-		await loadNewslettersPage(
-			context,
-			page,
-			newslettersPageRedesignExperiment.control,
-		);
+		await loadNewslettersPage(context, page, {
+			group: newslettersPageRedesignExperiment.control,
+		});
 
 		await expect(
 			page.getByRole('heading', {
@@ -101,5 +117,69 @@ test.describe('All newsletters page redesign', () => {
 		await expect(page.getByTestId('newsletters-page-redesign')).toHaveCount(
 			0,
 		);
+	});
+
+	test('lists the UK newsletters under their topics', async ({
+		context,
+		page,
+	}) => {
+		await loadNewslettersPage(context, page, {
+			feFixture: AllNewslettersUK,
+		});
+
+		expect(await topicTitles(page)).toEqual([
+			'Get started',
+			'In depth',
+			'Culture picks',
+			'Weekend reads',
+			'The world explained',
+			'Sport',
+			'In brief',
+			'International correspondents',
+			'Limited series',
+		]);
+
+		expect(await newslettersInTopic(page, 'Get started')).toEqual([
+			'First Edition',
+			'Saturday Edition',
+			'Cluesletter',
+			'Breaking News UK',
+			'Feast',
+			'The Guide',
+		]);
+	});
+
+	test('shows the topics for the AU edition', async ({ context, page }) => {
+		await loadNewslettersPage(context, page, {
+			feFixture: AllNewslettersAU,
+		});
+
+		// The AU fixture splits a topic across blank-titled groups; merging them
+		// is unit tested in newslettersPageSections.test.ts
+		expect(await topicTitles(page)).toEqual([
+			'Australian news and politics',
+			'Global Guardian',
+			'UK',
+			'US',
+			'Culture',
+			'Data and Technology',
+			'Lifestyle',
+			'Sport',
+		]);
+
+		expect(
+			await newslettersInTopic(page, 'Australian news and politics'),
+		).toEqual([
+			'Politics, really',
+			'Breaking News Australia',
+			'Morning Mail',
+			'Morning Mail: Weekend Edition',
+			'Weekly Beast',
+			'Clear Air Australia',
+			'Five Great Reads',
+			'Headlines AUS',
+			'First Dog on the Moon',
+			'Opinion AUS',
+		]);
 	});
 });
