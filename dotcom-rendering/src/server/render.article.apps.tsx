@@ -16,6 +16,7 @@ import {
 } from '../lib/assets';
 import { isEditionId } from '../lib/edition';
 import { renderToStringWithEmotion } from '../lib/emotion';
+import { shouldDisableFilterStrikethrough } from '../lib/theFilter';
 import { createGuardian } from '../model/guardian';
 import type { Article } from '../types/article';
 import type { Config } from '../types/configContext';
@@ -40,6 +41,10 @@ export const renderArticle = (
 		forceDark: isGuDoc,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
+		disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
+			frontendData.tags,
+			frontendData.config.switches,
+		),
 	};
 
 	const { html, extractedCss } = renderToStringWithEmotion(
@@ -219,6 +224,10 @@ export const renderHostedContent = (
 		darkModeAvailable: true,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
+		disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
+			frontendData.tags,
+			frontendData.config.switches,
+		),
 	};
 
 	const { html, extractedCss } = renderToStringWithEmotion(

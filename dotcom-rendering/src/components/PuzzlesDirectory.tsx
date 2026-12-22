@@ -7,6 +7,10 @@ import {
 	space,
 } from '@guardian/source/foundations';
 import { ArticleDisplay } from '../lib/articleFormat';
+import {
+	puzzleGroupForItemType,
+	type PuzzleGroupKey,
+} from '../lib/puzzleGroupPalette';
 import { puzzlesContainerStyles } from '../lib/puzzlesContainerStyles';
 import type { Branding } from '../types/branding';
 import type { PuzzleContainer, PuzzlesLayoutType } from '../types/puzzlesPage';
@@ -91,10 +95,10 @@ const titleStyles = css`
 	}
 `;
 
-// Title left with the sponsor right on one row, stacked under the title from leftCol.
+// Title left with the sponsor lockup right, stacked under the title from leftCol.
 const brandedTitleStyles = css`
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: ${space[2]}px;
 	${from.leftCol} {
@@ -232,11 +236,27 @@ const adStyles = css`
 	background: ${palette.neutral[97]};
 `;
 
+const groupForContainer = (
+	container: PuzzleContainer,
+): PuzzleGroupKey | undefined => {
+	for (const item of container.content.items.flat()) {
+		const group = puzzleGroupForItemType(item.type);
+		if (group !== undefined) return group;
+	}
+	for (const nested of container.content.nestedContainers) {
+		const group = groupForContainer(nested);
+		if (group !== undefined) return group;
+	}
+	return undefined;
+};
+
 const Archive = ({
 	container,
+	group,
 	ophanComponentName,
 }: {
 	container: PuzzleContainer;
+	group?: PuzzleGroupKey;
 	ophanComponentName: string;
 }) => {
 	if (container.content.archiveChoices !== undefined) {
@@ -244,6 +264,7 @@ const Archive = ({
 			<Island priority="critical">
 				<PuzzlesArchiveMenu
 					archives={container.content.archiveChoices}
+					group={group}
 					label={`${container.title} archive`}
 					ophanComponentName={ophanComponentName}
 				/>
@@ -306,6 +327,7 @@ const DirectorySection = ({
 									/>
 									<Archive
 										container={nested}
+										group={groupForContainer(nested)}
 										ophanComponentName={`puzzles-archive-menu:${container.id}:${nested.id}`}
 									/>
 								</div>
@@ -314,6 +336,7 @@ const DirectorySection = ({
 				)}
 				<Archive
 					container={container}
+					group={groupForContainer(container)}
 					ophanComponentName={`puzzles-archive-menu:${container.id}`}
 				/>
 			</div>

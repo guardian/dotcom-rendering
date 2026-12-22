@@ -52,6 +52,9 @@ const pillarPalette = (
 	}
 };
 
+/** Pale blue background shared by the newsletters surfaces. */
+const newslettersLightBlue = '#F3F7FF';
+
 const labsMediaDesigns: ArticleDesign[] = [
 	ArticleDesign.Video,
 	ArticleDesign.Audio,
@@ -1254,6 +1257,10 @@ const subheadingTextDark: PaletteFunction = (format) => {
 const avatarLight: PaletteFunction = () => sourcePalette.neutral[93];
 
 const avatarDark: PaletteFunction = () => sourcePalette.neutral[93];
+
+const avatarBorderLight: PaletteFunction = () => sourcePalette.neutral[100];
+
+const avatarBorderDark: PaletteFunction = () => sourcePalette.neutral[0];
 
 const followTextLight: PaletteFunction = ({ design }) => {
 	switch (design) {
@@ -4025,6 +4032,12 @@ const pullQuoteIconDark: PaletteFunction = (format: ArticleFormat) => {
 		: text;
 };
 
+const puzzlesPromotionBackground: PaletteFunction = ({ design, theme }) => {
+	return design === ArticleDesign.Analysis || theme === Pillar.Opinion
+		? sourcePalette.neutral[100]
+		: '#fef6f0';
+};
+
 const shareButtonLiveBlogMobileMetaLight: PaletteFunction = ({
 	design,
 	theme,
@@ -4639,6 +4652,8 @@ const interactiveBlockBackgroundLight: PaletteFunction = ({
 	switch (design) {
 		case ArticleDesign.Letter:
 			return sourcePalette.opinion[800];
+		case ArticleDesign.WeekendEssay:
+			return sourcePalette.news[800];
 		case ArticleDesign.Comment:
 			switch (theme) {
 				case ArticleSpecial.SpecialReportAlt:
@@ -6964,6 +6979,10 @@ const paletteColours = {
 		light: avatarLight,
 		dark: avatarDark,
 	},
+	'--avatar-border': {
+		light: avatarBorderLight,
+		dark: avatarBorderDark,
+	},
 	'--bio-link-underline': {
 		light: bioLinkUnderline,
 		dark: bioLinkUnderline,
@@ -8058,7 +8077,7 @@ const paletteColours = {
 		dark: () => sourcePalette.neutral[100],
 	},
 	'--newsletter-card-background': {
-		light: () => '#F3F7FF',
+		light: () => newslettersLightBlue,
 		dark: () => sourcePalette.brand[100],
 	},
 	'--newsletter-card-badge-background': {
@@ -8112,6 +8131,66 @@ const paletteColours = {
 	'--newsletter-signup-toggle-text': {
 		light: () => sourcePalette.neutral[20],
 		dark: () => sourcePalette.neutral[73],
+	},
+	'--newsletters-page-card-background': {
+		light: () => newslettersLightBlue,
+		dark: () => sourcePalette.brand[100],
+	},
+	'--newsletters-page-card-border': {
+		light: () => sourcePalette.neutral[86],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-card-button': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-button-hover': {
+		light: () => sourcePalette.brand[800],
+		dark: () => sourcePalette.brand[300],
+	},
+	'--newsletters-page-card-description': {
+		light: () => sourcePalette.neutral[20],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-card-frequency': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-image-fallback-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[600],
+	},
+	'--newsletters-page-card-image-fallback-icon': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-title': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-header-background': {
+		light: () => newslettersLightBlue,
+		dark: () => sourcePalette.brand[100],
+	},
+	'--newsletters-page-header-badge-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[500],
+	},
+	'--newsletters-page-header-badge-icon': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-header-border': {
+		light: () => sourcePalette.neutral[86],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-header-link': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[600],
+	},
+	'--newsletters-page-header-text': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[86],
 	},
 	'--numbered-list-heading': {
 		light: numberedListHeadingLight,
@@ -8284,6 +8363,10 @@ const paletteColours = {
 	'--pullquote-text': {
 		light: pullQuoteTextLight,
 		dark: pullQuoteTextDark,
+	},
+	'--puzzles-promotion-background': {
+		light: puzzlesPromotionBackground,
+		dark: puzzlesPromotionBackground,
 	},
 	'--quiz-atom-answers-background': {
 		light: () => sourcePalette.neutral[97],

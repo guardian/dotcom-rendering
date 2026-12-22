@@ -15,6 +15,7 @@ export type Config =
 			forceDark?: boolean;
 			assetOrigin: AssetOrigin;
 			editionId: EditionId;
+			disableAffiliateStrikethrough?: boolean;
 	  }>
 	| Readonly<{
 			renderingTarget: Extract<RenderingTarget, 'Apps'>;
@@ -22,4 +23,5 @@ export type Config =
 			forceDark?: boolean;
 			assetOrigin: AssetOrigin;
 			editionId: EditionId;
+			disableAffiliateStrikethrough?: boolean;
 	  }>;

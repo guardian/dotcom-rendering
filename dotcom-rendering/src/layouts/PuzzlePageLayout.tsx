@@ -34,6 +34,7 @@ import {
 } from '../lib/articleFormat';
 import { canRenderAds } from '../lib/canRenderAds';
 import { shouldShowMobileAboveNavSlot } from '../lib/commercialMobileAboveNavTest';
+import { getContributionsServiceUrl } from '../lib/contributions';
 import { PUZZLE_MODAL_ROOT_ID } from '../lib/puzzleAccess';
 import type { PuzzleActionContext } from '../lib/puzzleActionTracking';
 import { formatPuzzleDate } from '../lib/puzzleDate';
@@ -417,10 +418,9 @@ export const PuzzlePageLayout = ({
 	// nothing about the reader and no ad is requested and then hidden.
 	const renderAds = canRenderAds(puzzlePage) && !requiresSubscription;
 
-	// `getContributionsServiceUrl` reads `config.contributionsServiceUrl`,
-	// a field `ConfigType` doesn't carry for Puzzle Page requests. Hardcoded
-	// to the empty string, same as this layout's previous implementation.
-	const contributionsServiceUrl = '';
+	// Same helper (and `SDC_URL` dev override) as every other layout,
+	// Crosswords included.
+	const contributionsServiceUrl = getContributionsServiceUrl(puzzlePage);
 
 	const labelText = puzzleGroupLabels[puzzleConfig.puzzleGroup];
 	const puzzleGroupPath =
@@ -659,18 +659,19 @@ export const PuzzlePageLayout = ({
 							 */}
 							<GridItem area="body" element="article">
 								{/* The "Skip to main content" link's target (`SkipTo`), which
-								    `ArticleBody` provides on article pages but this page has none. */}
+										`ArticleBody` provides on article pages but this page has none. */}
 								<div
 									id="maincontent"
 									css={frameContainerStyles}
 								>
 									<ArticleContainer format={puzzlePageFormat}>
 										{/* Not deferred until visible: the iframe has no `src`
-                        until this island hydrates and the reader is known,
-                        so waiting for the island to be seen would delay
-                        the puzzle itself. */}
+												until this island hydrates and the reader is known,
+												so waiting for the island to be seen would delay
+												the puzzle itself. */}
 										<Island priority="critical">
 											<PuzzleAccessGate
+												pageId={puzzlePage.id}
 												gameUrl={instance.gameUrl}
 												progressIdentity={
 													instance.progressIdentity

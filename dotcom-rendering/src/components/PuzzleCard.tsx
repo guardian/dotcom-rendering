@@ -19,6 +19,7 @@ import {
 	IN_PROGRESS_BAR_PERCENTAGE,
 	showsInProgress,
 } from '../lib/puzzleProgress/inProgressDisplay';
+import { puzzleCardLinkName } from '../lib/puzzleTracking';
 import type { PuzzleItem } from '../types/puzzlesPage';
 
 /**
@@ -317,8 +318,7 @@ export const PuzzleCard = ({
 		(isMaxi && item.date !== undefined
 			? cadenceForDate(item.date)
 			: undefined);
-	const setter =
-		!isMaxi && item.type === 'crossword' ? item.setter?.trim() : undefined;
+	const setter = item.type === 'crossword' ? item.setter?.trim() : undefined;
 	const image = isMaxi
 		? maxiArtwork[isFeatured ? 'featured' : 'primary']
 		: item.image;
@@ -328,9 +328,9 @@ export const PuzzleCard = ({
 		item.cardVariant !== 'compact';
 	const needsCrosswordSuffix =
 		item.type === 'crossword' && !/\bcrossword\b/i.test(item.title);
+	const puzzleType = puzzleTypeForCard(item);
 	const isInProgress =
-		item.gameStatus === 'in-progress' &&
-		showsInProgress(puzzleTypeForCard(item));
+		item.gameStatus === 'in-progress' && showsInProgress(puzzleType);
 	const contents = (
 		<>
 			<div css={cardTextStyles(isFeatured)}>
@@ -389,7 +389,7 @@ export const PuzzleCard = ({
 		<a
 			css={styles}
 			href={url}
-			data-link-name={dataLinkName}
+			data-link-name={puzzleCardLinkName(dataLinkName, puzzleType)}
 			{...externalProps(url)}
 		>
 			{contents}

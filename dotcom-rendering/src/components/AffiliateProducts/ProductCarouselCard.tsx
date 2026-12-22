@@ -13,6 +13,7 @@ import type { ArticleFormat } from '../../lib/articleFormat';
 import { palette } from '../../palette';
 import type { SummaryProduct } from '../../types/content';
 import { ProductLinkButton } from '../Button/ProductLinkButton';
+import { useConfig } from '../ConfigContext';
 import {
 	getProductCtaLivePrice,
 	getProductLinkLabelWithoutPrice,
@@ -87,6 +88,7 @@ export const ProductCarouselCard = ({
 	product,
 	format,
 }: ProductCarouselCardProps) => {
+	const { disableAffiliateStrikethrough = true } = useConfig();
 	const { productBlock, ctaIndex } = product;
 
 	const hasHeading = !!productBlock.primaryHeadingHtml;
@@ -146,7 +148,10 @@ export const ProductCarouselCard = ({
 				{cardCta && (
 					<>
 						<div css={priceStyle}>
-							{getProductCtaLivePrice(cardCta)}
+							{getProductCtaLivePrice(
+								cardCta,
+								disableAffiliateStrikethrough,
+							)}
 						</div>
 						<div css={buttonWrapper}>
 							<ProductLinkButton
