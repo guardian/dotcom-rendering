@@ -1,5 +1,3 @@
-import { generateImageURL } from '../lib/image';
-
 type Props = {
 	teamId: string;
 	altText: string;
@@ -8,42 +6,38 @@ type Props = {
 };
 
 export const FootballCrest = (props: Props) => {
-	const mainImage = crestUrl(props.teamId)?.toString();
+	const lowRes = getCrestURL(props.teamId, props.width, 'low');
+	const highRes = getCrestURL(props.teamId, props.width, 'high');
 
-	if (mainImage === undefined) {
+	if (lowRes === undefined || highRes === undefined) {
 		return null;
 	}
 
-	const lowRes = generateImageURL({
-		mainImage,
-		imageWidth: props.width,
-		resolution: 'low',
-	});
-	const highRes = generateImageURL({
-		mainImage,
-		imageWidth: props.width,
-		resolution: 'high',
-	});
-
 	return (
 		<img
-			srcSet={`${lowRes}, ${highRes} 2x`}
-			src={lowRes}
+			srcSet={`${lowRes.href}, ${highRes.href} 2x`}
+			src={lowRes.href}
 			alt={props.altText}
 			className={props.className}
 		/>
 	);
 };
 
-/**
- * @param teamId The PA ID of the team.
- */
-const crestUrl = (teamId: string): URL | undefined => {
+const getCrestURL = (
+	teamId: string,
+	width: number,
+	resolution: 'low' | 'high',
+): URL | undefined => {
+	const baseURL = `https://i.guim.co.uk/img/sport/football/crests/${teamId}.png`;
+	const params = new URLSearchParams({
+		width: width.toString(),
+		dpr: String(resolution === 'high' ? 2 : 1),
+		s: 'none',
+		crop: 'none',
+	});
+
 	try {
-		return new URL(
-			`${teamId}.png`,
-			'https://sport.guim.co.uk/football/crests/',
-		);
+		return new URL(`${baseURL}?${params.toString()}`);
 	} catch (e) {
 		return undefined;
 	}
