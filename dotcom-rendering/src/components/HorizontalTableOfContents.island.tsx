@@ -273,7 +273,7 @@ const getMaxScrollLeft = (nav: HTMLElement): number =>
  * Wraps `callback` so that however often it's scheduled, e.g. on every scroll
  * event, it runs at most once per animation frame.
  */
-const throttleToAnimationFrame = (callback: () => void) => {
+export const throttleToAnimationFrame = (callback: () => void) => {
 	let frame: number | undefined;
 
 	const schedule = () => {
@@ -380,7 +380,7 @@ const useCurrentSectionId = (
  * scroll position, so it stays right however it was scrolled: swipe,
  * trackpad, arrow or focus.
  */
-const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
+export const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
 	const [canScrollPrev, setCanScrollPrev] = useState(false);
 	const [canScrollNext, setCanScrollNext] = useState(false);
 
@@ -430,7 +430,7 @@ const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
  * Keeps the current section's link centred in the nav. This scrolls the nav
  * only, unlike `scrollIntoView`, which would also scroll the page.
  */
-const useCentredCurrentLink = (
+export const useCentredCurrentLink = (
 	navRef: RefObject<HTMLElement>,
 	currentSectionId: string | undefined,
 ) => {

@@ -14,11 +14,6 @@ import { NewslettersManageLink } from './NewslettersManageLink';
  * The banner follows the page grid (740/980/1140/1300) rather than bleeding
  * to the viewport edge, and has left, right and bottom borders from phablet
  * up, as in the Figma designs.
- *
- * It draws its own bottom rule rather than relying on whatever comes next, so
- * that a block can go between it and the topic navigation (e.g. the planned
- * Featured section, which also draws its own bottom rule) without changing
- * the header.
  */
 const bannerStyles = css`
 	${center}
