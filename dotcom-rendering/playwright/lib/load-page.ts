@@ -3,15 +3,22 @@ import { ORIGIN } from '../../playwright.config';
 import type { FEArticle } from '../../src/frontend/feArticle';
 import type { FEFront } from '../../src/frontend/feFront';
 import {
+	validateAsAllEditorialNewslettersPageType,
 	validateAsFEArticle,
 	validateAsFEFront,
 	validateAsPuzzlesPageType,
 } from '../../src/model/validate';
 import { validateAsPuzzlePageType } from '../../src/model/validate.puzzlePage';
+import type { FENewslettersPageType } from '../../src/types/newslettersPage';
 import type { FEPuzzlePageType } from '../../src/types/puzzlePage';
 import type { FEPuzzlesPageType } from '../../src/types/puzzlesPage';
 
-type FEModel = FEArticle | FEFront | FEPuzzlesPageType | FEPuzzlePageType;
+type FEModel =
+	| FEArticle
+	| FEFront
+	| FEPuzzlesPageType
+	| FEPuzzlePageType
+	| FENewslettersPageType;
 
 type LoadPageOptions = {
 	queryParams?: Record<string, string>;
@@ -100,6 +107,8 @@ const validateJson = (path: string, json: unknown): FEModel => {
 		return validateAsPuzzlesPageType(json);
 	} else if (path.startsWith('/PuzzlePage')) {
 		return validateAsPuzzlePageType(json);
+	} else if (path.startsWith('/EmailNewsletters')) {
+		return validateAsAllEditorialNewslettersPageType(json);
 	}
 	throw new Error(`Unsupported URL for validating payload for: ${path}`);
 };

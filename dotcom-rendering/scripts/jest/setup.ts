@@ -99,13 +99,9 @@ if (!isServer) {
  * that are being looked at:
  * @see https://github.com/jsdom/jsdom/issues/2524
  * @see https://github.com/facebook/jest/issues/9983
- *
- * The odd type coercion of `global.TextDecoder` is because of slight differences between
- * DOM and NodeJS versions of `TextDecoder`. This affect the running of the application and
- * allows us to update jsdom.
  */
 global.TextEncoder = TextEncoder;
-global.TextDecoder = TextDecoder as unknown as typeof global.TextDecoder;
+global.TextDecoder = TextDecoder;
 global.ReadableStream =
 	ReadableStream as unknown as typeof global.ReadableStream;
 global.MessagePort = MessagePort as unknown as typeof global.MessagePort;

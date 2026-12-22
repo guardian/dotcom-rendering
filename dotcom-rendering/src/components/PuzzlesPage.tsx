@@ -27,6 +27,8 @@ export const PuzzlesPage = ({ puzzlesPage, NAV }: Props) => {
 		theme: Pillar.Lifestyle,
 	};
 	const { darkModeAvailable } = useConfig();
+	const branding =
+		puzzlesPage.commercialProperties?.[puzzlesPage.editionId]?.branding;
 
 	return (
 		<StrictMode>
@@ -59,17 +61,14 @@ export const PuzzlesPage = ({ puzzlesPage, NAV }: Props) => {
 					darkModeAvailable={darkModeAvailable}
 					puzzlesPage={puzzlesPage}
 					NAV={NAV}
+					branding={branding}
 				/>
 			) : (
 				<PuzzlesLayout
 					darkModeAvailable={darkModeAvailable}
 					puzzlesPage={puzzlesPage}
 					NAV={NAV}
-					branding={
-						puzzlesPage.commercialProperties?.[
-							puzzlesPage.editionId
-						]?.branding
-					}
+					branding={branding}
 				/>
 			)}
 		</StrictMode>

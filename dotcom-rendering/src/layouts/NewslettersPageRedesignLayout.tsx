@@ -46,7 +46,11 @@ export const NewslettersPageRedesignLayout = ({
 					showReaderRevenueLinks={false}
 				/>
 			</div>
-			<main data-layout="NewslettersPageRedesignLayout" id="maincontent">
+			<main
+				data-layout="NewslettersPageRedesignLayout"
+				data-testid="newsletters-page-redesign"
+				id="maincontent"
+			>
 				<NewslettersPageHeader
 					newsletterCount={newslettersPage.groupedNewsletters.groups.reduce(
 						(count, group) => count + group.newsletters.length,
