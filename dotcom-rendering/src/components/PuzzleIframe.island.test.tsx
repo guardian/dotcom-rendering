@@ -787,11 +787,9 @@ describe('PuzzleIframe', () => {
 			for (const script of resizeScripts()) script.remove();
 		});
 
-		it('loads the game sized as an embed, with sharing allowed', async () => {
+		it('loads the iframe embed with sharing allowed', async () => {
 			const { iframe } = await renderWordbox();
-			expect(new URL(iframe.src).searchParams.get('game-layout')).toBe(
-				'embedded',
-			);
+			expect(new URL(iframe.src).pathname).toBe('/iframe');
 			expect(iframe).toHaveAttribute(
 				'allow',
 				'autoplay; clipboard-write; web-share',

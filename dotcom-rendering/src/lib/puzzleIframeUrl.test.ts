@@ -375,7 +375,7 @@ describe('PZLR game URLs', () => {
 		'https://game.puzzlr.net/?game=color-connect&game-tenant=theguardian&game-level=mwnquk4l-zfvnaof&game-user-id=api-player';
 
 	it.each(['wordbox', 'colour-connect-easy'])(
-		'keeps the API URL for %s, the one the apps use, and sizes it as an embed',
+		'moves %s to the iframe embed and keeps the API identity',
 		(slug) => {
 			const url = new URL(
 				resolvePuzzleIframeUrl(
@@ -384,8 +384,9 @@ describe('PZLR game URLs', () => {
 					apiUrl,
 				),
 			);
-			expect(url.origin + url.pathname).toBe('https://game.puzzlr.net/');
-			expect(url.searchParams.get('game-layout')).toBe('embedded');
+			expect(url.origin + url.pathname).toBe(
+				'https://game.puzzlr.net/iframe',
+			);
 			expect(url.searchParams.get('game')).toBe('color-connect');
 			expect(url.searchParams.get('game-tenant')).toBe('theguardian');
 			expect(url.searchParams.get('game-level')).toBe('mwnquk4l-zfvnaof');

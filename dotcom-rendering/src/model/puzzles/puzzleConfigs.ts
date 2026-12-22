@@ -333,7 +333,6 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 	'colour-connect-easy': colourConnect('easy', 'Easy'),
 	'colour-connect-medium': colourConnect('medium', 'Medium'),
 	'colour-connect-hard': colourConnect('hard', 'Hard'),
-	// PZLR names this game `imposters`; the game itself says Impostors.
 	impostors: {
 		slug: 'impostors',
 		puzzleGroup: 'trivia',

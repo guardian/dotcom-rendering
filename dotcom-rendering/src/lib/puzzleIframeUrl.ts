@@ -15,8 +15,9 @@ import type {
  * `darkMode=0|1` (a plain literal value, not a JSON blob). Wordiply has no
  * confirmed query param support of any kind yet. MovieGrid/SportsReveal
  * preserve the API's `uid` and receive client-added `darkMode=0|1` and `platform=web`.
- * PZLR preserves the API's URL (the same one the apps use) and receives
- * client-added `game-dark=true|false` and `game-layout=embedded`.
+ * PZLR preserves the API's URL but on
+ * PZLR's `/iframe` path, which PZLR requires for iframe embeds, and receives
+ * client-added `game-dark=true|false`.
  *
  * Blindly applying the same query params to every provider regardless of
  * what it actually supports is fragile, and was already conceptually
@@ -55,6 +56,9 @@ export interface PuzzleUrlContext {
 }
 
 const AMUSELABS_BASE_URL = 'https://tg.amuselabs.com/guardian';
+
+/** PZLR's iframe embed, which fixes issues the full-page player has in a frame. */
+const PZLR_IFRAME_PATH = '/iframe';
 const PUZZLE_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
@@ -130,12 +134,12 @@ export const resolvePuzzleIframeUrl = (
 			url.searchParams.set('darkMode', context.darkMode ? '1' : '0');
 			url.searchParams.set('platform', 'web');
 		} else if (config.iframe.provider === 'pzlr') {
+			// The API's URL is PZLR's full-page player, which the apps load directly.
+			url.pathname = PZLR_IFRAME_PATH;
 			url.searchParams.set(
 				'game-dark',
 				context.darkMode ? 'true' : 'false',
 			);
-			// game.puzzlr.net URLs size the game to the viewport by default, here the frame.
-			url.searchParams.set('game-layout', 'embedded');
 		}
 		return url.toString();
 	}

@@ -84,11 +84,10 @@ the reader's URL through frontend's game proxy.
 - Both providers keep the API's `uid` unchanged, even when signed out.
 - DCR never substitutes `legacy_identity_id` or reads `puzzle_id` itself.
 - Both receive `darkMode=0|1`; MovieGrid also receives `platform=web`.
-- PZLR keeps the API's URL unchanged, the same one the apps use, including
-  `game`, `game-tenant`, `game-level` and `game-user-id`. DCR adds
-  `game-dark=true|false` and `game-layout=embedded`. Without
-  `game-layout=embedded`, a `game.puzzlr.net` URL sizes the game to the frame
-  and never sends `resize` messages, so the frame stays at its reserve height.
+- PZLR keeps the API's URL, the same one the apps load directly, including
+  `game`, `game-tenant`, `game-series`, `game-level` and `game-user-id`. DCR
+  moves it to PZLR's `/iframe` path, which PZLR requires for iframe embeds, and
+  adds `game-dark=true|false`.
 
 All providers receive `guardian-puzzle-context`. Authentication changes refresh
 the API URL and reset the iframe's progress adapter. Guest progress is not imported

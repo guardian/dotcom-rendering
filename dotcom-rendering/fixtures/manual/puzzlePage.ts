@@ -34,7 +34,7 @@ const sampleMoreFromPuzzlesAndGames: PuzzleItem[] = [
 /** PZLR's game names; every Colour connect slug is `color-connect`. */
 const pzlrGameNames: Record<string, string | undefined> = {
 	wordbox: 'wordbox',
-	impostors: 'imposters',
+	impostors: 'impostors',
 };
 
 const canonicalUrlForSlug = (slug: string): string => {
