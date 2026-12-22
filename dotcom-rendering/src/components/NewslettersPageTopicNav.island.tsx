@@ -4,6 +4,8 @@ import {
 	height,
 	space,
 	textSans14,
+	textSansBold15,
+	textSansBold17,
 	until,
 } from '@guardian/source/foundations';
 import type { ThemeButton } from '@guardian/source/react-components';
@@ -38,19 +40,17 @@ const FOCUS_ROOM = 8;
 /** The label's line height, fixed so that the bar's height is known. */
 const LABEL_HEIGHT = 18;
 const LABEL_GAP = space[2];
-const PADDING_BOTTOM = space[3];
+const PADDING_BOTTOM = space[4];
 
 /** The bar's vertical spacing */
 const spacing = {
 	mobile: {
 		paddingTop: space[3],
 		pillHeight: height.ctaSmall,
-		marginBottom: space[3],
 	},
 	fromPhablet: {
 		paddingTop: space[2],
 		pillHeight: height.ctaXsmall,
-		marginBottom: 28,
 	},
 } as const;
 
@@ -82,36 +82,15 @@ const stickyStyles = css`
 	background-color: ${palette('--newsletters-page-topic-nav-background')};
 `;
 
-/**
- * A bottom rule for once the topics scroll under the bar. It doesn't add to
- * the bar's height, and lines up with the top rule of the topic in view.
- */
-const bottomRuleStyles = css`
-	box-shadow: 0 1px 0 ${palette('--card-border-top')};
-`;
-
 const containerStyles = css`
 	${grid.paddedContainer}
 	${grid.outerRules()}
+	/* A bottom rule that doesn't add to the bar's height */
+	box-shadow: 0 1px 0 ${palette('--card-border-top')};
 	padding: ${spacing.mobile.paddingTop}px 0 ${PADDING_BOTTOM}px;
 
 	${from.phablet} {
 		padding-top: ${spacing.fromPhablet.paddingTop}px;
-	}
-`;
-
-/**
- * The space before the first topic. It's an element rather than the bar's
- * margin so that it can carry the side borders, which would otherwise break
- * between the bar and the first topic.
- */
-const spacerStyles = css`
-	${grid.paddedContainer}
-	${grid.outerRules()}
-	height: ${spacing.mobile.marginBottom}px;
-
-	${from.phablet} {
-		height: ${spacing.fromPhablet.marginBottom}px;
 	}
 `;
 
@@ -191,7 +170,7 @@ const listStyles = css`
 `;
 
 const pillTheme: Partial<ThemeButton> = {
-	textTertiary: palette('--newsletters-page-header-text'),
+	textTertiary: palette('--newsletters-page-topic-pill-text'),
 	backgroundTertiary: palette('--newsletters-page-topic-nav-background'),
 	backgroundTertiaryHover: palette(
 		'--newsletters-page-topic-pill-hover-background',
@@ -200,15 +179,16 @@ const pillTheme: Partial<ThemeButton> = {
 };
 
 /**
- * Source's extra-small tertiary button in a regular weight, at the small
- * button's size below phablet so it's easier to tap. It's displayed as flex
- * so that each row is exactly a pill high, which keeps the bar's height fixed.
+ * Source's extra-small tertiary button at 15px, and at the small button's
+ * size below phablet so it's easier to tap. It's displayed as flex so that
+ * each row is exactly a pill high, which keeps the bar's height fixed.
  */
 const pillStyles = css`
-	${textSans14};
+	${textSansBold15};
 	display: flex;
 
 	${until.phablet} {
+		${textSansBold17};
 		height: ${height.ctaSmall}px;
 		min-height: ${height.ctaSmall}px;
 		padding: 0 ${space[4]}px;
@@ -247,12 +227,7 @@ export const NewslettersPageTopicNav = ({ topics }: Props) => {
 		<>
 			<Global styles={scrollPaddingStyles} />
 			<div css={stickyStyles} data-component="newsletters-page-topic-nav">
-				<div
-					css={[
-						containerStyles,
-						currentTopicId !== undefined && bottomRuleStyles,
-					]}
-				>
+				<div css={containerStyles}>
 					<p css={labelStyles} aria-hidden="true">
 						{currentTopicId === undefined
 							? 'Explore newsletters by topic'
@@ -295,7 +270,6 @@ export const NewslettersPageTopicNav = ({ topics }: Props) => {
 					</div>
 				</div>
 			</div>
-			<div css={spacerStyles} />
 		</>
 	);
 };

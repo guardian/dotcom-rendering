@@ -8205,12 +8205,16 @@ const paletteColours = {
 		dark: () => sourcePalette.neutral[7],
 	},
 	'--newsletters-page-topic-pill-border': {
-		light: () => sourcePalette.neutral[7],
+		light: () => sourcePalette.brand[400],
 		dark: () => sourcePalette.neutral[60],
 	},
 	'--newsletters-page-topic-pill-hover-background': {
 		light: () => sourcePalette.neutral[93],
 		dark: () => sourcePalette.neutral[20],
+	},
+	'--newsletters-page-topic-pill-text': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[86],
 	},
 	'--numbered-list-heading': {
 		light: numberedListHeadingLight,
