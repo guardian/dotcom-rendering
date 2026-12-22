@@ -30,7 +30,6 @@ import {
 	getLocaleFromEdition,
 	getTimeZoneFromEdition,
 } from '../../lib/edition';
-import { generateImageURL } from '../../lib/image';
 import { useLocationHash } from '../../lib/useLocationHash';
 import { palette } from '../../palette';
 import type { ColourName } from '../../paletteDeclarations';
@@ -48,6 +47,7 @@ import {
 import { Tabs } from '../FootballMatchHeader/Tabs';
 import { MatchHeaderFallback } from '../MatchHeaderFallback';
 import { Placeholder } from '../Placeholder';
+import { TeamCrest } from '../TeamCrest';
 import type { CricketHeaderData } from './headerData';
 import { parse as parseHeaderData } from './headerData';
 
@@ -539,6 +539,7 @@ const Crest = (props: { name: string; paID: string }) => (
 		}}
 	>
 		<TeamCrest
+			sport={'cricket'}
 			teamId={props.paID}
 			altText={`${props.name} cricket crest`}
 			width={40}
@@ -635,58 +636,6 @@ const ScoreNumber = (props: { score: number }) => {
 				<ScoreNumber score={props.score % 10} />
 			</>
 		);
-	}
-};
-
-type TeamCrestProps = {
-	teamId: string;
-	altText: string;
-	width: number;
-	className?: string;
-};
-
-/**
- * This is a modified and inlined version of the `FootballCrest` component.
- *
- * TODO: as part of combining the cricket match header with the existing
- * football match header we should refactor this into a single crest component
- * that supports cricket and football, as well as other sports in the future.
- */
-export const TeamCrest = (props: TeamCrestProps) => {
-	const lowRes = getCrestURL(props.teamId, props.width, 'low');
-	const highRes = getCrestURL(props.teamId, props.width, 'high');
-
-	if (lowRes === undefined || highRes === undefined) {
-		return null;
-	}
-
-	return (
-		<img
-			srcSet={`${lowRes.href}, ${highRes.href} 2x`}
-			src={lowRes.href}
-			alt={props.altText}
-			className={props.className}
-		/>
-	);
-};
-
-const getCrestURL = (
-	teamId: string,
-	width: number,
-	resolution: 'low' | 'high',
-): URL | undefined => {
-	const baseURL = `https://i.guim.co.uk/img/sport/cricket/crests/${teamId}.png`;
-	const params = new URLSearchParams({
-		width: width.toString(),
-		dpr: String(resolution === 'high' ? 2 : 1),
-		s: 'none',
-		crop: 'none',
-	});
-
-	try {
-		return new URL(`${baseURL}?${params.toString()}`);
-	} catch (e) {
-		return undefined;
 	}
 };
 

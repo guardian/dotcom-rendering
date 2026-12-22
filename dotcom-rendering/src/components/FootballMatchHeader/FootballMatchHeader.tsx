@@ -36,9 +36,9 @@ import { palette } from '../../palette';
 import type { ArticleDeprecated } from '../../types/article';
 import type { RenderingTarget } from '../../types/renderingTarget';
 import { BigNumber } from '../BigNumber';
-import { FootballCrest } from '../FootballCrest';
 import { MatchHeaderFallback } from '../MatchHeaderFallback';
 import { Placeholder } from '../Placeholder';
+import { TeamCrest } from '../TeamCrest';
 import {
 	background,
 	border,
@@ -445,7 +445,8 @@ const Crest = (props: { paID: string }) => (
 			transform: 'translateX(0)',
 		}}
 	>
-		<FootballCrest
+		<TeamCrest
+			sport={'football'}
 			teamId={props.paID}
 			altText=""
 			width={40}
