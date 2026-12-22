@@ -65,23 +65,18 @@ describe('getNewslettersPageSections', () => {
 		expect(ids(sections)).toEqual([{ title: 'News', newsletters: ['a'] }]);
 	});
 
-	it('gives each section a unique anchor id from its title', () => {
+	it('gives each section an id from its position and title', () => {
 		const sections = getNewslettersPageSections({
 			groups: [
-				{ title: ' ', newsletters: [newsletter('a')] },
-				{ title: 'Data & Technology', newsletters: [newsletter('b')] },
-				{ title: 'Café culture', newsletters: [newsletter('c')] },
-				{ title: 'Sport', newsletters: [newsletter('d')] },
-				{ title: 'Sport', newsletters: [newsletter('e')] },
+				{ title: 'Data & Technology', newsletters: [newsletter('a')] },
+				{ title: 'Sport', newsletters: [newsletter('b')] },
+				{ title: 'Sport', newsletters: [newsletter('c')] },
 			],
 		});
-
 		expect(sections.map(({ id }) => id)).toEqual([
-			'topic-1',
-			'topic-data-technology',
-			'topic-cafe-culture',
-			'topic-sport',
-			'topic-sport-2',
+			'topic-1-data-technology',
+			'topic-2-sport',
+			'topic-3-sport',
 		]);
 	});
 });

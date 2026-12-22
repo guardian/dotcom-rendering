@@ -1,29 +1,21 @@
+import { slugify } from '../model/enhance-H2s';
 import type { Newsletter } from '../types/content';
 import type { GroupedNewsletters } from '../types/newslettersPage';
 
 export type NewslettersPageSection = {
-	/** Unique within the page, so it can be used as the section's anchor */
+	/** Unique within the page, e.g. `topic-2-in-depth` */
 	id: string;
 	title: string;
 	newsletters: Newsletter[];
 };
-
-const toSlug = (title: string): string =>
-	title
-		.toLowerCase()
-		.normalize('NFKD')
-		.replace(/[\u0300-\u036f]/g, '')
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-|-$/g, '');
 
 /**
  * Some editions (e.g. Australia) split a topic across several groups, with
  * a blank title (`' '`) on all but the first, so the existing page can show
  * it in short carousels. Those groups are merged into the section before.
  *
- * Each section gets an anchor id from its title, e.g. `topic-in-depth`, so
- * the topic navigation can link to it. A number is added to repeated titles,
- * and used in place of a missing title.
+ * Each section gets an id from its position and title, e.g. `topic-2-in-depth`.
+ * The position keeps repeated titles apart.
  */
 export const getNewslettersPageSections = ({
 	groups,
@@ -49,16 +41,8 @@ export const getNewslettersPageSections = ({
 		}
 	}
 
-	const usedIds = new Set<string>();
-
-	return sections.map((section, index) => {
-		const base = `topic-${toSlug(section.title) || String(index + 1)}`;
-		let id = base;
-		for (let suffix = 2; usedIds.has(id); suffix++) {
-			id = `${base}-${suffix}`;
-		}
-		usedIds.add(id);
-
-		return { id, ...section };
-	});
+	return sections.map((section, index) => ({
+		id: `topic-${index + 1}-${slugify(section.title)}`,
+		...section,
+	}));
 };

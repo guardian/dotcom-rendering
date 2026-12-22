@@ -20,7 +20,7 @@ const meta = preview.meta({
 
 /**
  * Mirrors the column width the page grid gives a single card. On mobile and
- * tablet cards fill their column (up to the Figma mobile width); from desktop
+ * tablet cards fill their column (up to a maximum width); from desktop
  * featured cards are 460px (2-up) and regular cards 220px (4-up).
  */
 const singleCard = (desktopWidth: 220 | 460) => [
@@ -100,7 +100,7 @@ export const Narrow = meta.story({
 const gridStyles = (desktopColumns: number) => css`
 	display: grid;
 	grid-template-columns: 1fr;
-	/* Figma uses a 12px gap between stacked mobile cards. */
+	/* A 12px gap between stacked mobile cards. */
 	gap: ${space[3]}px;
 	padding: ${space[2]}px;
 

@@ -149,14 +149,13 @@ test.describe('All newsletters page redesign', () => {
 		]);
 	});
 
-	test('shows AU topics split across blank-titled groups as one section', async ({
-		context,
-		page,
-	}) => {
+	test('shows the topics for the AU edition', async ({ context, page }) => {
 		await loadNewslettersPage(context, page, {
 			feFixture: AllNewslettersAU,
 		});
 
+		// The AU fixture splits a topic across blank-titled groups; merging them
+		// is unit tested in newslettersPageSections.test.ts
 		expect(await topicTitles(page)).toEqual([
 			'Australian news and politics',
 			'Global Guardian',
