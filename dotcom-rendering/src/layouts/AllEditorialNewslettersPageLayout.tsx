@@ -7,6 +7,7 @@ import { Masthead } from '../components/Masthead/Masthead';
 import { NewslettersPageHeading } from '../components/NewsletterPageHeading';
 import { Section } from '../components/Section';
 import { getContributionsServiceUrl } from '../lib/contributions';
+import { getNewslettersPageRecaptchaSettings } from '../lib/newslettersPageRecaptcha';
 import { getNewslettersPageRedesignAbTest } from '../lib/newslettersPageRedesignExperiment';
 import type { NavType } from '../model/extract-nav';
 import type { DCRNewslettersPageType } from '../types/newslettersPage';
@@ -27,6 +28,8 @@ export const AllEditorialNewslettersPageLayout = ({
 	const abTest = getNewslettersPageRedesignAbTest(config);
 
 	const contributionsServiceUrl = getContributionsServiceUrl(newslettersPage);
+
+	const recaptcha = getNewslettersPageRecaptchaSettings(config);
 
 	const displayedNewslettersCount =
 		newslettersPage.groupedNewsletters.groups.reduce<number>(
@@ -66,23 +69,9 @@ export const AllEditorialNewslettersPageLayout = ({
 				/>
 				<Island priority="feature" defer={{ until: 'idle' }}>
 					<ManyNewsletterSignUp
-						useReCaptcha={
-							!!newslettersPage.config.switches
-								.emailSignupRecaptcha
-						}
-						captchaSiteKey={
-							(newslettersPage.config.switches
-								.manyNewsletterVisibleRecaptcha
-								? newslettersPage.config
-										.googleRecaptchaSiteKeyVisible
-								: newslettersPage.config
-										.googleRecaptchaSiteKey) ??
-							newslettersPage.config.googleRecaptchaSiteKey
-						}
-						visibleRecaptcha={
-							!!newslettersPage.config.switches
-								.manyNewsletterVisibleRecaptcha
-						}
+						useReCaptcha={recaptcha.useReCaptcha}
+						captchaSiteKey={recaptcha.captchaSiteKey}
+						visibleRecaptcha={recaptcha.visibleRecaptcha}
 						abTest={abTest}
 					/>
 				</Island>
