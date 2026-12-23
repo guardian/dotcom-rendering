@@ -72,8 +72,12 @@ Only messages from the current iframe window and expected origin are accepted.
   a solve. A correct player guess confirms an On the Ball solve for the finish
   and subsequent result actions. A single correct film only fills one cell,
   so Film Reveal leaves the outcome unknown at the end of the game.
-- **Wordiply** has open tracking only. The current web integration has no
-  confirmed message for a finish, copy or share.
+- **Wordiply** sends `PUZZLE_PROGRESS` after each guess and when the game ends,
+  never on load. A progress of 100 means the game is over: `completed` (the
+  longest word was found) is a finish with `is_complete:true`, and `in-progress`
+  at 100 (including Reveal) is a finish without `is_complete`. A game saved as
+  completed on opening, or a message for another day, adds no finish. There is
+  no confirmed message for copy or share.
 
 ## Puzzles API URL resolution
 
@@ -88,6 +92,12 @@ the reader's URL through frontend's game proxy.
   `game`, `game-tenant`, `game-series`, `game-level` and `game-user-id`. DCR
   moves it to PZLR's `/iframe` path, which PZLR requires for iframe embeds, and
   adds `game-dark=true|false`.
+
+Wordiply posts `PUZZLE_PROGRESS` objects (guardian/wordiply#111) with the whole
+identity in the Puzzles API format (`guardian-wordiply-YYYYMMDD`, midnight UTC),
+so DCR reports them as they are once checked. Only messages from
+`https://www.wordiply.com` and this iframe's window are accepted. A past day is
+opened through the API's `gameUrl`, which carries `?date=YYYY-MM-DD`.
 
 All providers receive `guardian-puzzle-context`. Authentication changes refresh
 the API URL and reset the iframe's progress adapter. Guest progress is not imported
@@ -264,9 +274,10 @@ registry:
   native apps' real AmuseLabs integration) and always `darkMode=0|1` (a
   plain literal query value, also confirmed, unlike `uid` this is never
   conditionally omitted).
-- `buildWordiplyUrl(config, context)` returns `config.baseUrl` unmodified,
-  deliberately minimal pending confirmation of what query params Wordiply
-  actually supports (none today).
+- `buildWordiplyUrl(config, context)` returns `config.baseUrl` unmodified. It
+  is only the fallback for older frontend payloads: Wordiply plays a past day
+  from `?date=YYYY-MM-DD`, which the Puzzles API puts in the `gameUrl` it
+  returns, and `resolvePuzzleIframeUrl` keeps that URL as it is.
 - `resolvePuzzleIframeUrl(config, context)` dispatches on
   `config.iframe.provider` to the right builder, and is the single entry
   point callers should use. It is exhaustively type-checked (a `never`

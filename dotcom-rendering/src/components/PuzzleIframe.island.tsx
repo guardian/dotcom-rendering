@@ -16,6 +16,11 @@ import {
 	matchesMovieGridEvent,
 	movieGridGames,
 } from '../lib/puzzleProgress/adapters/movieGrid';
+import {
+	createWordiplyAdapter,
+	handleWordiplyMessage,
+	WORDIPLY_ORIGIN,
+} from '../lib/puzzleProgress/adapters/wordiply';
 import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
 import type {
 	GameStatus,
@@ -330,6 +335,7 @@ const usePuzzleMessages = (
 	const gameId = tracking?.gameId;
 	const series = puzzleConfig.slug;
 	const isAmuseLabs = puzzleConfig.iframe.provider === 'amuselabs';
+	const isWordiply = puzzleConfig.iframe.provider === 'wordiply';
 	const movieGrid =
 		puzzleConfig.iframe.provider === 'moviegrid'
 			? movieGridGames[puzzleConfig.slug]
@@ -347,11 +353,17 @@ const usePuzzleMessages = (
 		if (!iframeSrc) return;
 		const adapter = isAmuseLabs
 			? createAmuseLabsAdapter()
-			: movieGrid && progressIdentity
-				? createMovieGridAdapter(movieGrid, progressIdentity)
-				: undefined;
+			: isWordiply
+				? createWordiplyAdapter()
+				: movieGrid && progressIdentity
+					? createMovieGridAdapter(movieGrid, progressIdentity)
+					: undefined;
 		if (!adapter && !movieGrid) return;
-		const origin = isAmuseLabs ? AMUSELABS_ORIGIN : movieGrid?.origin;
+		const origin = isAmuseLabs
+			? AMUSELABS_ORIGIN
+			: isWordiply
+				? WORDIPLY_ORIGIN
+				: movieGrid?.origin;
 		if (new URL(iframeSrc).origin !== origin) return;
 
 		const report = (action: 'complete' | 'copy' | 'share') => {
@@ -404,6 +416,27 @@ const usePuzzleMessages = (
 			}
 
 			if (!adapter) return;
+
+			if (isWordiply) {
+				const progress = handleWordiplyMessage(adapter, event.data);
+				if (!progress) return;
+				void reportPuzzleProgress(progress);
+				if (
+					archiveSeries(progress.puzzleType) !== series ||
+					(puzzleDate &&
+						progress.publishDate.slice(0, 10) !== puzzleDate)
+				) {
+					return;
+				}
+				// Wordiply sends nothing on load, so every message follows a guess.
+				interacted = true;
+				// 100 is only reached when the game is over, won or not.
+				if (progress.progress === 100) {
+					finish(progress.gameStatus === 'completed');
+				}
+				return;
+			}
+
 			const message = parseAmuseLabsMessage(event.data);
 			if (!message) return;
 			const progress = handleAmuseLabsMessage(adapter, message);
@@ -434,6 +467,7 @@ const usePuzzleMessages = (
 		return () => window.removeEventListener('message', onMessage);
 	}, [
 		isAmuseLabs,
+		isWordiply,
 		movieGrid,
 		progressIdentity,
 		iframeRef,
