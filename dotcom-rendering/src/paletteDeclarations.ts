@@ -1258,6 +1258,10 @@ const avatarLight: PaletteFunction = () => sourcePalette.neutral[93];
 
 const avatarDark: PaletteFunction = () => sourcePalette.neutral[93];
 
+const avatarFallbackLight: PaletteFunction = () => '#B4B5B6';
+
+const avatarFallbackDark: PaletteFunction = () => '#B4B5B6';
+
 const avatarBorderLight: PaletteFunction = () => sourcePalette.neutral[100];
 
 const avatarBorderDark: PaletteFunction = () => sourcePalette.neutral[0];
@@ -6983,6 +6987,10 @@ const paletteColours = {
 		light: avatarBorderLight,
 		dark: avatarBorderDark,
 	},
+	'--avatar-fallback-background': {
+		light: avatarFallbackLight,
+		dark: avatarFallbackDark,
+	},
 	'--bio-link-underline': {
 		light: bioLinkUnderline,
 		dark: bioLinkUnderline,
@@ -9148,4 +9156,4 @@ const paletteDeclarations = (
 const isColourName = (s: string): s is ColourName =>
 	Object.prototype.hasOwnProperty.call(paletteColours, s);
 
-export { type ColourName, paletteDeclarations, isColourName };
+export { isColourName, paletteDeclarations, type ColourName };

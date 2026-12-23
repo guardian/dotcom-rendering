@@ -177,10 +177,12 @@ export const LiveBlockContainer = ({
 						serverTime={serverTime}
 					/>
 				)}
+
+				{byline && <StructuredByline byline={byline} />}
+
 				{blockTitle ? <BlockTitle title={blockTitle} /> : null}
-				{byline ? (
-					<StructuredByline byline={byline} />
-				) : (
+
+				{!byline &&
 					contributors?.map((contributor) => (
 						<BlockByline
 							key={[contributor.name, contributor.imageUrl].join(
@@ -192,8 +194,7 @@ export const LiveBlockContainer = ({
 								contributor.imageUrl
 							}
 						/>
-					))
-				)}
+					))}
 			</Header>
 			{children}
 		</article>
