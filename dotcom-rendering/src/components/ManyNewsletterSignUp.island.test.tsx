@@ -1,6 +1,7 @@
 import type { AbTest } from '@guardian/ophan-tracker-js';
 import { render, screen, waitFor } from '@testing-library/react';
 import user from '@testing-library/user-event';
+import { forwardRef, useImperativeHandle } from 'react';
 import {
 	reportTrackingEvent,
 	requestMultipleSignUps,
@@ -34,12 +35,31 @@ jest.mock('../lib/newsletter-sign-up-requests', () => ({
 	requestMultipleSignUps: jest.fn(),
 }));
 
+const mockExecuteAsync = jest.fn<Promise<string | null>, []>();
+
 jest.mock('react-google-recaptcha', () => ({
 	__esModule: true,
-	default: jest.fn().mockImplementation(() => null),
+	default: forwardRef(function MockRecaptcha(_props, ref) {
+		useImperativeHandle(ref, () => ({
+			executeAsync: mockExecuteAsync,
+			getValue: () => null,
+			reset: () => undefined,
+		}));
+		return null;
+	}),
 }));
 
-const renderSignupForm = (abTest?: AbTest) =>
+type RenderOptions = {
+	abTest?: AbTest;
+	useReCaptcha?: boolean;
+	captchaSiteKey?: string;
+};
+
+const renderSignupForm = ({
+	abTest,
+	useReCaptcha = false,
+	captchaSiteKey,
+}: RenderOptions = {}) =>
 	render(
 		<ConfigProvider
 			value={{
@@ -49,7 +69,11 @@ const renderSignupForm = (abTest?: AbTest) =>
 				editionId: 'UK',
 			}}
 		>
-			<ManyNewsletterSignUp useReCaptcha={false} abTest={abTest} />
+			<ManyNewsletterSignUp
+				useReCaptcha={useReCaptcha}
+				captchaSiteKey={captchaSiteKey}
+				abTest={abTest}
+			/>
 		</ConfigProvider>,
 	);
 
@@ -72,13 +96,13 @@ const addNewsletterButton = (
 
 const openSignupForm = async (
 	testUser: ReturnType<typeof user.setup>,
-	abTest?: AbTest,
+	options?: RenderOptions,
 ): Promise<void> => {
 	const newsletterButton = addNewsletterButton(
 		NEWSLETTER_IDENTITY_NAME,
 		NEWSLETTER_LIST_ID,
 	);
-	renderSignupForm(abTest);
+	renderSignupForm(options);
 	await testUser.click(newsletterButton);
 
 	await waitFor(() => {
@@ -135,7 +159,7 @@ describe('ManyNewsletterSignUp', () => {
 			},
 		])('sends sign-up events with $assignment', async ({ abTest }) => {
 			const testUser = user.setup();
-			await openSignupForm(testUser, abTest);
+			await openSignupForm(testUser, { abTest });
 			await submitForm(testUser);
 
 			await waitFor(() => {
@@ -156,6 +180,111 @@ describe('ManyNewsletterSignUp', () => {
 				{ listIds: [NEWSLETTER_LIST_ID] },
 				abTest,
 			);
+		});
+
+		describe('failure cases', () => {
+			const abTest: AbTest = {
+				name: 'newsletters-page-redesign',
+				variant: 'control',
+			};
+
+			it('sends a failure-response event when the sign-up request is rejected by the server', async () => {
+				(requestMultipleSignUps as jest.Mock).mockResolvedValue({
+					ok: false,
+					text: () => Promise.resolve('Bad request'),
+				});
+				const testUser = user.setup();
+				await openSignupForm(testUser, { abTest });
+				await submitForm(testUser);
+
+				await waitFor(() => {
+					expect(reportTrackingEvent).toHaveBeenCalledWith(
+						'ManyNewsletterSignUp',
+						'failure-response',
+						'Web',
+						expect.objectContaining({
+							listIds: [NEWSLETTER_LIST_ID],
+							responseText: 'Bad request',
+						}),
+						abTest,
+					);
+				});
+				expect(reportTrackingEvent).not.toHaveBeenCalledWith(
+					'ManyNewsletterSignUp',
+					'success-response',
+					expect.anything(),
+					expect.anything(),
+					expect.anything(),
+				);
+			});
+
+			it('sends a failure-response event when the sign-up request fails to send', async () => {
+				(requestMultipleSignUps as jest.Mock).mockRejectedValue(
+					new Error('network error'),
+				);
+				const testUser = user.setup();
+				await openSignupForm(testUser, { abTest });
+				await submitForm(testUser);
+
+				await waitFor(() => {
+					expect(reportTrackingEvent).toHaveBeenCalledWith(
+						'ManyNewsletterSignUp',
+						'failure-response',
+						'Web',
+						expect.objectContaining({
+							responseText: '[fetch failure - no response]',
+						}),
+						abTest,
+					);
+				});
+			});
+
+			it('sends a captcha-failure event and does not sign up when reCAPTCHA returns no token', async () => {
+				mockExecuteAsync.mockResolvedValue(null);
+				const testUser = user.setup();
+				await openSignupForm(testUser, {
+					abTest,
+					useReCaptcha: true,
+					captchaSiteKey: 'test-site-key',
+				});
+				await submitForm(testUser);
+
+				await waitFor(() => {
+					expect(reportTrackingEvent).toHaveBeenCalledWith(
+						'ManyNewsletterSignUp',
+						'captcha-failure',
+						'Web',
+						undefined,
+						abTest,
+					);
+				});
+				expect(reportTrackingEvent).toHaveBeenCalledWith(
+					'ManyNewsletterSignUp',
+					'captcha-execute',
+					'Web',
+					undefined,
+					abTest,
+				);
+				expect(requestMultipleSignUps).not.toHaveBeenCalled();
+			});
+
+			it('sends a captcha-not-loaded-when-needed event when reCAPTCHA is required but not loaded', async () => {
+				const testUser = user.setup();
+				// Without a site key the reCAPTCHA component is never rendered
+				await openSignupForm(testUser, { abTest, useReCaptcha: true });
+				await submitForm(testUser);
+
+				await waitFor(() => {
+					expect(reportTrackingEvent).toHaveBeenCalledWith(
+						'ManyNewsletterSignUp',
+						'captcha-not-loaded-when-needed',
+						'Web',
+						undefined,
+						abTest,
+					);
+				});
+				expect(requestMultipleSignUps).not.toHaveBeenCalled();
+			});
 		});
 	});
 

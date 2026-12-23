@@ -21,6 +21,8 @@ import {
 import {
 	reportTrackingEvent,
 	requestMultipleSignUps,
+	type TrackingEventDescription,
+	type TrackingEventExtraDetails,
 } from '../lib/newsletter-sign-up-requests';
 import { clearSubscriptionCache } from '../lib/newsletterSubscriptionCache';
 import { useAuthStatus, useIsSignedIn } from '../lib/useAuthStatus';
@@ -254,8 +256,8 @@ export const ManyNewsletterSignUp = ({
 	}, [toggleNewsletter, newslettersToSignUpFor]);
 
 	const trackEvent = (
-		eventDescription: Parameters<typeof reportTrackingEvent>[1],
-		extraDetails?: Parameters<typeof reportTrackingEvent>[3],
+		eventDescription: TrackingEventDescription,
+		extraDetails?: TrackingEventExtraDetails,
 	): void =>
 		reportTrackingEvent(
 			'ManyNewsletterSignUp',

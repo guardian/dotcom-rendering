@@ -282,11 +282,13 @@ describe('reportTrackingEvent', () => {
 			variant: 'control',
 		};
 
+		// Same arguments as the test above, plus an abTest, so the only
+		// difference in the resulting event should be the abTest field.
 		reportTrackingEvent(
 			'ManyNewsletterSignUp',
-			'success-response',
+			'form-submit',
 			'Web',
-			{ listIds: [1] },
+			{ listIds: [1, 2] },
 			abTest,
 		);
 
@@ -296,16 +298,45 @@ describe('reportTrackingEvent', () => {
 				componentType: 'NEWSLETTER_SUBSCRIPTION',
 				id: 'ManyNewsletterSignUp',
 			},
-			action: 'SUBSCRIBE',
+			action: 'CLICK',
 			value: expect.any(String),
 			abTest,
 		});
 		expect(JSON.parse(event.value ?? '{}')).toEqual({
-			listIds: [1],
-			message: 'success-response',
+			listIds: [1, 2],
+			message: 'form-submit',
 			timestamp,
 		});
 	});
+
+	it.each([
+		{ description: 'success-response', action: 'SUBSCRIBE' },
+		{ description: 'failure-response', action: 'RETURN' },
+	] as const)(
+		'adds the abTest to $description events',
+		({ description, action }) => {
+			const abTest = {
+				name: 'newsletters-page-redesign',
+				variant: 'control',
+			};
+
+			reportTrackingEvent(
+				'ManyNewsletterSignUp',
+				description,
+				'Web',
+				{ listIds: [1] },
+				abTest,
+			);
+
+			const [event] = mockSubmitComponentEvent.mock.calls[0]!;
+			expect(event).toMatchObject({ action, abTest });
+			expect(JSON.parse(event.value ?? '{}')).toEqual({
+				listIds: [1],
+				message: description,
+				timestamp,
+			});
+		},
+	);
 
 	it('adds the abTest to events without extra details', () => {
 		const abTest = {

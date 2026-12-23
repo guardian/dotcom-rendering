@@ -107,7 +107,7 @@ export const requestSingleSignUp = async (
 	);
 };
 
-type TrackingEventDescription =
+export type TrackingEventDescription =
 	| 'captcha-success'
 	| 'captcha-failure'
 	| 'captcha-error'
@@ -139,13 +139,15 @@ const trackingEventDescriptionToOphanAction = (
 	}
 };
 
+export type TrackingEventExtraDetails = Partial<
+	Record<string, string | string[] | number | number[]>
+>;
+
 export const reportTrackingEvent = (
 	componentName: string,
 	eventDescription: TrackingEventDescription,
 	renderingTarget: RenderingTarget,
-	extraDetails?: Partial<
-		Record<string, string | string[] | number | number[]>
-	>,
+	extraDetails?: TrackingEventExtraDetails,
 	abTest?: AbTest,
 ): void => {
 	const payload = {
