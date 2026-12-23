@@ -269,14 +269,16 @@ export const CrosswordLayout = (props: Props) => {
 					isPremium && premiumMainStyles,
 				]}
 			>
-				{!isPremium && article.crossword && (
-					<Island priority="critical">
-						<PuzzleOpenTracking
-							series={`crossword-${article.crossword.crosswordType}`}
-							gameId={article.pageId}
-						/>
-					</Island>
-				)}
+				{!isPremium &&
+					article.crossword &&
+					!article.crossword.entries.length && (
+						<Island priority="critical">
+							<PuzzleOpenTracking
+								series={`crossword-${article.crossword.crosswordType}`}
+								gameId={article.pageId}
+							/>
+						</Island>
+					)}
 				<Section
 					fullWidth={true}
 					showTopBorder={false}
