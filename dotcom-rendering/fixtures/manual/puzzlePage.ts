@@ -31,6 +31,12 @@ const sampleMoreFromPuzzlesAndGames: PuzzleItem[] = [
  * `/puzzles-and-games` hub), purely a fixture value, not something DCR
  * validates or enforces the shape of.
  */
+/** PZLR's game names; every Colour connect slug is `color-connect`. */
+const pzlrGameNames: Record<string, string | undefined> = {
+	wordbox: 'wordbox',
+	impostors: 'impostors',
+};
+
 const canonicalUrlForSlug = (slug: string): string => {
 	const sudokuMatch = /^sudoku-(.+)$/.exec(slug);
 	if (sudokuMatch) {
@@ -73,6 +79,14 @@ export const createPuzzlePage = (
 			...(puzzleConfig.iframe.provider === 'moviegrid'
 				? {
 						gameUrl: `https://example.com/moviegrid/${slug}?id=fixture-only`,
+					}
+				: {}),
+			// Without `game-level`, PZLR loads today's puzzle.
+			...(puzzleConfig.iframe.provider === 'pzlr'
+				? {
+						gameUrl: `https://game.puzzlr.net/?game=${
+							pzlrGameNames[slug] ?? 'color-connect'
+						}&game-tenant=theguardian`,
 					}
 				: {}),
 			moreFromPuzzlesAndGames: sampleMoreFromPuzzlesAndGames,
