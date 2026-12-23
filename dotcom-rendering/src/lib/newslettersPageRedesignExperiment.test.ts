@@ -1,4 +1,5 @@
 import {
+	getNewslettersPageRedesignAbTest,
 	isNewslettersPageRedesignEnabled,
 	newslettersPageRedesignExperiment,
 	newslettersPageRedesignParticipation,
@@ -33,5 +34,28 @@ describe('isNewslettersPageRedesignEnabled', () => {
 		expect(isNewslettersPageRedesignEnabled({ serverSideABTests })).toBe(
 			false,
 		);
+	});
+});
+
+describe('getNewslettersPageRedesignAbTest', () => {
+	it.each([
+		newslettersPageRedesignExperiment.control,
+		newslettersPageRedesignExperiment.variant,
+	])('gives the test name and group for readers in %s', (group) => {
+		expect(
+			getNewslettersPageRedesignAbTest({
+				serverSideABTests: newslettersPageRedesignParticipation(group),
+			}),
+		).toEqual({ name: 'newsletters-page-redesign', variant: group });
+	});
+
+	it.each([
+		{},
+		{ 'some-other-test': 'variant' },
+		newslettersPageRedesignParticipation('not-a-group'),
+	])('is undefined for readers not in the test (%j)', (serverSideABTests) => {
+		expect(
+			getNewslettersPageRedesignAbTest({ serverSideABTests }),
+		).toBeUndefined();
 	});
 });
