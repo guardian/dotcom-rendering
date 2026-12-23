@@ -1,4 +1,4 @@
-import type { TAction } from '@guardian/ophan-tracker-js';
+import type { AbTest, TAction } from '@guardian/ophan-tracker-js';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import type { RenderingTarget } from '../types/renderingTarget';
 
@@ -146,6 +146,7 @@ export const reportTrackingEvent = (
 	extraDetails?: Partial<
 		Record<string, string | string[] | number | number[]>
 	>,
+	abTest?: AbTest,
 ): void => {
 	const payload = {
 		...extraDetails,
@@ -160,6 +161,7 @@ export const reportTrackingEvent = (
 			},
 			action: trackingEventDescriptionToOphanAction(eventDescription),
 			value: JSON.stringify(payload),
+			...(abTest && { abTest }),
 		},
 		renderingTarget,
 	);

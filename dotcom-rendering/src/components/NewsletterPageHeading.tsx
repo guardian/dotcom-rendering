@@ -86,6 +86,7 @@ export const NewslettersPageHeading = ({
 							href={`${mmaUrl}/email-prefs`}
 							icon={<SvgChevronRightSingle size="small" />}
 							iconSide="right"
+							data-link-name="manage-my-newsletters"
 						>
 							Manage my newsletters
 						</Link>

@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import {
 	from,
 	headlineBold17,
@@ -133,12 +134,18 @@ type Props = {
 	useReCaptcha: boolean;
 	captchaSiteKey?: string;
 	visibleRecaptcha?: boolean;
+	/**
+	 * A/B test name and group to add to tracking events, so they can be
+	 * split by group. Leave out to send the same events as before.
+	 */
+	abTest?: AbTest;
 };
 
 export const ManyNewsletterSignUp = ({
 	useReCaptcha,
 	captchaSiteKey,
 	visibleRecaptcha = false,
+	abTest,
 }: Props) => {
 	const isSignedIn = useIsSignedIn();
 	const authStatus = useAuthStatus();
@@ -275,6 +282,7 @@ export const ManyNewsletterSignUp = ({
 			{
 				listIds,
 			},
+			abTest,
 		);
 
 		const response = await requestMultipleSignUps(
@@ -302,6 +310,7 @@ export const ManyNewsletterSignUp = ({
 					}),
 					responseText: responseText.substring(0, 100),
 				},
+				abTest,
 			);
 
 			return setStatus('Failed');
@@ -315,6 +324,7 @@ export const ManyNewsletterSignUp = ({
 				listIds,
 				...(marketingOptInType !== undefined && { marketingOptInType }),
 			},
+			abTest,
 		);
 
 		if (authStatus.kind === 'SignedIn') {
@@ -345,6 +355,8 @@ export const ManyNewsletterSignUp = ({
 				'ManyNewsletterSignUp',
 				'captcha-not-loaded-when-needed',
 				renderingTarget,
+				undefined,
+				abTest,
 			);
 			return;
 		}
@@ -355,6 +367,8 @@ export const ManyNewsletterSignUp = ({
 			'ManyNewsletterSignUp',
 			'captcha-execute',
 			renderingTarget,
+			undefined,
+			abTest,
 		);
 		const result = visibleRecaptcha
 			? reCaptchaRef.current.getValue()
@@ -365,6 +379,8 @@ export const ManyNewsletterSignUp = ({
 				'ManyNewsletterSignUp',
 				'captcha-failure',
 				renderingTarget,
+				undefined,
+				abTest,
 			);
 			setStatus('Failed');
 			return;
@@ -374,6 +390,8 @@ export const ManyNewsletterSignUp = ({
 			'ManyNewsletterSignUp',
 			'captcha-success',
 			renderingTarget,
+			undefined,
+			abTest,
 		);
 		return sendRequest(result);
 	};
@@ -387,6 +405,7 @@ export const ManyNewsletterSignUp = ({
 				eventType: event.type,
 				status,
 			},
+			abTest,
 		);
 		reCaptchaRef.current?.reset();
 	};

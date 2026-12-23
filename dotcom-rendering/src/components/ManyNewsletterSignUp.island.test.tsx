@@ -1,3 +1,4 @@
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import { render, screen, waitFor } from '@testing-library/react';
 import user from '@testing-library/user-event';
 import {
@@ -38,7 +39,7 @@ jest.mock('react-google-recaptcha', () => ({
 	default: jest.fn().mockImplementation(() => null),
 }));
 
-const renderSignupForm = () =>
+const renderSignupForm = (abTest?: AbTest) =>
 	render(
 		<ConfigProvider
 			value={{
@@ -48,7 +49,7 @@ const renderSignupForm = () =>
 				editionId: 'UK',
 			}}
 		>
-			<ManyNewsletterSignUp useReCaptcha={false} />
+			<ManyNewsletterSignUp useReCaptcha={false} abTest={abTest} />
 		</ConfigProvider>,
 	);
 
@@ -71,12 +72,13 @@ const addNewsletterButton = (
 
 const openSignupForm = async (
 	testUser: ReturnType<typeof user.setup>,
+	abTest?: AbTest,
 ): Promise<void> => {
 	const newsletterButton = addNewsletterButton(
 		NEWSLETTER_IDENTITY_NAME,
 		NEWSLETTER_LIST_ID,
 	);
-	renderSignupForm();
+	renderSignupForm(abTest);
 	await testUser.click(newsletterButton);
 
 	await waitFor(() => {
@@ -119,6 +121,62 @@ describe('ManyNewsletterSignUp', () => {
 		)) {
 			el.remove();
 		}
+	});
+
+	describe('A/B test tracking', () => {
+		it('sends events without an abTest when none is given', async () => {
+			const testUser = user.setup();
+			await openSignupForm(testUser);
+			await submitForm(testUser);
+
+			await waitFor(() => {
+				expect(reportTrackingEvent).toHaveBeenCalledWith(
+					'ManyNewsletterSignUp',
+					'success-response',
+					'Web',
+					expect.objectContaining({
+						listIds: [NEWSLETTER_LIST_ID],
+					}),
+					undefined,
+				);
+			});
+			expect(reportTrackingEvent).toHaveBeenCalledWith(
+				'ManyNewsletterSignUp',
+				'form-submit',
+				'Web',
+				{ listIds: [NEWSLETTER_LIST_ID] },
+				undefined,
+			);
+		});
+
+		it('adds the abTest to the sign-up events', async () => {
+			const abTest = {
+				name: 'newsletters-page-redesign',
+				variant: 'control',
+			};
+			const testUser = user.setup();
+			await openSignupForm(testUser, abTest);
+			await submitForm(testUser);
+
+			await waitFor(() => {
+				expect(reportTrackingEvent).toHaveBeenCalledWith(
+					'ManyNewsletterSignUp',
+					'success-response',
+					'Web',
+					expect.objectContaining({
+						listIds: [NEWSLETTER_LIST_ID],
+					}),
+					abTest,
+				);
+			});
+			expect(reportTrackingEvent).toHaveBeenCalledWith(
+				'ManyNewsletterSignUp',
+				'form-submit',
+				'Web',
+				{ listIds: [NEWSLETTER_LIST_ID] },
+				abTest,
+			);
+		});
 	});
 
 	describe('US hide marketing toggle (usSignupHideMarketingToggle switch)', () => {
@@ -164,6 +222,7 @@ describe('ManyNewsletterSignUp', () => {
 						marketingOptInType:
 							'similar-guardian-products-optin-hidden-us',
 					}),
+					undefined,
 				);
 			});
 		});

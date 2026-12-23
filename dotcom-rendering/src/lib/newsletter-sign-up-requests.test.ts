@@ -1,8 +1,18 @@
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { jestMockFetch } from './mockRESTCallsInJest';
 import {
+	reportTrackingEvent,
 	requestMultipleSignUps,
 	requestSingleSignUp,
 } from './newsletter-sign-up-requests';
+
+jest.mock('../client/ophan/ophan', () => ({
+	submitComponentEvent: jest.fn(),
+}));
+
+const mockSubmitComponentEvent = submitComponentEvent as jest.MockedFunction<
+	typeof submitComponentEvent
+>;
 
 const FAKE_WINDOW = {
 	location: {
@@ -229,5 +239,87 @@ describe('requestSingleSignUp', () => {
 
 		expect(decodedBody.includes(TEST_EMAIL)).toBe(true);
 		expect(decodedBody.includes(TEST_RECAPTCHA_TOKEN)).toBe(false);
+	});
+});
+
+describe('reportTrackingEvent', () => {
+	beforeEach(() => {
+		jest.clearAllMocks();
+	});
+
+	it('sends the same event as before when no abTest is given', () => {
+		reportTrackingEvent('ManyNewsletterSignUp', 'form-submit', 'Web', {
+			listIds: [1, 2],
+		});
+
+		expect(mockSubmitComponentEvent).toHaveBeenCalledTimes(1);
+		const [event, renderingTarget] =
+			mockSubmitComponentEvent.mock.calls[0]!;
+		expect(renderingTarget).toBe('Web');
+		expect(event).toEqual({
+			component: {
+				componentType: 'NEWSLETTER_SUBSCRIPTION',
+				id: 'ManyNewsletterSignUp',
+			},
+			action: 'CLICK',
+			value: expect.any(String),
+		});
+		expect(event).not.toHaveProperty('abTest');
+		expect(JSON.parse(event.value ?? '{}')).toMatchObject({
+			listIds: [1, 2],
+			message: 'form-submit',
+		});
+	});
+
+	it('adds the abTest to the event, leaving the payload unchanged', () => {
+		const abTest = {
+			name: 'newsletters-page-redesign',
+			variant: 'control',
+		};
+
+		reportTrackingEvent(
+			'ManyNewsletterSignUp',
+			'success-response',
+			'Web',
+			{ listIds: [1] },
+			abTest,
+		);
+
+		const [event] = mockSubmitComponentEvent.mock.calls[0]!;
+		expect(event).toMatchObject({
+			component: {
+				componentType: 'NEWSLETTER_SUBSCRIPTION',
+				id: 'ManyNewsletterSignUp',
+			},
+			action: 'SUBSCRIBE',
+			abTest,
+		});
+		const payload = JSON.parse(event.value ?? '{}') as Record<
+			string,
+			unknown
+		>;
+		expect(payload).toMatchObject({
+			listIds: [1],
+			message: 'success-response',
+		});
+		expect(payload).not.toHaveProperty('abTest');
+	});
+
+	it('adds the abTest to events without extra details', () => {
+		const abTest = {
+			name: 'newsletters-page-redesign',
+			variant: 'control',
+		};
+
+		reportTrackingEvent(
+			'ManyNewsletterSignUp',
+			'captcha-execute',
+			'Web',
+			undefined,
+			abTest,
+		);
+
+		const [event] = mockSubmitComponentEvent.mock.calls[0]!;
+		expect(event).toMatchObject({ action: 'EXPAND', abTest });
 	});
 });
