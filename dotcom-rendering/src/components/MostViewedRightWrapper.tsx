@@ -28,13 +28,13 @@ export const MostViewedRightWrapper = ({
 		const getRect = (selector: string) =>
 			document.querySelector(selector)?.getBoundingClientRect() ??
 			undefined;
-		const containingElemenHeight = getRect(
+		const containingElementHeight = getRect(
 			`[data-container="${componentDataAttribute}"]`,
 		)?.height;
 
 		const articleBodyStart = getRect('[data-gu-name="body"]')?.y;
 		const firstImmersiveWeightingStart = getRect(
-			'[data-spacefinder-role="immersive"]',
+			'[data-spacefinder-role="immersive"],[data-spacefinder-role="fullWidth"]',
 		)?.y;
 
 		const availableSpaceBeforeImmersive =
@@ -45,8 +45,8 @@ export const MostViewedRightWrapper = ({
 				maxHeightPx;
 
 		setHeightIsAvailable(
-			!isUndefined(containingElemenHeight) &&
-				containingElemenHeight >= maxHeightPx &&
+			!isUndefined(containingElementHeight) &&
+				containingElementHeight >= maxHeightPx &&
 				!!availableSpaceBeforeImmersive,
 		);
 	}, [componentDataAttribute, maxHeightPx]);
