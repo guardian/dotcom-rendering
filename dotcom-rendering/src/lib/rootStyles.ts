@@ -19,17 +19,29 @@ export const rootStyles = (
 	darkModeAvailable: boolean,
 	/** For hosted content only */
 	hostedAccentColour?: string,
+	/**
+	 * Always use the dark palette, ignoring `darkModeAvailable` and the
+	 * reader's / device's colour scheme preference.
+	 */
+	forceDark = false,
 ): SerializedStyles => css`
 	:root {
-		/* Light palette is default on all platforms */
-		${paletteDeclarations(format, 'light')}
+		/* Light palette is the default, unless this page is forced to dark */
+		${paletteDeclarations(format, forceDark ? 'dark' : 'light')}
 		body {
-			color: ${sourcePalette.neutral[7]};
+			color: ${forceDark
+				? sourcePalette.neutral[86]
+				: sourcePalette.neutral[7]};
+			${forceDark ? 'background: transparent;' : ''}
 		}
 		/* Indicate whether UI can adapt https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme */
-		color-scheme: ${darkModeAvailable ? 'light dark' : 'light'};
-		/* Dark palette only if supported */
-		${darkModeAvailable
+		color-scheme: ${forceDark
+			? 'dark'
+			: darkModeAvailable
+				? 'light dark'
+				: 'light'};
+		/* Dark palette only if supported. Not needed when forced, as the dark palette is already the default. */
+		${darkModeAvailable && !forceDark
 			? css`
 					@media (prefers-color-scheme: dark) {
 						:root:not([data-color-scheme='light']) {

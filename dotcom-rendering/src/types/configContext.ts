@@ -12,6 +12,7 @@ export type Config =
 	| Readonly<{
 			renderingTarget: Extract<RenderingTarget, 'Web'>;
 			darkModeAvailable: boolean;
+			forceDark?: boolean;
 			assetOrigin: AssetOrigin;
 			editionId: EditionId;
 			disableAffiliateStrikethrough?: boolean;
@@ -19,6 +20,7 @@ export type Config =
 	| Readonly<{
 			renderingTarget: Extract<RenderingTarget, 'Apps'>;
 			darkModeAvailable: boolean;
+			forceDark?: boolean;
 			assetOrigin: AssetOrigin;
 			editionId: EditionId;
 			disableAffiliateStrikethrough?: boolean;

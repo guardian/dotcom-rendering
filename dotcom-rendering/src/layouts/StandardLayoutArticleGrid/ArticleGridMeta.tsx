@@ -57,6 +57,7 @@ export const ArticleGridMeta = ({
 		isImmersiveLandscape,
 		isImmersivePortrait,
 		isInteractiveTopHat,
+		isDocumentary,
 		layoutType,
 	} = layout;
 	const { branding } = article.commercialProperties[article.editionId];
@@ -119,10 +120,17 @@ export const ArticleGridMeta = ({
 					`,
 			]}
 		>
+			{isDocumentary && (
+				<img
+					src="https://interactive.guim.co.uk/atoms/2026/11/2026-naza-doc/assets/v/1796750347/film-page/guardian-docs-logo.svg"
+					alt="Guardian Docs Logo"
+				/>
+			)}
 			{format.display !== ArticleDisplay.Immersive &&
 				format.design !== ArticleDesign.Audio &&
 				layoutType !== 'immersivePortrait' &&
-				!isInteractiveTopHat && (
+				!isInteractiveTopHat &&
+				!isDocumentary && (
 					<div
 						css={[
 							(layoutType === 'picture' ||
