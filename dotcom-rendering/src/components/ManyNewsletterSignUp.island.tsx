@@ -134,10 +134,6 @@ type Props = {
 	useReCaptcha: boolean;
 	captchaSiteKey?: string;
 	visibleRecaptcha?: boolean;
-	/**
-	 * A/B test name and group to add to tracking events, so they can be
-	 * split by group. Leave out to send the same events as before.
-	 */
 	abTest?: AbTest;
 };
 
