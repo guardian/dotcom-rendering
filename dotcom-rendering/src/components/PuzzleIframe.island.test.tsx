@@ -974,7 +974,7 @@ describe('PuzzleIframe', () => {
 			);
 			expect(iframe).toHaveAttribute(
 				'sandbox',
-				'allow-scripts allow-same-origin allow-popups allow-forms',
+				'allow-scripts allow-same-origin allow-popups allow-forms allow-modals',
 			);
 			expect(getUidFromSrc(iframe.src)).toBeNull();
 			expect(getContextFromSrc(iframe.src)).toEqual({

@@ -84,6 +84,7 @@ import {
 } from './articleFormat';
 import type { EditionId } from './edition';
 import { getLargestImageSize } from './image';
+import { normaliseAtomCustomData } from './normaliseAtomCustomData';
 
 type Props = {
 	format: ArticleFormat;
@@ -438,7 +439,7 @@ export const renderElement = ({
 						elementHtml={element.html}
 						elementJs={element.js}
 						elementCss={element.css}
-						customData={element.customData}
+						customData={normaliseAtomCustomData(element.customData)}
 						role={element.role ?? 'inline'}
 						type={element._type}
 						format={format}
@@ -455,7 +456,7 @@ export const renderElement = ({
 					elementJs={element.js}
 					elementCss={element.css}
 					title={element.title}
-					customData={element.customData}
+					customData={normaliseAtomCustomData(element.customData)}
 					isInLiveBlog={
 						format.design === ArticleDesign.LiveBlog ||
 						format.design === ArticleDesign.DeadBlog

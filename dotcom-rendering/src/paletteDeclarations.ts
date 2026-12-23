@@ -4652,6 +4652,8 @@ const interactiveBlockBackgroundLight: PaletteFunction = ({
 	switch (design) {
 		case ArticleDesign.Letter:
 			return sourcePalette.opinion[800];
+		case ArticleDesign.WeekendEssay:
+			return sourcePalette.news[800];
 		case ArticleDesign.Comment:
 			switch (theme) {
 				case ArticleSpecial.SpecialReportAlt:

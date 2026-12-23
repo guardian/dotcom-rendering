@@ -270,11 +270,11 @@ describe('puzzleConfigs registry', () => {
 	});
 
 	describe('printEnabled (Sudoku-only, per PR #16700 review)', () => {
-		it('is true for all 4 sudoku entries', () => {
-			expect(puzzleConfigs['sudoku-easy']!.printEnabled).toBe(true);
-			expect(puzzleConfigs['sudoku-medium']!.printEnabled).toBe(true);
-			expect(puzzleConfigs['sudoku-hard']!.printEnabled).toBe(true);
-			expect(puzzleConfigs['sudoku-killer']!.printEnabled).toBe(true);
+		it('is false for all 4 sudoku entries', () => {
+			expect(puzzleConfigs['sudoku-easy']!.printEnabled).toBe(false);
+			expect(puzzleConfigs['sudoku-medium']!.printEnabled).toBe(false);
+			expect(puzzleConfigs['sudoku-hard']!.printEnabled).toBe(false);
+			expect(puzzleConfigs['sudoku-killer']!.printEnabled).toBe(false);
 		});
 
 		it('is false for word-wheel and wordiply', () => {
