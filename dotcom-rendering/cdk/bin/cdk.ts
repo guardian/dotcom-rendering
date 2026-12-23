@@ -36,7 +36,7 @@ export const ArticleRenderingPropsCODE: RenderingCDKStackProps = {
 		memoryLimitMiB: singleTaskMemoryAllocation,
 		scaling: {
 			minimumTasks: 1,
-			maximumTasks: 3,
+			maximumTasks: 30,
 			cpuScaling: {
 				targetValue: 20,
 				scaleInCooldown: Duration.seconds(60),
