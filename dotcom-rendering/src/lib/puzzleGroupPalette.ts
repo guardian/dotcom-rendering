@@ -69,13 +69,16 @@ export const puzzleGroupForItemType = (
 		case 'crossword':
 			return 'crosswords';
 		case 'sudoku':
+		case 'colour-connect':
 			return 'logic-puzzles';
 		case 'wordiply':
 		case 'word-wheel':
+		case 'wordbox':
 			return 'word-games';
 		case 'trivia':
 		case 'film-reveal':
 		case 'on-the-ball':
+		case 'impostors':
 			return 'trivia';
 		default:
 			return undefined;

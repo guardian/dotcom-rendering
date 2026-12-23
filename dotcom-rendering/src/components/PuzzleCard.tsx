@@ -70,18 +70,21 @@ const puzzleColours = (item: PuzzleItem) => {
 		case 'crossword':
 			return { background: palette.news[800], title: palette.news[300] };
 		case 'sudoku':
+		case 'colour-connect':
 			return {
 				background: palette.sport[800],
 				title: palette.sport[400],
 			};
 		case 'wordiply':
 		case 'word-wheel':
+		case 'wordbox':
 			return {
 				background: palette.opinion[800],
 				title: palette.opinion[400],
 			};
 		case 'film-reveal':
 		case 'on-the-ball':
+		case 'impostors':
 		case 'trivia': {
 			const { tint, primary } = getPuzzleGroupPalette('trivia');
 			return { background: tint, title: primary };

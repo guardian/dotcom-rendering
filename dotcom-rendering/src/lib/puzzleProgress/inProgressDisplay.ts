@@ -35,6 +35,11 @@ export const inProgressDisplay: Record<InProgressDisplayKey, boolean> = {
 	WORDIPLY: true,
 	ONTHEBALL: true,
 	FILMREVEAL: true,
+	WORDBOX_MEDIUM: true,
+	COLOURCONNECT_EASY: true,
+	COLOURCONNECT_MEDIUM: true,
+	COLOURCONNECT_HARD: true,
+	IMPOSTORS_MEDIUM: true,
 };
 
 /**

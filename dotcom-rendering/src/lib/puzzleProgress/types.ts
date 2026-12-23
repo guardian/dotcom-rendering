@@ -19,7 +19,12 @@ export type PuzzleType =
 	| 'WORDWHEEL'
 	| 'WORDIPLY'
 	| 'ONTHEBALL'
-	| 'FILMREVEAL';
+	| 'FILMREVEAL'
+	| 'WORDBOX_MEDIUM'
+	| 'COLOURCONNECT_EASY'
+	| 'COLOURCONNECT_MEDIUM'
+	| 'COLOURCONNECT_HARD'
+	| 'IMPOSTORS_MEDIUM';
 
 export type GameStatus = 'not-started' | 'in-progress' | 'completed';
 
