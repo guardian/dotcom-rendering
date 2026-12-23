@@ -4,6 +4,7 @@ import { grid } from '../grid';
 import { palette } from '../palette';
 
 type Props = {
+	id: string;
 	title: string;
 	children: React.ReactNode;
 };
@@ -24,7 +25,7 @@ const layoutStyles = css`
 `;
 
 /** Spans the full width of the grid */
-const fullWidthStyles = css`
+export const fullWidthStyles = css`
 	${grid.column.centre}
 
 	${from.desktop} {
@@ -86,8 +87,9 @@ const sectionStyles = css`
 	background-color: ${palette('--section-background')};
 `;
 
-export const NewslettersPageSection = ({ title, children }: Props) => (
+export const NewslettersPageSection = ({ id, title, children }: Props) => (
 	<section
+		id={id}
 		data-component="newsletters-page-topic"
 		data-link-name={title || undefined}
 		css={sectionStyles}
