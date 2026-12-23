@@ -19,7 +19,7 @@ import {
 	getLocaleFromEdition,
 	getTimeZoneFromEdition,
 } from '../lib/edition';
-import { FootballCrest } from './FootballCrest';
+import { TeamCrest } from './TeamCrest';
 
 type Props = {
 	competitionTag: string;
@@ -373,7 +373,8 @@ const Crest = ({ teamId }: { teamId: string }) => (
 			background-color: var(--match-day-crest);
 		`}
 	>
-		<FootballCrest
+		<TeamCrest
+			sport={'football'}
 			teamId={teamId}
 			altText=""
 			width={20}

@@ -13,8 +13,8 @@ import { isElement, parseHtml } from '../lib/domUtils';
 import { palette as schemedPalette } from '../palette';
 import { logger } from '../server/lib/logging';
 import type { HeaderImage as HeaderImageModel } from '../types/tagPage';
-import { FootballCrest } from './FootballCrest';
 import { generateSources, Sources } from './Picture';
+import { TeamCrest } from './TeamCrest';
 
 type Props = {
 	title: string;
@@ -339,7 +339,8 @@ const HeaderImage = (props: { image: Props['image']; title: string }) => {
 		case 'footballCrest':
 			return (
 				<HeaderPicture>
-					<FootballCrest
+					<TeamCrest
+						sport={'football'}
 						teamId={props.image.teamId}
 						altText={`${props.title} football crest`}
 						width={140}
