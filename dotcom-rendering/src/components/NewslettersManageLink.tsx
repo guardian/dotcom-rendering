@@ -7,7 +7,7 @@ const linkContainerStyles = css`
 	flex: 0 0 auto;
 	white-space: nowrap;
 `;
-/* Figma: brand-coloured label with a 1px bottom rule 3px below, not a text underline. */
+/* A brand-coloured label with a 1px bottom rule 3px below, not a text underline. */
 const linkStyles = css`
 	display: inline-flex;
 	align-items: center;
@@ -16,7 +16,7 @@ const linkStyles = css`
 	border-bottom: 1px solid ${palette('--newsletters-page-header-link')};
 	color: ${palette('--newsletters-page-header-link')};
 	text-decoration: none;
-	/* Figma uses Text Sans 16px, which has no Source preset. */
+	/* Text Sans 16px has no Source preset. */
 	${textSans15}
 	:hover {
 		color: ${palette('--newsletters-page-header-link')};
