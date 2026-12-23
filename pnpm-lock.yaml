@@ -171,8 +171,8 @@ catalogs:
       specifier: 3.995.0
       version: 3.995.0
     '@guardian/cdk':
-      specifier: 67.3.0
-      version: 67.3.0
+      specifier: 67.3.4
+      version: 67.3.4
     '@guardian/eslint-config':
       specifier: 16.0.0
       version: 16.0.0
@@ -195,11 +195,11 @@ catalogs:
       specifier: 26.6.11
       version: 26.6.11
     aws-cdk:
-      specifier: 2.1149.0
-      version: 2.1149.0
+      specifier: 2.1151.0
+      version: 2.1151.0
     aws-cdk-lib:
-      specifier: 2.278.0
-      version: 2.278.0
+      specifier: 2.279.0
+      version: 2.279.0
     constructs:
       specifier: 10.8.1
       version: 10.8.1
@@ -282,7 +282,7 @@ importers:
         version: 3.995.0
       '@guardian/cdk':
         specifier: 'catalog:'
-        version: 67.3.0(aws-cdk-lib@2.278.0(constructs@10.8.1))(aws-cdk@2.1149.0)(constructs@10.8.1)
+        version: 67.3.4(aws-cdk-lib@2.279.0(constructs@10.8.1))(aws-cdk@2.1151.0)(constructs@10.8.1)
       '@guardian/tsconfig':
         specifier: 'catalog:'
         version: 1.0.1
@@ -291,10 +291,10 @@ importers:
         version: 26.6.11
       aws-cdk:
         specifier: 'catalog:'
-        version: 2.1149.0
+        version: 2.1151.0
       aws-cdk-lib:
         specifier: 'catalog:'
-        version: 2.278.0(constructs@10.8.1)
+        version: 2.279.0(constructs@10.8.1)
       constructs:
         specifier: 'catalog:'
         version: 10.8.1
@@ -486,7 +486,7 @@ importers:
         version: 10.0.0(browserslist@4.29.6)(tslib@2.8.1)
       '@guardian/cdk':
         specifier: 'catalog:'
-        version: 67.3.0(aws-cdk-lib@2.278.0(constructs@10.8.1))(aws-cdk@2.1149.0)(constructs@10.8.1)
+        version: 67.3.4(aws-cdk-lib@2.279.0(constructs@10.8.1))(aws-cdk@2.1151.0)(constructs@10.8.1)
       '@guardian/commercial-core':
         specifier: 35.1.0
         version: 35.1.0(@guardian/consent-manager@2.4.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))
@@ -675,10 +675,10 @@ importers:
         version: 2.1.1(ajv@8.18.0)
       aws-cdk:
         specifier: 'catalog:'
-        version: 2.1149.0
+        version: 2.1151.0
       aws-cdk-lib:
         specifier: 'catalog:'
-        version: 2.278.0(constructs@10.8.1)
+        version: 2.279.0(constructs@10.8.1)
       browserslist:
         specifier: 4.29.6
         version: 4.29.6
@@ -925,14 +925,14 @@ packages:
   '@asamuzakjp/nwsapi@2.3.9':
     resolution: {integrity: sha512-n8GuYSrI9bF7FFZ/SjhwevlHc8xaVlb/7HmHelnc/PZXBD2ZR49NnN9sMMuDdEGPeeRQ5d0hqlSlEpgCX3Wl0Q==}
 
-  '@aws-cdk/asset-awscli-v1@2.2.297':
-    resolution: {integrity: sha512-8Fqkqn0ddOQoZHg3nTzwJ+ZZn9sogXy6G9JQO8lH3nbU8ZNSPXwfL+1yXFjwnchuL8AOfU5qrWaLl4JYcN40ZA==}
+  '@aws-cdk/asset-awscli-v1@2.2.298':
+    resolution: {integrity: sha512-RdZtjdGvEU2LXxjtXWKpWgaacFELzUzr/dLv+a7CdlfVqEtieDPDJi29XhxRlNkLk0pKt3N23dBFLE1ELZkbLA==}
 
   '@aws-cdk/asset-node-proxy-agent-v6@2.1.3':
     resolution: {integrity: sha512-98We1QWfin9vtuuQtNFhIIAEWb8CreyYTAP0Vn8HqSBoNiFJM9nZgifJeQawT9Wq0NX1HCNFlxCyTccIrK1PSA==}
 
-  '@aws-cdk/cloud-assembly-schema@55.6.0':
-    resolution: {integrity: sha512-gvgzQtc0ZEcYc8WXMyCfbwJ1xlGWM/X6rG5gEiCSqT8c7e31c4tVQ5nhdgztKJ+E0UL4BCsVN0s/3YP62NJ/yg==}
+  '@aws-cdk/cloud-assembly-schema@55.7.0':
+    resolution: {integrity: sha512-sgGkFDggs9mKQgUrpnMgCDq/suZ6mVpT1925rpemR1M8wempVtVtbT6WeEWsS15jZoxKY9a9xqSQbyG+BdT5aA==}
     engines: {node: '>= 18.0.0'}
     bundledDependencies:
       - jsonschema
@@ -2181,8 +2181,8 @@ packages:
       browserslist: ^4.28.9
       tslib: ^2.8.1
 
-  '@guardian/cdk@67.3.0':
-    resolution: {integrity: sha512-UZnhYB7RhMUJDWSzvSAVEwZauMRuvsmfqmTOphAIH2ee8LwKYK2FauczdHqhfV17hMYoQgPOfjRWxpRSlQ8vlw==}
+  '@guardian/cdk@67.3.4':
+    resolution: {integrity: sha512-L+svOXj3NeiscpM0RmNki5WQ+10QpbBUgDMXShJxDk9M/bqCrHyqoNS3qT6Jz4wHjiGWque4SUW5L+DweeRjUQ==}
     hasBin: true
     peerDependencies:
       aws-cdk: ^2.1135.0
@@ -5034,8 +5034,8 @@ packages:
     resolution: {integrity: sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ==}
     engines: {node: '>= 0.4'}
 
-  aws-cdk-lib@2.278.0:
-    resolution: {integrity: sha512-E5OfaAeWGpZk9TWUodhsNLLCPzM8ObydK5BewEgfOGwYt6UA+8po/+SyLLuFr4DoSjw17vMZg9eCNP6nlymNJg==}
+  aws-cdk-lib@2.279.0:
+    resolution: {integrity: sha512-beYzen9rzw7GAtLypYJAC3jEGlH9jLtI0bx/dHt2EP74nZhvd3dJGSsUGSfxYRPzMo1ZngxMQKQEd/7/opUDNg==}
     engines: {node: '>= 20.0.0'}
     peerDependencies:
       constructs: ^10.5.0
@@ -5053,9 +5053,9 @@ packages:
       - yaml
       - mime-types
 
-  aws-cdk@2.1149.0:
-    resolution: {integrity: sha512-Cj6iGj/lVCf8iSFNZeSjpTbh42yO1uINg9pSYcBJ3wfTwWRk0xQGu2YAi/iON+RWEWGJlJNT+TNewBx05Wd9Sw==}
-    engines: {node: '>= 18.0.0'}
+  aws-cdk@2.1151.0:
+    resolution: {integrity: sha512-4oR/AQfajnFs5x69z/u6qgsimrG9Wv5feqjCqnhIbdojRqJKnAJBW8lqFgV/+7BWfptKlZyByM/3f33Dgy0D0A==}
+    engines: {node: '>= 22.0.0'}
     hasBin: true
 
   axe-core@4.13.0:
@@ -9783,11 +9783,11 @@ snapshots:
 
   '@asamuzakjp/nwsapi@2.3.9': {}
 
-  '@aws-cdk/asset-awscli-v1@2.2.297': {}
+  '@aws-cdk/asset-awscli-v1@2.2.298': {}
 
   '@aws-cdk/asset-node-proxy-agent-v6@2.1.3': {}
 
-  '@aws-cdk/cloud-assembly-schema@55.6.0': {}
+  '@aws-cdk/cloud-assembly-schema@55.7.0': {}
 
   '@aws-crypto/sha1-browser@5.2.0':
     dependencies:
@@ -11591,13 +11591,13 @@ snapshots:
       browserslist: 4.29.6
       tslib: 2.8.1
 
-  '@guardian/cdk@67.3.0(aws-cdk-lib@2.278.0(constructs@10.8.1))(aws-cdk@2.1149.0)(constructs@10.8.1)':
+  '@guardian/cdk@67.3.4(aws-cdk-lib@2.279.0(constructs@10.8.1))(aws-cdk@2.1151.0)(constructs@10.8.1)':
     dependencies:
       '@aws-sdk/client-ec2': 3.1149.0
       '@aws-sdk/client-ssm': 3.1149.0
       '@aws-sdk/credential-providers': 3.1149.0
-      aws-cdk: 2.1149.0
-      aws-cdk-lib: 2.278.0(constructs@10.8.1)
+      aws-cdk: 2.1151.0
+      aws-cdk-lib: 2.279.0(constructs@10.8.1)
       chalk: 4.1.2
       codemaker: 1.141.0
       constructs: 10.8.1
@@ -14625,14 +14625,14 @@ snapshots:
     dependencies:
       possible-typed-array-names: 1.1.0
 
-  aws-cdk-lib@2.278.0(constructs@10.8.1):
+  aws-cdk-lib@2.279.0(constructs@10.8.1):
     dependencies:
-      '@aws-cdk/asset-awscli-v1': 2.2.297
+      '@aws-cdk/asset-awscli-v1': 2.2.298
       '@aws-cdk/asset-node-proxy-agent-v6': 2.1.3
-      '@aws-cdk/cloud-assembly-schema': 55.6.0
+      '@aws-cdk/cloud-assembly-schema': 55.7.0
       constructs: 10.8.1
 
-  aws-cdk@2.1149.0: {}
+  aws-cdk@2.1151.0: {}
 
   axe-core@4.13.0: {}
 
