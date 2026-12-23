@@ -243,9 +243,14 @@ describe('requestSingleSignUp', () => {
 });
 
 describe('reportTrackingEvent', () => {
+	const timestamp = Date.UTC(2026, 11, 23);
+
 	beforeEach(() => {
 		jest.clearAllMocks();
+		jest.spyOn(Date, 'now').mockReturnValue(timestamp);
 	});
+
+	afterEach(() => jest.restoreAllMocks());
 
 	it('sends the same event as before when no abTest is given', () => {
 		reportTrackingEvent('ManyNewsletterSignUp', 'form-submit', 'Web', {
@@ -264,10 +269,10 @@ describe('reportTrackingEvent', () => {
 			action: 'CLICK',
 			value: expect.any(String),
 		});
-		expect(event).not.toHaveProperty('abTest');
-		expect(JSON.parse(event.value ?? '{}')).toMatchObject({
+		expect(JSON.parse(event.value ?? '{}')).toEqual({
 			listIds: [1, 2],
 			message: 'form-submit',
+			timestamp,
 		});
 	});
 
@@ -286,23 +291,20 @@ describe('reportTrackingEvent', () => {
 		);
 
 		const [event] = mockSubmitComponentEvent.mock.calls[0]!;
-		expect(event).toMatchObject({
+		expect(event).toEqual({
 			component: {
 				componentType: 'NEWSLETTER_SUBSCRIPTION',
 				id: 'ManyNewsletterSignUp',
 			},
 			action: 'SUBSCRIBE',
+			value: expect.any(String),
 			abTest,
 		});
-		const payload = JSON.parse(event.value ?? '{}') as Record<
-			string,
-			unknown
-		>;
-		expect(payload).toMatchObject({
+		expect(JSON.parse(event.value ?? '{}')).toEqual({
 			listIds: [1],
 			message: 'success-response',
+			timestamp,
 		});
-		expect(payload).not.toHaveProperty('abTest');
 	});
 
 	it('adds the abTest to events without extra details', () => {
@@ -321,5 +323,9 @@ describe('reportTrackingEvent', () => {
 
 		const [event] = mockSubmitComponentEvent.mock.calls[0]!;
 		expect(event).toMatchObject({ action: 'EXPAND', abTest });
+		expect(JSON.parse(event.value ?? '{}')).toEqual({
+			message: 'captcha-execute',
+			timestamp,
+		});
 	});
 });

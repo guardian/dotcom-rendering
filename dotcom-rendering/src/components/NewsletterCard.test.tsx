@@ -1,3 +1,4 @@
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import { render } from '@testing-library/react';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import { useIsInView } from '../lib/useIsInView';
@@ -35,7 +36,7 @@ const newsletter: Newsletter = {
 	group: 'News in depth',
 };
 
-const renderCard = (abTest?: { name: string; variant: string }) =>
+const renderCard = (abTest?: AbTest) =>
 	render(
 		<ConfigProvider
 			value={{
@@ -56,10 +57,15 @@ const renderCard = (abTest?: { name: string; variant: string }) =>
 	);
 
 describe('NewsletterCard', () => {
+	const timestamp = Date.UTC(2026, 11, 23);
+
 	beforeEach(() => {
 		jest.clearAllMocks();
+		jest.spyOn(Date, 'now').mockReturnValue(timestamp);
 		setCardInView(false);
 	});
+
+	afterEach(() => jest.restoreAllMocks());
 
 	it('does not send a card seen event before the card is in view', () => {
 		renderCard();
@@ -67,9 +73,15 @@ describe('NewsletterCard', () => {
 		expect(mockSubmitComponentEvent).not.toHaveBeenCalled();
 	});
 
-	it('sends the same card seen event as before when no abTest is given', () => {
+	it.each([
+		{ assignment: 'no assignment', abTest: undefined },
+		{
+			assignment: 'control',
+			abTest: { name: 'newsletters-page-redesign', variant: 'control' },
+		},
+	])('preserves the card seen payload with $assignment', ({ abTest }) => {
 		setCardInView(true);
-		renderCard();
+		renderCard(abTest);
 
 		expect(mockSubmitComponentEvent).toHaveBeenCalledTimes(1);
 		const [event, renderingTarget] =
@@ -82,43 +94,15 @@ describe('NewsletterCard', () => {
 			},
 			action: 'VIEW',
 			value: expect.any(String),
+			...(abTest && { abTest }),
 		});
-		expect(event).not.toHaveProperty('abTest');
-		expect(JSON.parse(event.value ?? '{}')).toMatchObject({
+		expect(JSON.parse(event.value ?? '{}')).toEqual({
 			eventDescription: 'card-viewed',
 			newsletterId: 'morning-briefing',
 			carousel: 'News in depth',
 			cardPosition: 1,
 			carouselPosition: 2,
+			timestamp,
 		});
-	});
-
-	it('adds the abTest to the card seen event, leaving the payload unchanged', () => {
-		const abTest = {
-			name: 'newsletters-page-redesign',
-			variant: 'control',
-		};
-		setCardInView(true);
-		renderCard(abTest);
-
-		expect(mockSubmitComponentEvent).toHaveBeenCalledTimes(1);
-		const [event] = mockSubmitComponentEvent.mock.calls[0]!;
-		expect(event).toMatchObject({
-			component: {
-				componentType: 'CARD',
-				id: 'DCR NewsletterCard morning-briefing',
-			},
-			action: 'VIEW',
-			abTest,
-		});
-		const payload = JSON.parse(event.value ?? '{}') as Record<
-			string,
-			unknown
-		>;
-		expect(payload).toMatchObject({
-			eventDescription: 'card-viewed',
-			newsletterId: 'morning-briefing',
-		});
-		expect(payload).not.toHaveProperty('abTest');
 	});
 });

@@ -257,6 +257,18 @@ export const ManyNewsletterSignUp = ({
 		};
 	}, [toggleNewsletter, newslettersToSignUpFor]);
 
+	const trackEvent = (
+		eventDescription: Parameters<typeof reportTrackingEvent>[1],
+		extraDetails?: Parameters<typeof reportTrackingEvent>[3],
+	): void =>
+		reportTrackingEvent(
+			'ManyNewsletterSignUp',
+			eventDescription,
+			renderingTarget,
+			extraDetails,
+			abTest,
+		);
+
 	const sendRequest = async (reCaptchaToken: string): Promise<void> => {
 		const identityNames = newslettersToSignUpFor.map(
 			(newsletter) => newsletter.identityName,
@@ -275,15 +287,7 @@ export const ManyNewsletterSignUp = ({
 			effectiveMarketingOptIn,
 		});
 
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'form-submit',
-			renderingTarget,
-			{
-				listIds,
-			},
-			abTest,
-		);
+		trackEvent('form-submit', { listIds });
 
 		const response = await requestMultipleSignUps(
 			email,
@@ -299,33 +303,19 @@ export const ManyNewsletterSignUp = ({
 			const responseText = response
 				? await response.text()
 				: '[fetch failure - no response]';
-			void reportTrackingEvent(
-				'ManyNewsletterSignUp',
-				'failure-response',
-				renderingTarget,
-				{
-					listIds,
-					...(marketingOptInType !== undefined && {
-						marketingOptInType,
-					}),
-					responseText: responseText.substring(0, 100),
-				},
-				abTest,
-			);
+			trackEvent('failure-response', {
+				listIds,
+				...(marketingOptInType !== undefined && { marketingOptInType }),
+				responseText: responseText.substring(0, 100),
+			});
 
 			return setStatus('Failed');
 		}
 
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'success-response',
-			renderingTarget,
-			{
-				listIds,
-				...(marketingOptInType !== undefined && { marketingOptInType }),
-			},
-			abTest,
-		);
+		trackEvent('success-response', {
+			listIds,
+			...(marketingOptInType !== undefined && { marketingOptInType }),
+		});
 
 		if (authStatus.kind === 'SignedIn') {
 			clearSubscriptionCache();
@@ -351,62 +341,29 @@ export const ManyNewsletterSignUp = ({
 		}
 
 		if (!reCaptchaRef.current) {
-			void reportTrackingEvent(
-				'ManyNewsletterSignUp',
-				'captcha-not-loaded-when-needed',
-				renderingTarget,
-				undefined,
-				abTest,
-			);
+			trackEvent('captcha-not-loaded-when-needed');
 			return;
 		}
 		setStatus('Loading');
 		// successful execution triggers a call to sendRequest
 		// with the onChange prop on the captcha Component
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'captcha-execute',
-			renderingTarget,
-			undefined,
-			abTest,
-		);
+		trackEvent('captcha-execute');
 		const result = visibleRecaptcha
 			? reCaptchaRef.current.getValue()
 			: await reCaptchaRef.current.executeAsync();
 
 		if (!result) {
-			void reportTrackingEvent(
-				'ManyNewsletterSignUp',
-				'captcha-failure',
-				renderingTarget,
-				undefined,
-				abTest,
-			);
+			trackEvent('captcha-failure');
 			setStatus('Failed');
 			return;
 		}
 
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'captcha-success',
-			renderingTarget,
-			undefined,
-			abTest,
-		);
+		trackEvent('captcha-success');
 		return sendRequest(result);
 	};
 
 	const handleCaptchaError: ReactEventHandler<HTMLDivElement> = (event) => {
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'captcha-error',
-			renderingTarget,
-			{
-				eventType: event.type,
-				status,
-			},
-			abTest,
-		);
+		trackEvent('captcha-error', { eventType: event.type, status });
 		reCaptchaRef.current?.reset();
 	};
 

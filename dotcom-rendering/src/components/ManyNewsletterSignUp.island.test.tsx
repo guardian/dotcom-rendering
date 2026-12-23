@@ -124,36 +124,16 @@ describe('ManyNewsletterSignUp', () => {
 	});
 
 	describe('A/B test tracking', () => {
-		it('sends events without an abTest when none is given', async () => {
-			const testUser = user.setup();
-			await openSignupForm(testUser);
-			await submitForm(testUser);
-
-			await waitFor(() => {
-				expect(reportTrackingEvent).toHaveBeenCalledWith(
-					'ManyNewsletterSignUp',
-					'success-response',
-					'Web',
-					expect.objectContaining({
-						listIds: [NEWSLETTER_LIST_ID],
-					}),
-					undefined,
-				);
-			});
-			expect(reportTrackingEvent).toHaveBeenCalledWith(
-				'ManyNewsletterSignUp',
-				'form-submit',
-				'Web',
-				{ listIds: [NEWSLETTER_LIST_ID] },
-				undefined,
-			);
-		});
-
-		it('adds the abTest to the sign-up events', async () => {
-			const abTest = {
-				name: 'newsletters-page-redesign',
-				variant: 'control',
-			};
+		it.each([
+			{ assignment: 'no assignment', abTest: undefined },
+			{
+				assignment: 'control',
+				abTest: {
+					name: 'newsletters-page-redesign',
+					variant: 'control',
+				},
+			},
+		])('sends sign-up events with $assignment', async ({ abTest }) => {
 			const testUser = user.setup();
 			await openSignupForm(testUser, abTest);
 			await submitForm(testUser);
