@@ -369,3 +369,54 @@ describe('API game URLs', () => {
 		).toBe(url);
 	});
 });
+
+describe('PZLR game URLs', () => {
+	const apiUrl =
+		'https://game.puzzlr.net/?game=color-connect&game-tenant=theguardian&game-level=mwnquk4l-zfvnaof&game-user-id=api-player';
+
+	it.each(['wordbox', 'colour-connect-easy'])(
+		'moves %s to the iframe embed and keeps the API identity',
+		(slug) => {
+			const url = new URL(
+				resolvePuzzleIframeUrl(
+					puzzleConfigs[slug]!,
+					{ userId: 'current-reader', darkMode: false },
+					apiUrl,
+				),
+			);
+			expect(url.origin + url.pathname).toBe(
+				'https://game.puzzlr.net/iframe',
+			);
+			expect(url.searchParams.get('game')).toBe('color-connect');
+			expect(url.searchParams.get('game-tenant')).toBe('theguardian');
+			expect(url.searchParams.get('game-level')).toBe('mwnquk4l-zfvnaof');
+			expect(url.searchParams.getAll('game-user-id')).toEqual([
+				'api-player',
+			]);
+		},
+	);
+
+	it.each([
+		[false, 'false'],
+		[true, 'true'],
+	])('sets game-dark for darkMode %s', (darkMode, expected) => {
+		const url = new URL(
+			resolvePuzzleIframeUrl(
+				puzzleConfigs.wordbox!,
+				{ userId: null, darkMode },
+				apiUrl,
+			),
+		);
+		expect(url.searchParams.get('game-dark')).toBe(expected);
+		expect(url.searchParams.has('darkMode')).toBe(false);
+	});
+
+	it('requires an API URL rather than guessing a vendor URL', () => {
+		expect(() =>
+			resolvePuzzleIframeUrl(puzzleConfigs.wordbox!, {
+				userId: null,
+				darkMode: false,
+			}),
+		).toThrow('PZLR requires an API-provided gameUrl.');
+	});
+});
