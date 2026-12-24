@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import {
 	headlineBold20,
 	palette,
@@ -23,6 +24,11 @@ interface Props {
 	cardPosition: number;
 	carouselPosition?: number;
 	groupTitle: string;
+	/**
+	 * A/B test name and group to add to the card seen event, so it can be
+	 * split by group. Leave out to send the same event as before.
+	 */
+	abTest?: AbTest;
 }
 
 export const BUTTON_ROLE = 'GroupedNewslettersList-sign-up-button';
@@ -153,6 +159,7 @@ export const NewsletterCard = ({
 	groupTitle,
 	cardPosition,
 	carouselPosition,
+	abTest,
 }: Props) => {
 	const [hasBeenSeen, setIsInViewRef] = useIsInView({ threshold: 0.9 });
 	const [haveReportedBeingSeen, setHaveReportedBeingSeen] = useState(false);
@@ -176,10 +183,12 @@ export const NewsletterCard = ({
 				},
 				action: 'VIEW',
 				value: JSON.stringify(valueData),
+				...(abTest && { abTest }),
 			},
 			renderingTarget,
 		);
 	}, [
+		abTest,
 		cardPosition,
 		carouselPosition,
 		groupTitle,

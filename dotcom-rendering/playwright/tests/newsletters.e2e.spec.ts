@@ -182,4 +182,74 @@ test.describe('All newsletters page redesign', () => {
 			'Opinion AUS',
 		]);
 	});
+
+	test.describe('topic navigation', () => {
+		const topicNav = (page: Page) =>
+			page.locator('[data-component="newsletters-page-topic-nav"]');
+		const currentPill = (page: Page) =>
+			topicNav(page).locator('a[aria-current="location"]');
+		const topicSection = (page: Page, title: string) =>
+			page.locator(`section[data-link-name="${title}"]`);
+		const scrollToTopic = (page: Page, title: string) =>
+			topicSection(page, title).evaluate((section) =>
+				section.scrollIntoView({ block: 'start' }),
+			);
+		test('links to every topic, with none selected above the topics', async ({
+			context,
+			page,
+		}) => {
+			await loadNewslettersPage(context, page);
+			const nav = topicNav(page);
+			await expect(nav).toContainText('Explore newsletters by topic');
+			expect(await nav.getByRole('link').allInnerTexts()).toEqual(
+				await topicTitles(page),
+			);
+			await expect(currentPill(page)).toHaveCount(0);
+		});
+		test('jumps to a topic, clear of the bar, and selects it', async ({
+			context,
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			await loadNewslettersPage(context, page);
+			const nav = topicNav(page);
+			await nav.getByRole('link', { name: 'Sport', exact: true }).click();
+			await expect(nav).toContainText('Jump to topic');
+			await expect(currentPill(page)).toHaveText('Sport');
+			// The section starts at the bar's bottom rule, not under the bar.
+			// The 1px allows for sections at fractional offsets.
+			const navBox = await nav.boundingBox();
+			const sectionBox = await topicSection(page, 'Sport').boundingBox();
+			expect(sectionBox!.y).toBeGreaterThanOrEqual(
+				navBox!.y + navBox!.height - 1,
+			);
+		});
+		test('follows the topic in view as the reader scrolls', async ({
+			context,
+			page,
+		}) => {
+			await loadNewslettersPage(context, page);
+			await scrollToTopic(page, 'In depth');
+			await expect(currentPill(page)).toHaveText('In depth');
+			await scrollToTopic(page, 'Weekend reads');
+			await expect(currentPill(page)).toHaveText('Weekend reads');
+		});
+		test('keeps the current pill in view on mobile, without the page overflowing', async ({
+			context,
+			page,
+		}) => {
+			await page.setViewportSize({ width: 375, height: 812 });
+			await loadNewslettersPage(context, page);
+			await scrollToTopic(page, 'Limited series');
+			await expect(currentPill(page)).toHaveText('Limited series');
+			await expect(currentPill(page)).toBeInViewport();
+			expect(
+				await page.evaluate(
+					() =>
+						document.documentElement.scrollWidth <=
+						document.documentElement.clientWidth,
+				),
+			).toBe(true);
+		});
+	});
 });
