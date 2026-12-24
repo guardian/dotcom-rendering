@@ -25,6 +25,14 @@ describe('puzzle analytics labels', () => {
 		['WORDIPLY', 'word', 'wordiply', 'wordiply'],
 		['FILMREVEAL', 'quiz', 'film_reveal', 'film_reveal'],
 		['ONTHEBALL', 'quiz', 'on_the_ball', 'on_the_ball'],
+		['WORDBOX_MEDIUM', 'word', 'wordbox', 'wordbox'],
+		[
+			'COLOURCONNECT_HARD',
+			'logic',
+			'colour_connect',
+			'hard_colour_connect',
+		],
+		['IMPOSTORS_MEDIUM', 'quiz', 'impostors', 'impostors'],
 	])('classifies archive type %s', (type, family, game, variant) => {
 		expect(puzzleLabels(archiveSeries(type))).toEqual([
 			`puzzleTypeL1:${family}`,
