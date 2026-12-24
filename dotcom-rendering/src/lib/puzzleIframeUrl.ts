@@ -56,6 +56,7 @@ export interface PuzzleUrlContext {
 }
 
 const AMUSELABS_BASE_URL = 'https://tg.amuselabs.com/guardian';
+const AMUSELABS_PICKER_PATH = /\/date-picker$/;
 
 /** PZLR's iframe embed, which fixes issues the full-page player has in a frame. */
 const PZLR_IFRAME_PATH = '/iframe';
@@ -129,6 +130,15 @@ export const resolvePuzzleIframeUrl = (
 	if (gameUrl !== undefined) {
 		const url = new URL(gameUrl);
 		if (config.iframe.provider === 'amuselabs') {
+			// The API's URL opens the puzzle through AmuseLabs' picker, which adds
+			// a "More puzzles" button. Its list opens other days' puzzles inside
+			// the frame, bypassing the premium check and our own archive pages.
+			if (url.searchParams.has('id')) {
+				url.pathname = url.pathname.replace(
+					AMUSELABS_PICKER_PATH,
+					`/${config.iframe.playerPath}`,
+				);
+			}
 			url.searchParams.set('darkMode', context.darkMode ? '1' : '0');
 		} else if (config.iframe.provider === 'moviegrid') {
 			url.searchParams.set('darkMode', context.darkMode ? '1' : '0');

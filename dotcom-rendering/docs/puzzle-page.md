@@ -84,6 +84,11 @@ the reader's URL through frontend's game proxy.
 - Both providers keep the API's `uid` unchanged, even when signed out.
 - DCR never substitutes `legacy_identity_id` or reads `puzzle_id` itself.
 - Both receive `darkMode=0|1`; MovieGrid also receives `platform=web`.
+- AmuseLabs' API URL opens a puzzle through its `date-picker`. DCR moves it to the
+  player path (`playerPath` in `puzzleConfigs.ts`), because the picker route adds a
+  "More puzzles" button. That button lists other days' puzzles and opens them inside
+  the frame, bypassing `requiresSubscription` and leaving the page's date, URL and
+  tracking on the original puzzle. Readers use our own archive pages instead.
 - PZLR keeps the API's URL, the same one the apps load directly, including
   `game`, `game-tenant`, `game-series`, `game-level` and `game-user-id`. DCR
   moves it to PZLR's `/iframe` path, which PZLR requires for iframe embeds, and
