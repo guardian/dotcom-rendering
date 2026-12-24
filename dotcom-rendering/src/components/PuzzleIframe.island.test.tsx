@@ -99,7 +99,7 @@ describe('buildPuzzleIframeSrc', () => {
 				'https://tg.amuselabs.com/guardian/date-picker?set=api-series&id=opaque&embed=1&uid=api-user',
 			),
 		);
-		expect(url.pathname).toBe('/guardian/date-picker');
+		expect(url.pathname).toBe('/guardian/sudoku');
 		expect(url.searchParams.get('id')).toBe('opaque');
 		expect(url.searchParams.get('set')).toBe('api-series');
 		expect(url.searchParams.get('uid')).toBe('api-user');

@@ -312,7 +312,7 @@ describe('MovieGrid game URLs', () => {
 });
 
 describe('API game URLs', () => {
-	it('preserves the API path, opaque puzzle id and provider parameters', () => {
+	it('preserves the opaque puzzle id and provider parameters', () => {
 		const url = new URL(
 			resolvePuzzleIframeUrl(
 				puzzleConfigs['sudoku-easy']!,
@@ -324,7 +324,6 @@ describe('API game URLs', () => {
 				'https://tg.amuselabs.com/guardian/date-picker?set=api-series&id=opaque-id&embed=1&token=keep&uid=api-user',
 			),
 		);
-		expect(url.pathname).toBe('/guardian/date-picker');
 		expect(Object.fromEntries(url.searchParams)).toEqual({
 			set: 'api-series',
 			id: 'opaque-id',
@@ -334,6 +333,37 @@ describe('API game URLs', () => {
 			darkMode: '1',
 		});
 	});
+
+	it.each([
+		['sudoku-easy', '/guardian/sudoku'],
+		['sudoku-killer', '/guardian/sudoku'],
+		['word-wheel', '/guardian/wordf'],
+	])(
+		'opens %s in the player, not through the picker and its list',
+		(slug, pathname) => {
+			const resolve = (gameUrl: string) =>
+				new URL(
+					resolvePuzzleIframeUrl(
+						puzzleConfigs[slug]!,
+						{ userId: null, darkMode: false },
+						gameUrl,
+					),
+				).pathname;
+			expect(
+				resolve(
+					'https://tg.amuselabs.com/guardian/date-picker?id=opaque',
+				),
+			).toBe(pathname);
+			// Already a player URL.
+			expect(
+				resolve(`https://tg.amuselabs.com${pathname}?id=opaque`),
+			).toBe(pathname);
+			// Only the picker can resolve "latest" without an id.
+			expect(
+				resolve('https://tg.amuselabs.com/guardian/date-picker?idx=1'),
+			).toBe('/guardian/date-picker');
+		},
+	);
 
 	it('preserves the API identity when signed out', () => {
 		const url = new URL(
