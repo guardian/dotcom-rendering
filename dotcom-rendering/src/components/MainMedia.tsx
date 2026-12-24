@@ -99,20 +99,37 @@ const weekendReadFrame = css`
 	}
 `;
 
-const wonderCorner =
-	'https://uploads.guim.co.uk/2026/12/18/wonder-series-corner.png';
-const wonderFlower = 'https://uploads.guim.co.uk/2026/12/18/wonder-flower.png';
-
 const wonderSeriesFrame = css`
 	position: relative;
-	overflow: visible; /* the decorations overhang the frame */
-	container-type: inline-size; /* needed so cqw is relative to this frame */
+	overflow: visible;
+	container-type: inline-size;
 
-	/* Tuning knobs, all relative to the frame's width */
-	--corner-overhang: 7cqw; /* how far the corner sticks out below the frame */
-	--flower-width: 30cqw;
-	--flower-top: -10cqw;
-	--flower-overhang: 0cqw; /* how far the flower sticks out to the left */
+	--corner-ratio: 1791 / 905;
+	--flower-ratio: 805 / 1882;
+
+	--corner-left: -3cqw;
+	--corner-bottom: -7cqw;
+
+	--flower-height: 52%;
+	--flower-left: 0;
+	--flower-top: -6%;
+
+	${from.tablet} {
+		--flower-height: 55%;
+		--flower-left: -3cqw;
+		--flower-top: -5%;
+	}
+
+	${from.desktop} {
+		--flower-top: 1%;
+		--flower-height: 63%;
+		--flower-left: -14cqw;
+	}
+
+	${from.wide} {
+		--corner-bottom: -2cqw;
+		--flower-height: 63%;
+	}
 
 	&::before,
 	&::after {
@@ -120,23 +137,25 @@ const wonderSeriesFrame = css`
 		position: absolute;
 		pointer-events: none;
 		z-index: ${getZIndex('banner')};
+		background-size: 100% 100%;
 		background-repeat: no-repeat;
+		width: auto;
 	}
 
-	/* Corner: the box extends below the frame, the image sits at the bottom of the box */
 	&::before {
-		inset: 0 0 calc(-1 * var(--corner-overhang)) -3cqw;
-		background-image: url(${wonderCorner});
-		background-position: bottom left;
-		background-size: 103%;
+		left: var(--corner-left);
+		bottom: var(--corner-bottom);
+		width: 104cqw;
+		aspect-ratio: var(--corner-ratio);
+		background-image: url('https://uploads.guim.co.uk/2026/12/18/wonder-series-corner.png');
 	}
 
-	/* Flower: the box extends left of the frame, the image sits at the left of the box */
 	&::after {
-		inset: 0 0 0 calc(-1 * var(--flower-overhang));
-		background-image: url(${wonderFlower});
-		background-position: left top var(--flower-top);
-		background-size: var(--flower-width) auto;
+		left: var(--flower-left);
+		top: var(--flower-top);
+		height: var(--flower-height);
+		aspect-ratio: var(--flower-ratio);
+		background-image: url('https://uploads.guim.co.uk/2026/12/18/wonder-flower.png');
 	}
 `;
 
