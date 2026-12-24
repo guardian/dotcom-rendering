@@ -170,10 +170,11 @@ export const HeadlineByline = ({ format, byline, tags, layoutType }: Props) => {
 	}
 
 	const hasSingleContributor = !!getSoleContributor(tags, byline);
+	const isWonderSeries = true;
 
 	if (
 		layoutType === 'immersivePortrait' &&
-		format.design === ArticleDesign.WeekendEssay
+		(format.design === ArticleDesign.WeekendEssay || isWonderSeries)
 	) {
 		return (
 			<div

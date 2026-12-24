@@ -111,6 +111,7 @@ export const ArticleGridMainMedia = ({
 		layout.isInteractiveTopHat ||
 		isImmersiveLandscape ||
 		isImmersivePortrait;
+	const isWonderSeries = true;
 
 	return (
 		<GridItem
@@ -148,6 +149,7 @@ export const ArticleGridMainMedia = ({
 					`,
 				isImmersive &&
 					!isImmersiveWeekendRead &&
+					!isWonderSeries &&
 					immersiveMediaBelowTablet,
 				hasLabsPortraitImage && labsPortraitMediaSizing,
 				isImmersiveLandscape &&
