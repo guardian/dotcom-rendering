@@ -72,6 +72,7 @@ export const CricketMiniMatchStats = (props: Props) => {
 						['desktop', 197],
 					])
 				}
+				backgroundColor={palette('--article-background')}
 			/>
 		);
 	}
