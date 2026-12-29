@@ -39,8 +39,11 @@ const gridStyles = css`
 	margin: -${rowRuleOffset}px 0 0;
 	padding: 0;
 	list-style: none;
-	/* Hides the overhangs and stops them widening the page */
+	/* Hides the overhangs and stops them widening the page. Unlike hidden,
+	clip can't be scrolled, so focusing a card button can't shift the cards
+	sideways. hidden is the fallback for older browsers. */
 	overflow: hidden;
+	overflow: clip;
 	/* Also hides the rule above the first row */
 	clip-path: inset(${rowRuleOffset}px 0 0);
 

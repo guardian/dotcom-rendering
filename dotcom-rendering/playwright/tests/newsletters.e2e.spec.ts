@@ -252,4 +252,81 @@ test.describe('All newsletters page redesign', () => {
 			).toBe(true);
 		});
 	});
+
+	test.describe('selecting newsletters', () => {
+		const signUpTray = (page: Page) =>
+			page.locator('[data-component="newsletters-page-sign-up-tray"]');
+		const unselectedButtons = (page: Page) =>
+			page
+				.getByTestId('newsletters-page-redesign')
+				.getByRole('button', { name: /^Sign up to / });
+
+		test('shows the selection in the sign-up tray, and clears it', async ({
+			context,
+			page,
+		}) => {
+			await loadNewslettersPage(context, page);
+			await expect(signUpTray(page)).toHaveCount(0);
+
+			await page
+				.getByRole('button', { name: 'Sign up to First Edition' })
+				.click();
+			await page
+				.getByRole('button', { name: 'Sign up to Saturday Edition' })
+				.click();
+
+			await expect(
+				page.getByRole('button', { name: 'First Edition selected' }),
+			).toHaveAttribute('aria-pressed', 'true');
+			await expect(signUpTray(page)).toContainText(
+				'2 newsletters selected',
+			);
+			await expect(
+				signUpTray(page).getByRole('button', {
+					name: 'Continue with 2 newsletters',
+				}),
+			).toBeVisible();
+
+			await signUpTray(page)
+				.getByRole('button', { name: 'Clear all' })
+				.click();
+
+			await expect(signUpTray(page)).toHaveCount(0);
+			await expect(
+				page.getByRole('button', { name: 'Sign up to First Edition' }),
+			).toHaveAttribute('aria-pressed', 'false');
+		});
+
+		test('keeps the cards in place on mobile as newsletters are selected', async ({
+			context,
+			page,
+		}) => {
+			await page.setViewportSize({ width: 375, height: 812 });
+			await loadNewslettersPage(context, page);
+
+			// Each click turns the first unselected button into a selected one
+			for (let i = 0; i < 3; i++) {
+				await unselectedButtons(page).first().click();
+			}
+			await expect(signUpTray(page)).toContainText(
+				'3 newsletters selected',
+			);
+
+			// Focusing a card button mustn't scroll its list of cards sideways
+			const scrolledCardLists = await page
+				.getByTestId('newsletters-page-redesign')
+				.locator('section ul')
+				.evaluateAll(
+					(lists) =>
+						lists.filter(
+							(list) =>
+								list.scrollLeft !== 0 &&
+								list.closest(
+									'[data-component="newsletters-page-topic-nav"]',
+								) === null,
+						).length,
+				);
+			expect(scrolledCardLists).toBe(0);
+		});
+	});
 });
