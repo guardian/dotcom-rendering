@@ -9,9 +9,9 @@ import {
 import { trackClearAllNewsletters } from '../lib/newslettersPageSelectionTracking';
 import { useConfig } from './ConfigContext';
 import {
+	NewslettersPageSignUpTraySelection,
 	pluraliseNewsletters,
-	NewslettersPageSignUpTray as Tray,
-} from './NewslettersPageSignUpTray';
+} from './NewslettersPageSignUpTraySelection';
 
 const stickyStyles = css`
 	position: sticky;
@@ -74,7 +74,7 @@ export const NewslettersPageSignUpTray = () => {
 			</div>
 			{count > 0 && (
 				<section css={stickyStyles} aria-label="Selected newsletters">
-					<Tray
+					<NewslettersPageSignUpTraySelection
 						selectedNewsletters={selectedNewsletters}
 						onClearAll={handleClearAll}
 						// TODO: hand off to the email step of the tray (1.6)

@@ -291,7 +291,7 @@ const Thumbnail = ({ illustrationSquare }: SelectedNewsletter) =>
  * It is purely presentational. `NewslettersPageSignUpTray.island` positions
  * it and connects it to the page's selection.
  */
-export const NewslettersPageSignUpTray = ({
+export const NewslettersPageSignUpTraySelection = ({
 	selectedNewsletters,
 	onClearAll,
 	onContinue,

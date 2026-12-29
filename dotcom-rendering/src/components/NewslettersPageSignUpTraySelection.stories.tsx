@@ -1,10 +1,10 @@
 import { allModes } from '../../.storybook/modes';
 import preview from '../../.storybook/preview';
-import { NewslettersPageSignUpTray } from './NewslettersPageSignUpTray';
+import { NewslettersPageSignUpTraySelection } from './NewslettersPageSignUpTraySelection';
 
 const meta = preview.meta({
-	component: NewslettersPageSignUpTray,
-	title: 'Components/NewslettersPageSignUpTray',
+	component: NewslettersPageSignUpTraySelection,
+	title: 'Components/NewslettersPageSignUpTraySelection',
 	parameters: {
 		chromatic: {
 			modes: {
