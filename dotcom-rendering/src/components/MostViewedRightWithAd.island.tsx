@@ -80,7 +80,7 @@ export const MostViewedRightWithAd = ({
 	);
 };
 
-type MostViewedWithAdProps = Props & {
+type MostViewedWithAdWrapperProps = Props & {
 	componentDataAttribute: string;
 	isApps: boolean;
 };
@@ -90,12 +90,12 @@ const MostViewedWithAdWrapper = ({
 	format,
 	isPaidContent,
 	shouldHideReaderRevenue,
-	shouldHideMostViewed,
+	shouldHideMostViewed = false,
 	limitItems,
 	componentDataAttribute,
 	isApps,
-}: MostViewedWithAdProps) => {
-	const adBlockerDetected = useAdBlockInUse();
+}: MostViewedWithAdWrapperProps) => {
+	const adBlockerDetected = useAdBlockInUse() ?? false;
 	const [heightIsAvailable, setHeightIsAvailable] = useState<boolean>(false);
 
 	// We don't always show the most viewed component - it depends if there's enough space
@@ -106,25 +106,25 @@ const MostViewedWithAdWrapper = ({
 		const getRect = (selector: string) =>
 			document.querySelector(selector)?.getBoundingClientRect() ??
 			undefined;
-		const containingElementHeight = getRect(
+		const containingElement = getRect(
 			`[data-container="${componentDataAttribute}"]`,
-		)?.height;
+		);
 
-		const articleBodyStart = getRect('[data-gu-name="body"]')?.y;
-		const firstImmersiveWeightingStart = getRect(
+		// Identifing the y coordinate of the first figure which occupies space in the right column
+		const firstElementInRightColY = getRect(
 			'[data-spacefinder-role="immersive"],[data-spacefinder-role="fullWidth"]',
 		)?.y;
 
 		const availableSpaceBeforeImmersive =
 			// If there is no immersive weighted image in the article, default to true
-			isUndefined(firstImmersiveWeightingStart) ||
+			isUndefined(firstElementInRightColY) ||
 			// Otherwise, check if there's enough space
-			firstImmersiveWeightingStart - (articleBodyStart ?? 0) >
+			firstElementInRightColY - (containingElement?.y ?? 0) >
 				MAX_HEIGHT_PX;
 
 		setHeightIsAvailable(
-			!isUndefined(containingElementHeight) &&
-				containingElementHeight >= MAX_HEIGHT_PX &&
+			!isUndefined(containingElement?.height) &&
+				containingElement.height >= MAX_HEIGHT_PX &&
 				!!availableSpaceBeforeImmersive,
 		);
 	}, [componentDataAttribute]);
