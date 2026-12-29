@@ -1,10 +1,13 @@
 import { css } from '@emotion/react';
+import { isUndefined } from '@guardian/libs';
 import { space } from '@guardian/source/foundations';
+import { useEffect, useState } from 'react';
 import { type ArticleFormat } from '../lib/articleFormat';
+import { useAdBlockInUse } from '../lib/useAdBlockInUse';
 import { RightAdsPlaceholder } from './AdPlaceholder.apps';
 import { AdSlot } from './AdSlot.web';
 import { useConfig } from './ConfigContext';
-import { MostViewedRightWrapper } from './MostViewedRightWrapper';
+import { MostViewedRight } from './MostViewedRight';
 
 type Props = {
 	format: ArticleFormat;
@@ -12,6 +15,7 @@ type Props = {
 	renderAds: boolean;
 	shouldHideReaderRevenue: boolean;
 	shouldHideMostViewed?: boolean;
+	limitItems?: number;
 };
 
 /**
@@ -40,6 +44,7 @@ export const MostViewedRightWithAd = ({
 	renderAds,
 	shouldHideReaderRevenue,
 	shouldHideMostViewed = false,
+	limitItems = undefined,
 }: Props) => {
 	const componentDataAttribute = 'most-viewed-right-container';
 	const { renderingTarget } = useConfig();
@@ -57,6 +62,79 @@ export const MostViewedRightWithAd = ({
 				*/
 				height: ${isApps ? '100%' : `min(100%, ${MAX_HEIGHT_PX}px)`};
 				display: flex;
+			`}
+		>
+			<MostViewedWithAdWrapper
+				format={format}
+				isPaidContent={isPaidContent}
+				renderAds={renderAds}
+				shouldHideReaderRevenue={shouldHideReaderRevenue}
+				shouldHideMostViewed={shouldHideMostViewed}
+				limitItems={limitItems}
+				componentDataAttribute={componentDataAttribute}
+				isApps={isApps}
+			/>
+		</div>
+	);
+};
+
+type MostViewedWithAdWrapperProps = Props & {
+	componentDataAttribute: string;
+	isApps: boolean;
+};
+
+const MostViewedWithAdWrapper = ({
+	renderAds,
+	format,
+	isPaidContent,
+	shouldHideReaderRevenue,
+	shouldHideMostViewed = false,
+	limitItems,
+	componentDataAttribute,
+	isApps,
+}: MostViewedWithAdWrapperProps) => {
+	const adBlockerDetected = useAdBlockInUse() ?? false;
+	const [heightIsAvailable, setHeightIsAvailable] = useState<boolean>(false);
+
+	// We don't always show the most viewed component - it depends if there's enough space
+	// This effect determines whether to show the most viewed, depending on the computed height
+	// of the container and the available space before an item which extends into the right column
+	// i.e. an immersive weighted image or figure
+	useEffect(() => {
+		const getRect = (selector: string) =>
+			document.querySelector(selector)?.getBoundingClientRect() ??
+			undefined;
+		const containingElement = getRect(
+			`[data-container="${componentDataAttribute}"]`,
+		);
+
+		// Identifing the y coordinate of the first figure which occupies space in the right column
+		const firstElementInRightColY = getRect(
+			'[data-spacefinder-role="immersive"],[data-spacefinder-role="fullWidth"]',
+		)?.y;
+
+		const availableSpaceBeforeImmersive =
+			// If there is no immersive weighted image in the article, default to true
+			isUndefined(firstElementInRightColY) ||
+			// Otherwise, check if there's enough space
+			firstElementInRightColY - (containingElement?.y ?? 0) >
+				MAX_HEIGHT_PX;
+
+		setHeightIsAvailable(
+			!isUndefined(containingElement?.height) &&
+				containingElement.height >= MAX_HEIGHT_PX &&
+				!!availableSpaceBeforeImmersive,
+		);
+	}, [componentDataAttribute]);
+
+	if (!heightIsAvailable) {
+		return null;
+	}
+
+	return (
+		<div
+			css={css`
+				display: flex;
 				flex-direction: column;
 				gap: ${space[6]}px;
 			`}
@@ -71,11 +149,16 @@ export const MostViewedRightWithAd = ({
 			) : null}
 
 			{!isPaidContent && !shouldHideMostViewed && (
-				<MostViewedRightWrapper
-					maxHeightPx={MAX_HEIGHT_PX}
-					componentDataAttribute={componentDataAttribute}
-					renderAds={renderAds}
-				/>
+				<div
+					css={css`
+						height: auto;
+					`}
+				>
+					<MostViewedRight
+						limitItems={limitItems}
+						stickToTop={!!adBlockerDetected || !renderAds}
+					/>
+				</div>
 			)}
 
 			{isApps && <RightAdsPlaceholder />}
