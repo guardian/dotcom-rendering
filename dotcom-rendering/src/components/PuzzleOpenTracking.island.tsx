@@ -9,13 +9,19 @@ export const useReportPuzzleOpen = (
 ) => {
 	const reported = useRef<string>();
 	return useCallback(
-		(status?: GameStatus) => {
+		(status?: GameStatus, progressLabels?: string[]) => {
 			if (access === 'pending' || reported.current === gameId) {
 				return;
 			}
 			reported.current = gameId;
 			void submitComponentEvent(
-				puzzleEvent('VIEW', { series, gameId }, access, status),
+				puzzleEvent(
+					'VIEW',
+					{ series, gameId },
+					access,
+					status,
+					progressLabels,
+				),
 				'Web',
 			).catch(() => undefined);
 		},

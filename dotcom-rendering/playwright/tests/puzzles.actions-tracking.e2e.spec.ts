@@ -63,6 +63,7 @@ const loadActions = async (
 				configOverrides,
 				feFixture: {
 					...Standard,
+					blocks: [],
 					format: {
 						design: 'CrosswordDesign',
 						theme: 'LifestylePillar',
@@ -184,6 +185,14 @@ test.describe('Puzzle PDF and share tracking', () => {
 							(v, i) => `puzzleTypeL${i + 1}:${v}`,
 						),
 						`allowed_to_play:${game.allowed}`,
+						...(game.source === 'crossword-page'
+							? [
+									'filled_cells:0',
+									'completed_clues:0',
+									'is_complete:false',
+									'time_elapsed:0',
+								]
+							: []),
 					],
 				},
 			});

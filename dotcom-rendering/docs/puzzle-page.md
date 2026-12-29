@@ -75,6 +75,32 @@ Only messages from the current iframe window and expected origin are accepted.
 - **Wordiply** has open tracking only. The current web integration has no
   confirmed message for a finish, copy or share.
 
+## Web crossword tracking
+
+The web crossword reports one `puzzles-game-open` (`VIEW`) with its public path in
+`value`, puzzle type labels and `allowed_to_play` when known. A blocked reader has
+no board metrics. A playable crossword reports the restored board on open, sends
+`puzzles-game-pause` (`DETECT`) when active play is interrupted, and sends
+`puzzles-game-complete` (`DETECT`) once when an edit makes the board correct.
+Reopening a solved grid only records the open. Revealing the last answer can
+also make a grid correct. The reveal action is tracked separately.
+
+- `filled_cells` counts answer cells containing a letter. An intersection counts once.
+- `completed_clues` counts fully filled entries in both directions, including incorrect answers.
+- `is_complete` indicates grid correctness. Omit it if the solution is unavailable.
+- `time_elapsed` is cumulative in whole seconds per crossword path in this browser.
+  Start on the first interaction or edit. Pause on a hidden tab or page exit,
+  resume on return and stop on completion. Clear All starts a new attempt.
+  Store milliseconds on pause and completion. If storage is unavailable, the
+  timer still works within the visit. Do not sum snapshots across events.
+
+Explicit actions use `puzzles-crossword-<action>` (`CLICK`). Clue actions carry
+`clue_id` (for example `5-down`). Cell selections and direction changes also
+carry zero-based `x`, `y` and `direction`. Actions requiring confirmation are
+recorded only after confirmation. Existing link tracking remains separate.
+The Ophan payload excludes letters, solutions, raw keys and anagram input.
+No event depends on a successful progress save.
+
 ## Puzzles API URL resolution
 
 Frontend fetches dated puzzles with `GET /game?puzzleType=...&date=YYYY-MM-DD`

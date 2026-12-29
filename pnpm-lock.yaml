@@ -512,8 +512,8 @@ importers:
         specifier: 5.6.2
         version: 5.6.2
       '@guardian/react-crossword':
-        specifier: 20.3.0
-        version: 20.3.0(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/source@12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3))(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@6.0.3)
+        specifier: 20.4.0
+        version: 20.4.0(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/source@12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3))(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@6.0.3)
       '@guardian/source':
         specifier: 12.2.1
         version: 12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3)
@@ -2285,8 +2285,8 @@ packages:
       prettier: ^3.7.4
       tslib: ^2.8.1
 
-  '@guardian/react-crossword@20.3.0':
-    resolution: {integrity: sha512-mkPEZaAwCWUgHbyvrT2v1lETZZnHuBlePu6yIYosk9gUWaJq+xUfw7B6/44jqIcMzG/sSoaB/nHmww5SWjhm3A==}
+  '@guardian/react-crossword@20.4.0':
+    resolution: {integrity: sha512-vdOWLUqXdXOivuThFYxkLYFsretlj1qORm+FIa+hFerFx5BSnqJwPxStAEXEE2bqa8waoJYiRSY+RdtzPzMRIA==}
     peerDependencies:
       '@emotion/react': ^11.11.4
       '@guardian/libs': ^33.0.0
@@ -9358,8 +9358,8 @@ packages:
     resolution: {integrity: sha512-oCwdVC7mTuWiPyjLUz/COz5TLk6wgp0RCsN+wHZ2Ekneac9w8uuV0njcbbie2ME+Vs+d6duwmYuR3HgQXs1fOg==}
     engines: {node: '>= 0.4'}
 
-  use-local-storage-state@19.5.0:
-    resolution: {integrity: sha512-sUJAyFvsmqMpBhdwaRr7GTKkkoxb6PWeNVvpBDrLuwQF1PpbJRKIbOYeLLeqJI7B3wdfFlLLCBbmOdopiSTBOw==}
+  use-local-storage-state@20.0.0:
+    resolution: {integrity: sha512-PSaIAivHEv1+XtOr7FwyCYRx5fVf+3uW0d2rr/pbc7zWarHu7U4JQZs5KPaHxAaUVTwPYVJyL0ysdChVV0GR2Q==}
     engines: {node: '>=14'}
     peerDependencies:
       react: '>=18'
@@ -11693,14 +11693,14 @@ snapshots:
       prettier: 3.8.3
       tslib: 2.8.1
 
-  '@guardian/react-crossword@20.3.0(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/source@12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3))(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@6.0.3)':
+  '@guardian/react-crossword@20.4.0(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@guardian/libs@32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3))(@guardian/source@12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3))(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@6.0.3)':
     dependencies:
       '@emotion/react': 11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1)
       '@guardian/libs': 32.0.0(@guardian/ophan-tracker-js@5.6.2)(tslib@2.8.1)(typescript@6.0.3)
       '@guardian/source': 12.2.1(@emotion/react@11.14.0(@types/react@18.3.1)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.1)(react@18.3.1)(tslib@2.8.1)(typescript@6.0.3)
       react: 18.3.1
       tslib: 2.8.1
-      use-local-storage-state: 19.5.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      use-local-storage-state: 20.0.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     optionalDependencies:
       '@types/react': 18.3.1
       typescript: 6.0.3
@@ -19734,7 +19734,7 @@ snapshots:
       punycode: 1.4.1
       qs: 6.17.1
 
-  use-local-storage-state@19.5.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  use-local-storage-state@20.0.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)

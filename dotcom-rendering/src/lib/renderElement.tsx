@@ -989,8 +989,20 @@ export const renderElement = ({
 			);
 		case 'model.dotcomrendering.pageElements.CrosswordElement':
 			return (
-				<Island priority="critical" defer={{ until: 'visible' }}>
+				<Island
+					priority="critical"
+					defer={
+						format.design === ArticleDesign.Crossword
+							? undefined
+							: { until: 'visible' }
+					}
+				>
 					<CrosswordComponent
+						pageId={
+							format.design === ArticleDesign.Crossword
+								? pageId
+								: undefined
+						}
 						data={element.crossword}
 						restoreCompletion={element.restoreCompletion}
 						canRenderAds={renderAds}
