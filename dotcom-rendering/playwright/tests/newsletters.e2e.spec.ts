@@ -255,7 +255,7 @@ test.describe('All newsletters page redesign', () => {
 
 	test.describe('selecting newsletters', () => {
 		const signUpTray = (page: Page) =>
-			page.locator('[data-component="newsletters-page-sign-up-tray"]');
+			page.getByRole('region', { name: 'Selected newsletters' });
 
 		test('shows the selection in the sign-up tray, and clears it', async ({
 			context,
