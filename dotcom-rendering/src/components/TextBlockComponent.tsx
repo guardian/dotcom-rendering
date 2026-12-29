@@ -22,7 +22,6 @@ import { getAttrs, isElement, parseHtml } from '../lib/domUtils';
 import { palette as themePalette } from '../palette';
 import { logger } from '../server/lib/logging';
 import { DropCap } from './DropCap';
-import { subheadingLevel3Styles, subheadingLevel4Styles } from './Subheading';
 
 type Props = {
 	html: string;
@@ -353,18 +352,6 @@ const buildElementTree =
 				return jsx('ol', {
 					'data-ignore':
 						getAttrs(node)?.getNamedItem('data-ignore')?.value,
-					key,
-					children,
-				});
-			case 'H3':
-				return jsx('h3', {
-					css: subheadingLevel3Styles,
-					key,
-					children,
-				});
-			case 'H4':
-				return jsx('h4', {
-					css: subheadingLevel4Styles,
 					key,
 					children,
 				});
