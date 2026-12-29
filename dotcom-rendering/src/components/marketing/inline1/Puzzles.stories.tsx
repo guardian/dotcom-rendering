@@ -1,12 +1,15 @@
 import { css } from '@emotion/react';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import lzstring from 'lz-string';
+import {
+	ArticleDesign,
+	ArticleDisplay,
+	type ArticleFormat,
+	Pillar,
+} from '../../../lib/articleFormat';
+import { FormatBoundary } from '../../FormatBoundary';
 import Puzzles from './Puzzles';
 import { tracking } from './utils/storybook';
-
-const style = css`
-	margin: 3em auto;
-`;
 
 const props = {
 	variant: {
@@ -19,10 +22,25 @@ const props = {
 	tracking,
 };
 
-const page = window.guardian.config
-	.page as typeof window.guardian.config.page & {
-	tones: string;
-	pillar: string;
+const Wrapper = ({
+	children,
+	format,
+}: {
+	children: React.ReactNode;
+	format: ArticleFormat;
+}) => {
+	return (
+		<FormatBoundary format={format}>
+			<div
+				css={css`
+					max-width: 700px;
+					margin: 3em auto;
+				`}
+			>
+				{children}
+			</div>
+		</FormatBoundary>
+	);
 };
 
 type WithJsonProps<T> = T & { json?: string };
@@ -40,15 +58,18 @@ type Story = StoryObj<Props>;
 export const Default: Story = {
 	name: 'Basic Puzzles',
 	render: ({ json, ...args }) => {
+		const format = {
+			design: ArticleDesign.Standard,
+			display: ArticleDisplay.Standard,
+			theme: Pillar.News,
+		};
 		const jsonProps = json
 			? JSON.parse(lzstring.decompressFromEncodedURIComponent(json))
 			: {};
-		page.tones = 'Features';
-		page.pillar = 'News';
 		return (
-			<div css={style}>
+			<Wrapper format={format}>
 				<Puzzles {...args} {...jsonProps} />
-			</div>
+			</Wrapper>
 		);
 	},
 };
@@ -56,15 +77,18 @@ export const Default: Story = {
 export const OnOpinionOrAnalysis: Story = {
 	name: 'Basic Puzzles White Background',
 	render: ({ json, ...args }) => {
+		const format = {
+			design: ArticleDesign.Analysis,
+			display: ArticleDisplay.Standard,
+			theme: Pillar.News,
+		};
 		const jsonProps = json
 			? JSON.parse(lzstring.decompressFromEncodedURIComponent(json))
 			: {};
-		page.tones = 'Analysis';
-		page.pillar = 'Opinion';
 		return (
-			<div css={style}>
+			<Wrapper format={format}>
 				<Puzzles {...args} {...jsonProps} />
-			</div>
+			</Wrapper>
 		);
 	},
 };

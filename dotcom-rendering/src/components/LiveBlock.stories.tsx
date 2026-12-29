@@ -3,6 +3,7 @@ import { breakpoints, from } from '@guardian/source/foundations';
 import { lightDecorator } from '../../.storybook/decorators/themeDecorator';
 import { images } from '../../fixtures/generated/images';
 import { liveBlock } from '../../fixtures/manual/liveBlock';
+import { exampleContributorTags } from '../../fixtures/manual/tags';
 import { ArticleDesign, ArticleDisplay, Pillar } from '../lib/articleFormat';
 import type { Block } from '../types/blocks';
 import { LiveBlock } from './LiveBlock';
@@ -577,3 +578,167 @@ TitleAndContributor.decorators = [
 		},
 	]),
 ];
+
+export const BylineWithUntaggedContibutor = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{ name: 'Joe Blogs' },
+				{ text: ', some unknown person.' },
+			],
+			context: 'Reporting from the moon',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithUntaggedContibutor.storyName = 'byline with untagged contributor';
+
+export const BylineWithTaggedContibutor = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					tag: exampleContributorTags[0],
+				},
+				{ text: ', Deputy Editor' },
+			],
+			context: 'Reporting from the moon',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithTaggedContibutor.storyName = 'byline with tagged contributor';
+
+export const BylineWithTwoTaggedContibutors = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					tag: exampleContributorTags[1],
+				},
+				{
+					text: ' and ',
+				},
+				{
+					tag: exampleContributorTags[0],
+				},
+				{ text: ', Deputy Editor' },
+			],
+			context: 'Both reporting from the scene',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithTwoTaggedContibutors.storyName =
+	'byline with two tagged contributors';
+
+export const BylineWithThreeContibutors = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					tag: exampleContributorTags[1],
+				},
+				{
+					text: ', ',
+				},
+				{
+					tag: exampleContributorTags[0],
+				},
+				{ text: ' and ' },
+				{ name: 'Joe Bloggs' },
+			],
+			context: 'Taking over from Jane Doe',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithThreeContibutors.storyName = 'byline with three contributors';

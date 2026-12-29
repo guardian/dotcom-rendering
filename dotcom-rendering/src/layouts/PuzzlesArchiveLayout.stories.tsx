@@ -3,6 +3,7 @@ import { breakpoints, palette } from '@guardian/source/foundations';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import MockDate from 'mockdate';
 import { mocked, spyOn, within } from 'storybook/test';
+import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
 import { getAuthStatus, type SignedIn } from '../lib/identity';
 import {
@@ -213,6 +214,16 @@ const darkParameters = {
 
 export const WithAds = {
 	parameters: lightParameters,
+} satisfies Story;
+
+export const Sponsored = {
+	args: { branding: puzzlesBranding },
+	parameters: lightParameters,
+} satisfies Story;
+
+export const SponsoredDark = {
+	args: { branding: puzzlesBranding },
+	parameters: darkParameters,
 } satisfies Story;
 
 export const WithoutPremiumExperiment = {

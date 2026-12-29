@@ -126,6 +126,11 @@ const puzzleFamilyNames: Record<string, string> = {
 	wordiply: 'Wordiply',
 	'film-reveal': 'Film reveal',
 	'on-the-ball': 'On the ball',
+	wordbox: 'Wordbox',
+	'colour-connect-easy': 'Colour connect',
+	'colour-connect-medium': 'Colour connect',
+	'colour-connect-hard': 'Colour connect',
+	impostors: 'Impostors',
 };
 
 /**
@@ -148,6 +153,11 @@ const puzzleHeadlineNames: Record<string, string> = {
 	wordiply: 'Wordiply',
 	'film-reveal': 'Film reveal',
 	'on-the-ball': 'On the ball',
+	wordbox: 'Wordbox',
+	'colour-connect-easy': 'Easy colour connect',
+	'colour-connect-medium': 'Medium colour connect',
+	'colour-connect-hard': 'Hard colour connect',
+	impostors: 'Impostors',
 };
 
 /**

@@ -6,6 +6,7 @@ import {
 } from '@guardian/source/react-components';
 import type { GutterContent } from '@guardian/support-dotcom-components/dist/shared/types/props/gutter';
 import type { ReactComponent } from '../lib/ReactComponent';
+import { sanitiseRrcp } from '../lib/sanitiseRrcp';
 
 // Component styling --------------------------------------
 
@@ -76,7 +77,10 @@ const Copy: ReactComponent<CopyProps> = ({ paragraphs }: CopyProps) => {
 	return (
 		<>
 			{paragraphs.map((paragraph, idx) => (
-				<p key={idx} dangerouslySetInnerHTML={{ __html: paragraph }} />
+				<p
+					key={idx}
+					dangerouslySetInnerHTML={sanitiseRrcp(paragraph)}
+				/>
 			))}
 		</>
 	);

@@ -28,12 +28,52 @@ puzzles | share-attempt | copy | ArticleMeta | slug-quick | date-2026-11-08 | pr
 For iframe pages, slug/provider come from `PuzzleConfig` and date from
 `instance.puzzleDate`. For crossword pages, slug is the `crosswordType` series
 identifier, date is the crossword data timestamp's UTC calendar date, and provider
-is `guardian-crossword`. Iframe providers are `amuselabs`, `wordiply` or `moviegrid`.
+is `guardian-crossword`. Iframe providers are `amuselabs`, `wordiply`, `moviegrid` or `pzlr`.
 Missing/invalid dates are omitted, never inferred from the URL or today's date.
 Controls without context retain their existing tracking names.
 
 The labelled values are transmitted within an entry of the existing
 `clickLinkNames` array, not new structured Ophan fields. This identifies the source puzzle for host-page actions only.
+
+## Embedded game events
+
+Ophan receives `CONTAINER` component events with the public game path in
+`value` and the existing `puzzleTypeL1`, `puzzleTypeL2` and `puzzleTypeL3`
+labels. The events exclude provider URLs, reader IDs and shared results.
+
+- `puzzles-game-open` (`VIEW`) records one opening per game on the page,
+  including direct visits and blocked attempts. It includes `allowed_to_play`
+  when known. The existing game lookup supplies the initial status.
+  `not-started`, `in-progress` and `completed` map to `state:started`,
+  `state:resumed` and `state:completed` respectively. Missing or unrecognised
+  status leaves the label absent. An open alone does not establish play.
+- `puzzles-game-complete` (`DETECT`) records a finish once, independently of
+  saving progress. A game already marked completed on opening is excluded.
+- `puzzles-game-copy` and `puzzles-game-share` (`CLICK`) identify the in-game
+  action the reader chose. A Share that falls back to copying counts as one
+  Share. The host page controls keep their separate link tracking.
+
+When the outcome is known, open, finish, copy and share events carry
+`is_complete:true` for a solved puzzle or `is_complete:false` for a new or
+unfinished one. An unknown outcome leaves the label absent. Count new finishes
+using `puzzles-game-complete` because reopening or sharing a solved puzzle can
+also report `is_complete:true`.
+
+Only messages from the current iframe window and expected origin are accepted.
+
+- **Sudoku and Word wheel (AmuseLabs)** can replay `PUZZLE_COMPLETE` on load,
+  so a new finish requires an interaction in the frame. Finding the last word
+  via `PUZZLE_PROGRESS` also counts. Incorrect solutions are ignored. The web
+  integration has no confirmed copy or share message for these games.
+- **Film Reveal and On the Ball (MovieGrid)** send `end_game` for a finish,
+  including a confirmed Give up, even without a guess. They also send
+  `copy_game` and `share_game`. The loading signal `start_game` adds no open.
+  Neither `end_game` alone nor a saved MovieGrid status of `completed` proves
+  a solve. A correct player guess confirms an On the Ball solve for the finish
+  and subsequent result actions. A single correct film only fills one cell,
+  so Film Reveal leaves the outcome unknown at the end of the game.
+- **Wordiply** has open tracking only. The current web integration has no
+  confirmed message for a finish, copy or share.
 
 ## Puzzles API URL resolution
 
@@ -44,6 +84,10 @@ the reader's URL through frontend's game proxy.
 - Both providers keep the API's `uid` unchanged, even when signed out.
 - DCR never substitutes `legacy_identity_id` or reads `puzzle_id` itself.
 - Both receive `darkMode=0|1`; MovieGrid also receives `platform=web`.
+- PZLR keeps the API's URL, the same one the apps load directly, including
+  `game`, `game-tenant`, `game-series`, `game-level` and `game-user-id`. DCR
+  moves it to PZLR's `/iframe` path, which PZLR requires for iframe embeds, and
+  adds `game-dark=true|false`.
 
 All providers receive `guardian-puzzle-context`. Authentication changes refresh
 the API URL and reset the iframe's progress adapter. Guest progress is not imported
@@ -57,6 +101,13 @@ DCR never derives MovieGrid puzzle URLs or IDs.
 MovieGrid's `copy_game` and `share_game` messages are handled by the parent page,
 using the existing native-share/clipboard approach. Actions require the expected
 provider origin and this iframe's window, independently of progress identity.
+PZLR pages also require `instance.gameUrl`, and DCR never derives their URLs.
+Each PZLR page loads `https://scripts.puzzlr.net/iframe-resize.js` once, which sizes
+the iframe to the game. The frame's per-slug `min-height` only reserves space while the game
+loads: it drops once the game sends its first `resize`, so a shorter game leaves no gap. The iframe allows `autoplay; clipboard-write; web-share`, matching
+PZLR's CMS embed code; the share button needs the last two. A `puzzlr:error` from the page's own PZLR iframe (origin
+`https://game.puzzlr.net`) replaces the iframe with the usual error message.
+`game-analytics-consent` is not sent yet, so PZLR uses its counters tier.
 For local interaction testing, open `/PuzzlePage/http://localhost:9001/<game-path>`
 on DCR's port 3030 so the iframe island can load its JavaScript from the same origin.
 
@@ -176,28 +227,33 @@ archive. The hub remains at `/puzzles-and-games`; DCR's rendering endpoint is `/
 ### Supported puzzle set
 
 The `PuzzleConfig` registry (`src/model/puzzles/puzzleConfigs.ts`) currently
-contains 8 slugs, all rendered via the generic sandboxed
+contains 13 slugs, all rendered via the generic sandboxed
 `PuzzleIframe.island.tsx` component:
 
-| `slug`          | `puzzleGroup`   | provider               |
-| --------------- | --------------- | ---------------------- |
-| `sudoku-easy`   | `logic-puzzles` | AmuseLabs              |
-| `sudoku-medium` | `logic-puzzles` | AmuseLabs              |
-| `sudoku-hard`   | `logic-puzzles` | AmuseLabs              |
-| `sudoku-killer` | `logic-puzzles` | AmuseLabs              |
-| `word-wheel`    | `word-games`    | AmuseLabs              |
-| `wordiply`      | `word-games`    | bespoke (wordiply.com) |
-| `film-reveal`   | `trivia`        | MovieGrid              |
-| `on-the-ball`   | `trivia`        | MovieGrid              |
+| `slug`                  | `puzzleGroup`   | provider               |
+| ----------------------- | --------------- | ---------------------- |
+| `sudoku-easy`           | `logic-puzzles` | AmuseLabs              |
+| `sudoku-medium`         | `logic-puzzles` | AmuseLabs              |
+| `sudoku-hard`           | `logic-puzzles` | AmuseLabs              |
+| `sudoku-killer`         | `logic-puzzles` | AmuseLabs              |
+| `word-wheel`            | `word-games`    | AmuseLabs              |
+| `wordiply`              | `word-games`    | bespoke (wordiply.com) |
+| `film-reveal`           | `trivia`        | MovieGrid              |
+| `on-the-ball`           | `trivia`        | MovieGrid              |
+| `wordbox`               | `word-games`    | PZLR                   |
+| `colour-connect-easy`   | `logic-puzzles` | PZLR                   |
+| `colour-connect-medium` | `logic-puzzles` | PZLR                   |
+| `colour-connect-hard`   | `logic-puzzles` | PZLR                   |
+| `impostors`             | `trivia`        | PZLR                   |
 
 The `trivia` group uses the public `trivia-and-quizzes` route and archive category.
 Codeword, futoshiki and suguru remain outside the registry.
 **`iframe` is a discriminated union keyed by `provider`
-(`PuzzleProvider = 'amuselabs' | 'wordiply' | 'moviegrid'`), each entry holds only the
+(`PuzzleProvider = 'amuselabs' | 'wordiply' | 'moviegrid' | 'pzlr'`), each entry holds only the
 minimal, provider-specific identity data needed to build its iframe URL,
 not a pre-baked final URL string.** AmuseLabs entries carry a `set`
 identifier (e.g. `'guardian-sudoku-easy'`, `'guardian-killer-sudoku-medium'`);
-Wordiply carries its `baseUrl`; MovieGrid relies entirely on the API URL.
+Wordiply carries its `baseUrl`; MovieGrid and PZLR rely entirely on the API URL.
 Building the actual URL, including which
 query params a given provider does or doesn't accept, is the job of a
 per-provider strategy module, `src/lib/puzzleIframeUrl.ts`, not this
@@ -261,7 +317,7 @@ This starts webpack-dev-server on `http://localhost:3030`
 (`validateAsPuzzlePageType`), looks up the `PuzzleConfig` for the request's
 `slug` (`404` if unknown), and only then renders.
 
-Generate fixture JSON for all 8 slugs using the `tsx` devDependency (no
+Generate fixture JSON for every slug using the `tsx` devDependency (no
 extra install needed) and `fixtures/manual/puzzlePage.ts`'s
 `createPuzzlePage`/`puzzlePageFixtures`:
 
@@ -303,8 +359,10 @@ For fixture-based testing, POST the generated JSON directly:
 | `film-reveal`   | `curl -i -X POST http://localhost:3030/PuzzlePage -H "Content-Type: application/json" --data @/tmp/puzzle-fixtures/film-reveal.json`   |
 | `on-the-ball`   | `curl -i -X POST http://localhost:3030/PuzzlePage -H "Content-Type: application/json" --data @/tmp/puzzle-fixtures/on-the-ball.json`   |
 
-All eight should return `200`. MovieGrid fixtures use illustrative `example.com`
+The same command works for `wordbox`, `colour-connect-{easy,medium,hard}` and `impostors`.
+All thirteen should return `200`. MovieGrid fixtures use illustrative `example.com`
 URLs; replace `instance.gameUrl` with an API response to preview the real game.
+PZLR fixtures load today's real game, without a level or a signed-in reader.
 Other fixtures hydrate into a sandboxed iframe pointed at the resolved provider URL. An unknown slug (or a known slug renamed
 to something else in the request body) returns `404`.
 
@@ -744,9 +802,12 @@ darkMode: boolean, puzzleDate: string | null } }` and the
 
 The hub and its games, archives and navigation are available to every reader.
 
-Premium puzzles remain behind the `puzzles-new-hub-v3` server-side A/B test
-(`isPuzzlesHubV3Enabled`), with its audience at 0% and always on in local
-development.
+Two independent server-side A/B tests remain, both with their audience at 0%:
+
+- `puzzles-new-hub-v3` (`isPuzzlesHubV3Enabled`): premium puzzles. Always on in
+  local development.
+- `puzzles-pzlr-games`: the PZLR games (Wordbox and Colour Connect). Gated in
+  `frontend` (`PzlrGamesExperiment`), which is on in its own local development.
 
 ### SEO risks to revisit before shipping calendar/archive features
 

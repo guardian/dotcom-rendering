@@ -4,7 +4,6 @@ import type { Newsletter } from '../types/content';
 import type { ReportError } from '../types/sentry';
 
 export interface Guardian {
-	polyfilled: boolean;
 	/**
 	 * The 'config' attribute is derived from CAPIArticle and contains
 	 * all the data that, for legacy reasons, for instance compatibility
@@ -169,7 +168,6 @@ export const createGuardian = ({
 				browserId: '',
 			},
 		},
-		polyfilled: false,
 		adBlockers: {
 			active: undefined,
 			onDetect: [],

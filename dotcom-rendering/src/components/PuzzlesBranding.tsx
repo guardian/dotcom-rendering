@@ -95,6 +95,17 @@ const containerLockupStyles = css`
 	}
 `;
 
+// Always stacked and left-aligned under the archive page title.
+const archiveLockupStyles = css`
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: ${space[1]}px;
+	padding-top: ${space[3]}px;
+	white-space: nowrap;
+	color: var(--puzzles-text-colour, ${palette.neutral[7]});
+`;
+
 // Sized by the logo's own dimensions, as in article "Supported by" branding.
 const containerLogoStyles = css`
 	display: block;
@@ -165,6 +176,17 @@ export const PuzzlesBrandingAboutLink = ({ branding }: Props) => (
 
 export const PuzzlesContainerBranding = ({ branding }: Props) => (
 	<div css={containerLockupStyles} data-print-layout="hide">
+		<span css={labelStyles}>{branding.logo.label}</span>
+		<SponsorLogoLink
+			branding={enhanceBranding(branding)}
+			imageStyles={containerLogoStyles}
+		/>
+		<LearnMoreLink branding={branding} />
+	</div>
+);
+
+export const PuzzlesArchiveBranding = ({ branding }: Props) => (
+	<div css={archiveLockupStyles} data-print-layout="hide">
 		<span css={labelStyles}>{branding.logo.label}</span>
 		<SponsorLogoLink
 			branding={enhanceBranding(branding)}

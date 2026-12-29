@@ -6,7 +6,8 @@
 	"scripts": {
 		"lint": "eslint --quiet --cache .",
 		"lint:fix": "eslint --quiet --cache --fix .",
-		"test": "pnpm --filter @guardian/ab-testing-* test"
+		"test": "pnpm --filter @guardian/ab-testing-* test",
+		"test-update": "pnpm --filter @guardian/ab-testing-cdk test-update"
 	},
 	"devDependencies": {
 		"@guardian/eslint-config": "catalog:",

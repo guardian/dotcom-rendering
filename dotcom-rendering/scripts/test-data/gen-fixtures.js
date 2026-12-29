@@ -4,7 +4,9 @@ const { resolve } = require('node:path');
 const { config } = require('../../fixtures/config');
 const { configOverrides } = require('../../fixtures/config-overrides');
 const { switchOverrides } = require('../../fixtures/switch-overrides');
+const newslettersPageSchema = require('../../src/model/newsletter-page-schema.json');
 const {
+	validateAsAllEditorialNewslettersPageType,
 	validateAsCricketMatchPageType,
 	validateAsFEArticle,
 	validateAsFootballMatchListPage,
@@ -403,6 +405,80 @@ requests.push(
 			});
 		}),
 );
+
+/**
+ * Frontend sends more properties than DCR reads, so keep only those in the
+ * schema for the newsletters fixtures to type-check
+ */
+const pickKnown = (data, schema) =>
+	Object.fromEntries(
+		Object.entries(data).filter(([key]) => key in schema.properties),
+	);
+
+/**
+ * The all newsletters page is the same URL for every edition, with Frontend
+ * choosing the edition from the GU_EDITION cookie. The UK and AU editions
+ * have quite different layouts (AU has many untitled groups), so we
+ * generate a fixture for each.
+ */
+const newslettersEditions = ['UK', 'AU'];
+
+for (const edition of newslettersEditions) {
+	const name = `AllNewsletters${edition}`;
+
+	requests.push(
+		fetch('https://www.theguardian.com/email-newsletters.json?dcr=true', {
+			headers: { Cookie: `GU_EDITION=${edition}` },
+		})
+			.then((res) => res.json())
+			.then((json) => {
+				if (json.editionId !== edition) {
+					throw new Error(
+						`Expected editionId ${edition} but received ${json.editionId}`,
+					);
+				}
+
+				const page = {
+					...pickKnown(json, newslettersPageSchema),
+					config: pickKnown(
+						json.config,
+						newslettersPageSchema.properties.config,
+					),
+					// Requesting the .json endpoint leaks the suffix into these
+					// fields, so set them to the values for the page itself
+					id: '/email-newsletters',
+					canonicalUrl:
+						'https://www.theguardian.com/email-newsletters',
+				};
+
+				const newslettersPage =
+					validateAsAllEditorialNewslettersPageType(page);
+
+				// Write the new frontend fixture data
+				const contents = `${HEADER}
+import type { FENewslettersPageType } from '../../../src/types/newslettersPage';
+
+export const ${name}: FENewslettersPageType = ${JSON.stringify(
+					newslettersPage,
+					null,
+					4,
+				)}
+`;
+
+				return fs.writeFile(
+					`${root}/fixtures/generated/fe-newsletters/${name}.ts`,
+					contents,
+					'utf8',
+				);
+			})
+			.then(() => `${name}.ts`)
+			.catch((err) => {
+				throw new Error(`Failed to create ${name}.ts`, {
+					cause: err,
+				});
+			}),
+	);
+}
 
 Promise.allSettled(requests)
 	.then((results) => {

@@ -9,7 +9,6 @@ import {
 	getPathFromManifest,
 } from '../lib/assets';
 import { renderToStringWithEmotion } from '../lib/emotion';
-import { polyfillIO } from '../lib/polyfill.io';
 import type { NavType } from '../model/extract-nav';
 import { createGuardian } from '../model/guardian';
 import type {
@@ -129,7 +128,6 @@ export const renderSportPage = ({ sportData, nav }: Props) => {
 	 * Scripts will be executed in the order they appear in this array
 	 */
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ??
