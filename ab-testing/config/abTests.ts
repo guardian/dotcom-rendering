@@ -57,18 +57,6 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: true,
 	},
 	{
-		name: "commercial-ozone-hashed-email",
-		description:
-			"Pass hashed email to Ozone via pubProvidedId for audience matching",
-		owners: ["commercial.dev@guardian.co.uk"],
-		status: "ON",
-		expirationDate: "2027-01-19",
-		type: "client",
-		audienceSize: 0,
-		audienceSpace: "A",
-		groups: ["control", "variant"],
-	},
-	{
 		name: "commercial-ozone-au-nz-adunit-ids",
 		description: "0% test to prove ad units for Ozone in Aus and NZ",
 		owners: ["commercial.dev@guardian.co.uk"],
