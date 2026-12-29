@@ -280,6 +280,39 @@ describe('PuzzlesArchiveCalendar', () => {
 		expect(window.location.search).toBe('');
 	});
 
+	it('keeps a tab the page listed when the refreshed data omits it', async () => {
+		mockedGetAuthStatus.mockResolvedValue({ kind: 'SignedOut' } as never);
+		// Only the page's own domain knows the reader is in an experiment.
+		const gated = {
+			...archive.selectedPuzzle,
+			id: 'colour-connect-easy',
+			title: 'Easy colour connect',
+			path: '/puzzles-and-games/logic-puzzles/colour-connect-easy/archive',
+		};
+		const response: PuzzlesArchive = {
+			...archive,
+			month: 8,
+			puzzles: [archive.selectedPuzzle],
+		};
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: () => Promise.resolve(response),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={{
+					...archive,
+					puzzles: [archive.selectedPuzzle, gated],
+				}}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('link', { name: 'Previous month' }));
+		await screen.findByText('August 2026');
+		expect(
+			screen.getByRole('link', { name: 'Easy colour connect' }),
+		).toBeInTheDocument();
+	});
+
 	it('keeps the month picker after the signed-in refresh omits the archive start date', async () => {
 		mockedGetAuthStatus.mockResolvedValue({
 			kind: 'SignedIn',

@@ -1432,20 +1432,23 @@ export const PuzzlesArchiveCalendar = ({
 				if (showPremiumIndicators) {
 					setIsSignedIn(authStatus.kind === 'SignedIn');
 				}
-				// The AJAX host may omit V3 metadata included by the page host.
-				const updated =
+				// The AJAX host never receives the reader's experiments, so it may
+				// omit V3 metadata, and puzzles, included by the page host.
+				const { puzzles } = initialArchive;
+				const updated: PuzzlesArchive =
 					showPremiumIndicators &&
 					value.selectedPuzzle.startDate === undefined &&
 					puzzle.id === puzzleId &&
 					puzzle.startDate !== undefined
 						? {
 								...value,
+								puzzles,
 								selectedPuzzle: {
 									...value.selectedPuzzle,
 									startDate: puzzle.startDate,
 								},
 							}
-						: value;
+						: { ...value, puzzles };
 				archiveSignedIn.current.set(
 					updated,
 					authStatus.kind === 'SignedIn',
