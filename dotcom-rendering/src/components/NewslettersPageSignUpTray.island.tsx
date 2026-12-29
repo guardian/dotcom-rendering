@@ -19,10 +19,7 @@ const stickyStyles = css`
 	z-index: ${getZIndex('newslettersPageSignUpTray')};
 `;
 
-/**
- * Moves focus somewhere sensible once "Clear all" has hidden the tray,
- * without scrolling the page away from where the reader was.
- */
+/** Moves focus once "Clear all" hides the tray, without scrolling */
 const focusMainContent = () => {
 	const main = document.getElementById('maincontent');
 	if (!main) return;
@@ -31,14 +28,9 @@ const focusMainContent = () => {
 };
 
 /**
- * Sign-up tray for the redesigned All Newsletters page.
- *
- * Sticks to the bottom of the viewport as soon as a newsletter is selected,
- * and hidden again when the selection is empty.
- *
- * Changes to the selection are announced to screen reader users in a polite
- * live region, which is always rendered so that announcements aren't lost
- * when the tray appears or disappears.
+ * Sign-up tray for the redesigned All Newsletters page, shown while any
+ * newsletters are selected. The live region is always rendered so
+ * announcements aren't lost as the tray appears or disappears.
  */
 export const NewslettersPageSignUpTray = () => {
 	const selectedNewsletters = useSelectedNewsletters();
@@ -47,8 +39,7 @@ export const NewslettersPageSignUpTray = () => {
 
 	const count = selectedNewsletters.length;
 
-	// Adjusting state while rendering, rather than in an effect, avoids an
-	// extra render. It only ever flips once, from false to true.
+	// Set during render rather than in an effect, to avoid an extra render
 	if (count > 0 && !hasSelected) setHasSelected(true);
 
 	const announcement =

@@ -49,14 +49,8 @@ const trayStyles = css`
 `;
 
 /**
- * The content follows the page grid (740/980/1140/1300), like the header.
- *
- * Mobile: two rows. The thumbnails, count and "Clear all" sit above a
- * full-width "Continue" button.
- *
- * From desktop: a single 83px row (82px plus the border) with the Guardian
- * logo, a divider, the thumbnails and count, the "Continue" button and
- * "Clear all" on the right.
+ * Follows the page grid. Two rows on mobile; one 83px row from desktop
+ * (82px plus the border).
  */
 const trayContentStyles = css`
 	${center}
@@ -76,7 +70,7 @@ const trayContentStyles = css`
 	}
 
 	${from.wide} {
-		/* The logo's inset in the Figma design; not a Source spacing token. */
+		/* From Figma; not a Source spacing token */
 		padding-left: 104px;
 	}
 `;
@@ -91,7 +85,7 @@ const logoStyles = css`
 		/* Removes the gap below the inline SVG */
 		line-height: 0;
 
-		/* Set in CSS, as the logo's fill attribute can't use a custom property */
+		/* The fill attribute can't use a custom property */
 		svg {
 			fill: ${palette('--newsletters-page-tray-logo')};
 		}
@@ -106,7 +100,7 @@ const dividerStyles = css`
 		display: block;
 		align-self: stretch;
 		width: 1px;
-		/* 20px before the rule and 18px from it to the summary, less its 1px width (Figma); 17px is not a Source spacing token. */
+		/* 18px to the summary (Figma), less the 1px rule */
 		margin: 0 17px 0 ${space[5]}px;
 		background-color: ${palette('--newsletters-page-tray-divider')};
 	}
@@ -130,7 +124,7 @@ const summaryStyles = css`
 	padding: ${space[3]}px ${space[3]}px ${space[3]}px 10px;
 
 	${from.desktop} {
-		/* A fixed width keeps the "Continue" button in place as the count changes */
+		/* Keeps "Continue" in place as the count changes */
 		width: 300px;
 		/* Centres the summary on the 44px button beside it */
 		min-height: 44px;
@@ -284,12 +278,8 @@ const Thumbnail = ({ illustrationSquare }: SelectedNewsletter) =>
 	);
 
 /**
- * The sign-up tray in its "Select newsletters" state: a summary of the
- * newsletters the reader has selected, with buttons to continue to sign up
- * or clear the selection.
- *
- * It is purely presentational. `NewslettersPageSignUpTray.island` positions
- * it and connects it to the page's selection.
+ * The sign-up tray's "Select newsletters" state. Presentational only;
+ * `NewslettersPageSignUpTray.island` connects it to the selection.
  */
 export const NewslettersPageSignUpTraySelection = ({
 	selectedNewsletters,

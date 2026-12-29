@@ -12,12 +12,8 @@ export type SelectedNewsletter = {
 type Listener = () => void;
 
 /**
- * The newsletters a reader has selected on the redesigned All Newsletters
- * page, in the order they were selected.
- *
- * Every topic section's cards and the sign-up tray are separate islands, so
- * they can't share React state. This module is bundled once, so they share
- * this store instead.
+ * The selected newsletters, in the order they were selected. The cards and
+ * tray are separate islands, so they share this store instead of React state.
  */
 let selection: readonly SelectedNewsletter[] = [];
 const listeners = new Set<Listener>();

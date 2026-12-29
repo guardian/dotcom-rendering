@@ -39,9 +39,7 @@ const gridStyles = css`
 	margin: -${rowRuleOffset}px 0 0;
 	padding: 0;
 	list-style: none;
-	/* Hides the overhangs and stops them widening the page. Unlike hidden,
-	clip can't be scrolled, so focusing a card button can't shift the cards
-	sideways. hidden is the fallback for older browsers. */
+	/* clip, unlike hidden, can't be scrolled when a card button is focused */
 	overflow: hidden;
 	overflow: clip;
 	/* Also hides the rule above the first row */
@@ -104,9 +102,6 @@ type CardProps = {
  * Sends a `card-viewed` event to Ophan the first time the card scrolls into
  * view. The component id and value fields match the existing page's
  * `NewsletterCard`, with the carousel fields holding the topic section.
- *
- * The card's button selects or deselects the newsletter in the page's shared
- * selection, which the sign-up tray reads.
  */
 const TrackedCard = ({
 	newsletter,

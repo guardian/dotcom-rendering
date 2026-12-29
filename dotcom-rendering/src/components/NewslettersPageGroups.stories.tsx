@@ -46,11 +46,7 @@ export const AUEdition = meta.story({
 	},
 });
 
-/**
- * The reader has selected three newsletters: their cards show a tick and
- * the sign-up tray sticks to the bottom of the viewport. Selecting or
- * deselecting more cards updates the tray.
- */
+/** Three newsletters selected, with the sign-up tray */
 export const WithSelectedNewsletters = meta.story({
 	args: UKEdition.input.args,
 	render: (args) => (

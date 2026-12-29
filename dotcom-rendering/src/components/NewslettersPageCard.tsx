@@ -228,9 +228,7 @@ export const NewslettersPageCard = ({
 				)}
 			</div>
 			<div css={buttonRowStyles}>
-				{/* Icon-only toggle: the label is visually hidden but still
-				gives the button its accessible name, and `aria-pressed`
-				exposes whether the newsletter is selected. */}
+				{/* The hidden label gives the icon-only button its name */}
 				<Button
 					type="button"
 					priority="tertiary"
