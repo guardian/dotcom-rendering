@@ -62,8 +62,6 @@ export const MostViewedRightWithAd = ({
 				*/
 				height: ${isApps ? '100%' : `min(100%, ${MAX_HEIGHT_PX}px)`};
 				display: flex;
-				flex-direction: column;
-				gap: ${space[6]}px;
 			`}
 		>
 			<MostViewedWithAdWrapper
@@ -134,7 +132,13 @@ const MostViewedWithAdWrapper = ({
 	}
 
 	return (
-		<div>
+		<div
+			css={css`
+				display: flex;
+				flex-direction: column;
+				gap: ${space[6]}px;
+			`}
+		>
 			{renderAds ? (
 				<AdSlot
 					position="right"
