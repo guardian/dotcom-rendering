@@ -97,6 +97,9 @@ const puzzleColours = (item: PuzzleItem) => {
 	}
 };
 
+/** Recently launched games, besides Maxi, whose cards carry the "New" badge. */
+const newGames = ['wordbox', 'colour-connect', 'impostors'];
+
 const cardStyles = (
 	variant: PuzzleItem['cardVariant'],
 	hasImage: boolean,
@@ -362,7 +365,9 @@ export const PuzzleCard = ({
 					src={image}
 				/>
 			)}
-			{isMaxi && <span css={newBadgeStyles}>New</span>}
+			{(isMaxi || newGames.includes(item.type)) && (
+				<span css={newBadgeStyles}>New</span>
+			)}
 			{isInProgress && (
 				<span css={[playedStyles, inProgressStyles]}>
 					<span css={progressTrackStyles} aria-hidden="true">
