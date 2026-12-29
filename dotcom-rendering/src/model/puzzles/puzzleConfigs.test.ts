@@ -18,9 +18,33 @@ describe('puzzleConfigs registry', () => {
 				'wordiply',
 				'film-reveal',
 				'on-the-ball',
+				'wordbox',
+				'colour-connect-easy',
+				'colour-connect-medium',
+				'colour-connect-hard',
+				'impostors',
 			].sort(),
 		);
 	});
+
+	it.each([
+		['wordbox', 'word-games'],
+		['colour-connect-easy', 'logic-puzzles'],
+		['colour-connect-medium', 'logic-puzzles'],
+		['colour-connect-hard', 'logic-puzzles'],
+		['impostors', 'trivia'],
+	])(
+		'configures %s as a shareable PZLR game in %s without print',
+		(slug, puzzleGroup) => {
+			expect(getPuzzleConfig(slug)).toMatchObject({
+				slug,
+				puzzleGroup,
+				iframe: { provider: 'pzlr' },
+				shareEnabled: true,
+				printEnabled: false,
+			});
+		},
+	);
 
 	it.each(['film-reveal', 'on-the-ball'])(
 		'configures %s as a shareable MovieGrid trivia game without print',

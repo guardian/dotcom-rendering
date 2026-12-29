@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import {
 	from,
 	headlineBold17,
@@ -20,6 +21,8 @@ import {
 import {
 	reportTrackingEvent,
 	requestMultipleSignUps,
+	type TrackingEventDescription,
+	type TrackingEventExtraDetails,
 } from '../lib/newsletter-sign-up-requests';
 import { clearSubscriptionCache } from '../lib/newsletterSubscriptionCache';
 import { useAuthStatus, useIsSignedIn } from '../lib/useAuthStatus';
@@ -133,12 +136,14 @@ type Props = {
 	useReCaptcha: boolean;
 	captchaSiteKey?: string;
 	visibleRecaptcha?: boolean;
+	abTest?: AbTest;
 };
 
 export const ManyNewsletterSignUp = ({
 	useReCaptcha,
 	captchaSiteKey,
 	visibleRecaptcha = false,
+	abTest,
 }: Props) => {
 	const isSignedIn = useIsSignedIn();
 	const authStatus = useAuthStatus();
@@ -250,6 +255,18 @@ export const ManyNewsletterSignUp = ({
 		};
 	}, [toggleNewsletter, newslettersToSignUpFor]);
 
+	const trackEvent = (
+		eventDescription: TrackingEventDescription,
+		extraDetails?: TrackingEventExtraDetails,
+	): void =>
+		reportTrackingEvent(
+			'ManyNewsletterSignUp',
+			eventDescription,
+			renderingTarget,
+			extraDetails,
+			abTest,
+		);
+
 	const sendRequest = async (reCaptchaToken: string): Promise<void> => {
 		const identityNames = newslettersToSignUpFor.map(
 			(newsletter) => newsletter.identityName,
@@ -268,14 +285,7 @@ export const ManyNewsletterSignUp = ({
 			effectiveMarketingOptIn,
 		});
 
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'form-submit',
-			renderingTarget,
-			{
-				listIds,
-			},
-		);
+		trackEvent('form-submit', { listIds });
 
 		const response = await requestMultipleSignUps(
 			email,
@@ -291,31 +301,19 @@ export const ManyNewsletterSignUp = ({
 			const responseText = response
 				? await response.text()
 				: '[fetch failure - no response]';
-			void reportTrackingEvent(
-				'ManyNewsletterSignUp',
-				'failure-response',
-				renderingTarget,
-				{
-					listIds,
-					...(marketingOptInType !== undefined && {
-						marketingOptInType,
-					}),
-					responseText: responseText.substring(0, 100),
-				},
-			);
+			trackEvent('failure-response', {
+				listIds,
+				...(marketingOptInType !== undefined && { marketingOptInType }),
+				responseText: responseText.substring(0, 100),
+			});
 
 			return setStatus('Failed');
 		}
 
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'success-response',
-			renderingTarget,
-			{
-				listIds,
-				...(marketingOptInType !== undefined && { marketingOptInType }),
-			},
-		);
+		trackEvent('success-response', {
+			listIds,
+			...(marketingOptInType !== undefined && { marketingOptInType }),
+		});
 
 		if (authStatus.kind === 'SignedIn') {
 			clearSubscriptionCache();
@@ -341,53 +339,29 @@ export const ManyNewsletterSignUp = ({
 		}
 
 		if (!reCaptchaRef.current) {
-			void reportTrackingEvent(
-				'ManyNewsletterSignUp',
-				'captcha-not-loaded-when-needed',
-				renderingTarget,
-			);
+			trackEvent('captcha-not-loaded-when-needed');
 			return;
 		}
 		setStatus('Loading');
 		// successful execution triggers a call to sendRequest
 		// with the onChange prop on the captcha Component
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'captcha-execute',
-			renderingTarget,
-		);
+		trackEvent('captcha-execute');
 		const result = visibleRecaptcha
 			? reCaptchaRef.current.getValue()
 			: await reCaptchaRef.current.executeAsync();
 
 		if (!result) {
-			void reportTrackingEvent(
-				'ManyNewsletterSignUp',
-				'captcha-failure',
-				renderingTarget,
-			);
+			trackEvent('captcha-failure');
 			setStatus('Failed');
 			return;
 		}
 
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'captcha-success',
-			renderingTarget,
-		);
+		trackEvent('captcha-success');
 		return sendRequest(result);
 	};
 
 	const handleCaptchaError: ReactEventHandler<HTMLDivElement> = (event) => {
-		void reportTrackingEvent(
-			'ManyNewsletterSignUp',
-			'captcha-error',
-			renderingTarget,
-			{
-				eventType: event.type,
-				status,
-			},
-		);
+		trackEvent('captcha-error', { eventType: event.type, status });
 		reCaptchaRef.current?.reset();
 	};
 

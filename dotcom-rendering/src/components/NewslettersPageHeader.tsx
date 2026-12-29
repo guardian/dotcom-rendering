@@ -12,8 +12,8 @@ import { palette } from '../palette';
 import { NewslettersManageLink } from './NewslettersManageLink';
 /**
  * The banner follows the page grid (740/980/1140/1300) rather than bleeding
- * to the viewport edge, and has a left/right border from phablet up. There's
- * no bottom border: the section below always draws its own top rule.
+ * to the viewport edge, and has left, right and bottom borders from phablet
+ * up.
  */
 const bannerStyles = css`
 	${center}
@@ -25,7 +25,6 @@ const bannerStyles = css`
 		padding: ${space[10]}px ${space[5]}px;
 		border: 1px solid ${palette('--newsletters-page-header-border')};
 		border-top: none;
-		border-bottom: none;
 	}
 `;
 const titleRowStyles = css`

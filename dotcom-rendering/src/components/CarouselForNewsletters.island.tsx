@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { isUndefined } from '@guardian/libs';
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import {
 	from,
 	headlineBold24,
@@ -28,6 +29,8 @@ type Props = {
 	activeDotColour: string;
 	titleHighlightColour: string;
 	carouselPosition?: number;
+	/** Passed to each card's seen event. */
+	abTest?: AbTest;
 };
 
 // TO DO - this file was adapted from the Caroursel component and duplicates much of the code
@@ -392,6 +395,7 @@ export const CarouselForNewsletters = ({
 	activeDotColour,
 	titleHighlightColour,
 	carouselPosition,
+	abTest,
 }: Props) => {
 	const carouselRef = useRef<HTMLUListElement>(null);
 
@@ -632,6 +636,7 @@ export const CarouselForNewsletters = ({
 										cardPosition={i}
 										groupTitle={heading}
 										carouselPosition={carouselPosition}
+										abTest={abTest}
 									/>
 								</div>
 							</LI>

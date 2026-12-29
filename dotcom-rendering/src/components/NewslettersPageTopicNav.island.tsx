@@ -1,0 +1,275 @@
+import { css, Global } from '@emotion/react';
+import {
+	from,
+	height,
+	space,
+	textSans14,
+	textSansBold15,
+	textSansBold17,
+	until,
+} from '@guardian/source/foundations';
+import type { ThemeButton } from '@guardian/source/react-components';
+import { LinkButton } from '@guardian/source/react-components';
+import { useRef } from 'react';
+import { grid } from '../grid';
+import { getZIndex } from '../lib/getZIndex';
+import { palette } from '../palette';
+import {
+	useCentredCurrentLink,
+	useCurrentSectionId,
+	useScrollableSides,
+} from './HorizontalTableOfContents.island';
+import { fullWidthStyles } from './NewslettersPageSection';
+
+type NewslettersPageTopic = {
+	/** The id of the topic section that the pill links to */
+	id: string;
+	title: string;
+};
+
+type Props = {
+	topics: NewslettersPageTopic[];
+};
+
+/**
+ * Room around the pills for Source's focus halo (a 5px outline, 3px away),
+ * which the scroll container would otherwise clip.
+ */
+const FOCUS_ROOM = 8;
+
+/** The label's line height, fixed so that the bar's height is known. */
+const LABEL_HEIGHT = 18;
+const LABEL_GAP = space[2];
+const PADDING_BOTTOM = space[4];
+
+/** The bar's vertical spacing */
+const spacing = {
+	mobile: {
+		paddingTop: space[3],
+		pillHeight: height.ctaSmall,
+	},
+	fromPhablet: {
+		paddingTop: space[2],
+		pillHeight: height.ctaXsmall,
+	},
+} as const;
+
+const barHeight = ({
+	paddingTop,
+	pillHeight,
+}: (typeof spacing)[keyof typeof spacing]) =>
+	paddingTop + LABEL_HEIGHT + LABEL_GAP + pillHeight + PADDING_BOTTOM;
+
+/**
+ * Keeps the bar clear of whatever the browser scrolls into view: a topic the
+ * reader jumps to, whose top rule then lines up with the bar's bottom rule, or
+ * an element that gets keyboard focus.
+ */
+const scrollPaddingStyles = css`
+	html {
+		scroll-padding-top: ${barHeight(spacing.mobile)}px;
+
+		${from.phablet} {
+			scroll-padding-top: ${barHeight(spacing.fromPhablet)}px;
+		}
+	}
+`;
+
+const stickyStyles = css`
+	position: sticky;
+	top: 0;
+	z-index: ${getZIndex('newslettersPageTopicNav')};
+	background-color: ${palette('--newsletters-page-topic-nav-background')};
+`;
+
+const containerStyles = css`
+	${grid.paddedContainer}
+	${grid.outerRules()}
+	/* A bottom rule that doesn't add to the bar's height */
+	box-shadow: 0 1px 0 ${palette('--card-border-top')};
+	padding: ${spacing.mobile.paddingTop}px 0 ${PADDING_BOTTOM}px;
+
+	${from.phablet} {
+		padding-top: ${spacing.fromPhablet.paddingTop}px;
+	}
+`;
+
+const labelStyles = css`
+	${fullWidthStyles}
+	margin: 0 0 ${LABEL_GAP}px;
+	${textSans14};
+	line-height: ${LABEL_HEIGHT}px;
+	color: ${palette('--newsletters-page-header-text')};
+`;
+
+/** Fades over the ends of the pills, where there's more to scroll to */
+const fadeStyles = css`
+	${fullWidthStyles}
+	min-width: 0;
+	position: relative;
+
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 50px;
+		pointer-events: none;
+		visibility: hidden;
+		background: linear-gradient(
+			90deg,
+			transparent 0%,
+			${palette('--newsletters-page-topic-nav-background')} 100%
+		);
+
+		${from.phablet} {
+			width: 101px;
+		}
+	}
+
+	&::before {
+		left: -${FOCUS_ROOM}px;
+		transform: rotate(180deg);
+	}
+
+	&::after {
+		right: -${FOCUS_ROOM}px;
+	}
+`;
+
+const showPrevFadeStyles = css`
+	&::before {
+		visibility: visible;
+	}
+`;
+
+const showNextFadeStyles = css`
+	&::after {
+		visibility: visible;
+	}
+`;
+
+const scrollerStyles = css`
+	margin: -${FOCUS_ROOM}px;
+	overflow-x: auto;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+`;
+
+const listStyles = css`
+	display: flex;
+	gap: ${space[2]}px;
+	width: max-content;
+	margin: 0;
+	padding: ${FOCUS_ROOM}px;
+	list-style: none;
+`;
+
+const pillTheme: Partial<ThemeButton> = {
+	textTertiary: palette('--newsletters-page-topic-pill-text'),
+	backgroundTertiary: palette('--newsletters-page-topic-nav-background'),
+	backgroundTertiaryHover: palette(
+		'--newsletters-page-topic-pill-hover-background',
+	),
+	borderTertiary: palette('--newsletters-page-topic-pill-border'),
+};
+
+/**
+ * Source's extra-small tertiary button at 15px, and at the small button's
+ * size below phablet so it's easier to tap. It's displayed as flex so that
+ * each row is exactly a pill high, which keeps the bar's height fixed.
+ */
+const pillStyles = css`
+	${textSansBold15};
+	display: flex;
+
+	${until.phablet} {
+		${textSansBold17};
+		height: ${height.ctaSmall}px;
+		min-height: ${height.ctaSmall}px;
+		padding: 0 ${space[4]}px;
+		border-radius: ${height.ctaSmall}px;
+	}
+
+	&[aria-current='location'] {
+		color: ${palette('--newsletters-page-topic-pill-active-text')};
+		background-color: ${palette(
+			'--newsletters-page-topic-pill-active-background',
+		)};
+		border-color: ${palette(
+			'--newsletters-page-topic-pill-active-background',
+		)};
+	}
+`;
+
+/** A topic is current once its top reaches the page's `scroll-padding-top` */
+const getSelectionLine = () =>
+	parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+
+/**
+ * A row of pills linking to the topic sections of the All Newsletters page.
+ *
+ * It sits between the page header and the first topic, then sticks to the top
+ * of the viewport, where it highlights the topic the reader is in. On narrow
+ * screens the pills scroll sideways, keeping the current one in view.
+ */
+export const NewslettersPageTopicNav = ({ topics }: Props) => {
+	const scrollerRef = useRef<HTMLElement>(null);
+	const currentTopicId = useCurrentSectionId(topics, getSelectionLine);
+	const { canScrollPrev, canScrollNext } = useScrollableSides(scrollerRef);
+	useCentredCurrentLink(scrollerRef, currentTopicId);
+
+	return (
+		<>
+			<Global styles={scrollPaddingStyles} />
+			<div css={stickyStyles} data-component="newsletters-page-topic-nav">
+				<div css={containerStyles}>
+					<p css={labelStyles} aria-hidden="true">
+						{currentTopicId === undefined
+							? 'Explore newsletters by topic'
+							: 'Jump to topic'}
+					</p>
+					<div
+						css={[
+							fadeStyles,
+							canScrollPrev && showPrevFadeStyles,
+							canScrollNext && showNextFadeStyles,
+						]}
+					>
+						<nav
+							ref={scrollerRef}
+							css={scrollerStyles}
+							aria-label="Newsletter topics"
+						>
+							<ul css={listStyles}>
+								{topics.map(({ id, title }) => (
+									<li key={id}>
+										<LinkButton
+											href={`#${id}`}
+											priority="tertiary"
+											size="xsmall"
+											theme={pillTheme}
+											cssOverrides={pillStyles}
+											aria-current={
+												id === currentTopicId
+													? 'location'
+													: undefined
+											}
+											data-link-name={`newsletters-topic-nav-${id}`}
+										>
+											{title}
+										</LinkButton>
+									</li>
+								))}
+							</ul>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</>
+	);
+};
