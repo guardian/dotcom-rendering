@@ -241,7 +241,6 @@ export const NewslettersPageCard = ({
 					}
 					aria-pressed={isSelected}
 					onClick={onSelectClick}
-					data-testid="newsletters-page-card-select-button"
 				>
 					{isSelected ? `${name} selected` : `Sign up to ${name}`}
 				</Button>
