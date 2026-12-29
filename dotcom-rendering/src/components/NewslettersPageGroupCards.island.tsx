@@ -3,6 +3,11 @@ import { from, space } from '@guardian/source/foundations';
 import { useEffect } from 'react';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import { newslettersPageRedesignExperiment } from '../lib/newslettersPageRedesignExperiment';
+import {
+	toggleNewsletter,
+	useIsNewsletterSelected,
+} from '../lib/newslettersPageSelection';
+import { trackNewsletterSelectionChange } from '../lib/newslettersPageSelectionTracking';
 import { useIsInView } from '../lib/useIsInView';
 import { palette } from '../palette';
 import type { Newsletter } from '../types/content';
@@ -96,6 +101,9 @@ type CardProps = {
  * Sends a `card-viewed` event to Ophan the first time the card scrolls into
  * view. The component id and value fields match the existing page's
  * `NewsletterCard`, with the carousel fields holding the topic section.
+ *
+ * The card's button selects or deselects the newsletter in the page's shared
+ * selection, which the sign-up tray reads.
  */
 const TrackedCard = ({
 	newsletter,
@@ -107,6 +115,21 @@ const TrackedCard = ({
 	// `repeat`, `useIsInView` only becomes true once, so this fires once.
 	const [hasBeenSeen, setIsInViewRef] = useIsInView({ threshold: 0.9 });
 	const { renderingTarget } = useConfig();
+	const isSelected = useIsNewsletterSelected(newsletter.identityName);
+
+	const handleSelectClick = () => {
+		toggleNewsletter({
+			identityName: newsletter.identityName,
+			name: newsletter.name,
+			illustrationSquare: newsletter.illustrationSquare,
+		});
+		trackNewsletterSelectionChange({
+			identityName: newsletter.identityName,
+			isSelected: !isSelected,
+			section: groupTitle,
+			renderingTarget,
+		});
+	};
 
 	useEffect(() => {
 		if (hasBeenSeen !== true) return;
@@ -154,6 +177,8 @@ const TrackedCard = ({
 				description={newsletter.description}
 				illustrationSquare={newsletter.illustrationSquare}
 				variant="regular"
+				isSelected={isSelected}
+				onSelectClick={handleSelectClick}
 			/>
 		</li>
 	);

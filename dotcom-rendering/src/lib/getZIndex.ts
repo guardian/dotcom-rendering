@@ -44,6 +44,9 @@ const indices = [
 	// Mobile sticky appears below banners
 	'mobileSticky',
 
+	// Sign-up tray fixed to the bottom of the newsletters page
+	'newslettersPageSignUpTray',
+
 	// Headers with sticky ads
 	'stickyAdWrapperLabsHeader',
 	'stickyAdWrapper',

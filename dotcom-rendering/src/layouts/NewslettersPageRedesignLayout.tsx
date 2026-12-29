@@ -1,8 +1,10 @@
 import { palette as sourcePalette } from '@guardian/source/foundations';
 import { Footer } from '../components/Footer';
+import { Island } from '../components/Island';
 import { Masthead } from '../components/Masthead/Masthead';
 import { NewslettersPageGroups } from '../components/NewslettersPageGroups';
 import { NewslettersPageHeader } from '../components/NewslettersPageHeader';
+import { NewslettersPageSignUpTray } from '../components/NewslettersPageSignUpTray.island';
 import { Section } from '../components/Section';
 import { getContributionsServiceUrl } from '../lib/contributions';
 import type { NavType } from '../model/extract-nav';
@@ -63,6 +65,10 @@ export const NewslettersPageRedesignLayout = ({
 					groupedNewsletters={newslettersPage.groupedNewsletters}
 				/>
 			</main>
+
+			<Island priority="feature" defer={{ until: 'idle' }}>
+				<NewslettersPageSignUpTray />
+			</Island>
 
 			<Section
 				fullWidth={true}
