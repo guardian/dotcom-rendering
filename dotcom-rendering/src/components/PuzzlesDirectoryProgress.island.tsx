@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import type { PuzzleProgressItem } from '../lib/puzzleCardProgress';
 import { puzzleTypeForCard } from '../lib/puzzleCardProgress';
 import { trackPuzzlesHubScrollDepth } from '../lib/puzzlesHubScrollTracking';
+import { trackPuzzlesHubSectionViews } from '../lib/puzzlesHubSectionTracking';
 import { usePuzzleProgress } from '../lib/usePuzzleProgress';
 import type { Branding } from '../types/branding';
 import type {
@@ -139,6 +140,7 @@ export const PuzzlesDirectoryProgress = ({
 }: Props) => {
 	const progress = usePuzzleProgress();
 	useEffect(trackPuzzlesHubScrollDepth, []);
+	useEffect(trackPuzzlesHubSectionViews, []);
 	const progressLayout = useMemo(
 		() => (progress ? enrichLayoutWithProgress(layout, progress) : layout),
 		[layout, progress],
