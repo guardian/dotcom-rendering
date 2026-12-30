@@ -1,4 +1,4 @@
-import { FootballCrest } from './FootballCrest';
+import { TeamCrest } from './TeamCrest';
 
 type Props = {
 	teamId: string;
@@ -18,7 +18,8 @@ export const FootballTableCrest = (props: Props) => (
 			justifyContent: 'center',
 		}}
 	>
-		<FootballCrest
+		<TeamCrest
+			sport={'football'}
 			teamId={props.teamId}
 			altText=""
 			width={20}
