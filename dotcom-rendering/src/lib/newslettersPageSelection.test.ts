@@ -2,8 +2,10 @@ import { act, renderHook } from '@testing-library/react';
 import {
 	clearSelection,
 	isNewsletterSelected,
+	setSelectionLocked,
 	toggleNewsletter,
 	useIsNewsletterSelected,
+	useIsSelectionLocked,
 	useSelectedNewsletters,
 } from './newslettersPageSelection';
 
@@ -56,6 +58,29 @@ describe('newslettersPageSelection', () => {
 		act(clearSelection);
 
 		expect(result.current).toEqual([]);
+	});
+
+	it('ignores toggles while locked, but can still be cleared', () => {
+		const { result } = renderHook(useSelectedNewsletters);
+		const { result: isLocked } = renderHook(useIsSelectionLocked);
+
+		act(() => toggleNewsletter(firstEdition));
+		act(() => setSelectionLocked(true));
+		act(() => toggleNewsletter(saturdayEdition));
+		act(() => toggleNewsletter(firstEdition));
+
+		expect(isLocked.current).toBe(true);
+		expect(result.current).toEqual([firstEdition]);
+
+		act(clearSelection);
+
+		expect(result.current).toEqual([]);
+
+		act(() => setSelectionLocked(false));
+		act(() => toggleNewsletter(saturdayEdition));
+
+		expect(isLocked.current).toBe(false);
+		expect(result.current).toEqual([saturdayEdition]);
 	});
 
 	it('tells each card whether its newsletter is selected', () => {

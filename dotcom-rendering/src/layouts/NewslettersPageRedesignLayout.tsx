@@ -7,6 +7,7 @@ import { NewslettersPageHeader } from '../components/NewslettersPageHeader';
 import { NewslettersPageSignUpTray } from '../components/NewslettersPageSignUpTray.island';
 import { Section } from '../components/Section';
 import { getContributionsServiceUrl } from '../lib/contributions';
+import { getNewslettersPageRecaptchaSettings } from '../lib/newslettersPageRecaptcha';
 import type { NavType } from '../model/extract-nav';
 import type { DCRNewslettersPageType } from '../types/newslettersPage';
 
@@ -29,6 +30,8 @@ export const NewslettersPageRedesignLayout = ({
 	const { editionId, pageFooter, config } = newslettersPage;
 
 	const contributionsServiceUrl = getContributionsServiceUrl(newslettersPage);
+
+	const recaptcha = getNewslettersPageRecaptchaSettings(config);
 
 	return (
 		<>
@@ -67,7 +70,11 @@ export const NewslettersPageRedesignLayout = ({
 			</main>
 
 			<Island priority="feature" defer={{ until: 'idle' }}>
-				<NewslettersPageSignUpTray />
+				<NewslettersPageSignUpTray
+					useReCaptcha={recaptcha.useReCaptcha}
+					visibleRecaptcha={recaptcha.visibleRecaptcha}
+					captchaSiteKey={recaptcha.captchaSiteKey}
+				/>
 			</Island>
 
 			<Section

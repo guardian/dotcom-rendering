@@ -1,5 +1,10 @@
 import { submitComponentEvent } from '../client/ophan/ophan';
 import type { RenderingTarget } from '../types/renderingTarget';
+import {
+	reportTrackingEvent,
+	type TrackingEventDescription,
+	type TrackingEventExtraDetails,
+} from './newsletter-sign-up-requests';
 import { newslettersPageRedesignExperiment } from './newslettersPageRedesignExperiment';
 
 /** Only the variant group sees the redesigned page */
@@ -45,23 +50,27 @@ export const trackNewsletterSelectionChange = ({
 	);
 };
 
-export const trackClearAllNewsletters = ({
-	newslettersCleared,
+type TrayInteraction =
+	| { eventDescription: 'clear-all'; newslettersCleared: number }
+	| { eventDescription: 'collapse-form'; newslettersSelected: number }
+	| { eventDescription: 'close-confirmation' };
+
+export const trackTrayInteraction = ({
 	renderingTarget,
-}: {
-	newslettersCleared: number;
-	renderingTarget: RenderingTarget;
-}): void => {
+	...interaction
+}: TrayInteraction & { renderingTarget: RenderingTarget }): void => {
 	void submitComponentEvent(
 		{
 			component: {
 				componentType: 'NEWSLETTER_SUBSCRIPTION',
 				id: NEWSLETTERS_PAGE_SIGN_UP_TRAY_COMPONENT_ID,
 			},
-			action: 'CLICK',
+			action:
+				interaction.eventDescription === 'clear-all'
+					? 'CLICK'
+					: 'CLOSE',
 			value: JSON.stringify({
-				eventDescription: 'clear-all',
-				newslettersCleared,
+				...interaction,
 				timestamp: Date.now(),
 			}),
 			abTest,
@@ -69,3 +78,25 @@ export const trackClearAllNewsletters = ({
 		renderingTarget,
 	);
 };
+
+/**
+ * Sends the sign-up form's submit, response and reCAPTCHA events to Ophan.
+ * The event name is under `message`, as for the other newsletter sign-up
+ * forms, and also under `eventDescription`, as for the tray's other events.
+ */
+export const trackSignUpTrayEvent = ({
+	eventDescription,
+	details,
+	renderingTarget,
+}: {
+	eventDescription: TrackingEventDescription;
+	details?: TrackingEventExtraDetails;
+	renderingTarget: RenderingTarget;
+}): void =>
+	reportTrackingEvent(
+		NEWSLETTERS_PAGE_SIGN_UP_TRAY_COMPONENT_ID,
+		eventDescription,
+		renderingTarget,
+		{ ...details, eventDescription },
+		abTest,
+	);

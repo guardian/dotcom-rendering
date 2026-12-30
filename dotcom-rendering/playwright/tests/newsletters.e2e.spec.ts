@@ -6,6 +6,7 @@ import {
 	newslettersPageRedesignExperiment,
 	newslettersPageRedesignParticipation,
 } from '../../src/lib/newslettersPageRedesignExperiment';
+import type { Switches } from '../../src/types/config';
 import type { FENewslettersPageType } from '../../src/types/newslettersPage';
 import { disableCMP } from '../lib/cmp';
 import { loadPage } from '../lib/load-page';
@@ -13,13 +14,20 @@ import { loadPage } from '../lib/load-page';
 const newslettersPath =
 	'/EmailNewsletters/https://www.theguardian.com/email-newsletters';
 
+type LoadNewslettersPageOptions = {
+	group?: string;
+	feFixture?: FENewslettersPageType;
+	switchOverrides?: Switches;
+};
+
 const loadNewslettersPage = async (
 	context: BrowserContext,
 	page: Page,
 	{
 		group = newslettersPageRedesignExperiment.variant,
 		feFixture = AllNewslettersUK,
-	}: { group?: string; feFixture?: FENewslettersPageType } = {},
+		switchOverrides,
+	}: LoadNewslettersPageOptions = {},
 ) => {
 	await disableCMP(context);
 	await loadPage({
@@ -30,6 +38,7 @@ const loadNewslettersPage = async (
 			configOverrides: {
 				serverSideABTests: newslettersPageRedesignParticipation(group),
 			},
+			switchOverrides,
 		},
 	});
 };
@@ -257,40 +266,72 @@ test.describe('All newsletters page redesign', () => {
 		const signUpTray = (page: Page) =>
 			page.getByRole('region', { name: 'Selected newsletters' });
 
-		test('shows the selection in the sign-up tray, and clears it', async ({
+		test('selects newsletters, clears them, then signs up from the tray', async ({
 			context,
 			page,
 		}) => {
-			await loadNewslettersPage(context, page);
+			await page.route('**/email/many', (route) =>
+				route.fulfill({ json: {} }),
+			);
+			await loadNewslettersPage(context, page, {
+				switchOverrides: { emailSignupRecaptcha: false },
+			});
 			await expect(signUpTray(page)).toHaveCount(0);
 
-			await page
-				.getByRole('button', { name: 'Sign up to First Edition' })
-				.click();
-			await page
-				.getByRole('button', { name: 'Sign up to Saturday Edition' })
-				.click();
+			const firstEdition = page.getByRole('button', {
+				name: /^(Sign up to )?First Edition( selected)?$/,
+			});
+			const selectBoth = async () => {
+				await firstEdition.click();
+				await page
+					.getByRole('button', {
+						name: 'Sign up to Saturday Edition',
+					})
+					.click();
+			};
 
-			await expect(
-				page.getByRole('button', { name: 'First Edition selected' }),
-			).toHaveAttribute('aria-pressed', 'true');
+			// The cards and the tray are separate islands sharing a selection
+			await selectBoth();
+			await expect(firstEdition).toHaveAttribute('aria-pressed', 'true');
 			await expect(signUpTray(page)).toContainText(
 				'2 newsletters selected',
 			);
-			await expect(
-				signUpTray(page).getByRole('button', {
-					name: 'Continue with 2 newsletters',
-				}),
-			).toBeVisible();
 
 			await signUpTray(page)
 				.getByRole('button', { name: 'Clear all' })
 				.click();
-
 			await expect(signUpTray(page)).toHaveCount(0);
-			await expect(
-				page.getByRole('button', { name: 'Sign up to First Edition' }),
-			).toHaveAttribute('aria-pressed', 'false');
+			await expect(firstEdition).toHaveAttribute('aria-pressed', 'false');
+
+			await selectBoth();
+			await signUpTray(page)
+				.getByRole('button', { name: 'Continue with 2 newsletters' })
+				.click();
+			await signUpTray(page)
+				.getByRole('textbox', { name: /^Enter your email/ })
+				.fill('reader@example.com');
+
+			const request = page.waitForRequest('**/email/many');
+			await signUpTray(page)
+				.getByRole('button', { name: 'Sign up to 2 newsletters' })
+				.click();
+			const body = new URLSearchParams((await request).postData() ?? '');
+			expect(body.get('email')).toBe('reader@example.com');
+			expect([
+				body.get('listNames[0]'),
+				body.get('listNames[1]'),
+			]).toEqual(['morning-briefing', 'saturday-edition']);
+
+			const confirmation = page.getByRole('region', {
+				name: 'Newsletter sign-up confirmation',
+			});
+			await expect(confirmation).toContainText('You’re signed up!');
+			await expect(firstEdition).toHaveAttribute('aria-pressed', 'false');
+
+			await confirmation
+				.getByRole('button', { name: 'Close sign-up confirmation' })
+				.click();
+			await expect(confirmation).toHaveCount(0);
 		});
 	});
 });
