@@ -1,5 +1,24 @@
 # Puzzle Page
 
+## Hub section views
+
+On the web Puzzles Hub, Ophan receives one `CONTAINER` event with action
+`VIEW` per section per page view when at least 10% of its area is in the
+viewport in a visible tab. This lets tall sections count on small screens.
+A section can register on initial load. Scrolling back or returning to the
+tab does not count it twice.
+
+The component ID matches the existing card click component, for example
+`puzzles-hub:word-games:daily`. The labels `container-id:word-games:daily`
+and `position:2` identify the nested section and its one-based position in
+rendered document order. Nested sections count separately, as do the Hub's
+useful links. Ads and omitted sections do not occupy positions.
+
+Join views and clicks by page view and section path. For example, the
+archive menu for that section uses `puzzles-archive-menu:word-games:daily`.
+The existing `clickLinkNames` identify the selected card or archive item.
+These links continue to use Ophan's automatic click tracking.
+
 ## Hub scroll depth
 
 The Web Hub reports Ophan `interaction` events with component
