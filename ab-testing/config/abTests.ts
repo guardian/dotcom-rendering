@@ -184,22 +184,6 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: false,
 	},
 	{
-		name: "commercial-prebid-failsafe-timeout",
-		description: "Testing wrapping Prebid in a failsafe timeout",
-		owners: ["commercial.dev@guardian.co.uk"],
-		expirationDate: "2027-01-19",
-		type: "client",
-		status: "OFF",
-		audienceSize: 15 / 100,
-		audienceSpace: "B",
-		groups: [
-			"control",
-			"variant-one", // Failsafe set at 3_000ms
-			"variant-two", // Failsafe set at 4_000ms
-		],
-		shouldForceMetricsCollection: true,
-	},
-	{
 		name: "commercial-mobile-above-nav-test",
 		description: "Test adding the mobile-above-nav ad slot to mobile pages",
 		owners: ["commercial.dev@guardian.co.uk"],
