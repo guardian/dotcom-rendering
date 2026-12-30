@@ -301,8 +301,8 @@ export class RenderingCDKStack extends CDKStack {
 							scaling: ecsProps.scaling,
 							provisionManagedSecurityRole:
 								ecsProps.provisionManagedSecurityRole,
-							instancesRequirements:
-								ecsProps.instancesRequirements,
+							managedInstancesCapacityProviders:
+								ecsProps.managedInstancesCapacityProviders,
 						},
 					}),
 			...(targetGroupWeights == null ? {} : { targetGroupWeights }),

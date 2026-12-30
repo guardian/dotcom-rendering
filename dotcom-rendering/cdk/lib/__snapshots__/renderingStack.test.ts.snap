@@ -2010,6 +2010,10 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -2123,8 +2127,6 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerArticlerendering9419D5F6",
@@ -2227,8 +2229,6 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -3145,6 +3145,9 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering CODE (
       "Type": "Guardian::DNS::RecordSet",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "articlerenderingEcsCluster778E37FC",
@@ -3682,6 +3685,10 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -3795,8 +3802,6 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerArticlerendering9419D5F6",
@@ -3899,8 +3904,6 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -4942,6 +4945,9 @@ exports[`The RenderingCDKStack matches the snapshot for Article Rendering PROD (
       "Type": "Guardian::DNS::RecordSet",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "articlerenderingEcsCluster778E37FC",
@@ -5429,6 +5435,10 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering CODE (us
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -5542,8 +5552,6 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering CODE (us
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerFaciarendering08D44551",
@@ -5646,8 +5654,6 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering CODE (us
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -6613,6 +6619,9 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering CODE (us
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "faciarenderingEcsClusterCBCA917A",
@@ -7101,6 +7110,10 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering PROD (us
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -7214,8 +7227,6 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering PROD (us
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerFaciarendering08D44551",
@@ -7318,8 +7329,6 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering PROD (us
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -8410,6 +8419,9 @@ exports[`The RenderingCDKStack matches the snapshot for Facia Rendering PROD (us
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "faciarenderingEcsClusterCBCA917A",
@@ -8897,6 +8909,10 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CO
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -9010,8 +9026,6 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CO
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerInteractiverenderingB2E016A6",
@@ -9114,8 +9128,6 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CO
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -10081,6 +10093,9 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering CO
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "interactiverenderingEcsClusterEDBAEDA1",
@@ -10569,6 +10584,10 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PR
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -10682,8 +10701,6 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PR
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerInteractiverenderingB2E016A6",
@@ -10786,8 +10803,6 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PR
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -11878,6 +11893,9 @@ exports[`The RenderingCDKStack matches the snapshot for Interactive Rendering PR
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "interactiverenderingEcsClusterEDBAEDA1",
@@ -12365,6 +12383,10 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering CODE 
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -12478,8 +12500,6 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering CODE 
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerTagpagerendering92E57078",
@@ -12582,8 +12602,6 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering CODE 
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -13500,6 +13518,9 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering CODE 
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "tagpagerenderingEcsClusterE7696595",
@@ -14037,6 +14058,10 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering PROD 
       "Type": "AWS::IAM::Role",
     },
     "ECSInstanceProfileBA4A4DA9": {
+      "DependsOn": [
+        "ECSInstanceRolePolicyD0240271",
+        "ECSManagedInstancesRole1E652558",
+      ],
       "Properties": {
         "Roles": [
           {
@@ -14150,8 +14175,6 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering PROD 
     },
     "EcsService81FC6EF6": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ListenerTagpagerendering92E57078",
@@ -14254,8 +14277,6 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering PROD 
     },
     "EcsServiceTaskCountTarget02FCCE22": {
       "DependsOn": [
-        "ECSInstanceProfileBA4A4DA9",
-        "ECSManagedInstancesRole1E652558",
         "EcsTaskDefinitionTaskRoleDefaultPolicy1FD2F057",
         "EcsTaskDefinitionTaskRoleB7B6D8DD",
         "ManagedInstancesCapacityProviderC2946447",
@@ -15297,6 +15318,9 @@ exports[`The RenderingCDKStack matches the snapshot for Tag Page Rendering PROD 
       "Type": "AWS::EC2::SecurityGroupEgress",
     },
     "ManagedInstancesCapacityProviderC2946447": {
+      "DependsOn": [
+        "ECSInstanceProfileBA4A4DA9",
+      ],
       "Properties": {
         "ClusterName": {
           "Ref": "tagpagerenderingEcsClusterE7696595",

@@ -1,3 +1,4 @@
+import type { EcsProps } from '@guardian/cdk/lib/experimental/patterns/gu-load-balanced-app';
 import { App, Duration, Size } from 'aws-cdk-lib';
 import type { InstanceRequirementsConfig } from 'aws-cdk-lib/aws-ec2';
 import type { RenderingCDKStackProps } from '../lib/renderingStack';
@@ -19,6 +20,16 @@ const singleTaskC8gMedium: InstanceRequirementsConfig = {
 	vCpuCountMin: 1,
 	allowedInstanceTypes: ['c8g.medium'],
 };
+const singleTaskCapacityProviders: EcsProps['managedInstancesCapacityProviders'] =
+	{
+		activeProvider: {
+			// Intentionally empty to avoid replacing the existing capacity providers.
+			// Set a version name (e.g. 'v1') when the capacity provider next needs to change.
+			// See the @guardian/cdk 67.3.4 changelog for details.
+			versionName: '',
+			instanceRequirements: singleTaskC8gMedium,
+		},
+	};
 const singleTaskMemoryAllocation = Math.round(
 	(singleTaskInstanceMemory * singleTaskPercentageMemoryAllocation) / 100,
 );
@@ -43,7 +54,7 @@ export const ArticleRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 new RenderingCDKStack(
@@ -71,7 +82,7 @@ export const ArticleRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 new RenderingCDKStack(
@@ -100,7 +111,7 @@ export const FaciaRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 new RenderingCDKStack(cdkApp, 'FaciaRendering-CODE', FaciaRenderingPropsCODE);
@@ -124,7 +135,7 @@ export const FaciaRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 new RenderingCDKStack(cdkApp, 'FaciaRendering-PROD', FaciaRenderingPropsPROD);
@@ -147,7 +158,7 @@ export const TagPageRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 
@@ -176,7 +187,7 @@ export const TagPageRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 
@@ -205,7 +216,7 @@ export const InteractiveRenderingPropsCODE: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 /** Interactive */
@@ -234,7 +245,7 @@ export const InteractiveRenderingPropsPROD: RenderingCDKStackProps = {
 				scaleOutCooldown: Duration.seconds(60),
 			},
 		},
-		instancesRequirements: singleTaskC8gMedium,
+		managedInstancesCapacityProviders: singleTaskCapacityProviders,
 	},
 };
 new RenderingCDKStack(
