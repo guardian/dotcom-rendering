@@ -44,10 +44,10 @@ const positionsEqual = (a: BridgetRect, b: BridgetRect): boolean =>
 
 const calculateAdPositions = (adSlots: HTMLDivElement[]): BridgetAdSlot[] =>
 	adSlots.map(
-		(slot) =>
+		(slot, index) =>
 			new BridgetAdSlot({
 				rect: calculateAdPosition(slot),
-				isSquare: false,
+				isSquare: index === 0,
 			}),
 	);
 
@@ -217,9 +217,10 @@ export const AdPortals = ({
 		return () => resizeObserver?.disconnect();
 	}, [adPlaceholders, rightAdPlaceholder, tryRightAligned]);
 
-	const renderAdSlot = (id: string) => (
+	const renderAdSlot = (id: string, index: number) => (
 		<AdSlot
 			key={id}
+			isFirstAdSlot={index === 0}
 			ref={(node) => {
 				if (node !== null) {
 					adSlots.current = [...adSlots.current, node];
@@ -230,12 +231,18 @@ export const AdPortals = ({
 
 	if (tryRightAligned && rightAdPlaceholder) {
 		return createPortal(
-			<>{adPlaceholders.map((ad) => renderAdSlot(ad.id))}</>,
+			<>
+				{adPlaceholders.map((ad, index) => renderAdSlot(ad.id, index))}
+			</>,
 			rightAdPlaceholder,
 		);
 	}
 
 	return (
-		<>{adPlaceholders.map((ad) => createPortal(renderAdSlot(ad.id), ad))}</>
+		<>
+			{adPlaceholders.map((ad, index) =>
+				createPortal(renderAdSlot(ad.id, index), ad),
+			)}
+		</>
 	);
 };
