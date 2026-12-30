@@ -8,10 +8,8 @@ import {
 } from '../lib/newslettersPageSelection';
 import { trackClearAllNewsletters } from '../lib/newslettersPageSelectionTracking';
 import { useConfig } from './ConfigContext';
-import {
-	NewslettersPageSignUpTraySelection,
-	pluraliseNewsletters,
-} from './NewslettersPageSignUpTraySelection';
+import { NewslettersPageSignUpTraySelection } from './NewslettersPageSignUpTraySelection';
+import { pluraliseNewsletters } from './NewslettersPageSignUpTrayShared';
 
 const stickyStyles = css`
 	position: sticky;
