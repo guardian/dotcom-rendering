@@ -9,7 +9,10 @@ const meta = preview.meta({
 		chromatic: {
 			modes: {
 				'vertical mobile': allModes['vertical mobile'],
+				'vertical phablet': allModes['vertical phablet'],
+				'vertical tablet': allModes['vertical tablet'],
 				'vertical desktop': allModes['vertical desktop'],
+				'vertical leftCol': allModes['vertical leftCol'],
 				'vertical wide': allModes['vertical wide'],
 			},
 		},

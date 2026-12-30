@@ -1,22 +1,19 @@
 import { css } from '@emotion/react';
-import {
-	from,
-	space,
-	textSans12,
-	textSans14,
-	textSansBold14,
-} from '@guardian/source/foundations';
-import type { ThemeButton, ThemeLink } from '@guardian/source/react-components';
-import {
-	Button,
-	ButtonLink,
-	SvgGuardianLogo,
-	SvgNewsletterFilled,
-} from '@guardian/source/react-components';
+import { from, space, textSans14 } from '@guardian/source/foundations';
+import type { ThemeLink } from '@guardian/source/react-components';
+import { Button, ButtonLink } from '@guardian/source/react-components';
 import { center } from '../lib/center';
-import { generateImageURL } from '../lib/image';
 import type { SelectedNewsletter } from '../lib/newslettersPageSelection';
 import { palette } from '../palette';
+import {
+	mobileEdgeInset,
+	pluraliseNewsletters,
+	SelectedNewslettersSummary,
+	trayButtonTheme,
+	TrayLogo,
+	trayStyles,
+	wideLeftInset,
+} from './NewslettersPageSignUpTrayShared';
 
 type Props = {
 	selectedNewsletters: readonly SelectedNewsletter[];
@@ -24,33 +21,9 @@ type Props = {
 	onContinue?: () => void;
 };
 
-/** Thumbnails shown before the rest are summarised in a `+N` pill */
-const maxThumbnails = 2;
-
-const thumbnailSize = 38;
-const thumbnailBorder = 2;
-/** Each thumbnail overlaps the one before by 6px */
-const thumbnailOverlap = 6;
-/** The `+N` pill is smaller than a thumbnail and overlaps it by 7px */
-const countPillWidth = 34;
-const countPillHeight = 26;
-const countPillOverlap = 7;
-
-export const pluraliseNewsletters = (count: number): string =>
-	`${count} newsletter${count === 1 ? '' : 's'}`;
-
-/** The background and top border run the full width of the viewport */
-const trayStyles = css`
-	width: 100%;
-	background-color: ${palette('--newsletters-page-tray-background')};
-	border-top: 1px solid ${palette('--newsletters-page-tray-border')};
-	/* Keeps the button clear of the home indicator on notched phones */
-	padding-bottom: env(safe-area-inset-bottom);
-`;
-
 /**
- * Follows the page grid. Two rows on mobile; one 83px row from desktop
- * (82px plus the border).
+ * Two rows on mobile, with the actions on the right from 660px (phablet).
+ * On wide screens Continue follows the fixed-width summary instead.
  */
 const trayContentStyles = css`
 	${center}
@@ -61,57 +34,23 @@ const trayContentStyles = css`
 		'summary clear'
 		'continue continue';
 
-	${from.desktop} {
-		grid-template-columns: auto auto auto auto minmax(0, 1fr);
-		grid-template-areas: 'logo divider summary continue clear';
+	${from.phablet} {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-areas: 'summary continue clear';
 		align-items: start;
-		height: 82px;
+		min-height: 67px;
 		padding: 0 ${space[5]}px;
 	}
 
+	${from.leftCol} {
+		grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+		grid-template-areas: 'logo divider summary continue clear';
+		min-height: 82px;
+	}
+
 	${from.wide} {
-		/* From Figma; not a Source spacing token */
-		padding-left: 104px;
-	}
-`;
-
-const logoStyles = css`
-	display: none;
-
-	${from.desktop} {
-		grid-area: logo;
-		display: block;
-		padding-top: ${space[4]}px;
-		/* Removes the gap below the inline SVG */
-		line-height: 0;
-
-		/* The fill attribute can't use a custom property */
-		svg {
-			fill: ${palette('--newsletters-page-tray-logo')};
-		}
-	}
-`;
-
-const dividerStyles = css`
-	display: none;
-
-	${from.desktop} {
-		grid-area: divider;
-		display: block;
-		align-self: stretch;
-		width: 1px;
-		/* 18px to the summary (Figma), less the 1px rule */
-		margin: 0 17px 0 ${space[5]}px;
-		background-color: ${palette('--newsletters-page-tray-divider')};
-	}
-`;
-
-/** The top row on mobile has a rule below it, across both cells */
-const mobileRowRuleStyles = css`
-	border-bottom: 1px solid ${palette('--newsletters-page-tray-divider')};
-
-	${from.desktop} {
-		border-bottom: none;
+		grid-template-columns: auto auto auto auto minmax(0, 1fr);
+		padding-left: ${wideLeftInset}px;
 	}
 `;
 
@@ -121,91 +60,24 @@ const summaryStyles = css`
 	align-items: center;
 	gap: ${space[2]}px;
 	min-width: 0;
-	padding: ${space[3]}px ${space[3]}px ${space[3]}px 10px;
+	padding: ${space[3]}px ${space[3]}px ${space[3]}px ${mobileEdgeInset}px;
+	border-bottom: 1px solid ${palette('--newsletters-page-tray-divider')};
 
-	${from.desktop} {
-		/* Keeps "Continue" in place as the count changes */
-		width: 300px;
+	${from.phablet} {
 		/* Centres the summary on the 44px button beside it */
 		min-height: 44px;
 		box-sizing: content-box;
+		padding: ${space[3]}px 0;
+		border-bottom: none;
+	}
+
+	${from.leftCol} {
 		padding: ${space[4]}px 0 0;
 	}
-`;
 
-const thumbnailsStyles = css`
-	display: flex;
-	flex: 0 0 auto;
-	align-items: center;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-`;
-
-const thumbnailStyles = css`
-	box-sizing: border-box;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: ${thumbnailSize}px;
-	height: ${thumbnailSize}px;
-	border: ${thumbnailBorder}px solid
-		${palette('--newsletters-page-tray-background')};
-	border-radius: 50%;
-	overflow: hidden;
-
-	:not(:first-child) {
-		margin-left: -${thumbnailOverlap}px;
-	}
-`;
-
-const thumbnailImageStyles = css`
-	display: block;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-`;
-
-const thumbnailFallbackStyles = css`
-	background-color: ${palette(
-		'--newsletters-page-card-image-fallback-background',
-	)};
-	svg {
-		width: 60%;
-		height: 60%;
-		fill: ${palette('--newsletters-page-card-image-fallback-icon')};
-	}
-`;
-
-const countPillStyles = css`
-	${textSans12};
-	box-sizing: border-box;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-width: ${countPillWidth}px;
-	height: ${countPillHeight}px;
-	margin-left: -${countPillOverlap}px;
-	padding: 0 ${space[1]}px;
-	border: ${thumbnailBorder}px solid
-		${palette('--newsletters-page-tray-background')};
-	border-radius: ${countPillHeight / 2}px;
-	letter-spacing: 0.07em;
-	background-color: ${palette(
-		'--newsletters-page-tray-count-pill-background',
-	)};
-	color: ${palette('--newsletters-page-tray-count-pill-text')};
-`;
-
-const countStyles = css`
-	${textSans14};
-	flex: 1 1 auto;
-	min-width: 0;
-	margin: 0;
-	color: ${palette('--newsletters-page-tray-text')};
-
-	strong {
-		${textSansBold14};
+	${from.wide} {
+		/* Keeps "Continue" in place as the count changes */
+		width: 300px;
 	}
 `;
 
@@ -213,12 +85,24 @@ const clearAllStyles = css`
 	grid-area: clear;
 	display: flex;
 	align-items: center;
-	padding: ${space[3]}px 10px ${space[3]}px 0;
+	padding: ${space[3]}px ${mobileEdgeInset}px ${space[3]}px 0;
+	border-bottom: 1px solid ${palette('--newsletters-page-tray-divider')};
 
-	${from.desktop} {
+	${from.phablet} {
+		min-height: 44px;
+		padding: ${space[3]}px 0 ${space[3]}px ${space[4]}px;
+		border-bottom: none;
+	}
+
+	${from.leftCol} {
 		/* Sits at the top of the row, level with the logo */
 		justify-self: end;
-		padding: ${space[4]}px 0 0;
+		min-height: 0;
+		padding: ${space[4]}px 0 0 ${space[4]}px;
+	}
+
+	${from.wide} {
+		padding-left: 0;
 	}
 `;
 
@@ -234,10 +118,18 @@ const clearAllTheme: Partial<ThemeLink> = {
 
 const continueStyles = css`
 	grid-area: continue;
-	padding: ${space[3]}px 10px ${space[5]}px;
+	padding: ${space[3]}px ${mobileEdgeInset}px ${space[5]}px;
 
-	${from.desktop} {
-		padding: ${space[4]}px 0 0 ${space[5]}px;
+	${from.phablet} {
+		padding: ${space[3]}px 0;
+	}
+
+	${from.leftCol} {
+		padding: ${space[4]}px 0 0;
+	}
+
+	${from.wide} {
+		padding-left: ${space[5]}px;
 	}
 `;
 
@@ -245,37 +137,13 @@ const continueButtonStyles = css`
 	width: 100%;
 	justify-content: center;
 
-	${from.desktop} {
-		width: auto;
+	${from.phablet} {
+		width: 260px;
 	}
 `;
 
-const continueButtonTheme: Partial<ThemeButton> = {
-	backgroundPrimary: palette('--newsletters-page-tray-button-background'),
-	backgroundPrimaryHover: palette('--newsletters-page-tray-button-hover'),
-	textPrimary: palette('--newsletters-page-tray-button-text'),
-};
-
-const Thumbnail = ({ illustrationSquare }: SelectedNewsletter) =>
-	illustrationSquare !== undefined && illustrationSquare !== '' ? (
-		<li css={thumbnailStyles}>
-			<img
-				css={thumbnailImageStyles}
-				src={generateImageURL({
-					mainImage: illustrationSquare,
-					imageWidth: thumbnailSize,
-					resolution: 'high',
-					aspectRatio: '1:1',
-				})}
-				alt=""
-				decoding="async"
-			/>
-		</li>
-	) : (
-		<li css={[thumbnailStyles, thumbnailFallbackStyles]}>
-			<SvgNewsletterFilled />
-		</li>
-	);
+/** Lets the tray move focus back to "Continue" when the form collapses */
+export const CONTINUE_FOCUS_TARGET = 'continue';
 
 /**
  * The sign-up tray's "Select newsletters" state. Presentational only;
@@ -287,45 +155,29 @@ export const NewslettersPageSignUpTraySelection = ({
 	onContinue,
 }: Props) => {
 	const count = selectedNewsletters.length;
-	const thumbnails = selectedNewsletters.slice(0, maxThumbnails);
-	const remaining = count - thumbnails.length;
 
 	return (
 		<div css={trayStyles} data-component="newsletters-page-sign-up-tray">
 			<div css={trayContentStyles}>
-				<div css={logoStyles} aria-hidden="true">
-					<SvgGuardianLogo width={118} />
-				</div>
-				<div css={dividerStyles} aria-hidden="true" />
-				<div css={[summaryStyles, mobileRowRuleStyles]}>
-					{/* The count below already says how many are selected */}
-					<ul css={thumbnailsStyles} aria-hidden="true">
-						{thumbnails.map((newsletter) => (
-							<Thumbnail
-								key={newsletter.identityName}
-								{...newsletter}
-							/>
-						))}
-						{remaining > 0 && (
-							<li css={countPillStyles}>+{remaining}</li>
-						)}
-					</ul>
-					<p css={countStyles}>
-						<strong>{pluraliseNewsletters(count)}</strong> selected
-					</p>
+				<TrayLogo breakpoint="leftCol" />
+				<div css={summaryStyles}>
+					<SelectedNewslettersSummary
+						selectedNewsletters={selectedNewsletters}
+					/>
 				</div>
 				<div css={continueStyles}>
 					<Button
 						type="button"
 						priority="primary"
-						theme={continueButtonTheme}
+						theme={trayButtonTheme}
 						cssOverrides={continueButtonStyles}
 						onClick={onContinue}
+						data-tray-focus={CONTINUE_FOCUS_TARGET}
 					>
 						Continue with {pluraliseNewsletters(count)}
 					</Button>
 				</div>
-				<div css={[clearAllStyles, mobileRowRuleStyles]}>
+				<div css={clearAllStyles}>
 					<ButtonLink
 						type="button"
 						priority="primary"

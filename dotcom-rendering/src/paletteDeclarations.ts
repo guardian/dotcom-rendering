@@ -8263,6 +8263,22 @@ const paletteColours = {
 		light: () => sourcePalette.neutral[73],
 		dark: () => sourcePalette.neutral[38],
 	},
+	'--newsletters-page-tray-error': {
+		light: () => sourcePalette.error[400],
+		dark: () => sourcePalette.error[500],
+	},
+	'--newsletters-page-tray-icon': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-tray-icon-button-background': {
+		light: () => transparentColour(sourcePalette.neutral[0], 0.05),
+		dark: () => transparentColour(sourcePalette.neutral[100], 0.1),
+	},
+	'--newsletters-page-tray-icon-button-hover': {
+		light: () => transparentColour(sourcePalette.neutral[0], 0.1),
+		dark: () => transparentColour(sourcePalette.neutral[100], 0.2),
+	},
 	'--newsletters-page-tray-link': {
 		light: () => sourcePalette.brand[400],
 		dark: () => sourcePalette.neutral[86],
@@ -8271,9 +8287,22 @@ const paletteColours = {
 		light: () => sourcePalette.neutral[0],
 		dark: () => sourcePalette.neutral[100],
 	},
+	'--newsletters-page-tray-success-icon': {
+		light: () => sourcePalette.success[400],
+		dark: () => sourcePalette.success[500],
+	},
 	'--newsletters-page-tray-text': {
 		light: () => sourcePalette.neutral[20],
 		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-tray-text-strong': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[86],
+	},
+	/** Darker than Figma's #707070, which fails WCAG AA on the tray background */
+	'--newsletters-page-tray-text-subdued': {
+		light: () => sourcePalette.neutral[38],
+		dark: () => sourcePalette.neutral[73],
 	},
 	'--numbered-list-heading': {
 		light: numberedListHeadingLight,
