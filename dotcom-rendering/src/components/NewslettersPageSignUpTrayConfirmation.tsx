@@ -115,7 +115,7 @@ export const NewslettersPageSignUpTrayConfirmation = ({ onClose }: Props) => (
 					<SvgTickRound />
 					<span>
 						<strong>You’re signed up!</strong> Your newsletters will
-						arrive to your email inbox.
+						arrive in your email inbox.
 					</span>
 				</p>
 			</div>
