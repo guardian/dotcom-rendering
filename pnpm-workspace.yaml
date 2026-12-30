@@ -36,3 +36,5 @@ minimumReleaseAgeExclude:
   - '@guardian/*'
 overrides:
   '@storybook/builder-webpack5>webpack-dev-middleware': '>=7.4.6'
+  'css-select': '>=7.0.0'
+  'htmlparser2': '>=12.0.0'
