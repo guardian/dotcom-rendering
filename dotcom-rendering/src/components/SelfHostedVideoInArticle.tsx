@@ -39,7 +39,10 @@ const immersiveMainMediaStyles = css`
 			height: 100%;
 			aspect-ratio: auto;
 			object-fit: cover;
+		}
 
+		video,
+		.self-hosted-video-poster {
 			${until.tablet} {
 				object-position: center top;
 			}
@@ -48,7 +51,8 @@ const immersiveMainMediaStyles = css`
 `;
 
 const verticalImmersiveMainMediaStyles = css`
-	&& video {
+	&& video,
+	&& .self-hosted-video-poster {
 		object-position: center top;
 	}
 `;

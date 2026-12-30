@@ -463,22 +463,24 @@ export const SelfHostedVideo = ({
 		containerAspectRatioDesktop !== undefined &&
 		containerAspectRatioDesktop < aspectRatioOfVisibleVideo;
 
-	const optimisedPosterImage = showPosterImage
-		? getOptimisedPosterImage(
-				posterImage,
-				posterImageAspectRatio,
-				isTabletOrAbove,
-				/**
-				 * When the video is horizontally letterboxed (grey bars appear at the top and bottom), the
-				 * height of the video is not known, so we measure
-				 * the container. Otherwise, the video element matches the
-				 * rendered width, so we measure the video directly.
-				 */
-				isGreyBarsAtTopAndBottomOnDesktop
-					? videoContainerRef
-					: videoRef,
-			)
-		: undefined;
+	const showPosterOverlay = playerState === 'PAUSED_BY_BROWSER';
+	const optimisedPosterImage =
+		showPosterImage || showPosterOverlay
+			? getOptimisedPosterImage(
+					posterImage,
+					posterImageAspectRatio,
+					isTabletOrAbove,
+					/**
+					 * When the video is horizontally letterboxed (grey bars appear at the top and bottom), the
+					 * height of the video is not known, so we measure
+					 * the container. Otherwise, the video element matches the
+					 * rendered width, so we measure the video directly.
+					 */
+					isGreyBarsAtTopAndBottomOnDesktop
+						? videoContainerRef
+						: videoRef,
+				)
+			: undefined;
 
 	const ophanVideoStyle = videoStyle.toLowerCase() as OphanVideoStyle;
 
@@ -890,10 +892,6 @@ export const SelfHostedVideo = ({
 	 * browser. Therefore we need to apply the pause state to the video.
 	 */
 	const handlePause = () => {
-		if (!videoStyleSettings.isInteractive) {
-			return;
-		}
-
 		if (
 			playerState === 'PAUSED_BY_USER' ||
 			playerState === 'PAUSED_BY_INTERSECTION_OBSERVER'
@@ -1103,6 +1101,7 @@ export const SelfHostedVideo = ({
 						width={width}
 						height={height}
 						posterImage={optimisedPosterImage}
+						showPosterOverlay={showPosterOverlay}
 						FallbackImageComponent={FallbackImageComponent}
 						currentTime={currentTime}
 						duration={duration}

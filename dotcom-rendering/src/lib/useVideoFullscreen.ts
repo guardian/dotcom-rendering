@@ -51,6 +51,10 @@ const displayFullscreenStyle = css`
 		aspect-ratio: auto;
 		object-fit: contain;
 	}
+
+	.self-hosted-video-poster {
+		object-fit: contain;
+	}
 `;
 
 /**
