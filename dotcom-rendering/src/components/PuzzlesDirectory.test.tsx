@@ -91,6 +91,18 @@ describe('Maxi crossword card', () => {
 	);
 });
 
+describe('"New" badge', () => {
+	it.each([
+		['wordbox', true],
+		['colour-connect', true],
+		['impostors', true],
+		['word-wheel', false],
+	])('on a %s card: %s', (type, isNew) => {
+		render(<PuzzleCard isFeatured={false} item={item({ type })} />);
+		expect(screen.queryAllByText('New')).toHaveLength(isNew ? 1 : 0);
+	});
+});
+
 describe('PuzzlesDirectory', () => {
 	describe('Hub click tracking', () => {
 		it('numbers rendered cards across non-empty rows independently of puzzle indices', () => {

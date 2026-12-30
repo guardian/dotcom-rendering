@@ -15,12 +15,17 @@ const games = entries.filter(
 describe('inProgressDisplay', () => {
 	it('has an entry for every puzzle family', () => {
 		expect(games.map(([puzzleType]) => puzzleType).sort()).toEqual([
+			'COLOURCONNECT_EASY',
+			'COLOURCONNECT_HARD',
+			'COLOURCONNECT_MEDIUM',
 			'FILMREVEAL',
+			'IMPOSTORS_MEDIUM',
 			'ONTHEBALL',
 			'SUDOKU_EASY',
 			'SUDOKU_HARD',
 			'SUDOKU_KILLER',
 			'SUDOKU_MEDIUM',
+			'WORDBOX_MEDIUM',
 			'WORDIPLY',
 			'WORDWHEEL',
 		]);

@@ -31,6 +31,11 @@ const puzzleTypesByCard = new Map<string, string>([
 	['wordiply:all', 'WORDIPLY'],
 	['film-reveal:all', 'FILMREVEAL'],
 	['on-the-ball:all', 'ONTHEBALL'],
+	['wordbox:all', 'WORDBOX_MEDIUM'],
+	['colour-connect:easy', 'COLOURCONNECT_EASY'],
+	['colour-connect:medium', 'COLOURCONNECT_MEDIUM'],
+	['colour-connect:hard', 'COLOURCONNECT_HARD'],
+	['impostors:all', 'IMPOSTORS_MEDIUM'],
 ]);
 
 export const puzzleTypeForCard = (item: PuzzleItem): string | undefined =>

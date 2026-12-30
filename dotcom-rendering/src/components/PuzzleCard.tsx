@@ -70,18 +70,21 @@ const puzzleColours = (item: PuzzleItem) => {
 		case 'crossword':
 			return { background: palette.news[800], title: palette.news[300] };
 		case 'sudoku':
+		case 'colour-connect':
 			return {
 				background: palette.sport[800],
 				title: palette.sport[400],
 			};
 		case 'wordiply':
 		case 'word-wheel':
+		case 'wordbox':
 			return {
 				background: palette.opinion[800],
 				title: palette.opinion[400],
 			};
 		case 'film-reveal':
 		case 'on-the-ball':
+		case 'impostors':
 		case 'trivia': {
 			const { tint, primary } = getPuzzleGroupPalette('trivia');
 			return { background: tint, title: primary };
@@ -93,6 +96,9 @@ const puzzleColours = (item: PuzzleItem) => {
 			};
 	}
 };
+
+/** Recently launched games, besides Maxi, whose cards carry the "New" badge. */
+const newGames = ['wordbox', 'colour-connect', 'impostors'];
 
 const cardStyles = (
 	variant: PuzzleItem['cardVariant'],
@@ -359,7 +365,9 @@ export const PuzzleCard = ({
 					src={image}
 				/>
 			)}
-			{isMaxi && <span css={newBadgeStyles}>New</span>}
+			{(isMaxi || newGames.includes(item.type)) && (
+				<span css={newBadgeStyles}>New</span>
+			)}
 			{isInProgress && (
 				<span css={[playedStyles, inProgressStyles]}>
 					<span css={progressTrackStyles} aria-hidden="true">

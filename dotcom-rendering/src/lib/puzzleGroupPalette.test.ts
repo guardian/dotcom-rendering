@@ -58,6 +58,9 @@ describe('puzzleGroupForItemType', () => {
 		['trivia', 'trivia'],
 		['film-reveal', 'trivia'],
 		['on-the-ball', 'trivia'],
+		['wordbox', 'word-games'],
+		['colour-connect', 'logic-puzzles'],
+		['impostors', 'trivia'],
 	])('maps %s to %s', (type, group) => {
 		expect(puzzleGroupForItemType(type)).toBe(group);
 	});

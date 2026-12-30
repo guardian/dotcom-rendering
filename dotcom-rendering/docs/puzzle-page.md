@@ -72,6 +72,14 @@ Only messages from the current iframe window and expected origin are accepted.
   a solve. A correct player guess confirms an On the Ball solve for the finish
   and subsequent result actions. A single correct film only fills one cell,
   so Film Reveal leaves the outcome unknown at the end of the game.
+- **Wordbox, Colour connect and Impostors (PZLR)** send `level_completed` for a
+  finish, including a lost game or a Reveal. It counts as a solve
+  unless `is_won` is false or `revealed` is true: games that cannot be lost, such as
+  Colour connect, omit `is_won`. `level_result_shared` is tracked as a
+  Share. A saved status of `completed` does not prove a solve. Readers can open
+  another day's level from the game's own archive, so events whose `level_id` is
+  not the page's own are ignored, for tracking and for saved progress.
+  `level_started`, the first move, saves the game as in progress.
 - **Wordiply** has open tracking only. The current web integration has no
   confirmed message for a finish, copy or share.
 

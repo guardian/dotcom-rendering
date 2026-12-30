@@ -796,6 +796,159 @@ describe('PuzzleIframe', () => {
 			);
 		});
 
+		describe('progress and Ophan events', () => {
+			const levelId = 'm9abc12d-xyz4567';
+			const progressIdentity = {
+				puzzleId: `pzlr-wordbox-medium-${levelId}`,
+				puzzleType: 'WORDBOX_MEDIUM',
+				publishDate: '2026-12-16T00:00:00Z',
+			};
+			const tracking = {
+				gameId: 'puzzles-and-games/word-games/wordbox/2026-12-16',
+				reportOpen: () => undefined,
+			};
+			const labels = [
+				'puzzleTypeL1:word',
+				'puzzleTypeL2:wordbox',
+				'puzzleTypeL3:wordbox',
+			];
+
+			const open = async (gameStatus = 'not-started') => {
+				mockedGetAuthStatus.mockResolvedValue(signedIn('reader'));
+				jest.mocked(global.fetch).mockResolvedValueOnce({
+					ok: true,
+					json: () =>
+						Promise.resolve({ gameUrl: pzlrUrl, gameStatus }),
+				} as Response);
+				render(
+					<PuzzleIframe
+						puzzleConfig={puzzleConfigs.wordbox!}
+						title="Wordbox"
+						darkModeAvailable={false}
+						puzzleDate="2026-12-16"
+						gameUrl={pzlrUrl}
+						progressIdentity={progressIdentity}
+						tracking={tracking}
+					/>,
+				);
+				const iframe =
+					testScreen.getByTitle<HTMLIFrameElement>('Wordbox');
+				await waitFor(() => expect(iframe).toHaveAttribute('src'));
+				return (
+					name: string,
+					props: Record<string, unknown> = {},
+					origin = 'https://game.puzzlr.net',
+					source: Window | null = iframe.contentWindow,
+				) =>
+					act(() => {
+						window.dispatchEvent(
+							new MessageEvent('message', {
+								origin,
+								source,
+								data: {
+									source: 'puzzlr',
+									name,
+									props: { level_id: levelId, ...props },
+								},
+							}),
+						);
+					});
+			};
+
+			it('saves the first move and the finish, and tracks a solve once', async () => {
+				const send = await open();
+				send('puzzlr:ready');
+				send('game_viewed');
+				expect(reportPuzzleProgress).not.toHaveBeenCalled();
+
+				send('level_started');
+				expect(reportPuzzleProgress).toHaveBeenLastCalledWith({
+					...progressIdentity,
+					gameStatus: 'in-progress',
+					progress: 1,
+				});
+				send('level_completed', { is_won: true });
+				send('level_completed', { is_won: true });
+				expect(reportPuzzleProgress).toHaveBeenLastCalledWith({
+					...progressIdentity,
+					gameStatus: 'completed',
+					progress: 100,
+				});
+				send('level_result_shared');
+
+				expect(
+					jest
+						.mocked(submitComponentEvent)
+						.mock.calls.map(([{ component }]) => component),
+				).toEqual([
+					{
+						id: 'puzzles-game-complete',
+						componentType: 'CONTAINER',
+						labels: [...labels, 'is_complete:true'],
+					},
+					{
+						id: 'puzzles-game-share',
+						componentType: 'CONTAINER',
+						labels: [...labels, 'is_complete:true'],
+					},
+				]);
+			});
+
+			it.each([
+				['lost', { is_won: false }],
+				['revealed', { is_won: true, revealed: true }],
+			])(
+				'saves a %s game as finished without calling it a solve',
+				async (_, props) => {
+					const send = await open();
+					send('level_completed', props);
+					expect(reportPuzzleProgress).toHaveBeenCalledWith(
+						expect.objectContaining({ gameStatus: 'completed' }),
+					);
+					expect(
+						jest.mocked(submitComponentEvent).mock.calls[0]?.[0]
+							.component.labels,
+					).toEqual(labels);
+				},
+			);
+
+			it('counts a finish as a solve when the game cannot be lost', async () => {
+				const send = await open();
+				send('level_completed');
+				expect(
+					jest.mocked(submitComponentEvent).mock.calls[0]?.[0]
+						.component.labels,
+				).toEqual([...labels, 'is_complete:true']);
+			});
+
+			it("ignores another day's level, and messages from elsewhere", async () => {
+				const send = await open();
+				const otherLevel = {
+					level_id: 'm8zzz99z-abc1234',
+					is_won: true,
+				};
+				send('level_started', otherLevel);
+				send('level_completed', otherLevel);
+				send('level_result_shared', otherLevel);
+				send(
+					'level_completed',
+					{ is_won: true },
+					'https://other.example',
+				);
+				send('level_completed', { is_won: true }, undefined, window);
+				expect(reportPuzzleProgress).not.toHaveBeenCalled();
+				expect(submitComponentEvent).not.toHaveBeenCalled();
+			});
+
+			it('does not reopen or recount a game already finished', async () => {
+				const send = await open('completed');
+				send('level_started');
+				expect(reportPuzzleProgress).not.toHaveBeenCalled();
+				send('level_completed', { is_won: true });
+				expect(submitComponentEvent).not.toHaveBeenCalled();
+			});
+		});
+
 		it('loads the resize script once, however often the game mounts', async () => {
 			const { unmount } = await renderWordbox();
 			unmount();

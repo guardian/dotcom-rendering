@@ -1,6 +1,7 @@
 import type { ComponentEvent } from '@guardian/ophan-tracker-js';
 import type { PuzzlesArchiveItem } from '../types/puzzlesPage';
 import { movieGridGames } from './puzzleProgress/adapters/movieGrid';
+import { pzlrGames } from './puzzleProgress/adapters/pzlr';
 import type { GameStatus } from './puzzleProgress/types';
 
 export type PuzzleTrackingContext = {
@@ -15,6 +16,15 @@ const games: Record<string, readonly [string, string, string] | undefined> = {
 	wordiply: ['word', 'wordiply', 'wordiply'],
 	'film-reveal': ['quiz', 'film_reveal', 'film_reveal'],
 	'on-the-ball': ['quiz', 'on_the_ball', 'on_the_ball'],
+	wordbox: ['word', 'wordbox', 'wordbox'],
+	'colour-connect-easy': ['logic', 'colour_connect', 'easy_colour_connect'],
+	'colour-connect-medium': [
+		'logic',
+		'colour_connect',
+		'medium_colour_connect',
+	],
+	'colour-connect-hard': ['logic', 'colour_connect', 'hard_colour_connect'],
+	impostors: ['quiz', 'impostors', 'impostors'],
 };
 
 export const puzzleLabels = (series: string): string[] => {
@@ -45,6 +55,16 @@ export const archiveSeries = (type: string): string => {
 			return 'film-reveal';
 		case 'ONTHEBALL':
 			return 'on-the-ball';
+		case 'WORDBOX_MEDIUM':
+			return 'wordbox';
+		case 'COLOURCONNECT_EASY':
+			return 'colour-connect-easy';
+		case 'COLOURCONNECT_MEDIUM':
+			return 'colour-connect-medium';
+		case 'COLOURCONNECT_HARD':
+			return 'colour-connect-hard';
+		case 'IMPOSTORS_MEDIUM':
+			return 'impostors';
 		default:
 			return type.toLowerCase().replaceAll('_', '-');
 	}
@@ -87,8 +107,8 @@ export const initialPuzzleCompletion = (
 ): boolean | undefined => {
 	if (status === undefined) return undefined;
 	if (status !== 'completed') return false;
-	// MovieGrid saves Give up and a successful solve with the same status.
-	return movieGridGames[series] ? undefined : true;
+	// MovieGrid and PZLR save giving up or losing and a solve with the same status.
+	return (movieGridGames[series] ?? pzlrGames[series]) ? undefined : true;
 };
 
 const completionLabels = (isComplete: boolean | undefined): string[] =>

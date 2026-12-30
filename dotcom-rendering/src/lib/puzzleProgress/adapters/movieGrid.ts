@@ -1,3 +1,4 @@
+import { isIdentityFor } from '../isIdentityFor';
 import type {
 	PuzzleProgressAdapter,
 	PuzzleProgressEvent,
@@ -41,16 +42,7 @@ export const createMovieGridAdapter = (
 	game: MovieGridGame,
 	identity: PuzzleProgressIdentity,
 ): PuzzleProgressAdapter | undefined => {
-	if (
-		!identity.puzzleId.trim() ||
-		identity.puzzleType !== game.puzzleType ||
-		!/^\d{4}-\d{2}-\d{2}T00:00:00Z$/.test(identity.publishDate) ||
-		!Number.isFinite(Date.parse(identity.publishDate)) ||
-		new Date(identity.publishDate).toISOString() !==
-			identity.publishDate.replace('Z', '.000Z')
-	) {
-		return undefined;
-	}
+	if (!isIdentityFor(identity, game.puzzleType)) return undefined;
 
 	let completed = false;
 

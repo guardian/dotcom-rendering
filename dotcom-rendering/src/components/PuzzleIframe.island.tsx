@@ -16,6 +16,11 @@ import {
 	matchesMovieGridEvent,
 	movieGridGames,
 } from '../lib/puzzleProgress/adapters/movieGrid';
+import {
+	createPzlrAdapter,
+	parsePzlrLevelEvent,
+	pzlrGames,
+} from '../lib/puzzleProgress/adapters/pzlr';
 import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
 import type {
 	GameStatus,
@@ -334,6 +339,10 @@ const usePuzzleMessages = (
 		puzzleConfig.iframe.provider === 'moviegrid'
 			? movieGridGames[puzzleConfig.slug]
 			: undefined;
+	const pzlrType =
+		puzzleConfig.iframe.provider === 'pzlr'
+			? pzlrGames[puzzleConfig.slug]
+			: undefined;
 
 	// Theme changes reload the frame, but are still the same reader and game.
 	const finished = useRef(false);
@@ -349,10 +358,17 @@ const usePuzzleMessages = (
 			? createAmuseLabsAdapter()
 			: movieGrid && progressIdentity
 				? createMovieGridAdapter(movieGrid, progressIdentity)
-				: undefined;
-		if (!adapter && !movieGrid) return;
-		const origin = isAmuseLabs ? AMUSELABS_ORIGIN : movieGrid?.origin;
-		if (new URL(iframeSrc).origin !== origin) return;
+				: pzlrType && progressIdentity
+					? createPzlrAdapter(pzlrType, progressIdentity)
+					: undefined;
+		if (!adapter && !movieGrid && !pzlrType) return;
+		const origin = isAmuseLabs
+			? AMUSELABS_ORIGIN
+			: pzlrType
+				? PZLR_ORIGIN
+				: movieGrid?.origin;
+		const frameUrl = new URL(iframeSrc);
+		if (frameUrl.origin !== origin) return;
 
 		const report = (action: 'complete' | 'copy' | 'share') => {
 			if (!gameId) return;
@@ -373,7 +389,7 @@ const usePuzzleMessages = (
 			isComplete.current = confirmedSolve ? true : undefined;
 			// AmuseLabs replays PUZZLE_COMPLETE on load. MovieGrid can
 			// legitimately end without an input when the reader gives up.
-			if (movieGrid || interacted) report('complete');
+			if (movieGrid || pzlrType || interacted) report('complete');
 		};
 
 		let guessedPlayer = false;
@@ -400,6 +416,25 @@ const usePuzzleMessages = (
 				const progress =
 					adapter && handleMovieGridMessage(adapter, event.data);
 				if (progress) void reportPuzzleProgress(progress);
+				return;
+			}
+
+			if (pzlrType) {
+				const level = parsePzlrLevelEvent(event.data);
+				if (!level) return;
+				const started = adapter?.update(event.data);
+				// Starting again must not undo a finish already saved.
+				if (started && !finished.current) {
+					void reportPuzzleProgress(started);
+				}
+				const completed = adapter?.complete(event.data);
+				if (completed) void reportPuzzleProgress(completed);
+				// The game's own archive can open another day's level in the frame.
+				if (level.levelId !== frameUrl.searchParams.get('game-level')) {
+					return;
+				}
+				if (level.name === 'level_completed') finish(level.isSolved);
+				if (level.name === 'level_result_shared') report('share');
 				return;
 			}
 
@@ -435,6 +470,7 @@ const usePuzzleMessages = (
 	}, [
 		isAmuseLabs,
 		movieGrid,
+		pzlrType,
 		progressIdentity,
 		iframeRef,
 		iframeSrc,
