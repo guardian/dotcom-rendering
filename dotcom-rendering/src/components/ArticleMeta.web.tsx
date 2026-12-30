@@ -348,12 +348,12 @@ export const ArticleMeta = ({
 		hasPreferredSourceButton(renderingTarget, format, isPuzzlePage) &&
 		!isBrandedTopHat;
 
-	const isImmersiveGrid = layoutType?.startsWith('immersive') ?? false;
+	const isImmersive = format.display === ArticleDisplay.Immersive;
 	const stackImmersiveMetaAtLeftCol = layoutType === 'immersiveLandscape';
 	const soleContributor = getSoleContributor(tags, byline);
 	const authorName = soleContributor?.title ?? 'Author Image';
 
-	const avatarUrl = shouldShowAvatar(format, isImmersiveGrid)
+	const avatarUrl = shouldShowAvatar(format)
 		? soleContributor?.bylineLargeImageUrl
 		: undefined;
 	const isInteractive = format.design === ArticleDesign.Interactive;
@@ -402,7 +402,7 @@ export const ArticleMeta = ({
 				) : (
 					''
 				)}
-				{isImmersiveGrid ? (
+				{isImmersive ? (
 					<div
 						css={css`
 							display: flex;
@@ -443,13 +443,12 @@ export const ArticleMeta = ({
 								/>
 							)}
 
-							{shouldShowContributor(format, isImmersiveGrid) && (
+							{shouldShowContributor(format) && (
 								<Contributor
 									byline={byline}
 									tags={tags}
 									format={format}
 									source={source}
-									layoutType={layoutType}
 								/>
 							)}
 
@@ -502,10 +501,7 @@ export const ArticleMeta = ({
 									/>
 								)}
 
-								{shouldShowContributor(
-									format,
-									isImmersiveGrid,
-								) && (
+								{shouldShowContributor(format) && (
 									<Contributor
 										byline={byline}
 										tags={tags}

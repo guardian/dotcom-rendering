@@ -5,14 +5,7 @@ import {
 	type ArticleFormat,
 } from './articleFormat';
 
-export const shouldShowAvatar = (
-	format: ArticleFormat,
-	isImmersiveGrid = false,
-): boolean => {
-	if (format.display === ArticleDisplay.Immersive && !isImmersiveGrid) {
-		return false;
-	}
-
+export const shouldShowAvatar = (format: ArticleFormat): boolean => {
 	switch (format.display) {
 		case ArticleDisplay.Immersive:
 		case ArticleDisplay.Showcase:
@@ -33,22 +26,18 @@ export const shouldShowAvatar = (
 	}
 };
 
-export const shouldShowContributor = (
-	format: ArticleFormat,
-	isImmersiveGrid = false,
-): boolean => {
-	if (
-		(format.display === ArticleDisplay.Immersive && !isImmersiveGrid) ||
-		(format.design === ArticleDesign.WeekendEssay && isImmersiveGrid) ||
-		(format.design === ArticleDesign.Interview && !isImmersiveGrid)
-	) {
-		return false;
-	}
-
+export const shouldShowContributor = (format: ArticleFormat): boolean => {
 	switch (format.display) {
 		case ArticleDisplay.NumberedList:
 			return true;
 		case ArticleDisplay.Immersive:
+			switch (format.design) {
+				case ArticleDesign.Interview:
+				case ArticleDesign.WeekendEssay:
+					return false;
+				default:
+					return true;
+			}
 		case ArticleDisplay.Showcase:
 		case ArticleDisplay.Standard: {
 			switch (format.design) {
@@ -56,6 +45,7 @@ export const shouldShowContributor = (
 				case ArticleDesign.Editorial:
 				case ArticleDesign.Analysis:
 				case ArticleDesign.Crossword:
+				case ArticleDesign.Interactive:
 					return false;
 				default:
 					return true;

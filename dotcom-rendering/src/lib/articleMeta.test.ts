@@ -49,11 +49,7 @@ describe('shouldShowContributor', () => {
 		expect(shouldShowContributor(numberedList)).toBe(true);
 	});
 
-	it('should return false if Immersive display', () => {
-		expect(shouldShowContributor(immersive)).toBe(false);
-	});
-
-	it('should return true if Immersive display uses the new grid', () => {
-		expect(shouldShowContributor(immersive, true)).toBe(true);
+	it('should return true if Immersive display', () => {
+		expect(shouldShowContributor(immersive)).toBe(true);
 	});
 });
