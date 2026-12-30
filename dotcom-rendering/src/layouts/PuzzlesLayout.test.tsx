@@ -73,16 +73,7 @@ describe('PuzzlesLayout', () => {
 			),
 		].join('\n');
 
-	it.each([
-		['no assignment', {}, false],
-		['V3 only', { 'puzzles-new-hub-v3': 'variant' }, false],
-		['Maxi control', { 'puzzles-crosswords-maxi': 'control' }, false],
-		[
-			'Maxi opt-in without V3',
-			{ 'puzzles-crosswords-maxi': 'variant' },
-			true,
-		],
-	] as const)('filters Maxi for %s', (_, serverSideABTests, visible) => {
+	it('shows Maxi to every reader', () => {
 		const quick = {
 			id: 'quick',
 			title: 'Quick',
@@ -100,7 +91,7 @@ describe('PuzzlesLayout', () => {
 						config: {
 							edition: 'UK',
 							switches: {},
-							serverSideABTests,
+							serverSideABTests: {},
 						},
 						layout: {
 							containers: [
@@ -131,11 +122,7 @@ describe('PuzzlesLayout', () => {
 			.getByTestId('directory')
 			.getAttribute('data-layout-items');
 		expect(items).toContain('"id":"quick"');
-		if (visible) {
-			expect(items).toContain('"id":"maxi"');
-		} else {
-			expect(items).not.toContain('"id":"maxi"');
-		}
+		expect(items).toContain('"id":"maxi"');
 	});
 
 	it('renders one branded page title without category filters', () => {

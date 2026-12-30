@@ -6,7 +6,6 @@ import {
 	triviaPuzzlesContainer,
 } from '../../fixtures/manual/puzzlesPage';
 import { PuzzlesLayout } from '../layouts/PuzzlesLayout';
-import { maxiCrosswordExperiment } from '../lib/puzzlesHubVersionExperiment';
 import { extractNAV } from '../model/extract-nav';
 import type { PuzzleItem, PuzzlesLayoutType } from '../types/puzzlesPage';
 import { PuzzlesDirectory } from './PuzzlesDirectory';
@@ -276,16 +275,7 @@ export const MaxiCrossword = () => {
 	return (
 		<PuzzlesLayout
 			darkModeAvailable={true}
-			puzzlesPage={{
-				...page,
-				config: {
-					...page.config,
-					serverSideABTests: {
-						[maxiCrosswordExperiment.name]:
-							maxiCrosswordExperiment.variant,
-					},
-				},
-			}}
+			puzzlesPage={page}
 			NAV={extractNAV(page.nav)}
 		/>
 	);

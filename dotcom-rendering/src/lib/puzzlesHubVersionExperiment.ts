@@ -21,17 +21,3 @@ export const puzzlesHubV3Participation = (
 ): Record<string, string> => ({
 	[puzzlesHubV3Experiment.name]: group,
 });
-
-export const maxiCrosswordExperiment = {
-	name: 'puzzles-crosswords-maxi',
-	variant: 'variant',
-	control: 'control',
-} as const;
-
-/** Maxi crossword. Independent of every other test. Always on in local development. */
-export const isMaxiCrosswordEnabled = (
-	config: PuzzlesVersionExperimentConfig,
-): boolean =>
-	config.serverSideABTests[maxiCrosswordExperiment.name] ===
-		maxiCrosswordExperiment.variant ||
-	process.env.NODE_ENV === 'development';

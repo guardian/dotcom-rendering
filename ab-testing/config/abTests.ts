@@ -132,19 +132,6 @@ const ABTests: ABTest[] = [
 		shouldForceMetricsCollection: false,
 	},
 	{
-		name: "puzzles-crosswords-maxi",
-		description:
-			"Internal opt-in testing of the Maxi crossword in Puzzles & Games",
-		owners: ["puzzles.team@guardian.co.uk"],
-		status: "ON",
-		expirationDate: "2027-03-31",
-		type: "server",
-		audienceSize: 0 / 100,
-		audienceSpace: "B",
-		groups: ["control", "variant"],
-		shouldForceMetricsCollection: false,
-	},
-	{
 		name: "puzzles-pzlr-games",
 		description:
 			"Internal opt-in testing of the PZLR games (Wordbox and Colour Connect) in Puzzles & Games",
