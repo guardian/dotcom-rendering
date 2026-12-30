@@ -78,6 +78,7 @@ export const FootballMiniMatchStats = (props: Props) => {
 						['desktop', 197],
 					])
 				}
+				backgroundColor={palette('--article-background')}
 			/>
 		);
 	}

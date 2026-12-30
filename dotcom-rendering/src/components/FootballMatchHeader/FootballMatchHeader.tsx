@@ -110,6 +110,7 @@ export const FootballMatchHeader = (props: Props) => {
 						['leftCol', 172],
 					])
 				}
+				backgroundColor={palette('--article-background')}
 			/>
 		);
 	}

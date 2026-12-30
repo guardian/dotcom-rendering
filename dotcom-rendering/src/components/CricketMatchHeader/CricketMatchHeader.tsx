@@ -137,6 +137,7 @@ export const CricketMatchHeader = (props: Props) => {
 						['leftCol', 172],
 					])
 				}
+				backgroundColor={palette('--article-background')}
 			/>
 		);
 	}
