@@ -8,7 +8,7 @@ changedNode="$(echo "$changedFiles" | { grep '.nvmrc' || :; })"
 if [[ ! -z $changedNode ]]
 then
 	version="$(cat .nvmrc)"
-	echo "${RED}This project needs Node "$version". Please run 'nvm use', 'fnm use' or 'asdf install' (or whatever is appropriate) then run 'pnpm install --frozen-lockfile'${ENDCOLOR}"
+	echo "${RED}This project needs Node "$version". Please run 'mise install', then run 'pnpm install --frozen-lockfile'${ENDCOLOR}"
 	exit 1
 fi
 
