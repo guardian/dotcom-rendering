@@ -384,7 +384,11 @@ export const PuzzlesUsefulLinks = ({
 	newsletter?: PuzzlesNewsletter;
 	ophanComponentName?: string;
 }) => (
-	<section css={sectionStyles} aria-labelledby={`${id}-useful-links-title`}>
+	<section
+		css={sectionStyles}
+		data-puzzles-section={id}
+		aria-labelledby={`${id}-useful-links-title`}
+	>
 		<h2 css={sectionTitleStyles} id={`${id}-useful-links-title`}>
 			{title}
 		</h2>

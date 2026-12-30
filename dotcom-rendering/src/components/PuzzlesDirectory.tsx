@@ -295,6 +295,7 @@ const DirectorySection = ({
 			aria-labelledby={`${container.id}-title`}
 			css={sectionStyles(hideTopRule)}
 			id={container.id}
+			data-puzzles-section={container.id}
 		>
 			<div css={headingColumnStyles}>
 				<div css={[titleStyles, branding && brandedTitleStyles]}>
@@ -316,22 +317,28 @@ const DirectorySection = ({
 					<div css={nestedGridStyles}>
 						{container.content.nestedContainers
 							.filter(hasContent)
-							.map((nested) => (
-								<div
-									css={nestedStyles(nested.desktopSpan ?? 12)}
-									key={nested.id}
-								>
-									<Rows
-										rows={nested.content.items}
-										ophanComponentName={`puzzles-hub:${container.id}:${nested.id}`}
-									/>
-									<Archive
-										container={nested}
-										group={groupForContainer(nested)}
-										ophanComponentName={`puzzles-archive-menu:${container.id}:${nested.id}`}
-									/>
-								</div>
-							))}
+							.map((nested) => {
+								const sectionId = `${container.id}:${nested.id}`;
+								return (
+									<div
+										data-puzzles-section={sectionId}
+										css={nestedStyles(
+											nested.desktopSpan ?? 12,
+										)}
+										key={nested.id}
+									>
+										<Rows
+											rows={nested.content.items}
+											ophanComponentName={`puzzles-hub:${sectionId}`}
+										/>
+										<Archive
+											container={nested}
+											group={groupForContainer(nested)}
+											ophanComponentName={`puzzles-archive-menu:${sectionId}`}
+										/>
+									</div>
+								);
+							})}
 					</div>
 				)}
 				<Archive
