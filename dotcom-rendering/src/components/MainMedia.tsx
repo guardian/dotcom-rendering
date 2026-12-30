@@ -7,6 +7,7 @@ import {
 	type ArticleFormat,
 } from '../lib/articleFormat';
 import type { EditionId } from '../lib/edition';
+import { getZIndex } from '../lib/getZIndex';
 import { RenderArticleElement } from '../lib/renderElement';
 import { palette } from '../palette';
 import type { Switches } from '../types/config';
@@ -43,30 +44,16 @@ const padBottom = css`
 	padding-bottom: ${space[1]}px;
 `;
 
-const immersiveWrapper = css`
-	/*
-        Immersive main media is wrapped in a flex div with height 100vw and then
-        we use this grow here to ensure the content fills the available height
-    */
-	flex-grow: 1;
-	/* Prevent the immersive image 100vh from spilling into main content */
-	overflow: hidden;
-`;
-
-const chooseWrapper = (
-	format: ArticleFormat,
-	articleArrangement?: LayoutType,
-) => {
-	if (articleArrangement === 'interactiveTopHat') {
+const chooseWrapper = (format: ArticleFormat, isWonderSeries: boolean) => {
+	if (isWonderSeries) {
 		return '';
 	}
 	switch (format.display) {
-		case ArticleDisplay.Immersive:
-			return immersiveWrapper;
 		case ArticleDisplay.Standard: {
 			switch (format.design) {
 				case ArticleDesign.LiveBlog:
 				case ArticleDesign.DeadBlog:
+				case ArticleDesign.WeekendEssay:
 					return '';
 				case ArticleDesign.Video:
 				case ArticleDesign.Audio:
@@ -84,6 +71,7 @@ const chooseWrapper = (
 		case ArticleDisplay.Showcase:
 			switch (format.design) {
 				case ArticleDesign.Picture:
+				case ArticleDesign.Interactive:
 					return '';
 				default:
 					return noGutters;
@@ -108,6 +96,66 @@ const weekendReadFrame = css`
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
+	}
+`;
+
+const wonderSeriesFrame = css`
+	position: relative;
+	overflow: visible;
+	container-type: inline-size;
+
+	--corner-ratio: 1791 / 905;
+	--flower-ratio: 805 / 1882;
+
+	--corner-left: -3cqw;
+	--corner-bottom: -7cqw;
+
+	--flower-height: 52%;
+	--flower-left: 0;
+	--flower-top: -6%;
+
+	${from.tablet} {
+		--flower-height: 55%;
+		--flower-left: -3cqw;
+		--flower-top: -5%;
+	}
+
+	${from.desktop} {
+		--flower-top: 1%;
+		--flower-height: 63%;
+		--flower-left: -14cqw;
+	}
+
+	${from.wide} {
+		--corner-bottom: -2cqw;
+		--flower-height: 63%;
+	}
+
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		pointer-events: none;
+		z-index: ${getZIndex('banner')};
+		background-size: 100% 100%;
+		background-repeat: no-repeat;
+		width: auto;
+	}
+
+	&::before {
+		left: var(--corner-left);
+		bottom: var(--corner-bottom);
+		width: 104cqw;
+		aspect-ratio: var(--corner-ratio);
+		background-image: url('https://uploads.guim.co.uk/2026/12/18/wonder-series-corner.png');
+	}
+
+	&::after {
+		left: var(--flower-left);
+		top: var(--flower-top);
+		height: var(--flower-height);
+		aspect-ratio: var(--flower-ratio);
+		background-image: url('https://uploads.guim.co.uk/2026/12/18/wonder-flower.png');
 	}
 `;
 
@@ -146,14 +194,16 @@ export const MainMedia = ({
 	contentLayout,
 	articleArrangement,
 }: Props) => {
+	const isWonderSeries = true;
 	return (
 		<div
 			css={[
 				mainMedia,
-				chooseWrapper(format, articleArrangement),
+				chooseWrapper(format, isWonderSeries),
 				articleArrangement === 'immersivePortrait' &&
 					format.design === ArticleDesign.WeekendEssay &&
 					weekendReadFrame,
+				isWonderSeries && wonderSeriesFrame,
 			]}
 		>
 			{elements.map((element, index) => (

@@ -80,6 +80,8 @@ export const ArticleTitle = ({
 		layoutType === 'immersivePortrait' &&
 		hasImmersiveGridTitleRule(format, tags);
 
+	const isWonderSeries = true;
+
 	return (
 		<div
 			data-link-name={ophanComponentLink}
@@ -88,13 +90,14 @@ export const ArticleTitle = ({
 					format.design,
 				) && galleryStyles,
 				sectionStyles,
-				layoutType === 'immersivePortrait' &&
-					format.design === ArticleDesign.WeekendEssay &&
-					css`
-						position: relative;
-						min-height: 71px;
-						height: 100%;
-					`,
+				(layoutType === 'immersivePortrait' &&
+					format.design === ArticleDesign.WeekendEssay) ||
+					(isWonderSeries &&
+						css`
+							position: relative;
+							min-height: 71px;
+							height: 100%;
+						`),
 			]}
 		>
 			<div
@@ -140,6 +143,29 @@ export const ArticleTitle = ({
 						`}
 					/>
 				)}
+			{isWonderSeries && (
+				<img
+					src="https://uploads.guim.co.uk/2026/12/18/wonder-goose.png"
+					alt="Wonder Goose"
+					data-chromatic="ignore"
+					css={css`
+						position: absolute;
+						right: 0;
+						bottom: 0;
+						width: 70px;
+						height: 70px;
+						${from.desktop} {
+							right: 20%;
+							width: 90px;
+							height: 90px;
+						}
+						${from.leftCol} {
+							width: 110px;
+							height: 110px;
+						}
+					`}
+				/>
+			)}
 		</div>
 	);
 };

@@ -152,6 +152,7 @@ export const ArticleGridHeadline = ({
 	const displayAvatarUrl = avatarUrl != null;
 	const isPictureOrComment =
 		layoutType === 'picture' || layoutType === 'comment';
+	const isWonderSeries = true;
 	const headline = (
 		<ArticleHeadline
 			format={format}
@@ -175,8 +176,10 @@ export const ArticleGridHeadline = ({
 				isImmersive && immersiveLayer,
 				isImmersive &&
 					!isImmersiveWeekendRead &&
+					!isWonderSeries &&
 					immersiveHeadlineOverlay(format, isImmersivePortrait),
-				isImmersiveWeekendRead && weekendReadHeadlineRule,
+				(isImmersiveWeekendRead || isWonderSeries) &&
+					weekendReadHeadlineRule,
 				isImmersiveLandscape &&
 					landscapeHeadlineSpacing(hasImmersiveAffiliateDisclaimer),
 				isImmersivePortrait &&

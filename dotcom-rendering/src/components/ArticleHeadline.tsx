@@ -466,9 +466,10 @@ export const ArticleHeadline = ({
 	starRating,
 }: Props) => {
 	const isInverted = layoutType === 'immersiveLandscape';
+	const isWonderSeries = true;
 	if (
 		layoutType === 'immersivePortrait' &&
-		format.design === ArticleDesign.WeekendEssay
+		(format.design === ArticleDesign.WeekendEssay || isWonderSeries)
 	) {
 		return (
 			<div css={decideBottomPadding({ format, hasAvatar })}>

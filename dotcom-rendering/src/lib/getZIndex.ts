@@ -96,6 +96,7 @@ const indices = [
 	'immersiveGridOuterRules',
 
 	// Article headline (should be above main media)
+	'media',
 	'articleHeadline',
 	'immersiveBlackBox',
 
