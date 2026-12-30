@@ -46,6 +46,7 @@ export const StandardLayoutArticleGrid = ({
 		isImmersivePortrait,
 		isInteractiveTopHat,
 		isLabs,
+		isDocumentary,
 	} = layout;
 	const centreRuleStyles = isImmersivePortrait
 		? grid.centreRuleAt('[data-gu-name="standfirst"]')
@@ -57,8 +58,9 @@ export const StandardLayoutArticleGrid = ({
 		`,
 		grid.container,
 		hasPageSkin && grid.pageSkinContainer,
-		grid.outerRules(),
+		!isDocumentary && grid.outerRules(),
 		!isLabs &&
+			!isDocumentary &&
 			layoutType !== 'interactiveStandard' &&
 			!isInteractiveTopHat &&
 			css`

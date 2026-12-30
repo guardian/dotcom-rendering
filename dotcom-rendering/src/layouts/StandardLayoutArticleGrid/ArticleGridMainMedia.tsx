@@ -74,6 +74,27 @@ const portraitImageFill = css`
 	}
 `;
 
+/**
+ * Once the reader starts the main video, hide the headline and the gradient.
+ * DCR removes the YouTube poster overlay when play is pressed, so
+ * "atom present, overlay gone" means playback has started.
+ * This can't detect pausing.
+ */
+const hideTextOverlayOnceVideoStarts = css`
+	&:has([data-component='youtube-atom']):not(
+			:has([data-testid^='youtube-overlay-'])
+		) {
+		/* The headline is a later sibling of this grid area */
+		~ [data-gu-name='headline'] {
+			display: none;
+		}
+
+		&::after {
+			display: none;
+		}
+	}
+`;
+
 export const ArticleGridMainMedia = ({
 	article,
 	format,
@@ -92,6 +113,7 @@ export const ArticleGridMainMedia = ({
 		isImmersivePortrait,
 		isImmersiveWeekendRead,
 		isInteractiveTopHat,
+		isDocumentary,
 		layoutType,
 		mainMediaAspectRatio,
 		usesImmersiveImageProportions,
@@ -108,6 +130,7 @@ export const ArticleGridMainMedia = ({
 		layout.isLabs && isImmersivePortrait && usesImmersiveImageProportions;
 	const hideCaptionBeneathMainMedia =
 		layoutType === 'media' ||
+		isDocumentary ||
 		layout.isInteractiveTopHat ||
 		isImmersiveLandscape ||
 		isImmersivePortrait;
@@ -165,6 +188,35 @@ export const ArticleGridMainMedia = ({
 					css`
 						z-index: ${getZIndex('mediaOverlay')};
 					`,
+				isDocumentary &&
+					css`
+						${hideTextOverlayOnceVideoStarts}
+						${until.tablet} {
+							aspect-ratio: 4 / 5;
+						}
+						position: relative;
+						&::after {
+							content: '';
+							position: absolute;
+							left: 0;
+							right: 0;
+							bottom: 0;
+							height: 60%;
+							z-index: ${getZIndex('mediaOverlay')};
+							pointer-events: none;
+							background-color: ${themePalette(
+								'--article-background',
+							)};
+							mask-image: linear-gradient(
+								to top,
+								rgba(0, 0, 0, 1) 0%,
+								rgba(0, 0, 0, 0.95) 15%,
+								rgba(0, 0, 0, 0.75) 40%,
+								rgba(0, 0, 0, 0.35) 70%,
+								rgba(0, 0, 0, 0) 100%
+							);
+						}
+					`,
 			]}
 		>
 			<div>
@@ -184,6 +236,7 @@ export const ArticleGridMainMedia = ({
 					contentType={article.contentType}
 					contentLayout={contentLayoutName}
 					articleArrangement={layoutType}
+					mobileAspectRatio={isDocumentary ? '4:5' : undefined}
 				/>
 				{article.affiliateLinksDisclaimerRequired && !isImmersive && (
 					<AffiliateDisclaimer

@@ -234,9 +234,14 @@ export const OnwardsUpper = ({
 	const tagToFilterBy = firstPopularTag(keywordIds, isPaidContent);
 
 	// In this context, Blog tags are treated the same as Series tags
-	const seriesTag = tags.find(
-		({ type }) => type === 'Series' || type === 'Blog',
-	);
+	// Prioritise "news/series/the-guardian-documentary" if there are multiple series tags
+	const documentariesSeriesTag = 'news/series/the-guardian-documentary';
+	const seriesTag =
+		tags.find(
+			({ type, id }) =>
+				(type === 'Series' || type === 'Blog') &&
+				id === documentariesSeriesTag,
+		) ?? tags.find(({ type }) => type === 'Series' || type === 'Blog');
 
 	let url: string | undefined;
 	let onwardsSource: OnwardsSource = 'unknown-source';
