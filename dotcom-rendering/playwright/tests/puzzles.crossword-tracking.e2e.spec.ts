@@ -1,5 +1,7 @@
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import type { ComponentEvent } from '@guardian/ophan-tracker-js';
-import { expect, test } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import { Standard } from '../../fixtures/generated/fe-articles/Standard';
 import { quickCrossword } from '../../fixtures/manual/editionsCrossword';
 import { disableCMP } from '../lib/cmp';
@@ -9,23 +11,45 @@ import { ADDITIONAL_REQUEST_PATH } from '../lib/ophan';
 
 const gameId = 'crosswords/quick/17599';
 
+// Ophan uses fetch with keepalive. Listen for delivery on the server because
+// a request sent during pagehide can outlive Playwright's page routes.
+const test = base.extend<{ events: ComponentEvent[] }>({
+	events: async ({ page }, run) => {
+		const events: ComponentEvent[] = [];
+		const receiver = createServer((request, response) => {
+			const url = new URL(request.url ?? '/', 'http://localhost');
+			const event = url.searchParams.get('componentEvent');
+			if (
+				url.pathname === `/${ADDITIONAL_REQUEST_PATH}` &&
+				event?.includes('puzzles-')
+			) {
+				events.push(JSON.parse(event) as ComponentEvent);
+			}
+			response.writeHead(204).end();
+		});
+		receiver.listen(0, '127.0.0.1');
+		await once(receiver, 'listening');
+		try {
+			const address = receiver.address();
+			if (!address || typeof address === 'string') {
+				throw new Error('Missing Ophan test server port');
+			}
+			await page.addInitScript((host) => {
+				Object.assign(window, { ophanRemoteHost: host });
+			}, `http://127.0.0.1:${address.port}`);
+			await run(events);
+		} finally {
+			receiver.close();
+		}
+	},
+});
+
 test('tracks a crossword visit, explicit controls and a single solve across reloads', async ({
 	context,
+	events,
 	page,
 }) => {
 	await disableCMP(context);
-	const events: ComponentEvent[] = [];
-	await context.route('https://ophan.theguardian.com/**', async (route) => {
-		const url = new URL(route.request().url());
-		const event = url.searchParams.get('componentEvent');
-		if (
-			url.pathname === `/${ADDITIONAL_REQUEST_PATH}` &&
-			event?.includes('puzzles-') === true
-		) {
-			events.push(JSON.parse(event) as ComponentEvent);
-		}
-		await route.fulfill({ status: 204 });
-	});
 	const matching = (id: string) =>
 		events.filter((event) => event.component.id === `puzzles-${id}`);
 	const visit = async () => {
@@ -62,7 +86,11 @@ test('tracks a crossword visit, explicit controls and a single solve across relo
 	await firstCell.click();
 	await firstCell.press('ArrowRight');
 	await page.keyboard.press('A');
-	await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+	const hub = new URL('/puzzles-and-games', page.url()).href;
+	await page.route(hub, (route) =>
+		route.fulfill({ contentType: 'text/html', body: '<h1>Puzzles</h1>' }),
+	);
+	await page.goto(hub);
 	await expect.poll(() => matching('game-pause')).toHaveLength(1);
 	expect(matching('game-pause')[0]).toMatchObject({
 		value: gameId,
@@ -117,4 +145,5 @@ test('tracks a crossword visit, explicit controls and a single solve across relo
 		'is_complete:true',
 	);
 	expect(matching('game-complete')).toHaveLength(1);
+	expect(matching('game-pause')).toHaveLength(1);
 });

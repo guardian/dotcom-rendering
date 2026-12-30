@@ -1,3 +1,4 @@
+import type { ComponentEvent } from '@guardian/ophan-tracker-js';
 import { expect, test } from '@playwright/test';
 import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
 import type { PuzzleItem } from '../../src/types/puzzlesPage';
@@ -220,4 +221,71 @@ test.describe('Puzzles Hub card tracking', () => {
 		expect(page.url()).toBe(originalUrl);
 		await destinationPage.close();
 	});
+});
+
+test('counts a below-fold section once and attributes a keyboard click to its nested placement', async ({
+	context,
+	page,
+}) => {
+	await disableCMP(context);
+	await page.setViewportSize({ width: 390, height: 320 });
+	const views: ComponentEvent[] = [];
+	const clicks: URLSearchParams[] = [];
+	await context.route('https://ophan.theguardian.com/**', async (route) => {
+		const params = new URL(route.request().url()).searchParams;
+		const event = params.get('componentEvent');
+		if (event?.includes('puzzles-hub:')) {
+			views.push(JSON.parse(event) as ComponentEvent);
+		}
+		if (params.get('clickComponent')?.startsWith('puzzles-hub:')) {
+			clicks.push(params);
+		}
+		await route.fulfill({ status: 204 });
+	});
+	await context.route('**/puzzles-and-games/progress', (route) =>
+		route.fulfill({ json: { results: [] } }),
+	);
+	await loadPage({
+		page,
+		path: '/PuzzlesPage/https://www.theguardian.com/puzzles-and-games',
+		overrides: { feFixture: fixture, configOverrides: { edition: 'INT' } },
+	});
+	await waitForIsland(page, 'PuzzlesDirectoryProgress');
+	const parent = page.locator('[data-component="puzzles-hub:word-games"] a');
+	const nested = page.locator(
+		'[data-component="puzzles-hub:word-games:daily"] a',
+	);
+	await parent.evaluate((link) => link.scrollIntoView({ block: 'end' }));
+	await expect(nested).not.toBeInViewport();
+	await expect
+		.poll(() => views.map((view) => view.component.id))
+		.toEqual(['puzzles-hub:word-games']);
+	await nested.scrollIntoViewIfNeeded();
+	await expect.poll(() => views).toHaveLength(2);
+	expect(views[1]).toMatchObject({
+		action: 'VIEW',
+		component: {
+			componentType: 'CONTAINER',
+			id: 'puzzles-hub:word-games:daily',
+			labels: ['container-id:word-games:daily', 'position:2'],
+		},
+	});
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await expect(nested).not.toBeInViewport();
+	await nested.scrollIntoViewIfNeeded();
+	await expect(nested).toBeInViewport();
+	await page.route(`**${destination}`, (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<h1>Word wheel</h1>',
+		}),
+	);
+	await nested.press('Enter');
+	await expect(page).toHaveURL(new RegExp(`${destination}$`));
+	expect(clicks).toHaveLength(1);
+	expect(clicks[0]?.get('clickComponent')).toBe(views[1]?.component.id);
+	expect(clicks[0]?.get('clickLinkNames')).toContain(
+		'card-word-wheel-nested',
+	);
+	expect(views).toHaveLength(2);
 });
