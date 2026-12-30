@@ -53,7 +53,7 @@ jobs:
         working-directory: dotcom-rendering
         run: make cdk-synth
 
-      - name: Construct EC2 artifacts
+      - name: Construct riff-raff artifacts
         working-directory: dotcom-rendering
         run: make riffraff-bundle
 
