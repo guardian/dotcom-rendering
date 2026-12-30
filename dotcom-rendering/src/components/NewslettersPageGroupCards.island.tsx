@@ -6,6 +6,7 @@ import { newslettersPageRedesignExperiment } from '../lib/newslettersPageRedesig
 import {
 	toggleNewsletter,
 	useIsNewsletterSelected,
+	useIsSelectionLocked,
 } from '../lib/newslettersPageSelection';
 import { trackNewsletterSelectionChange } from '../lib/newslettersPageSelectionTracking';
 import { useIsInView } from '../lib/useIsInView';
@@ -114,6 +115,7 @@ const TrackedCard = ({
 	const [hasBeenSeen, setIsInViewRef] = useIsInView({ threshold: 0.9 });
 	const { renderingTarget } = useConfig();
 	const isSelected = useIsNewsletterSelected(newsletter.identityName);
+	const isSelectionLocked = useIsSelectionLocked();
 
 	const handleSelectClick = () => {
 		toggleNewsletter({
@@ -176,6 +178,7 @@ const TrackedCard = ({
 				illustrationSquare={newsletter.illustrationSquare}
 				variant="regular"
 				isSelected={isSelected}
+				isSelectDisabled={isSelectionLocked}
 				onSelectClick={handleSelectClick}
 			/>
 		</li>

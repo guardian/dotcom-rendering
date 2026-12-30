@@ -29,6 +29,7 @@ type Props = {
 	illustrationSquare?: string;
 	variant?: NewslettersPageCardVariant;
 	isSelected?: boolean;
+	isSelectDisabled?: boolean;
 	onSelectClick?: React.MouseEventHandler<HTMLButtonElement>;
 };
 
@@ -164,6 +165,11 @@ const buttonRowStyles = css`
 	display: flex;
 	justify-content: flex-end;
 	margin-top: auto;
+
+	/* While a sign-up request is in flight */
+	button[aria-disabled='true'] {
+		cursor: progress;
+	}
 `;
 
 const unselectedButtonTheme: Partial<ThemeButton> = {
@@ -192,6 +198,7 @@ export const NewslettersPageCard = ({
 	illustrationSquare,
 	variant = 'regular',
 	isSelected = false,
+	isSelectDisabled = false,
 	onSelectClick,
 }: Props) => (
 	<article css={wrapperStyles}>
@@ -238,7 +245,8 @@ export const NewslettersPageCard = ({
 						isSelected ? selectedButtonTheme : unselectedButtonTheme
 					}
 					aria-pressed={isSelected}
-					onClick={onSelectClick}
+					aria-disabled={isSelectDisabled}
+					onClick={isSelectDisabled ? undefined : onSelectClick}
 				>
 					{isSelected ? `${name} selected` : `Sign up to ${name}`}
 				</Button>

@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { submitComponentEvent } from '../client/ophan/ophan';
-import { clearSelection } from '../lib/newslettersPageSelection';
+import {
+	clearSelection,
+	setSelectionLocked,
+} from '../lib/newslettersPageSelection';
 import { useIsInView } from '../lib/useIsInView';
 import type { Newsletter } from '../types/content';
 import { ConfigProvider } from './ConfigContext';
@@ -67,6 +70,7 @@ describe('NewslettersPageGroupCards', () => {
 	});
 
 	afterEach(() => {
+		act(() => setSelectionLocked(false));
 		act(clearSelection);
 	});
 
@@ -139,6 +143,20 @@ describe('NewslettersPageGroupCards', () => {
 		expect(
 			screen.getByRole('button', { name: 'Sign up to First Edition' }),
 		).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('disables the card buttons while the selection is locked', () => {
+		renderCards();
+		act(() => setSelectionLocked(true));
+
+		const button = screen.getByRole('button', {
+			name: 'Sign up to First Edition',
+		});
+		fireEvent.click(button);
+
+		expect(button).toHaveAttribute('aria-disabled', 'true');
+		expect(button).toHaveAttribute('aria-pressed', 'false');
+		expect(submitComponentEvent).not.toHaveBeenCalled();
 	});
 
 	it('tracks selecting and deselecting with the section and A/B test', () => {
