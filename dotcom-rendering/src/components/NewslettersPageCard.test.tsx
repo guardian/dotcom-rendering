@@ -49,19 +49,42 @@ describe('NewslettersPageCard', () => {
 		},
 	);
 
-	it('renders an accessible sign-up button that calls onSignUpClick', () => {
-		const onSignUpClick = jest.fn();
+	it('renders an unselected "+" button that calls onSelectClick', () => {
+		const onSelectClick = jest.fn();
 		render(
 			<NewslettersPageCard
 				{...newsletter}
-				onSignUpClick={onSignUpClick}
+				onSelectClick={onSelectClick}
 			/>,
 		);
 
-		fireEvent.click(
-			screen.getByRole('button', { name: 'Add Saturday Edition' }),
+		const button = screen.getByRole('button', {
+			name: 'Sign up to Saturday Edition',
+		});
+		expect(button).toHaveAttribute('aria-pressed', 'false');
+
+		fireEvent.click(button);
+
+		expect(onSelectClick).toHaveBeenCalledTimes(1);
+	});
+
+	it('renders a pressed tick button when the newsletter is selected', () => {
+		const onSelectClick = jest.fn();
+		render(
+			<NewslettersPageCard
+				{...newsletter}
+				isSelected={true}
+				onSelectClick={onSelectClick}
+			/>,
 		);
 
-		expect(onSignUpClick).toHaveBeenCalledTimes(1);
+		const button = screen.getByRole('button', {
+			name: 'Saturday Edition selected',
+		});
+		expect(button).toHaveAttribute('aria-pressed', 'true');
+
+		fireEvent.click(button);
+
+		expect(onSelectClick).toHaveBeenCalledTimes(1);
 	});
 });

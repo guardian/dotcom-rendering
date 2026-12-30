@@ -54,6 +54,9 @@ const pillarPalette = (
 
 /** Pale blue background shared by the newsletters surfaces. */
 const newslettersLightBlue = '#F3F7FF';
+const newslettersNavy100 = '#DCE9FE';
+/** The selected card button in the newsletters page designs; not in the Source palette. */
+const newslettersGreen = '#1F7A46';
 
 const labsMediaDesigns: ArticleDesign[] = [
 	ArticleDesign.Video,
@@ -8148,6 +8151,18 @@ const paletteColours = {
 		light: () => sourcePalette.brand[800],
 		dark: () => sourcePalette.brand[300],
 	},
+	'--newsletters-page-card-button-selected-background': {
+		light: () => newslettersGreen,
+		dark: () => newslettersGreen,
+	},
+	'--newsletters-page-card-button-selected-hover': {
+		light: () => sourcePalette.success[300],
+		dark: () => sourcePalette.success[300],
+	},
+	'--newsletters-page-card-button-selected-icon': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[100],
+	},
 	'--newsletters-page-card-description': {
 		light: () => sourcePalette.neutral[20],
 		dark: () => sourcePalette.neutral[86],
@@ -8214,6 +8229,50 @@ const paletteColours = {
 	},
 	'--newsletters-page-topic-pill-text': {
 		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-tray-background': {
+		light: () => newslettersNavy100,
+		dark: () => sourcePalette.brand[100],
+	},
+	'--newsletters-page-tray-border': {
+		light: () => sourcePalette.neutral[0],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-tray-button-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-tray-button-hover': {
+		light: () => sourcePalette.brand[300],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-tray-button-text': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.brand[400],
+	},
+	'--newsletters-page-tray-count-pill-background': {
+		light: () => sourcePalette.brand[800],
+		dark: () => sourcePalette.brand[600],
+	},
+	'--newsletters-page-tray-count-pill-text': {
+		light: () => sourcePalette.neutral[0],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-tray-divider': {
+		light: () => sourcePalette.neutral[73],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-tray-link': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-tray-logo': {
+		light: () => sourcePalette.neutral[0],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-tray-text': {
+		light: () => sourcePalette.neutral[20],
 		dark: () => sourcePalette.neutral[86],
 	},
 	'--numbered-list-heading': {

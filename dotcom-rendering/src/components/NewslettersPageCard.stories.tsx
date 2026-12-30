@@ -79,6 +79,17 @@ export const LongCopy = meta.story({
 	decorators: singleCard(220),
 });
 
+/** The reader has selected the newsletter: the "+" becomes a filled tick. */
+export const Selected = meta.story({
+	args: { ...saturdayEdition, isSelected: true },
+	decorators: singleCard(220),
+});
+
+export const SelectedFeatured = meta.story({
+	args: { ...saturdayEdition, variant: 'featured', isSelected: true },
+	decorators: singleCard(460),
+});
+
 /** Fallback shown when a newsletter has no square illustration. */
 export const WithoutImage = meta.story({
 	args: { ...saturdayEdition, illustrationSquare: undefined },
@@ -151,7 +162,7 @@ export const RegularRow = meta.story({
 	render: () => (
 		<div css={gridStyles(4)}>
 			<NewslettersPageCard {...saturdayEdition} />
-			<NewslettersPageCard {...breakingNews} />
+			<NewslettersPageCard {...breakingNews} isSelected={true} />
 			<NewslettersPageCard {...longCopy} />
 			<NewslettersPageCard
 				{...breakingNews}

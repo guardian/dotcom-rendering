@@ -252,4 +252,45 @@ test.describe('All newsletters page redesign', () => {
 			).toBe(true);
 		});
 	});
+
+	test.describe('selecting newsletters', () => {
+		const signUpTray = (page: Page) =>
+			page.getByRole('region', { name: 'Selected newsletters' });
+
+		test('shows the selection in the sign-up tray, and clears it', async ({
+			context,
+			page,
+		}) => {
+			await loadNewslettersPage(context, page);
+			await expect(signUpTray(page)).toHaveCount(0);
+
+			await page
+				.getByRole('button', { name: 'Sign up to First Edition' })
+				.click();
+			await page
+				.getByRole('button', { name: 'Sign up to Saturday Edition' })
+				.click();
+
+			await expect(
+				page.getByRole('button', { name: 'First Edition selected' }),
+			).toHaveAttribute('aria-pressed', 'true');
+			await expect(signUpTray(page)).toContainText(
+				'2 newsletters selected',
+			);
+			await expect(
+				signUpTray(page).getByRole('button', {
+					name: 'Continue with 2 newsletters',
+				}),
+			).toBeVisible();
+
+			await signUpTray(page)
+				.getByRole('button', { name: 'Clear all' })
+				.click();
+
+			await expect(signUpTray(page)).toHaveCount(0);
+			await expect(
+				page.getByRole('button', { name: 'Sign up to First Edition' }),
+			).toHaveAttribute('aria-pressed', 'false');
+		});
+	});
 });

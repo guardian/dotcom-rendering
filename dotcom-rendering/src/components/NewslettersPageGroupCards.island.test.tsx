@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { submitComponentEvent } from '../client/ophan/ophan';
+import { clearSelection } from '../lib/newslettersPageSelection';
 import { useIsInView } from '../lib/useIsInView';
 import type { Newsletter } from '../types/content';
 import { ConfigProvider } from './ConfigContext';
@@ -65,6 +66,10 @@ describe('NewslettersPageGroupCards', () => {
 		setCardsInView(false);
 	});
 
+	afterEach(() => {
+		act(clearSelection);
+	});
+
 	it('renders every newsletter in the group, in order, without a carousel', () => {
 		renderCards();
 
@@ -109,6 +114,66 @@ describe('NewslettersPageGroupCards', () => {
 			carousel: 'News in depth',
 			cardPosition: 1,
 			carouselPosition: 2,
+		});
+	});
+
+	it('selects and deselects a newsletter with the card button', () => {
+		renderCards();
+
+		fireEvent.click(
+			screen.getByRole('button', { name: 'Sign up to First Edition' }),
+		);
+
+		const selected = screen.getByRole('button', {
+			name: 'First Edition selected',
+		});
+		expect(selected).toHaveAttribute('aria-pressed', 'true');
+		expect(
+			screen.getByRole('button', {
+				name: 'Sign up to Saturday Edition',
+			}),
+		).toHaveAttribute('aria-pressed', 'false');
+
+		fireEvent.click(selected);
+
+		expect(
+			screen.getByRole('button', { name: 'Sign up to First Edition' }),
+		).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('tracks selecting and deselecting with the section and A/B test', () => {
+		renderCards();
+
+		fireEvent.click(
+			screen.getByRole('button', { name: 'Sign up to First Edition' }),
+		);
+		fireEvent.click(
+			screen.getByRole('button', { name: 'First Edition selected' }),
+		);
+
+		expect(mockSubmitComponentEvent).toHaveBeenCalledTimes(2);
+
+		const values = mockSubmitComponentEvent.mock.calls.map(([event]) => {
+			expect(event).toMatchObject({
+				component: {
+					componentType: 'CARD',
+					id: 'DCR NewsletterCard morning-briefing',
+				},
+				action: 'CLICK',
+				abTest: {
+					name: 'newsletters-page-redesign',
+					variant: 'variant',
+				},
+			});
+			return JSON.parse(event.value ?? '{}') as Record<string, unknown>;
+		});
+		expect(values[0]).toMatchObject({
+			eventDescription: 'newsletter-selected',
+			newsletterId: 'morning-briefing',
+			section: 'News in depth',
+		});
+		expect(values[1]).toMatchObject({
+			eventDescription: 'newsletter-deselected',
 		});
 	});
 });

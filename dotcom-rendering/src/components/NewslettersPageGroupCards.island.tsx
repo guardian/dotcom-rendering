@@ -3,6 +3,11 @@ import { from, space } from '@guardian/source/foundations';
 import { useEffect } from 'react';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import { newslettersPageRedesignExperiment } from '../lib/newslettersPageRedesignExperiment';
+import {
+	toggleNewsletter,
+	useIsNewsletterSelected,
+} from '../lib/newslettersPageSelection';
+import { trackNewsletterSelectionChange } from '../lib/newslettersPageSelectionTracking';
 import { useIsInView } from '../lib/useIsInView';
 import { palette } from '../palette';
 import type { Newsletter } from '../types/content';
@@ -34,8 +39,9 @@ const gridStyles = css`
 	margin: -${rowRuleOffset}px 0 0;
 	padding: 0;
 	list-style: none;
-	/* Hides the overhangs and stops them widening the page */
+	/* clip, unlike hidden, can't be scrolled when a card button is focused */
 	overflow: hidden;
+	overflow: clip;
 	/* Also hides the rule above the first row */
 	clip-path: inset(${rowRuleOffset}px 0 0);
 
@@ -107,6 +113,21 @@ const TrackedCard = ({
 	// `repeat`, `useIsInView` only becomes true once, so this fires once.
 	const [hasBeenSeen, setIsInViewRef] = useIsInView({ threshold: 0.9 });
 	const { renderingTarget } = useConfig();
+	const isSelected = useIsNewsletterSelected(newsletter.identityName);
+
+	const handleSelectClick = () => {
+		toggleNewsletter({
+			identityName: newsletter.identityName,
+			name: newsletter.name,
+			illustrationSquare: newsletter.illustrationSquare,
+		});
+		trackNewsletterSelectionChange({
+			identityName: newsletter.identityName,
+			isSelected: !isSelected,
+			section: groupTitle,
+			renderingTarget,
+		});
+	};
 
 	useEffect(() => {
 		if (hasBeenSeen !== true) return;
@@ -154,6 +175,8 @@ const TrackedCard = ({
 				description={newsletter.description}
 				illustrationSquare={newsletter.illustrationSquare}
 				variant="regular"
+				isSelected={isSelected}
+				onSelectClick={handleSelectClick}
 			/>
 		</li>
 	);

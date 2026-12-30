@@ -8,6 +8,7 @@ import {
 import type { ThemeButton } from '@guardian/source/react-components';
 import {
 	Button,
+	SvgCheckmark,
 	SvgNewsletterFilled,
 	SvgPlus,
 } from '@guardian/source/react-components';
@@ -27,7 +28,8 @@ type Props = {
 	description: string;
 	illustrationSquare?: string;
 	variant?: NewslettersPageCardVariant;
-	onSignUpClick?: React.MouseEventHandler<HTMLButtonElement>;
+	isSelected?: boolean;
+	onSelectClick?: React.MouseEventHandler<HTMLButtonElement>;
 };
 
 /**
@@ -164,10 +166,23 @@ const buttonRowStyles = css`
 	margin-top: auto;
 `;
 
-const buttonTheme: Partial<ThemeButton> = {
+const unselectedButtonTheme: Partial<ThemeButton> = {
 	textTertiary: palette('--newsletters-page-card-button'),
 	borderTertiary: palette('--newsletters-page-card-button'),
 	backgroundTertiaryHover: palette('--newsletters-page-card-button-hover'),
+};
+
+const selectedButtonTheme: Partial<ThemeButton> = {
+	textTertiary: palette('--newsletters-page-card-button-selected-icon'),
+	backgroundTertiary: palette(
+		'--newsletters-page-card-button-selected-background',
+	),
+	borderTertiary: palette(
+		'--newsletters-page-card-button-selected-background',
+	),
+	backgroundTertiaryHover: palette(
+		'--newsletters-page-card-button-selected-hover',
+	),
 };
 
 export const NewslettersPageCard = ({
@@ -176,7 +191,8 @@ export const NewslettersPageCard = ({
 	description,
 	illustrationSquare,
 	variant = 'regular',
-	onSignUpClick,
+	isSelected = false,
+	onSelectClick,
 }: Props) => (
 	<article css={wrapperStyles}>
 		<div css={cardStyles}>
@@ -212,17 +228,19 @@ export const NewslettersPageCard = ({
 				)}
 			</div>
 			<div css={buttonRowStyles}>
-				{/* Icon-only "+": the label is visually hidden but still
-				gives the button its accessible name. */}
+				{/* The hidden label gives the icon-only button its name */}
 				<Button
 					type="button"
 					priority="tertiary"
-					icon={<SvgPlus />}
+					icon={isSelected ? <SvgCheckmark /> : <SvgPlus />}
 					hideLabel={true}
-					theme={buttonTheme}
-					onClick={onSignUpClick}
+					theme={
+						isSelected ? selectedButtonTheme : unselectedButtonTheme
+					}
+					aria-pressed={isSelected}
+					onClick={onSelectClick}
 				>
-					{`Add ${name}`}
+					{isSelected ? `${name} selected` : `Sign up to ${name}`}
 				</Button>
 			</div>
 		</div>
