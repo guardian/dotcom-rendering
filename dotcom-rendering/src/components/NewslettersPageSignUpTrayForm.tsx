@@ -200,8 +200,9 @@ const submitButtonStyles = css`
 	justify-content: center;
 
 	${from.phablet} {
-		width: 230px;
-		flex: 0 0 230px;
+		width: auto;
+		min-width: 230px;
+		flex: 0 0 auto;
 	}
 `;
 
