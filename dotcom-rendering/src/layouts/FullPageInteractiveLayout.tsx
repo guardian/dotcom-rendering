@@ -27,9 +27,9 @@ import type { ArticleDeprecated } from '../types/article';
 import type { Switches } from '../types/config';
 import type { FEElement } from '../types/content';
 import type { RenderingTarget } from '../types/renderingTarget';
-import { temporaryBodyCopyColourOverride } from './interactives/InteractiveArticleGridDeprecated';
 import { interactiveGlobalStyles } from './lib/interactiveLegacyStyling';
 import { BannerWrapper, Stuck } from './lib/stickiness';
+import { temporaryBodyCopyColourOverride } from './StandardLayoutContentOptions/InteractiveArticleGridDeprecated';
 
 interface CommonProps {
 	article: ArticleDeprecated;

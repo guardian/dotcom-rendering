@@ -1,5 +1,6 @@
 import { css, Global } from '@emotion/react';
 import { palette as sourcePalette } from '@guardian/source/foundations';
+import { Hide } from '@guardian/source/react-components';
 import { AdPortals } from '../components/AdPortals.island';
 import { AdSlot, MobileStickyContainer } from '../components/AdSlot.web';
 import { AppsFooter } from '../components/AppsFooter.island';
@@ -37,11 +38,12 @@ import type { NavType } from '../model/extract-nav';
 import { palette as themePalette } from '../palette';
 import type { ArticleDeprecated } from '../types/article';
 import type { RenderingTarget } from '../types/renderingTarget';
-import { InteractiveArticleGridDeprecated } from './interactives/InteractiveArticleGridDeprecated';
 import { getLayoutType, getMainMediaInfo } from './lib/articleArrangements';
 import { pageSkinContainer } from './lib/pageSkin';
 import { BannerWrapper, Stuck } from './lib/stickiness';
-import { StandardLayoutArticleGrid } from './StandardLayoutArticleGrid';
+import { InteractiveArticleGridDeprecated } from './StandardLayoutContentOptions/InteractiveArticleGridDeprecated';
+import { LiveBlogContent } from './StandardLayoutContentOptions/LiveBlogContent';
+import { StandardLayoutArticleGrid } from './StandardLayoutContentOptions/StandardLayoutArticleGrid';
 
 interface Props {
 	article: ArticleDeprecated;
@@ -62,14 +64,20 @@ interface AppProps extends Props {
 export const StandardLayout = (props: WebProps | AppProps) => {
 	const { article, format, renderingTarget, serverTime } = props;
 	const {
-		config: { isPaidContent, host, hasSurveyAd },
+		config: { isPaidContent, host, hasSurveyAd, hasLiveBlogTopAd },
 		editionId,
 	} = article;
 
 	const isWeb = renderingTarget === 'Web';
 	const isApps = renderingTarget === 'Apps';
 
-	const contentLayoutName = `${ArticleDisplay[format.display]}Layout`;
+	const isLiveBlog =
+		format.design === ArticleDesign.LiveBlog ||
+		format.design === ArticleDesign.DeadBlog;
+
+	const contentLayoutName = isLiveBlog
+		? 'LiveLayout'
+		: `${ArticleDisplay[format.display]}Layout`;
 
 	// TODO:
 	// 1) Read 'forceEpic' value from URL parameter and use it to force the slot to render
@@ -111,7 +119,10 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 
 	const renderAds = canRenderAds(article);
 	const hasPageSkin =
-		isWeb && renderAds && (article.config.hasPageSkin ?? false);
+		isWeb &&
+		renderAds &&
+		!isLiveBlog &&
+		(article.config.hasPageSkin ?? false);
 
 	const { mainMediaAspectRatio, mainMediaOrientation } =
 		getMainMediaInfo(article);
@@ -155,6 +166,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 								showSideBorders={false}
 								padSides={false}
 								shouldCenter={false}
+								element={isLiveBlog ? 'aside' : undefined}
 							>
 								<HeaderAdSlot />
 							</Section>
@@ -195,7 +207,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 							isInteractive
 						}
 						hasPageSkin={hasPageSkin}
-						hasPageSkinContentSelfConstrain={true}
+						hasPageSkinContentSelfConstrain={!isLiveBlog}
 						pageId={article.pageId}
 						tagIds={article.tags.map((tag) => tag.id)}
 						sectionId={article.config.section}
@@ -224,10 +236,14 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				</Stuck>
 			)}
-			<DirectoryPageNavIsland
-				pageId={article.pageId}
-				pageTags={article.tags}
-			/>
+
+			{/* Live blogs render this inside <main>, below */}
+			{!isLiveBlog && (
+				<DirectoryPageNavIsland
+					pageId={article.pageId}
+					pageTags={article.tags}
+				/>
+			)}
 
 			<MatchHeaderContainer
 				isFootballMatchReport={isFootballMatchReport}
@@ -245,35 +261,72 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				data-layout={contentLayoutName}
 				css={hasPageSkin && pageSkinContainer}
 			>
+				{isLiveBlog && (
+					<DirectoryPageNavIsland
+						pageId={article.pageId}
+						pageTags={article.tags}
+					/>
+				)}
+
+				{isLiveBlog && isWeb && renderAds && hasLiveBlogTopAd && (
+					<Hide from="tablet">
+						<Section
+							fullWidth={true}
+							padSides={false}
+							showTopBorder={false}
+							showSideBorders={false}
+							backgroundColour={sourcePalette.neutral[97]}
+							element="aside"
+						>
+							<AdSlot
+								position="liveblog-top"
+								display={format.display}
+							/>
+						</Section>
+					</Hide>
+				)}
+
 				{isApps && renderAds && (
 					<Island priority="critical">
-						<AdPortals />
+						<AdPortals
+							rightAlignFrom={isLiveBlog ? 'wide' : undefined}
+						/>
 					</Island>
 				)}
 
-				{/* This element is used to replace the article with the scorecard when the scorecard tab is clicked */}
-				<div id="article">
-					{isLegacyInteractive ? (
-						<InteractiveArticleGridDeprecated {...props} />
-					) : (
-						<StandardLayoutArticleGrid
-							article={article}
-							format={format}
-							renderingTarget={renderingTarget}
-							layoutType={layoutType}
-							mainMediaAspectRatio={mainMediaAspectRatio}
-							hasPageSkin={hasPageSkin}
-						/>
-					)}
-				</div>
+				{isLiveBlog ? (
+					<LiveBlogContent
+						article={article}
+						format={format}
+						renderingTarget={renderingTarget}
+						serverTime={serverTime}
+					/>
+				) : (
+					// This element is used to replace the article with the scorecard when the scorecard tab is clicked
+					<div id="article">
+						{isLegacyInteractive ? (
+							<InteractiveArticleGridDeprecated {...props} />
+						) : (
+							<StandardLayoutArticleGrid
+								article={article}
+								format={format}
+								renderingTarget={renderingTarget}
+								layoutType={layoutType}
+								mainMediaAspectRatio={mainMediaAspectRatio}
+								hasPageSkin={hasPageSkin}
+							/>
+						)}
+					</div>
+				)}
 
-				{isWeb && renderAds && !isLabs && (
+				{isWeb && renderAds && (!isLabs || isLiveBlog) && (
 					<Section
 						fullWidth={true}
 						padSides={false}
-						showTopBorder={false}
+						showTopBorder={isLiveBlog}
 						showSideBorders={false}
 						backgroundColour={themePalette('--ad-background')}
+						shouldCenter={isLiveBlog ? false : undefined}
 						element="aside"
 					>
 						<AdSlot
@@ -288,7 +341,9 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					<Section
 						fullWidth={true}
 						backgroundColour={themePalette(
-							'--article-section-background',
+							isLiveBlog
+								? '--article-background'
+								: '--article-section-background',
 						)}
 						borderColour={themePalette('--article-border')}
 					>
@@ -301,7 +356,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 								)}
 								onwardsSource="more-on-this-story"
 								format={format}
-								leftColSize={'compact'}
+								leftColSize={isLiveBlog ? 'wide' : 'compact'}
 								discussionApiUrl={
 									article.config.discussionApiUrl
 								}
@@ -341,6 +396,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				{showComments && (
 					<Section
 						fullWidth={true}
+						showTopBorder={isLiveBlog ? false : undefined}
 						sectionId="comments"
 						element="section"
 						backgroundColour={themePalette(
@@ -375,12 +431,21 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						element="aside"
 						data-link-name="most-popular"
 						data-component="most-popular"
+						leftColSize={isLiveBlog ? 'wide' : undefined}
 						backgroundColour={themePalette(
 							'--article-section-background',
 						)}
 						borderColour={themePalette('--article-border')}
+						fontColour={
+							isLiveBlog
+								? themePalette('--article-section-title')
+								: undefined
+						}
 					>
-						<MostViewedFooterLayout renderAds={isWeb && renderAds}>
+						<MostViewedFooterLayout
+							renderAds={isWeb && renderAds}
+							isLiveblog={isLiveBlog || undefined}
+						>
 							<Island
 								priority="feature"
 								defer={{ until: 'visible' }}
@@ -395,7 +460,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 					</Section>
 				)}
 
-				{isWeb && renderAds && !isLabs && (
+				{isWeb && renderAds && (!isLabs || isLiveBlog) && (
 					<Section
 						fullWidth={true}
 						padSides={false}
@@ -430,6 +495,11 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 							editionId={article.editionId}
 						/>
 					</Section>
+					{/* Mount point for the sign-in gate portal: live blog bodies
+					    render through LiveBlogRenderer, which provides no slot */}
+					{isLiveBlog && (
+						<div id="sign-in-gate" data-print-layout="hide" />
+					)}
 					<BannerWrapper data-print-layout="hide">
 						<Island priority="feature" defer={{ until: 'idle' }}>
 							<StickyBottomBanner
@@ -467,7 +537,11 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				<>
 					<Section
 						fullWidth={true}
-						backgroundColour={themePalette('--ad-background')}
+						backgroundColour={themePalette(
+							isLiveBlog
+								? '--apps-footer-background'
+								: '--ad-background',
+						)}
 						borderColour={themePalette('--article-border')}
 						padSides={false}
 						showSideBorders={false}

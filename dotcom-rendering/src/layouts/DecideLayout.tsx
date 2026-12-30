@@ -8,7 +8,6 @@ import { GalleryLayout } from './GalleryLayout';
 import { HostedArticleLayout } from './HostedArticleLayout';
 import { HostedGalleryLayout } from './HostedGalleryLayout';
 import { HostedVideoLayout } from './HostedVideoLayout';
-import { LiveLayout } from './LiveLayout';
 import { NewsletterSignupLayout } from './NewsletterSignupLayout';
 import { StandardLayout } from './StandardLayout';
 
@@ -61,30 +60,6 @@ const DecideLayoutApps = ({ article, renderingTarget }: AppProps) => {
 				}
 			}
 		}
-		case ArticleDisplay.NumberedList:
-		case ArticleDisplay.Showcase: {
-			switch (article.design) {
-				case ArticleDesign.LiveBlog:
-				case ArticleDesign.DeadBlog:
-					return (
-						<LiveLayout
-							article={article.frontendData}
-							format={format}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
-				default:
-					return (
-						<StandardLayout
-							article={article.frontendData}
-							format={format}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
-			}
-		}
 		case ArticleDisplay.Standard:
 		default: {
 			switch (article.design) {
@@ -97,16 +72,6 @@ const DecideLayoutApps = ({ article, renderingTarget }: AppProps) => {
 						/>
 					);
 				}
-				case ArticleDesign.LiveBlog:
-				case ArticleDesign.DeadBlog:
-					return (
-						<LiveLayout
-							article={article.frontendData}
-							format={format}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
 				case ArticleDesign.NewsletterSignup:
 					return (
 						<NewsletterSignupLayout
@@ -197,32 +162,6 @@ const DecideLayoutWeb = ({ article, NAV, renderingTarget }: WebProps) => {
 				}
 			}
 		}
-		case ArticleDisplay.NumberedList:
-		case ArticleDisplay.Showcase: {
-			switch (article.design) {
-				case ArticleDesign.LiveBlog:
-				case ArticleDesign.DeadBlog:
-					return (
-						<LiveLayout
-							article={article.frontendData}
-							NAV={NAV}
-							format={format}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
-				default:
-					return (
-						<StandardLayout
-							article={article.frontendData}
-							NAV={NAV}
-							format={format}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
-			}
-		}
 		case ArticleDisplay.Standard:
 		default: {
 			switch (article.design) {
@@ -236,17 +175,6 @@ const DecideLayoutWeb = ({ article, NAV, renderingTarget }: WebProps) => {
 						/>
 					);
 				}
-				case ArticleDesign.LiveBlog:
-				case ArticleDesign.DeadBlog:
-					return (
-						<LiveLayout
-							article={article.frontendData}
-							NAV={NAV}
-							format={format}
-							renderingTarget={renderingTarget}
-							serverTime={serverTime}
-						/>
-					);
 				case ArticleDesign.NewsletterSignup:
 					return (
 						<NewsletterSignupLayout

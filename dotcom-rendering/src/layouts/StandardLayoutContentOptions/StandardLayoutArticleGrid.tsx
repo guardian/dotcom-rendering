@@ -1,21 +1,21 @@
 import { css } from '@emotion/react';
 import { from, until } from '@guardian/source/foundations';
-import { grid } from '../grid';
-import { ArticleDesign, type ArticleFormat } from '../lib/articleFormat';
-import { getZIndex } from '../lib/getZIndex';
-import { palette as themePalette } from '../palette';
-import type { ArticleDeprecated } from '../types/article';
-import type { RenderingTarget } from '../types/renderingTarget';
-import type { LayoutType } from './lib/articleArrangements';
-import { ArticleGridBody } from './StandardLayoutArticleGrid/ArticleGridBody';
-import { ArticleGridCaption } from './StandardLayoutArticleGrid/ArticleGridCaption';
-import { ArticleGridHeadline } from './StandardLayoutArticleGrid/ArticleGridHeadline';
-import { ArticleGridMainMedia } from './StandardLayoutArticleGrid/ArticleGridMainMedia';
-import { ArticleGridMeta } from './StandardLayoutArticleGrid/ArticleGridMeta';
-import { ArticleGridRightRail } from './StandardLayoutArticleGrid/ArticleGridRightRail';
-import { ArticleGridStandfirst } from './StandardLayoutArticleGrid/ArticleGridStandfirst';
-import { ArticleGridTitle } from './StandardLayoutArticleGrid/ArticleGridTitle';
-import { deriveArticleGridLayout } from './StandardLayoutArticleGrid/deriveArticleGridLayout';
+import { grid } from '../../grid';
+import { ArticleDesign, type ArticleFormat } from '../../lib/articleFormat';
+import { getZIndex } from '../../lib/getZIndex';
+import { palette as themePalette } from '../../palette';
+import type { ArticleDeprecated } from '../../types/article';
+import type { RenderingTarget } from '../../types/renderingTarget';
+import type { LayoutType } from '../lib/articleArrangements';
+import { ArticleGridBody } from '../StandardLayoutArticleGrid/ArticleGridBody';
+import { ArticleGridCaption } from '../StandardLayoutArticleGrid/ArticleGridCaption';
+import { ArticleGridHeadline } from '../StandardLayoutArticleGrid/ArticleGridHeadline';
+import { ArticleGridMainMedia } from '../StandardLayoutArticleGrid/ArticleGridMainMedia';
+import { ArticleGridMeta } from '../StandardLayoutArticleGrid/ArticleGridMeta';
+import { ArticleGridRightRail } from '../StandardLayoutArticleGrid/ArticleGridRightRail';
+import { ArticleGridStandfirst } from '../StandardLayoutArticleGrid/ArticleGridStandfirst';
+import { ArticleGridTitle } from '../StandardLayoutArticleGrid/ArticleGridTitle';
+import { deriveArticleGridLayout } from '../StandardLayoutArticleGrid/deriveArticleGridLayout';
 
 export const StandardLayoutArticleGrid = ({
 	article,
