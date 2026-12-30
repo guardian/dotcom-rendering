@@ -433,6 +433,130 @@ describe('PuzzleIframe', () => {
 			},
 		);
 
+		describe('Wordiply progress', () => {
+			const wordiplyProgress = {
+				type: 'PUZZLE_PROGRESS',
+				puzzleType: 'WORDIPLY',
+				puzzleId: 'guardian-wordiply-20261102',
+				publishDate: '2026-11-02T00:00:00Z',
+				gameStatus: 'in-progress',
+				progress: 40,
+			};
+
+			it('reports progress sent by the Wordiply frame', async () => {
+				const { send } = await open('wordiply', 'not-started');
+				send(wordiplyProgress);
+				expect(reportPuzzleProgress).toHaveBeenCalledTimes(1);
+				expect(reportPuzzleProgress).toHaveBeenCalledWith({
+					puzzleId: 'guardian-wordiply-20261102',
+					puzzleType: 'WORDIPLY',
+					publishDate: '2026-11-02T00:00:00Z',
+					gameStatus: 'in-progress',
+					progress: 40,
+				});
+			});
+
+			it('reports the longest word found as completed', async () => {
+				const { send } = await open('wordiply', 'in-progress');
+				send({
+					...wordiplyProgress,
+					gameStatus: 'completed',
+					progress: 100,
+				});
+				expect(reportPuzzleProgress).toHaveBeenCalledWith(
+					expect.objectContaining({
+						gameStatus: 'completed',
+						progress: 100,
+					}),
+				);
+			});
+
+			it('ignores messages from another origin, another window or with invalid progress', async () => {
+				const { send } = await open('wordiply', 'not-started');
+				send(wordiplyProgress, 'https://other.example');
+				send(wordiplyProgress, 'https://www.wordiply.com', window);
+				send({ ...wordiplyProgress, progress: 400 });
+				send({ ...wordiplyProgress, gameStatus: 'not-started' });
+				expect(reportPuzzleProgress).not.toHaveBeenCalled();
+			});
+
+			const completeEvent = (labels: string[]) => ({
+				action: 'DETECT',
+				value: 'puzzles-and-games/word-games/wordiply/2026-11-02',
+				component: {
+					id: 'puzzles-game-complete',
+					componentType: 'CONTAINER',
+					labels: [
+						'puzzleTypeL1:word',
+						'puzzleTypeL2:wordiply',
+						'puzzleTypeL3:wordiply',
+						...labels,
+					],
+				},
+			});
+
+			it('sends no tracking event while the game is being played', async () => {
+				const { send } = await open('wordiply', 'not-started');
+				jest.mocked(submitComponentEvent).mockClear();
+				send(wordiplyProgress);
+				send({ ...wordiplyProgress, progress: 80 });
+				expect(submitComponentEvent).not.toHaveBeenCalled();
+			});
+
+			it('reports a finish once when the longest word is found', async () => {
+				const { send } = await open('wordiply', 'in-progress');
+				jest.mocked(submitComponentEvent).mockClear();
+				const won = {
+					...wordiplyProgress,
+					gameStatus: 'completed',
+					progress: 100,
+				};
+				send(won);
+				send(won);
+				expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+				expect(submitComponentEvent).toHaveBeenCalledWith(
+					completeEvent(['is_complete:true']),
+					'Web',
+				);
+			});
+
+			it('reports a finish without a solve when the game ends without the longest word', async () => {
+				const { send } = await open('wordiply', 'in-progress');
+				jest.mocked(submitComponentEvent).mockClear();
+				send({ ...wordiplyProgress, progress: 100 });
+				expect(submitComponentEvent).toHaveBeenCalledTimes(1);
+				expect(submitComponentEvent).toHaveBeenCalledWith(
+					completeEvent([]),
+					'Web',
+				);
+			});
+
+			it('does not report a finish for a game saved as completed', async () => {
+				const { send } = await open('wordiply', 'completed');
+				jest.mocked(submitComponentEvent).mockClear();
+				send({
+					...wordiplyProgress,
+					gameStatus: 'completed',
+					progress: 100,
+				});
+				expect(submitComponentEvent).not.toHaveBeenCalled();
+			});
+
+			it('reports progress, but not a finish, for another day in the same frame', async () => {
+				const { send } = await open('wordiply', 'in-progress');
+				jest.mocked(submitComponentEvent).mockClear();
+				send({
+					...wordiplyProgress,
+					puzzleId: 'guardian-wordiply-20261101',
+					publishDate: '2026-11-01T00:00:00Z',
+					gameStatus: 'completed',
+					progress: 100,
+				});
+				expect(reportPuzzleProgress).toHaveBeenCalledTimes(1);
+				expect(submitComponentEvent).not.toHaveBeenCalled();
+			});
+		});
+
 		const loadSudoku = JSON.stringify({
 			type: 'PUZZLE_LOAD',
 			id: 'guardian-sudoku-easy-20261102',
