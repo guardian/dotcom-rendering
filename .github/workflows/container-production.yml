@@ -17,7 +17,7 @@ jobs:
       buildNumber: ${{ steps.get-build-facts.outputs.buildNumber }}
       commitSha: ${{ steps.get-build-facts.outputs.commitSha }}
     steps:
-      - uses: guardian/actions-build-facts@v0.0.1
+      - uses: guardian/actions-build-facts@bbfdcfe3a0dfcdca803033244209d06476a25ee2 # v0.0.2
         id: get-build-facts
 
   build-production-image:
