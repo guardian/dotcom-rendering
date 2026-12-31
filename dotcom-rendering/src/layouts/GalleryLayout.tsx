@@ -37,7 +37,6 @@ import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
 import { SubMeta } from '../components/SubMeta';
 import { grid } from '../grid';
 import {
-	type ArticleDisplay,
 	type ArticleFormat,
 	ArticleSpecial,
 	type ArticleTheme,
@@ -222,10 +221,7 @@ export const GalleryLayout = (props: WebProps | AppProps) => {
 			</main>
 
 			{/* More galleries container */}
-			<MerchandisingHigh
-				show={showMerchandisingHigh}
-				display={format.display}
-			/>
+			<MerchandisingHigh show={showMerchandisingHigh} />
 			<ScrollableSmallOnwards
 				serverTime={serverTime}
 				trails={gallery.storyPackage?.trails ?? []}
@@ -320,7 +316,7 @@ export const GalleryLayout = (props: WebProps | AppProps) => {
 					backgroundColour={palette('--ad-background')}
 					element="aside"
 				>
-					<AdSlot position="merchandising" display={format.display} />
+					<AdSlot position="merchandising" />
 				</Section>
 			)}
 			{isWeb && (
@@ -659,10 +655,7 @@ const AdSlotBorders = () => (
 	/>
 );
 
-const MerchandisingHigh = (props: {
-	show: boolean;
-	display: ArticleDisplay;
-}) =>
+const MerchandisingHigh = (props: { show: boolean }) =>
 	props.show ? (
 		<Section
 			fullWidth={true}
@@ -673,10 +666,6 @@ const MerchandisingHigh = (props: {
 			backgroundColour={palette('--ad-background')}
 			element="aside"
 		>
-			<AdSlot
-				data-print-layout="hide"
-				position="merchandising-high"
-				display={props.display}
-			/>
+			<AdSlot data-print-layout="hide" position="merchandising-high" />
 		</Section>
 	) : null;

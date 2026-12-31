@@ -21,8 +21,6 @@ export const ArticleGridRightRail = ({
 	layout: ArticleGridLayout;
 }) => {
 	const { hasPageSkin, layoutType } = layout;
-	const isWeb = renderingTarget === 'Web';
-	const renderAds = isWeb && !article.shouldHideAds;
 
 	return (
 		<GridItem
@@ -48,9 +46,9 @@ export const ArticleGridRightRail = ({
 							}}
 						>
 							<MostViewedRightWithAd
-								format={format}
 								isPaidContent={article.pageType.isPaidContent}
-								renderAds={isWeb && renderAds}
+								renderingTarget={renderingTarget}
+								renderAds={!article.shouldHideAds}
 								shouldHideReaderRevenue={
 									!!article.config.shouldHideReaderRevenue
 								}

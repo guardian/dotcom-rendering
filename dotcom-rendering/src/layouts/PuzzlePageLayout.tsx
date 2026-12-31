@@ -536,12 +536,7 @@ export const PuzzlePageLayout = ({
 			</div>
 
 			<div data-print-layout="hide">
-				{renderAds && hasSurveyAd && (
-					<AdSlot
-						position="survey"
-						display={puzzlePageFormat.display}
-					/>
-				)}
+				{renderAds && hasSurveyAd && <AdSlot position="survey" />}
 			</div>
 
 			<main
@@ -719,9 +714,6 @@ export const PuzzlePageLayout = ({
 										{renderAds ? (
 											<AdSlot
 												position="right"
-												display={
-													puzzlePageFormat.display
-												}
 												isPaidContent={isPaidContent}
 												shouldHideReaderRevenue={
 													config.shouldHideReaderRevenue
@@ -804,10 +796,7 @@ export const PuzzlePageLayout = ({
 							css={merchandisingAdStyles}
 							data-print-layout="hide"
 						>
-							<AdSlot
-								position="merchandising-high"
-								display={puzzlePageFormat.display}
-							/>
+							<AdSlot position="merchandising-high" />
 						</div>
 					</Section>
 				)}
@@ -879,10 +868,7 @@ export const PuzzlePageLayout = ({
 						backgroundColour={themePalette('--ad-background')}
 						element="aside"
 					>
-						<AdSlot
-							position="merchandising"
-							display={puzzlePageFormat.display}
-						/>
+						<AdSlot position="merchandising" />
 					</Section>
 				)}
 

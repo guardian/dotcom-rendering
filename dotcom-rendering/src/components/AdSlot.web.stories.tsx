@@ -8,7 +8,6 @@ import {
 	centreColumnDecorator,
 	rightColumnDecorator,
 } from '../../.storybook/decorators/gridDecorators';
-import { ArticleDisplay } from '../lib/articleFormat';
 import { AdSlot } from './AdSlot.web';
 
 const meta = {
@@ -66,7 +65,6 @@ function renderTestAd(
 export const Right = {
 	args: {
 		position: 'right',
-		display: ArticleDisplay.Standard,
 	},
 	decorators: [rightColumnDecorator],
 	play: renderTestAd(squareAdStyles),

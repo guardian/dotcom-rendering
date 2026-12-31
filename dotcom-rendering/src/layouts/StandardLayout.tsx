@@ -164,7 +164,6 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						<AdSlot
 							data-print-layout="hide"
 							position="pageskin"
-							display={format.display}
 							hasPageskin={hasPageSkin}
 						/>
 					)}
@@ -237,9 +236,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 				format={format}
 			/>
 
-			{isWeb && renderAds && hasSurveyAd && (
-				<AdSlot position="survey" display={format.display} />
-			)}
+			{isWeb && renderAds && hasSurveyAd && <AdSlot position="survey" />}
 
 			<main
 				data-layout={contentLayoutName}
@@ -279,7 +276,6 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						<AdSlot
 							data-print-layout="hide"
 							position="merchandising-high"
-							display={format.display}
 						/>
 					</Section>
 				)}
@@ -404,10 +400,7 @@ export const StandardLayout = (props: WebProps | AppProps) => {
 						backgroundColour={themePalette('--ad-background')}
 						element="aside"
 					>
-						<AdSlot
-							position="merchandising"
-							display={format.display}
-						/>
+						<AdSlot position="merchandising" />
 					</Section>
 				)}
 			</main>

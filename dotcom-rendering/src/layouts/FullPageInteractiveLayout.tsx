@@ -254,9 +254,7 @@ export const FullPageInteractiveLayout = (props: WebProps | AppsProps) => {
 						)}
 					</header>
 
-					{renderAds && hasSurveyAd && (
-						<AdSlot position="survey" display={format.display} />
-					)}
+					{renderAds && hasSurveyAd && <AdSlot position="survey" />}
 				</>
 			)}
 

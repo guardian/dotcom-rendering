@@ -257,9 +257,7 @@ export const CrosswordLayout = (props: Props) => {
 				/>
 			</div>
 
-			{renderAds && hasSurveyAd && (
-				<AdSlot position="survey" display={format.display} />
-			)}
+			{renderAds && hasSurveyAd && <AdSlot position="survey" />}
 
 			<main
 				id={isPremium ? PUZZLE_MODAL_ROOT_ID : undefined}
@@ -486,7 +484,6 @@ export const CrosswordLayout = (props: Props) => {
 												{renderAds ? (
 													<AdSlot
 														position="right"
-														display={format.display}
 														isPaidContent={
 															isPaidContent
 														}
@@ -554,7 +551,6 @@ export const CrosswordLayout = (props: Props) => {
 						<AdSlot
 							data-print-layout="hide"
 							position="merchandising-high"
-							display={format.display}
 						/>
 					</Section>
 				)}
@@ -598,10 +594,7 @@ export const CrosswordLayout = (props: Props) => {
 						backgroundColour={themePalette('--ad-background')}
 						element="aside"
 					>
-						<AdSlot
-							position="merchandising"
-							display={format.display}
-						/>
+						<AdSlot position="merchandising" />
 					</Section>
 				)}
 

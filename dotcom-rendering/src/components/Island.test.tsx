@@ -315,12 +315,8 @@ describe('Island: server-side rendering', () => {
 			renderToString(
 				<WithConfig>
 					<MostViewedRightWithAd
-						format={{
-							theme: Pillar.News,
-							design: ArticleDesign.Standard,
-							display: ArticleDisplay.Standard,
-						}}
 						isPaidContent={false}
+						renderingTarget="Web"
 						renderAds={false}
 						shouldHideReaderRevenue={false}
 					/>

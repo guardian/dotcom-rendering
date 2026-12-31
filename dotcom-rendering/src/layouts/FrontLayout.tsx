@@ -28,7 +28,6 @@ import { Snap } from '../components/Snap';
 import { SnapCssSandbox } from '../components/SnapCssSandbox';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
 import { TrendingTopics } from '../components/TrendingTopics';
-import { ArticleDisplay } from '../lib/articleFormat';
 import { canRenderAds } from '../lib/canRenderAds';
 import {
 	MAX_FRONTS_BANNER_ADS as maxDesktopAds,
@@ -234,7 +233,6 @@ export const FrontLayout = ({ front, NAV }: Props) => {
 					<AdSlot
 						data-print-layout="hide"
 						position="pageskin"
-						display={ArticleDisplay.Standard}
 						hasPageskin={hasPageSkin}
 					/>
 				)}

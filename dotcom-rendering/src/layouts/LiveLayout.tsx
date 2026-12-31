@@ -356,9 +356,7 @@ export const LiveLayout = (props: WebProps | AppsProps) => {
 				</div>
 			)}
 
-			{isWeb && renderAds && hasSurveyAd && (
-				<AdSlot position="survey" display={format.display} />
-			)}
+			{isWeb && renderAds && hasSurveyAd && <AdSlot position="survey" />}
 
 			<main data-layout="LiveLayout">
 				<DirectoryPageNavIsland
@@ -375,10 +373,7 @@ export const LiveLayout = (props: WebProps | AppsProps) => {
 							backgroundColour={sourcePalette.neutral[97]}
 							element="aside"
 						>
-							<AdSlot
-								position="liveblog-top"
-								display={format.display}
-							/>
+							<AdSlot position="liveblog-top" />
 						</Section>
 					</Hide>
 				)}
@@ -856,7 +851,6 @@ export const LiveLayout = (props: WebProps | AppsProps) => {
 											{isWeb && renderAds && (
 												<AdSlot
 													position="right"
-													display={format.display}
 													isPaidContent={
 														isPaidContent
 													}
@@ -888,7 +882,6 @@ export const LiveLayout = (props: WebProps | AppsProps) => {
 							<AdSlot
 								data-print-layout="hide"
 								position="merchandising-high"
-								display={format.display}
 							/>
 						</Section>
 					)}
@@ -1024,10 +1017,7 @@ export const LiveLayout = (props: WebProps | AppsProps) => {
 							backgroundColour={themePalette('--ad-background')}
 							element="aside"
 						>
-							<AdSlot
-								position="merchandising"
-								display={format.display}
-							/>
+							<AdSlot position="merchandising" />
 						</Section>
 					)}
 				</div>

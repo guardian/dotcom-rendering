@@ -6,7 +6,6 @@ import {
 	palette,
 	space,
 } from '@guardian/source/foundations';
-import { ArticleDisplay } from '../lib/articleFormat';
 import {
 	puzzleGroupForItemType,
 	type PuzzleGroupKey,
@@ -385,11 +384,7 @@ export const PuzzlesDirectory = ({
 						data-puzzles-ad={container.adSlot}
 						key={container.id}
 					>
-						<AdSlot
-							display={ArticleDisplay.Standard}
-							index={index}
-							position="fronts-banner"
-						/>
+						<AdSlot index={index} position="fronts-banner" />
 						<AdSlot position="mobile-front" index={index} />
 					</div>
 				);

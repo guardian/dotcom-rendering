@@ -18,7 +18,6 @@ import { PuzzlesArchiveDescription } from '../components/PuzzlesArchiveDescripti
 import { PuzzlesArchiveBranding } from '../components/PuzzlesBranding';
 import { RelatedPuzzlesRailEnhanced } from '../components/RelatedPuzzlesRailEnhanced.island';
 import { Section } from '../components/Section';
-import { ArticleDisplay } from '../lib/articleFormat';
 import { center } from '../lib/center';
 import { isPuzzlesHubV3Enabled } from '../lib/puzzlesHubVersionExperiment';
 import {
@@ -290,7 +289,6 @@ export const PuzzlesArchiveLayout = ({
 							{renderAds && (
 								<aside css={sideAdStyles}>
 									<AdSlot
-										display={ArticleDisplay.Standard}
 										position="right"
 										shouldHideReaderRevenue={false}
 									/>
@@ -327,11 +325,7 @@ export const PuzzlesArchiveLayout = ({
 					backgroundColour={themePalette('--ad-background')}
 					element="aside"
 				>
-					<AdSlot
-						display={ArticleDisplay.Standard}
-						index={1}
-						position="fronts-banner"
-					/>
+					<AdSlot index={1} position="fronts-banner" />
 				</Section>
 			)}
 			<Section

@@ -125,10 +125,7 @@ export const DiscussionLayout = ({
 									`,
 								]}
 							>
-								<AdSlot
-									position="comments"
-									display={format.display}
-								/>
+								<AdSlot position="comments" />
 							</div>
 						</RightColumn>
 					)}

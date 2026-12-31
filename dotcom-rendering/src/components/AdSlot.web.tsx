@@ -10,7 +10,6 @@ import {
 	until,
 } from '@guardian/source/foundations';
 import { labelBoxStyles, labelHeight, labelStyles } from '../lib/adStyles';
-import { ArticleDisplay } from '../lib/articleFormat';
 import { center as layoutCenterStyles } from '../lib/center';
 import { getZIndex } from '../lib/getZIndex';
 import { LABS_HEADER_HEIGHT } from '../lib/labs-constants';
@@ -42,7 +41,6 @@ type ServerRenderedSlot = Exclude<
 >;
 
 type DefaultProps = {
-	display?: ArticleDisplay;
 	isPaidContent?: boolean;
 	hasPageskin?: boolean;
 };
@@ -87,8 +85,6 @@ type RemainingProps = {
  */
 type Props = DefaultProps &
 	(RightProps | IndexedSlotProps | RemainingProps | RightFootballProps);
-
-const halfPageAdHeight = adSizes.halfPage.height;
 
 /** Calculates the minimum height for an ad slot. Used to avoid CLS */
 const getMinHeight = (adHeight: number, padding?: number): number =>
@@ -174,21 +170,6 @@ const topAboveNavContainerStyles = css`
 	}
 `;
 
-/**
- * Both Showcase and NumberedList displays have a showcase main media. Underneath this
- * in the right column, the `right` ad slot and the MostViewed component are loaded on
- * the client, with the `right` ad slot on top. As MostViewed can (and often does)
- * render first, we need to reserve space for the ad to avoid CLS.
- */
-const showcaseRightColumnContainerStyles = css`
-	min-height: ${getMinHeight(halfPageAdHeight)}px;
-`;
-
-const showcaseRightColumnStyles = css`
-	position: sticky;
-	top: 0;
-`;
-
 const merchandisingAdContainerStyles = css`
 	display: flex;
 	justify-content: center;
@@ -230,12 +211,26 @@ const merchandisingAdStyles = css`
 	}
 `;
 
-const rightAdStyles = css`
-	background-color: ${schemedPalette('--ad-background-article-inner')};
-	max-width: 300px;
+const rightAdContainerStyles = css`
+	position: static;
+	height: 100%;
+	max-height: 100%;
 `;
 
-/*** The right slot label should be dark on audio and video articles even
+const rightAdStyles = css`
+	position: sticky;
+	top: 0;
+	max-width: 300px;
+	background-color: ${schemedPalette('--ad-background-article-inner')};
+`;
+
+const paidContentRightAdStyles = css`
+	${rightAdStyles}
+	top: ${LABS_HEADER_HEIGHT + 6}px;
+`;
+
+/**
+ * The right slot label should be dark on audio and video articles even
  * in light mode. Other slots will stay the same as the right ad slot is
  * the only one to overlay the dark section of Audio/Video pages.
  */
@@ -490,109 +485,44 @@ const AdSlotWrapper = ({
 
 export const AdSlot = ({
 	position,
-	display,
 	isPaidContent = false,
 	index,
 	hasPageskin = false,
 }: Props) => {
 	switch (position) {
 		case 'right':
-			switch (display) {
-				case ArticleDisplay.Immersive: {
-					return (
-						<AdSlotWrapper>
-							<div
-								id="dfp-ad--right"
-								css={rightAdStyles}
-								className={[
-									'js-ad-slot',
-									'ad-slot',
-									'ad-slot--right',
-									'ad-slot--mpu-banner-ad',
-									'ad-slot--rendered',
-									'js-sticky-mpu',
-								].join(' ')}
-								data-link-name="ad slot right"
-								data-name="right"
-								data-testid="slot"
-								aria-hidden="true"
-							/>
-						</AdSlotWrapper>
-					);
-				}
-				case ArticleDisplay.Showcase:
-				case ArticleDisplay.NumberedList: {
-					return (
-						<AdSlotWrapper css={showcaseRightColumnContainerStyles}>
-							<div
-								id="dfp-ad--right"
-								css={[rightAdStyles, showcaseRightColumnStyles]}
-								className={[
-									'js-ad-slot',
-									'ad-slot',
-									'ad-slot--right',
-									'ad-slot--mpu-banner-ad',
-									'ad-slot--rendered',
-									'js-sticky-mpu',
-								].join(' ')}
-								data-link-name="ad slot right"
-								data-name="right"
-								data-testid="slot"
-								aria-hidden="true"
-							/>
-						</AdSlotWrapper>
-					);
-				}
-				case ArticleDisplay.Standard: {
-					const slotId = 'dfp-ad--right';
-					return (
-						<>
-							<AdSlotWrapper
-								css={[
-									css`
-										position: static;
-										height: 100%;
-										max-height: 100%;
-									`,
-									labelStyles,
-									rightAdLabelStyles,
-								]}
-							>
-								<div
-									id={slotId}
-									className={[
-										'js-ad-slot',
-										'ad-slot',
-										'ad-slot--right',
-										'ad-slot--mpu-banner-ad',
-										'ad-slot--rendered',
-										'js-sticky-mpu',
-									].join(' ')}
-									css={[
-										rightAdStyles,
-										css`
-											position: sticky;
-											/* Possibly account for the sticky Labs header and 6px of padding */
-											top: ${isPaidContent
-												? LABS_HEADER_HEIGHT + 6
-												: 0}px;
-										`,
-										labelStyles,
-									]}
-									data-link-name="ad slot right"
-									data-name="right"
-									data-testid="slot"
-									aria-hidden="true"
-								/>
-							</AdSlotWrapper>
-						</>
-					);
-				}
-				default:
-					return null;
-			}
+			return (
+				<AdSlotWrapper
+					css={[
+						rightAdContainerStyles,
+						labelStyles,
+						rightAdLabelStyles,
+					]}
+				>
+					<div
+						id="dfp-ad--right"
+						className={[
+							'js-ad-slot',
+							'ad-slot',
+							'ad-slot--right',
+							'ad-slot--mpu-banner-ad',
+							'ad-slot--rendered',
+							'js-sticky-mpu',
+						].join(' ')}
+						css={[
+							isPaidContent
+								? paidContentRightAdStyles
+								: rightAdStyles,
+							labelStyles,
+						]}
+						data-link-name="ad slot right"
+						data-name="right"
+						data-testid="slot"
+						aria-hidden="true"
+					/>
+				</AdSlotWrapper>
+			);
 		case 'football-right': {
-			const slotId = 'dfp-ad--right';
 			return (
 				<AdSlotWrapper
 					css={[
@@ -609,7 +539,7 @@ export const AdSlot = ({
 					]}
 				>
 					<div
-						id={slotId}
+						id="dfp-ad--right"
 						className={[
 							'js-ad-slot',
 							'ad-slot',
@@ -618,14 +548,7 @@ export const AdSlot = ({
 							'ad-slot--rendered',
 							'js-sticky-mpu',
 						].join(' ')}
-						css={[
-							rightAdStyles,
-							css`
-								position: sticky;
-								top: 0;
-							`,
-							labelStyles,
-						]}
+						css={[rightAdStyles, labelStyles]}
 						data-link-name="ad slot right"
 						data-name="right"
 						data-testid="slot"

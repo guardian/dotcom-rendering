@@ -257,9 +257,7 @@ export const NewsletterSignupLayout = (props: WebProps | AppsProps) => {
 				</div>
 			)}
 
-			{isWeb && renderAds && hasSurveyAd && (
-				<AdSlot position="survey" display={format.display} />
-			)}
+			{isWeb && renderAds && hasSurveyAd && <AdSlot position="survey" />}
 
 			<main data-layout="NewsletterSignupLayout">
 				<Section

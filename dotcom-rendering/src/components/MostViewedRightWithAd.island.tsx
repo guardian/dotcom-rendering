@@ -1,14 +1,13 @@
 import { css } from '@emotion/react';
 import { space } from '@guardian/source/foundations';
-import { type ArticleFormat } from '../lib/articleFormat';
+import type { RenderingTarget } from '../types/renderingTarget';
 import { RightAdsPlaceholder } from './AdPlaceholder.apps';
 import { AdSlot } from './AdSlot.web';
-import { useConfig } from './ConfigContext';
 import { MostViewedRightWrapper } from './MostViewedRightWrapper';
 
 type Props = {
-	format: ArticleFormat;
 	isPaidContent: boolean;
+	renderingTarget: RenderingTarget;
 	renderAds: boolean;
 	shouldHideReaderRevenue: boolean;
 	shouldHideMostViewed?: boolean;
@@ -35,15 +34,15 @@ const MAX_HEIGHT_PX = 1600;
  * (No visual story exists)
  */
 export const MostViewedRightWithAd = ({
-	format,
 	isPaidContent,
+	renderingTarget,
 	renderAds,
 	shouldHideReaderRevenue,
 	shouldHideMostViewed = false,
 }: Props) => {
 	const componentDataAttribute = 'most-viewed-right-container';
-	const { renderingTarget } = useConfig();
 	const isApps = renderingTarget === 'Apps';
+	const isWeb = renderingTarget === 'Web';
 
 	return (
 		<div
@@ -61,10 +60,9 @@ export const MostViewedRightWithAd = ({
 				gap: ${space[6]}px;
 			`}
 		>
-			{renderAds ? (
+			{isWeb && renderAds ? (
 				<AdSlot
 					position="right"
-					display={format.display}
 					isPaidContent={isPaidContent}
 					shouldHideReaderRevenue={shouldHideReaderRevenue}
 				/>
