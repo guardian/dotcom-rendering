@@ -19,7 +19,7 @@ import {
 import { isEditionId } from '../lib/edition';
 import { renderToStringWithEmotion } from '../lib/emotion';
 import { getCurrentPillar } from '../lib/layoutHelpers';
-import { polyfillIO } from '../lib/polyfill.io';
+import { shouldDisableFilterStrikethrough } from '../lib/theFilter';
 import { extractNAV } from '../model/extract-nav';
 import { createGuardian as createWindowGuardian } from '../model/guardian';
 import type { Article } from '../types/article';
@@ -61,6 +61,10 @@ export const renderArticle = ({
 		darkModeAvailable,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
+		disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
+			frontendData.tags,
+			frontendData.config.switches,
+		),
 	};
 
 	const { html, extractedCss } = renderToStringWithEmotion(
@@ -112,7 +116,6 @@ export const renderArticle = ({
 	 * Scripts will be executed in the order they appear in this array
 	 */
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ??
@@ -206,6 +209,7 @@ window.twttr = (function(d, s, id) {
 				: undefined,
 		canonicalUrl,
 		renderingTarget: 'Web',
+		hasPageSkin: frontendData.config.hasPageSkin,
 		weAreHiring: !!frontendData.config.switches.weAreHiring,
 		config,
 		hasLiveBlogTopAd: !!frontendData.config.hasLiveBlogTopAd,
@@ -218,6 +222,7 @@ window.twttr = (function(d, s, id) {
 				'color-scheme': 'light',
 			}),
 		},
+		tags: frontendData.tags,
 	});
 
 	return { html: pageHtml, prefetchScripts };
@@ -308,6 +313,10 @@ export const renderHostedContent = ({
 		darkModeAvailable,
 		assetOrigin: ASSET_ORIGIN,
 		editionId: frontendData.editionId,
+		disableAffiliateStrikethrough: shouldDisableFilterStrikethrough(
+			frontendData.tags,
+			frontendData.config.switches,
+		),
 	};
 
 	const { html, extractedCss } = renderToStringWithEmotion(
@@ -358,7 +367,6 @@ export const renderHostedContent = ({
 	 * Scripts will be executed in the order they appear in this array
 	 */
 	const prefetchScripts = [
-		polyfillIO,
 		getPathFromManifest(build, 'frameworks.js'),
 		getPathFromManifest(build, 'index.js'),
 		process.env.COMMERCIAL_BUNDLE_URL ??
@@ -439,6 +447,7 @@ window.twttr = (function(d, s, id) {
 		config,
 		hasLiveBlogTopAd: !!frontendData.config.hasLiveBlogTopAd,
 		hasSurveyAd: !!frontendData.config.hasSurveyAd,
+		tags: frontendData.tags,
 	});
 
 	return { html: pageHtml, prefetchScripts };

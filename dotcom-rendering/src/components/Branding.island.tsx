@@ -111,6 +111,10 @@ const aboutLinkStyle = css`
 	}
 `;
 
+const learnMoreLinkStyle = css`
+	text-decoration: underline;
+`;
+
 /**
  * for liveblog smaller breakpoints article meta is located in the same
  * container as standfirst and needs the same styling as standfirst
@@ -280,9 +284,10 @@ export const Branding = ({ branding, format }: Props) => {
 						isAdvertisingPartnerOrExclusive &&
 							aboutLinkAdvertisingPartnerStyle,
 						isLiveBlog && liveBlogAboutLinkStyle,
+						isCrossword && learnMoreLinkStyle,
 					]}
 				>
-					About this content
+					{isCrossword ? 'Learn more' : 'About this content'}
 				</a>
 			)}
 		</div>

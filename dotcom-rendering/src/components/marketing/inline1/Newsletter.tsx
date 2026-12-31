@@ -1,25 +1,60 @@
-import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types';
+import type {
+	Inline1Props,
+	Tracking,
+} from '@guardian/support-dotcom-components/dist/shared/types';
 import { useIsSignedIn } from '../../../lib/useAuthStatus';
-import { NewsletterSignupCardContainer } from '../../NewsletterSignupCardContainer';
+import { useNewsletterSubscription } from '../../../lib/useNewsletterSubscription';
+import { InlineSkipToWrapper } from '../../InlineSkipToWrapper';
+import { NewsletterSignupCard } from '../../NewsletterSignupCard';
 import { NewsletterSignupForm } from '../../NewsletterSignupForm.island';
 import type { ReactComponent } from '../lib/ReactComponent';
+import { useInline1Tracking } from './utils/useInline1Tracking';
 
 type NewsletterMessage = Extract<
 	Inline1Props['variant']['message'],
 	{ type: 'Inline1NewsletterMessage' }
 >;
 
-export const Newsletter: ReactComponent<Inline1Props> = ({ variant }) => {
+type ValidNewsletterMessage = NewsletterMessage &
+	Required<
+		Pick<
+			NewsletterMessage,
+			'newsletterListId' | 'newsletterName' | 'frequency'
+		>
+	>;
+
+const isValidNewsletterMessage = (message: NewsletterMessage) =>
+	message.newsletterListId !== undefined &&
+	message.newsletterName !== undefined &&
+	message.frequency !== undefined;
+
+export const Newsletter: ReactComponent<Inline1Props> = ({
+	submitComponentEvent,
+	variant,
+	tracking,
+}) => {
 	if (variant.message.type !== 'Inline1NewsletterMessage') {
 		return;
 	}
+	if (isValidNewsletterMessage(variant.message)) {
+		return (
+			<NewsletterForm
+				message={variant.message as ValidNewsletterMessage}
+				tracking={tracking}
+				submitComponentEvent={submitComponentEvent}
+			/>
+		);
+	}
 
-	return <NewsletterForm message={variant.message} />;
+	return;
 };
 
-const NewsletterForm: ReactComponent<{ message: NewsletterMessage }> = ({
-	message,
-}) => {
+const NewsletterForm: ReactComponent<{
+	message: ValidNewsletterMessage;
+	submitComponentEvent: Inline1Props['submitComponentEvent'];
+	tracking: Tracking;
+}> = ({ message, submitComponentEvent, tracking }) => {
+	const newsletterName = message.newsletterName;
 	const heading = message.heading;
 	const description = message.body;
 	const frequency = message.frequency;
@@ -27,22 +62,45 @@ const NewsletterForm: ReactComponent<{ message: NewsletterMessage }> = ({
 	const newsletterId = message.newsletterId;
 	const componentId = ''; // TBD
 	const isSignedIn = useIsSignedIn();
+	const isSubscribed = useNewsletterSubscription(
+		message.newsletterListId,
+		window.guardian.config.page.idApiUrl,
+	);
+
+	const { setNode, sendEvent } = useInline1Tracking({
+		tracking,
+		submitComponentEvent,
+		messageType: message.type,
+	});
 
 	return (
-		<NewsletterSignupCardContainer
-			name={''} // We should get this from SDC?
-			description={description}
-			illustrationSquare={illustrationSquare}
-			frequency={frequency}
-			isSignedIn={isSignedIn}
-			heading={heading}
+		<InlineSkipToWrapper
+			id={`EmailSignup-skip-link`}
+			blockDescription="newsletter promotion"
 		>
-			<NewsletterSignupForm
-				newsletterId={newsletterId}
-				newsletterName={''} // We need this for the success message, should get from SDC?
-				frequency={frequency}
-				componentId={componentId}
-			/>
-		</NewsletterSignupCardContainer>
+			<div
+				data-message-type={message.type}
+				data-testid={tracking.campaignCode}
+				ref={setNode}
+			>
+				<NewsletterSignupCard
+					name={newsletterName}
+					description={description}
+					illustrationSquare={illustrationSquare}
+					frequency={frequency}
+					isSignedIn={isSignedIn}
+					heading={heading}
+				>
+					<NewsletterSignupForm
+						newsletterId={newsletterId}
+						newsletterName={newsletterName}
+						frequency={frequency}
+						componentId={componentId}
+						isAlreadySubscribed={isSubscribed}
+						onSubmitButtonClick={() => sendEvent('CLICK', 'cta')}
+					/>
+				</NewsletterSignupCard>
+			</div>
+		</InlineSkipToWrapper>
 	);
 };

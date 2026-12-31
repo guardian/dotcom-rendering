@@ -84,6 +84,7 @@ import {
 } from './articleFormat';
 import type { EditionId } from './edition';
 import { getLargestImageSize } from './image';
+import { normaliseAtomCustomData } from './normaliseAtomCustomData';
 
 type Props = {
 	format: ArticleFormat;
@@ -438,7 +439,7 @@ export const renderElement = ({
 						elementHtml={element.html}
 						elementJs={element.js}
 						elementCss={element.css}
-						customData={element.customData}
+						customData={normaliseAtomCustomData(element.customData)}
 						role={element.role ?? 'inline'}
 						type={element._type}
 						format={format}
@@ -455,7 +456,11 @@ export const renderElement = ({
 					elementJs={element.js}
 					elementCss={element.css}
 					title={element.title}
-					customData={element.customData}
+					customData={normaliseAtomCustomData(element.customData)}
+					isInLiveBlog={
+						format.design === ArticleDesign.LiveBlog ||
+						format.design === ArticleDesign.DeadBlog
+					}
 				/>
 			);
 		case 'model.dotcomrendering.pageElements.InteractiveBlockElement': {
@@ -984,9 +989,22 @@ export const renderElement = ({
 			);
 		case 'model.dotcomrendering.pageElements.CrosswordElement':
 			return (
-				<Island priority="critical" defer={{ until: 'visible' }}>
+				<Island
+					priority="critical"
+					defer={
+						format.design === ArticleDesign.Crossword
+							? undefined
+							: { until: 'visible' }
+					}
+				>
 					<CrosswordComponent
+						pageId={
+							format.design === ArticleDesign.Crossword
+								? pageId
+								: undefined
+						}
 						data={element.crossword}
+						restoreCompletion={element.restoreCompletion}
 						canRenderAds={renderAds}
 					/>
 				</Island>

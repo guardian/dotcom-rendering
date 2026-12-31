@@ -16,6 +16,7 @@ const puzzleTypesByCard = new Map<string, string>([
 	['crossword:quick', 'CROSSWORD_QUICK'],
 	['crossword:genius', 'CROSSWORD_GENIUS'],
 	['crossword:mini', 'CROSSWORD_MINI'],
+	['crossword:maxi', 'CROSSWORD_MAXI'],
 	['crossword:cryptic', 'CROSSWORD_CRYPTIC'],
 	['crossword:quick-cryptic', 'CROSSWORD_QUICKCRYPTIC'],
 	['crossword:weekend', 'CROSSWORD_WEEKEND'],
@@ -28,6 +29,8 @@ const puzzleTypesByCard = new Map<string, string>([
 	['sudoku:killer', 'SUDOKU_KILLER'],
 	['word-wheel:all', 'WORDWHEEL'],
 	['wordiply:all', 'WORDIPLY'],
+	['film-reveal:all', 'FILMREVEAL'],
+	['on-the-ball:all', 'ONTHEBALL'],
 ]);
 
 export const puzzleTypeForCard = (item: PuzzleItem): string | undefined =>

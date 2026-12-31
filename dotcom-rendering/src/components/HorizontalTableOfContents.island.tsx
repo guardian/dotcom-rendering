@@ -14,9 +14,11 @@ import {
 } from '@guardian/source/react-components';
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { getInteractionClient } from '../lib/bridgetApi';
 import { getZIndex } from '../lib/getZIndex';
 import type { TableOfContentsItem } from '../model/enhanceTableOfContents';
 import { palette } from '../palette';
+import { useConfig } from './ConfigContext';
 
 interface Props {
 	tableOfContents: TableOfContentsItem[];
@@ -332,9 +334,17 @@ const scrollByOneItem = (nav: HTMLElement, direction: ScrollDirection) => {
 	});
 };
 
-/** Tracks the section of the article that the reader is in. */
-const useCurrentSectionId = (
+const getScrollMargin = () => HORIZONTAL_TABLE_OF_CONTENTS_SCROLL_MARGIN;
+
+/**
+ * Tracks the section of the article that the reader is in.
+ *
+ * @param getSelectionLine Returns the line that a heading has to reach for its
+ * section to become the current one.
+ */
+export const useCurrentSectionId = (
 	tableOfContents: TableOfContentsItem[],
+	getSelectionLine = getScrollMargin,
 ): string | undefined => {
 	const [currentSectionId, setCurrentSectionId] = useState<string>();
 
@@ -352,7 +362,7 @@ const useCurrentSectionId = (
 						id: heading.id,
 						top: heading.getBoundingClientRect().top,
 					})),
-					HORIZONTAL_TABLE_OF_CONTENTS_SCROLL_MARGIN,
+					getSelectionLine(),
 				),
 			);
 		const { schedule, cancel } = throttleToAnimationFrame(
@@ -368,7 +378,7 @@ const useCurrentSectionId = (
 			window.removeEventListener('resize', schedule);
 			cancel();
 		};
-	}, [tableOfContents]);
+	}, [tableOfContents, getSelectionLine]);
 
 	return currentSectionId;
 };
@@ -378,7 +388,7 @@ const useCurrentSectionId = (
  * scroll position, so it stays right however it was scrolled: swipe,
  * trackpad, arrow or focus.
  */
-const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
+export const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
 	const [canScrollPrev, setCanScrollPrev] = useState(false);
 	const [canScrollNext, setCanScrollNext] = useState(false);
 
@@ -428,7 +438,7 @@ const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
  * Keeps the current section's link centred in the nav. This scrolls the nav
  * only, unlike `scrollIntoView`, which would also scroll the page.
  */
-const useCentredCurrentLink = (
+export const useCentredCurrentLink = (
 	navRef: RefObject<HTMLElement>,
 	currentSectionId: string | undefined,
 ) => {
@@ -494,6 +504,15 @@ export const HorizontalTableOfContents = ({ tableOfContents }: Props) => {
 	const { canScrollPrev, canScrollNext } = useScrollableSides(navRef);
 	useCentredCurrentLink(navRef, currentSectionId);
 
+	const { renderingTarget } = useConfig();
+	const isApps = renderingTarget === 'Apps';
+
+	const disableArticleSwipe = (disable: boolean) => {
+		void getInteractionClient()
+			.disableArticleSwipe(disable)
+			.catch(() => undefined);
+	};
+
 	const scrollNav = (direction: ScrollDirection) => {
 		if (navRef.current) scrollByOneItem(navRef.current, direction);
 	};
@@ -514,7 +533,20 @@ export const HorizontalTableOfContents = ({ tableOfContents }: Props) => {
 					/>
 				)}
 
-				<nav ref={navRef} css={scrollStyles} aria-label="Sections">
+				<nav
+					ref={navRef}
+					css={scrollStyles}
+					aria-label="Sections"
+					onTouchStart={
+						isApps ? () => disableArticleSwipe(true) : undefined
+					}
+					onTouchEnd={
+						isApps ? () => disableArticleSwipe(false) : undefined
+					}
+					onTouchCancel={
+						isApps ? () => disableArticleSwipe(false) : undefined
+					}
+				>
 					<ul css={listStyles}>
 						{tableOfContents.map((item, index) => (
 							<li key={item.id} css={itemStyles}>

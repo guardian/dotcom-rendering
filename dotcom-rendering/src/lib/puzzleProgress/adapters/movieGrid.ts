@@ -23,6 +23,19 @@ export const movieGridGames: Record<string, MovieGridGame | undefined> = {
 	},
 };
 
+export const matchesMovieGridEvent = (
+	game: MovieGridGame,
+	raw: unknown,
+	event: string,
+): raw is Record<string, unknown> =>
+	typeof raw === 'object' &&
+	raw !== null &&
+	!Array.isArray(raw) &&
+	'event' in raw &&
+	raw.event === event &&
+	'puzzle' in raw &&
+	raw.puzzle === game.puzzle;
+
 /** The provider messages omit identity; use only the API identity supplied by frontend. */
 export const createMovieGridAdapter = (
 	game: MovieGridGame,
@@ -40,14 +53,6 @@ export const createMovieGridAdapter = (
 	}
 
 	let completed = false;
-	const matchesEvent = (raw: unknown, event: string): boolean =>
-		typeof raw === 'object' &&
-		raw !== null &&
-		!Array.isArray(raw) &&
-		'event' in raw &&
-		raw.event === event &&
-		'puzzle' in raw &&
-		raw.puzzle === game.puzzle;
 
 	const progress = (
 		gameStatus: PuzzleProgressEvent['gameStatus'],
@@ -64,11 +69,11 @@ export const createMovieGridAdapter = (
 		// start_game fires on loading, before the reader has played.
 		start: () => null,
 		update: (raw) =>
-			!completed && matchesEvent(raw, 'input')
+			!completed && matchesMovieGridEvent(game, raw, 'input')
 				? progress('in-progress', 1)
 				: null,
 		complete: (raw) => {
-			if (!matchesEvent(raw, 'end_game')) return null;
+			if (!matchesMovieGridEvent(game, raw, 'end_game')) return null;
 			// Finishing includes confirmed Give up, not just a correct solution.
 			completed = true;
 			return progress('completed', 100);

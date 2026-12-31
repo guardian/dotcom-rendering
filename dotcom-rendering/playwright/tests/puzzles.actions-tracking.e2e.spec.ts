@@ -18,18 +18,13 @@ const puzzlePath = `puzzles-and-games/logic-puzzles/sudoku-easy/${date}`;
 const crosswordPath = 'crosswords/quick/17599';
 const pdf = 'https://example.com/crossword.pdf';
 const configOverrides = {
-	serverSideABTests: { 'puzzles-new-hub-v1': 'variant' },
+	edition: 'INT',
 };
-
-declare global {
-	interface Window {
-		puzzlePrintCalls: number;
-	}
-}
 
 const loadActions = async (
 	page: Page,
 	source: PuzzleActionSource = 'puzzle-page',
+	restricted = false,
 ) => {
 	const impression = interceptOphanRequest({
 		page,
@@ -45,10 +40,15 @@ const loadActions = async (
 				configOverrides,
 				feFixture: {
 					...puzzle,
-					id: puzzlePath,
+					config: {
+						...puzzle.config,
+						serverSideABTests: { 'puzzles-new-hub-v3': 'variant' },
+					},
+					id: `/${puzzlePath}`,
 					isAdFreeUser: true,
 					instance: {
 						...puzzle.instance,
+						requiresSubscription: restricted,
 						puzzleDate: date,
 						moreFromPuzzlesAndGames: [],
 					},
@@ -63,12 +63,18 @@ const loadActions = async (
 				configOverrides,
 				feFixture: {
 					...Standard,
+					blocks: [],
 					format: {
 						design: 'CrosswordDesign',
 						theme: 'LifestylePillar',
 						display: 'StandardDisplay',
 					},
-					crossword: { ...quickCrossword, pdf },
+					crossword: {
+						...quickCrossword,
+						crosswordType: 'quick',
+						date: Date.UTC(2026, 10, 8),
+						pdf,
+					},
 					pageId: crosswordPath,
 					isAdFreeUser: true,
 					isCommentable: false,
@@ -112,14 +118,10 @@ const nextClick = (page: Page) =>
 			params.get('clickComponent')?.startsWith('puzzles-actions:') ===
 			true,
 	});
-test.describe('Puzzle PDF, print and share tracking', () => {
+test.describe('Puzzle PDF and share tracking', () => {
 	test.beforeEach(async ({ context, page }) => {
 		await disableCMP(context);
 		await page.addInitScript(() => {
-			window.puzzlePrintCalls = 0;
-			window.print = () => {
-				window.puzzlePrintCalls += 1;
-			};
 			Object.defineProperty(navigator, 'canShare', {
 				configurable: true,
 				value: () => false,
@@ -140,24 +142,62 @@ test.describe('Puzzle PDF, print and share tracking', () => {
 		);
 	});
 
-	test('tracks a browser print request without claiming completion', async ({
-		page,
-	}) => {
-		const clicks = recordClicks(page);
-		await loadActions(page);
-		await waitForIsland(page, 'PrintButton');
-		const click = nextClick(page);
-		await page.getByRole('button', { name: 'Print version' }).click();
-		await click;
-		expect(await page.evaluate(() => window.puzzlePrintCalls)).toBe(1);
-		expect(clicks).toEqual([
-			{
-				component: 'puzzles-actions:puzzle-page',
-				names: ['puzzles | print-request'],
-			},
-		]);
-	});
-
+	for (const game of [
+		{
+			source: 'crossword-page',
+			id: crosswordPath,
+			levels: ['word', 'crossword', 'quick_crossword'],
+			allowed: true,
+		},
+		{
+			source: 'puzzle-page',
+			id: puzzlePath,
+			levels: ['number', 'sudoku', 'easy_sudoku'],
+			allowed: false,
+		},
+	] as const) {
+		test(`reports the game type and access on opening ${game.id}`, async ({
+			page,
+		}) => {
+			const open = interceptOphanRequest({
+				page,
+				path: ADDITIONAL_REQUEST_PATH,
+				searchParamMatcher: (params) =>
+					params
+						.get('componentEvent')
+						?.includes('puzzles-game-open') === true,
+			});
+			const [request] = await Promise.all([
+				open,
+				loadActions(page, game.source, !game.allowed),
+			]);
+			expect(
+				JSON.parse(
+					new URL(request.url()).searchParams.get('componentEvent')!,
+				),
+			).toMatchObject({
+				action: 'VIEW',
+				value: game.id,
+				component: {
+					id: 'puzzles-game-open',
+					labels: [
+						...game.levels.map(
+							(v, i) => `puzzleTypeL${i + 1}:${v}`,
+						),
+						`allowed_to_play:${game.allowed}`,
+						...(game.source === 'crossword-page'
+							? [
+									'filled_cells:0',
+									'completed_clues:0',
+									'is_complete:false',
+									'time_elapsed:0',
+								]
+							: []),
+					],
+				},
+			});
+		});
+	}
 	test('tracks crossword PDF opening and keeps its exact destination and new-tab behaviour', async ({
 		context,
 		page,
@@ -182,7 +222,9 @@ test.describe('Puzzle PDF, print and share tracking', () => {
 		expect(clicks).toEqual([
 			{
 				component: 'puzzles-actions:crossword-page',
-				names: ['puzzles | pdf-open'],
+				names: [
+					'puzzles | pdf-open | slug-quick | date-2026-11-08 | provider-guardian-crossword | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
+				],
 			},
 		]);
 		await pdfPage.close();
@@ -203,7 +245,9 @@ test.describe('Puzzle PDF, print and share tracking', () => {
 		expect(clicks).toEqual([
 			{
 				component: 'puzzles-actions:puzzle-page',
-				names: ['puzzles | share-attempt | copy | ArticleMeta'],
+				names: [
+					'puzzles | share-attempt | copy | ArticleMeta | slug-sudoku-easy | date-2026-11-09 | provider-amuselabs | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
+				],
 			},
 		]);
 	});

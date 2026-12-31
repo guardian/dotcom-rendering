@@ -46,7 +46,7 @@ describe('RelatedPuzzlesRail', () => {
 			);
 			expect(link).toHaveAttribute(
 				'data-link-name',
-				'puzzles | group-0 | card-@1 | card-sudoku-easy',
+				'puzzles | group-0 | card-@1 | card-sudoku-easy | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
 			);
 			expect(link).toHaveAttribute('href', items[0]!.url);
 			expect(screen.getByRole('heading')).not.toHaveAttribute(

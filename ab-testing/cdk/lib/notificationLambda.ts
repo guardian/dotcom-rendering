@@ -66,7 +66,7 @@ export class AbTestingNotificationLambda extends GuStack {
 					numberOfEvaluationPeriodsAboveThresholdBeforeAlarm: 1,
 					datapointsToAlarm: 1,
 				},
-				runtime: Runtime.NODEJS_22_X,
+				runtime: Runtime.NODEJS_26_X,
 				environment: {
 					STAGE: props.stage,
 					EMAIL_DOMAIN: emailIdentity.emailIdentityName,

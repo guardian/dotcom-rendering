@@ -52,6 +52,9 @@ const pillarPalette = (
 	}
 };
 
+/** Pale blue background shared by the newsletters surfaces. */
+const newslettersLightBlue = '#F3F7FF';
+
 const labsMediaDesigns: ArticleDesign[] = [
 	ArticleDesign.Video,
 	ArticleDesign.Audio,
@@ -229,8 +232,16 @@ const headlineBackgroundLight: PaletteFunction = ({
 	switch (display) {
 		case ArticleDisplay.Immersive:
 			switch (theme) {
-				case ArticleSpecial.SpecialReport:
-					return sourcePalette.specialReport[300];
+				case Pillar.Lifestyle:
+					return '#310028';
+				case Pillar.Culture:
+					return '#251F15';
+				case Pillar.Sport:
+					return '#00243A';
+				case Pillar.Opinion:
+					return '#3E1302';
+				case Pillar.News:
+					return sourcePalette.neutral[10];
 				default:
 					return sourcePalette.neutral[7];
 			}
@@ -239,7 +250,6 @@ const headlineBackgroundLight: PaletteFunction = ({
 		case ArticleDisplay.Standard:
 			switch (design) {
 				case ArticleDesign.Gallery:
-					return sourcePalette.neutral[7];
 				case ArticleDesign.Interview:
 					return sourcePalette.neutral[7];
 				default:
@@ -255,7 +265,7 @@ const headlineBackgroundDark: PaletteFunction = ({
 	display,
 	theme,
 }) => {
-	if (display === ArticleDisplay.Immersive) return sourcePalette.neutral[7];
+	if (display === ArticleDisplay.Immersive) return sourcePalette.neutral[10];
 
 	switch (design) {
 		case ArticleDesign.DeadBlog:
@@ -300,28 +310,6 @@ const headlineBackgroundDark: PaletteFunction = ({
 			return sourcePalette.neutral[10];
 	}
 };
-
-// Merge this with the above functions once the new immersive grid layouts
-// are fully rolled out and the old layout removed
-const headlineBackgroundImmersiveLight: PaletteFunction = ({ theme }) => {
-	switch (theme) {
-		case Pillar.Lifestyle:
-			return '#310028';
-		case Pillar.Culture:
-			return '#251F15';
-		case Pillar.Sport:
-			return '#00243A';
-		case Pillar.Opinion:
-			return '#3E1302';
-		case Pillar.News:
-			return sourcePalette.neutral[10];
-		default:
-			return sourcePalette.neutral[7];
-	}
-};
-
-const headlineBackgroundImmersiveDark: PaletteFunction = () =>
-	sourcePalette.neutral[10];
 
 const headlineBlogBackgroundLight: PaletteFunction = ({
 	design,
@@ -1030,7 +1018,7 @@ export const tabs = {
 	};
 };
 
-const datelineLight: PaletteFunction = ({ design, theme }) => {
+const datelineLight: PaletteFunction = ({ design, theme, display }) => {
 	switch (design) {
 		case ArticleDesign.Gallery:
 		case ArticleDesign.HostedGallery:
@@ -1051,7 +1039,12 @@ const datelineLight: PaletteFunction = ({ design, theme }) => {
 			}
 		case ArticleDesign.FullPageInteractive:
 		case ArticleDesign.Interactive:
-			return sourcePalette.neutral[60];
+			switch (display) {
+				case ArticleDisplay.Immersive:
+					return sourcePalette.neutral[46];
+				default:
+					return sourcePalette.neutral[60];
+			}
 		case ArticleDesign.Picture:
 		case ArticleDesign.Video:
 		case ArticleDesign.Audio:
@@ -1264,6 +1257,10 @@ const subheadingTextDark: PaletteFunction = (format) => {
 const avatarLight: PaletteFunction = () => sourcePalette.neutral[93];
 
 const avatarDark: PaletteFunction = () => sourcePalette.neutral[93];
+
+const avatarBorderLight: PaletteFunction = () => sourcePalette.neutral[100];
+
+const avatarBorderDark: PaletteFunction = () => sourcePalette.neutral[0];
 
 const followTextLight: PaletteFunction = ({ design }) => {
 	switch (design) {
@@ -2188,8 +2185,6 @@ const brandingLabelLight: PaletteFunction = ({ design, theme }) => {
 	switch (design) {
 		case ArticleDesign.Crossword:
 			return sourcePalette.neutral[7];
-		case ArticleDesign.Video:
-		case ArticleDesign.Audio:
 		case ArticleDesign.Picture:
 			switch (theme) {
 				case ArticleSpecial.Labs:
@@ -2197,6 +2192,8 @@ const brandingLabelLight: PaletteFunction = ({ design, theme }) => {
 				default:
 					return sourcePalette.neutral[7];
 			}
+		case ArticleDesign.Video:
+		case ArticleDesign.Audio:
 		case ArticleDesign.Gallery:
 		case ArticleDesign.HostedGallery:
 			return sourcePalette.neutral[86];
@@ -3414,7 +3411,12 @@ const articleBackgroundLight: PaletteFunction = ({
 		}
 		case ArticleDesign.Interactive:
 		case ArticleDesign.FullPageInteractive:
-			return 'transparent';
+			switch (display) {
+				case ArticleDisplay.Showcase:
+					return sourcePalette.neutral[100];
+				default:
+					return 'transparent';
+			}
 		case ArticleDesign.Gallery:
 			return '#0d0d0d';
 		case ArticleDesign.HostedGallery:
@@ -3926,25 +3928,6 @@ const subNavBorder: PaletteFunction = ({ design, theme }) => {
 			}
 	}
 };
-const subNavLinkHeaderLight: PaletteFunction = (format) => {
-	switch (format.design) {
-		case ArticleDesign.Picture:
-		case ArticleDesign.Video:
-		case ArticleDesign.Audio:
-			return sourcePalette.neutral[100];
-		default:
-			return sourcePalette.neutral[7];
-	}
-};
-const subNavLinkHeaderDark: PaletteFunction = () => sourcePalette.neutral[100];
-const subNavLinkFooterLight: PaletteFunction = () => sourcePalette.neutral[7];
-const subNavLinkFooterDark: PaletteFunction = () => sourcePalette.neutral[100];
-const subNavLinkHoverLight: PaletteFunction = (format) =>
-	articleLinkHoverLight(format);
-const subNavLinkHoverDark: PaletteFunction = (format) =>
-	articleLinkHoverDark(format);
-const subNavMoreLight: PaletteFunction = () => sourcePalette.neutral[60];
-const subNavMoreDark: PaletteFunction = () => sourcePalette.neutral[38];
 
 const navReaderRevenueLinkText: PaletteFunction = () =>
 	sourcePalette.brandAlt[400];
@@ -4047,6 +4030,12 @@ const pullQuoteIconDark: PaletteFunction = (format: ArticleFormat) => {
 	return text === sourcePalette.neutral[97]
 		? pullQuoteBorderLight(format)
 		: text;
+};
+
+const puzzlesPromotionBackground: PaletteFunction = ({ design, theme }) => {
+	return design === ArticleDesign.Analysis || theme === Pillar.Opinion
+		? sourcePalette.neutral[100]
+		: '#fef6f0';
 };
 
 const shareButtonLiveBlogMobileMetaLight: PaletteFunction = ({
@@ -4663,6 +4652,8 @@ const interactiveBlockBackgroundLight: PaletteFunction = ({
 	switch (design) {
 		case ArticleDesign.Letter:
 			return sourcePalette.opinion[800];
+		case ArticleDesign.WeekendEssay:
+			return sourcePalette.news[800];
 		case ArticleDesign.Comment:
 			switch (theme) {
 				case ArticleSpecial.SpecialReportAlt:
@@ -4910,15 +4901,6 @@ const linkKickerTextDark: PaletteFunction = ({ theme }) => {
 	}
 };
 
-const ageWarningWrapperBackground: PaletteFunction = (format) => {
-	switch (format.design) {
-		case ArticleDesign.Interview:
-		case ArticleDesign.Gallery:
-			return 'transparent';
-		default:
-			return headlineBackgroundLight(format);
-	}
-};
 const ageWarningBackgroundLight: PaletteFunction = () =>
 	sourcePalette.brandAlt[400];
 const ageWarningBackgroundDark: PaletteFunction = () =>
@@ -5233,6 +5215,33 @@ const affiliateDisclaimerLinkLight: PaletteFunction = ({ design }) =>
 const affiliateDisclaimerLinkDark: PaletteFunction = () =>
 	affiliateDisclaimerThemes.dark.link;
 
+const seriesTitleBackgroundByTheme = (theme: ArticleTheme): string => {
+	switch (theme) {
+		case Pillar.Opinion:
+		case Pillar.News:
+		case Pillar.Sport:
+		case Pillar.Culture:
+		case Pillar.Lifestyle:
+			return pillarPalette(theme, 400);
+		case ArticleSpecial.Labs:
+			return sourcePalette.labs[200];
+		case ArticleSpecial.SpecialReportAlt:
+			return sourcePalette.specialReportAlt[300];
+		default:
+			return 'transparent';
+	}
+};
+
+const usesSeriesTitleBackground = (
+	display: ArticleDisplay,
+	design: ArticleDesign,
+) =>
+	display === ArticleDisplay.Immersive ||
+	(display === ArticleDisplay.Showcase &&
+		design === ArticleDesign.Interactive) ||
+	design === ArticleDesign.Gallery ||
+	design === ArticleDesign.HostedGallery;
+
 const seriesTitleBackgroundLight: PaletteFunction = ({
 	theme,
 	display,
@@ -5241,43 +5250,19 @@ const seriesTitleBackgroundLight: PaletteFunction = ({
 	if (theme === ArticleSpecial.SpecialReport) {
 		return sourcePalette.brandAlt[400];
 	}
-	switch (display) {
-		case ArticleDisplay.Immersive:
-			switch (theme) {
-				case Pillar.Opinion:
-				case Pillar.News:
-				case Pillar.Sport:
-				case Pillar.Culture:
-				case Pillar.Lifestyle:
-					return pillarPalette(theme, 400);
-				case ArticleSpecial.Labs:
-					return sourcePalette.labs[200];
-				case ArticleSpecial.SpecialReportAlt:
-					return sourcePalette.specialReportAlt[300];
-			}
-		case ArticleDisplay.Showcase:
-		case ArticleDisplay.NumberedList:
-		case ArticleDisplay.Standard:
-		default:
-			switch (design) {
-				case ArticleDesign.Gallery:
-				case ArticleDesign.HostedGallery:
-					switch (theme) {
-						case Pillar.Opinion:
-						case Pillar.News:
-						case Pillar.Sport:
-						case Pillar.Culture:
-						case Pillar.Lifestyle:
-							return pillarPalette(theme, 400);
-						case ArticleSpecial.Labs:
-							return sourcePalette.labs[200];
-						case ArticleSpecial.SpecialReportAlt:
-							return sourcePalette.brandAlt[300];
-					}
-				default:
-					return 'transparent';
-			}
+	if (!usesSeriesTitleBackground(display, design)) return 'transparent';
+
+	if (
+		design === ArticleDesign.Gallery ||
+		design === ArticleDesign.HostedGallery
+	) {
+		// Gallery light has a different SpecialReportAlt value
+		if (theme === ArticleSpecial.SpecialReportAlt) {
+			return sourcePalette.brandAlt[300];
+		}
 	}
+
+	return seriesTitleBackgroundByTheme(theme);
 };
 
 const seriesTitleBackgroundDark: PaletteFunction = ({
@@ -5285,49 +5270,12 @@ const seriesTitleBackgroundDark: PaletteFunction = ({
 	display,
 	design,
 }) => {
-	switch (design) {
-		case ArticleDesign.Gallery:
-		case ArticleDesign.HostedGallery:
-			switch (theme) {
-				case Pillar.Opinion:
-				case Pillar.News:
-				case Pillar.Sport:
-				case Pillar.Culture:
-				case Pillar.Lifestyle:
-					return pillarPalette(theme, 400);
-				case ArticleSpecial.Labs:
-					return sourcePalette.labs[200];
-				case ArticleSpecial.SpecialReportAlt:
-					return sourcePalette.specialReportAlt[300];
-				case ArticleSpecial.SpecialReport:
-					return sourcePalette.brandAlt[400];
-			}
-		default: {
-			if (theme === ArticleSpecial.SpecialReport) {
-				return sourcePalette.brandAlt[400];
-			}
-			switch (display) {
-				case ArticleDisplay.Immersive:
-					switch (theme) {
-						case Pillar.Opinion:
-						case Pillar.News:
-						case Pillar.Sport:
-						case Pillar.Culture:
-						case Pillar.Lifestyle:
-							return pillarPalette(theme, 400);
-						case ArticleSpecial.Labs:
-							return sourcePalette.labs[200];
-						case ArticleSpecial.SpecialReportAlt:
-							return sourcePalette.specialReportAlt[300];
-					}
-				case ArticleDisplay.Showcase:
-				case ArticleDisplay.NumberedList:
-				case ArticleDisplay.Standard:
-				default:
-					return 'transparent';
-			}
-		}
+	if (theme === ArticleSpecial.SpecialReport) {
+		return sourcePalette.brandAlt[400];
 	}
+	if (!usesSeriesTitleBackground(display, design)) return 'transparent';
+
+	return seriesTitleBackgroundByTheme(theme);
 };
 
 const sectionTitleBackgroundLight: PaletteFunction = ({ theme, display }) => {
@@ -5470,7 +5418,9 @@ const seriesTitleTextLight: PaletteFunction = (format) => {
 		if (
 			format.display === ArticleDisplay.Immersive ||
 			format.design === ArticleDesign.Gallery ||
-			format.design === ArticleDesign.HostedGallery
+			format.design === ArticleDesign.HostedGallery ||
+			(format.design === ArticleDesign.Interactive &&
+				format.display === ArticleDisplay.Showcase)
 		) {
 			return sourcePalette.neutral[100];
 		}
@@ -6369,10 +6319,6 @@ const endNoteTextSubduedLight: PaletteFunction = () =>
 	sourcePalette.neutral[46];
 const endNoteTextSubduedDark: PaletteFunction = () => sourcePalette.neutral[86];
 
-const interactiveAtomBackgroundLight: PaletteFunction = () => 'transparent';
-const interactiveAtomBackgroundDark: PaletteFunction = () =>
-	sourcePalette.neutral[100];
-
 const discussionPreModLight: PaletteFunction = () => sourcePalette.brand[500];
 const discussionPreModDark: PaletteFunction = () => sourcePalette.brand[800];
 
@@ -6901,10 +6847,6 @@ const paletteColours = {
 		light: ageWarningText,
 		dark: ageWarningText,
 	},
-	'--age-warning-wrapper-background': {
-		light: ageWarningWrapperBackground,
-		dark: ageWarningWrapperBackground,
-	},
 	'--apps-directory-page-nav-background': {
 		light: () => sourcePalette.neutral[97],
 		dark: () => sourcePalette.neutral[10],
@@ -7036,6 +6978,10 @@ const paletteColours = {
 	'--avatar-background': {
 		light: avatarLight,
 		dark: avatarDark,
+	},
+	'--avatar-border': {
+		light: avatarBorderLight,
+		dark: avatarBorderDark,
 	},
 	'--bio-link-underline': {
 		light: bioLinkUnderline,
@@ -7802,10 +7748,6 @@ const paletteColours = {
 		light: headlineBackgroundLight,
 		dark: headlineBackgroundDark,
 	},
-	'--headline-background-immersive': {
-		light: headlineBackgroundImmersiveLight,
-		dark: headlineBackgroundImmersiveDark,
-	},
 	'--headline-blog-background': {
 		light: headlineBlogBackgroundLight,
 		dark: headlineBlogBackgroundDark,
@@ -7873,10 +7815,6 @@ const paletteColours = {
 	'--immersive-grid-headline-colour': {
 		light: immersiveGridHeadlineTextLight,
 		dark: immersiveGridHeadlineTextDark,
-	},
-	'--interactive-atom-background': {
-		light: interactiveAtomBackgroundLight,
-		dark: interactiveAtomBackgroundDark,
 	},
 	'--interactive-block-background': {
 		light: interactiveBlockBackgroundLight,
@@ -8139,7 +8077,7 @@ const paletteColours = {
 		dark: () => sourcePalette.neutral[100],
 	},
 	'--newsletter-card-background': {
-		light: () => '#F3F7FF',
+		light: () => newslettersLightBlue,
 		dark: () => sourcePalette.brand[100],
 	},
 	'--newsletter-card-badge-background': {
@@ -8193,6 +8131,90 @@ const paletteColours = {
 	'--newsletter-signup-toggle-text': {
 		light: () => sourcePalette.neutral[20],
 		dark: () => sourcePalette.neutral[73],
+	},
+	'--newsletters-page-card-background': {
+		light: () => newslettersLightBlue,
+		dark: () => sourcePalette.brand[100],
+	},
+	'--newsletters-page-card-border': {
+		light: () => sourcePalette.neutral[86],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-card-button': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-button-hover': {
+		light: () => sourcePalette.brand[800],
+		dark: () => sourcePalette.brand[300],
+	},
+	'--newsletters-page-card-description': {
+		light: () => sourcePalette.neutral[20],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-card-frequency': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-image-fallback-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[600],
+	},
+	'--newsletters-page-card-image-fallback-icon': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-title': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-header-background': {
+		light: () => newslettersLightBlue,
+		dark: () => sourcePalette.brand[100],
+	},
+	'--newsletters-page-header-badge-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[500],
+	},
+	'--newsletters-page-header-badge-icon': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-header-border': {
+		light: () => sourcePalette.neutral[86],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-header-link': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[600],
+	},
+	'--newsletters-page-header-text': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-topic-nav-background': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[10],
+	},
+	'--newsletters-page-topic-pill-active-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-topic-pill-active-text': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[7],
+	},
+	'--newsletters-page-topic-pill-border': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[60],
+	},
+	'--newsletters-page-topic-pill-hover-background': {
+		light: () => sourcePalette.neutral[93],
+		dark: () => sourcePalette.neutral[20],
+	},
+	'--newsletters-page-topic-pill-text': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[86],
 	},
 	'--numbered-list-heading': {
 		light: numberedListHeadingLight,
@@ -8365,6 +8387,10 @@ const paletteColours = {
 	'--pullquote-text': {
 		light: pullQuoteTextLight,
 		dark: pullQuoteTextDark,
+	},
+	'--puzzles-promotion-background': {
+		light: puzzlesPromotionBackground,
+		dark: puzzlesPromotionBackground,
 	},
 	'--quiz-atom-answers-background': {
 		light: () => sourcePalette.neutral[97],
@@ -8746,22 +8772,6 @@ const paletteColours = {
 		light: subNavBorder,
 		dark: subNavBorder,
 	},
-	'--sub-nav-link-footer': {
-		light: subNavLinkFooterLight,
-		dark: subNavLinkFooterDark,
-	},
-	'--sub-nav-link-header': {
-		light: subNavLinkHeaderLight,
-		dark: subNavLinkHeaderDark,
-	},
-	'--sub-nav-link-hover': {
-		light: subNavLinkHoverLight,
-		dark: subNavLinkHoverDark,
-	},
-	'--sub-nav-more': {
-		light: subNavMoreLight,
-		dark: subNavMoreDark,
-	},
 	'--subheading-level-3-text': {
 		light: subheadingLevel3TextLight,
 		dark: subheadingLevel3TextDark,
@@ -9065,6 +9075,10 @@ const paletteColours = {
 	'--video-subtitle-text': {
 		light: () => sourcePalette.neutral[100],
 		dark: () => sourcePalette.neutral[100],
+	},
+	'--weekend-read-frame-filter': {
+		light: () => 'none',
+		dark: () => 'invert(1)',
 	},
 	'--witness-title-author': {
 		light: witnessTitleAuthor,

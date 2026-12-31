@@ -56,6 +56,7 @@ const archive: PuzzlesArchive = {
 		title: 'Easy sudoku',
 		puzzleType: 'SUDOKU_EASY',
 		set: 'easy',
+		path: '/puzzles-and-games/logic-puzzles/easy/archive',
 	},
 	puzzles: [],
 	year: 2026,
@@ -66,7 +67,7 @@ const archive: PuzzlesArchive = {
 	moreFrom: items,
 };
 const configOverrides = {
-	serverSideABTests: { 'puzzles-new-hub-v1': 'variant' },
+	edition: 'INT',
 };
 
 const loadRail = async (
@@ -217,7 +218,7 @@ test.describe('More from Puzzles & games click tracking', () => {
 					{
 						component: `puzzles-more-from:${source}`,
 						names: [
-							'puzzles | group-0 | card-@1 | card-quick-daily',
+							'puzzles | group-0 | card-@1 | card-quick-daily | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 						],
 					},
 				]);
@@ -258,7 +259,9 @@ test.describe('More from Puzzles & games click tracking', () => {
 			expect(clicks).toEqual([
 				{
 					component: 'puzzles-more-from:puzzle-page',
-					names: ['puzzles | group-0 | card-@1 | card-quick-daily'],
+					names: [
+						'puzzles | group-0 | card-@1 | card-quick-daily | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
+					],
 				},
 			]);
 		});
@@ -300,7 +303,9 @@ test.describe('More from Puzzles & games click tracking', () => {
 		expect(clicks).toEqual([
 			{
 				component: 'puzzles-more-from:archive',
-				names: ['puzzles | group-0 | card-@1 | card-quick-daily'],
+				names: [
+					'puzzles | group-0 | card-@1 | card-quick-daily | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
+				],
 			},
 		]);
 	});
@@ -331,7 +336,9 @@ test.describe('More from Puzzles & games click tracking', () => {
 		expect(clicks).toEqual([
 			{
 				component: 'puzzles-more-from:puzzle-page',
-				names: ['puzzles | group-0 | card-@3 | card-wordiply-daily'],
+				names: [
+					'puzzles | group-0 | card-@3 | card-wordiply-daily | puzzleTypeL1:word | puzzleTypeL2:wordiply | puzzleTypeL3:wordiply',
+				],
 			},
 		]);
 		await destinationPage.close();
@@ -364,7 +371,9 @@ test.describe('More from Puzzles & games click tracking', () => {
 		expect(clicks).toEqual([
 			{
 				component: 'puzzles-more-from:puzzle-page',
-				names: ['puzzles | group-0 | card-@1 | card-quick-daily'],
+				names: [
+					'puzzles | group-0 | card-@1 | card-quick-daily | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
+				],
 			},
 		]);
 		await destinationPage.close();
@@ -399,7 +408,9 @@ test.describe('More from Puzzles & games click tracking', () => {
 		expect(clicks).toEqual([
 			{
 				component: 'puzzles-more-from:puzzle-page',
-				names: ['puzzles | group-0 | card-@1 | card-quick-daily'],
+				names: [
+					'puzzles | group-0 | card-@1 | card-quick-daily | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
+				],
 			},
 		]);
 	});

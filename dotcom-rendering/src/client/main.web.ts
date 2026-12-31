@@ -67,17 +67,6 @@ void (async () => {
 	);
 
 	void startup(
-		'dynamicImport',
-		() =>
-			import(/* webpackMode: "eager" */ './dynamicImport').then(
-				({ dynamicImport }) => dynamicImport(),
-			),
-		{
-			priority: 'critical',
-		},
-	);
-
-	void startup(
 		'islands',
 		() =>
 			import(/* webpackMode: "eager" */ './islands/islands').then(

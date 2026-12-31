@@ -1,22 +1,39 @@
 import { css } from '@emotion/react';
 import { until } from '@guardian/source/foundations';
-import { useEffect, useRef, useState } from 'react';
-import { getAuthStatus, subscribeToAuthStateChange } from '../lib/identity';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { submitComponentEvent } from '../client/ophan/ophan';
 import { handleMovieGridAction } from '../lib/movieGridActions';
 import { resolvePuzzleIframeUrl } from '../lib/puzzleIframeUrl';
 import {
 	AMUSELABS_ORIGIN,
 	createAmuseLabsAdapter,
 	handleAmuseLabsMessage,
+	parseAmuseLabsMessage,
 } from '../lib/puzzleProgress/adapters/amuseLabs';
 import {
 	createMovieGridAdapter,
 	handleMovieGridMessage,
+	matchesMovieGridEvent,
 	movieGridGames,
 } from '../lib/puzzleProgress/adapters/movieGrid';
 import { reportPuzzleProgress } from '../lib/puzzleProgress/reporter';
-import type { PuzzleProgressIdentity } from '../lib/puzzleProgress/types';
+import type {
+	GameStatus,
+	PuzzleProgressIdentity,
+} from '../lib/puzzleProgress/types';
+import {
+	archiveSeries,
+	initialPuzzleCompletion,
+	puzzleGameAction,
+} from '../lib/puzzleTracking';
+import {
+	isPzlrError,
+	isPzlrResize,
+	loadPzlrResizeScript,
+	PZLR_ORIGIN,
+} from '../lib/pzlrEmbed';
 import { useMatchMedia } from '../lib/useMatchMedia';
+import { usePuzzleGame } from '../lib/usePuzzleGame';
 import type { PuzzleConfig } from '../model/puzzles/puzzleConfigs';
 import { palette as themePalette } from '../palette';
 
@@ -24,6 +41,10 @@ interface Props {
 	/** Authoritative dated URL from GET /game, when supplied by frontend. */
 	gameUrl?: string;
 	progressIdentity?: PuzzleProgressIdentity;
+	tracking?: {
+		gameId: string;
+		reportOpen: (status?: GameStatus) => void;
+	};
 	/**
 	 * The puzzle's own `PuzzleConfig`, used to resolve the provider-specific
 	 * iframe URL (`set`/`baseUrl`, etc., see `src/lib/puzzleIframeUrl.ts`)
@@ -90,6 +111,13 @@ const PUZZLE_MIN_HEIGHTS: Record<string, MinHeightTiers> = {
 	wordiply: { default: 600, tablet: 600, mobile: 600 },
 	'film-reveal': { default: 700, tablet: 700, mobile: 900 },
 	'on-the-ball': { default: 640, tablet: 700, mobile: 900 },
+	// Reserves from PZLR's CMS embed code (550 is its default where unconfirmed),
+	// held only until the game sizes the frame (see `usePzlrEmbed`).
+	wordbox: { default: 500, tablet: 500, mobile: 500 },
+	'colour-connect-easy': { default: 550, tablet: 550, mobile: 550 },
+	'colour-connect-medium': { default: 550, tablet: 550, mobile: 550 },
+	'colour-connect-hard': { default: 550, tablet: 550, mobile: 550 },
+	impostors: { default: 550, tablet: 550, mobile: 550 },
 };
 
 /**
@@ -222,52 +250,6 @@ export interface PuzzleContextMessage {
 }
 
 /**
- * Reactively resolves the current signed-in user's Guardian identity ID (or
- * `undefined` if signed out), re-checking whenever the underlying
- * identity-auth client reports an auth state change (e.g. the reader signs
- * in or out while already on this page, via a sign-in modal or another
- * tab) - not just once on mount.
- *
- * `isResolved` is `false` until the first auth check has finished, so that
- * "not signed in" can be told apart from "not known yet": the iframe must
- * not be given a `src` before that, or it would load once without the `uid`
- * and then again with it.
- */
-const usePuzzleUserId = (): {
-	userId: string | undefined;
-	isResolved: boolean;
-} => {
-	const [userId, setUserId] = useState<string | undefined>(undefined);
-	const [isResolved, setIsResolved] = useState(false);
-
-	useEffect(() => {
-		let isMounted = true;
-
-		const refresh = () => {
-			void getAuthStatus().then((authStatus) => {
-				if (!isMounted) return;
-				setUserId(
-					authStatus.kind === 'SignedIn'
-						? authStatus.idToken.claims.legacy_identity_id
-						: undefined,
-				);
-				setIsResolved(true);
-			});
-		};
-
-		refresh();
-		const unsubscribe = subscribeToAuthStateChange(refresh);
-
-		return () => {
-			isMounted = false;
-			unsubscribe();
-		};
-	}, []);
-
-	return { userId, isResolved };
-};
-
-/**
  * Reactively resolves whether dark mode is currently actually active:
  * returns `false` immediately (without touching `matchMedia` at all) when
  * `darkModeAvailable` is `false` for this page/request; otherwise reuses
@@ -330,19 +312,39 @@ export const buildPuzzleIframeSrc = (
 	}
 };
 
-/** Only accept supported provider messages from this iframe's own window and origin. */
+/** Check the iframe's origin/window and reset progress state whenever its URL changes. */
 const usePuzzleMessages = (
-	puzzleConfig: PuzzleConfig,
+	{
+		puzzleConfig,
+		progressIdentity,
+		puzzleDate,
+		tracking,
+	}: Pick<
+		Props,
+		'puzzleConfig' | 'progressIdentity' | 'puzzleDate' | 'tracking'
+	>,
 	iframeRef: React.RefObject<HTMLIFrameElement>,
-	progressIdentity?: PuzzleProgressIdentity,
+	iframeSrc: string | undefined,
+	{ gameStatus, userId }: ReturnType<typeof usePuzzleGame>,
 ) => {
+	const gameId = tracking?.gameId;
+	const series = puzzleConfig.slug;
 	const isAmuseLabs = puzzleConfig.iframe.provider === 'amuselabs';
 	const movieGrid =
 		puzzleConfig.iframe.provider === 'moviegrid'
 			? movieGridGames[puzzleConfig.slug]
 			: undefined;
 
+	// Theme changes reload the frame, but are still the same reader and game.
+	const finished = useRef(false);
+	const isComplete = useRef<boolean>();
 	useEffect(() => {
+		finished.current = gameStatus === 'completed';
+		isComplete.current = initialPuzzleCompletion(series, gameStatus);
+	}, [gameId, series, userId, gameStatus]);
+
+	useEffect(() => {
+		if (!iframeSrc) return;
 		const adapter = isAmuseLabs
 			? createAmuseLabsAdapter()
 			: movieGrid && progressIdentity
@@ -350,25 +352,141 @@ const usePuzzleMessages = (
 				: undefined;
 		if (!adapter && !movieGrid) return;
 		const origin = isAmuseLabs ? AMUSELABS_ORIGIN : movieGrid?.origin;
+		if (new URL(iframeSrc).origin !== origin) return;
 
+		const report = (action: 'complete' | 'copy' | 'share') => {
+			if (!gameId) return;
+			void submitComponentEvent(
+				puzzleGameAction(
+					{ gameId, series },
+					action,
+					isComplete.current,
+				),
+				'Web',
+			).catch(() => undefined);
+		};
+		let interacted = false;
+		const finish = (confirmedSolve: boolean) => {
+			if (finished.current) return;
+			finished.current = true;
+			// A terminal message alone cannot distinguish a win from Give up.
+			isComplete.current = confirmedSolve ? true : undefined;
+			// AmuseLabs replays PUZZLE_COMPLETE on load. MovieGrid can
+			// legitimately end without an input when the reader gives up.
+			if (movieGrid || interacted) report('complete');
+		};
+
+		let guessedPlayer = false;
 		const onMessage = (event: MessageEvent<unknown>) => {
 			if (event.origin !== origin) return;
-			if (event.source !== iframeRef.current?.contentWindow) return;
+			const frame = iframeRef.current?.contentWindow;
+			if (!frame || event.source !== frame) return;
 
 			if (movieGrid) {
-				void handleMovieGridAction(event.data).catch(console.error);
+				// One correct guess solves On the Ball. Film Reveal has multiple answers.
+				if (
+					movieGrid.puzzle === 'on_the_ball' &&
+					matchesMovieGridEvent(movieGrid, event.data, 'input') &&
+					event.data.correct_guess === true
+				) {
+					guessedPlayer = true;
+				}
+				if (matchesMovieGridEvent(movieGrid, event.data, 'end_game')) {
+					finish(guessedPlayer);
+				}
+				void handleMovieGridAction(event.data, report).catch(
+					console.error,
+				);
+				const progress =
+					adapter && handleMovieGridMessage(adapter, event.data);
+				if (progress) void reportPuzzleProgress(progress);
+				return;
 			}
+
 			if (!adapter) return;
-			const progress = isAmuseLabs
-				? handleAmuseLabsMessage(adapter, event.data)
-				: handleMovieGridMessage(adapter, event.data);
-			if (progress) void reportPuzzleProgress(progress);
+			const message = parseAmuseLabsMessage(event.data);
+			if (!message) return;
+			const progress = handleAmuseLabsMessage(adapter, message);
+			if (!progress) return;
+			void reportPuzzleProgress(progress);
+			if (
+				archiveSeries(progress.puzzleType) !== series ||
+				(puzzleDate && progress.publishDate.slice(0, 10) !== puzzleDate)
+			) {
+				return;
+			}
+			// Finding the last word can be the first move on a resumed Word wheel.
+			if (
+				message.type === 'event' ||
+				message.type === 'PUZZLE_PROGRESS'
+			) {
+				interacted = true;
+			}
+			if (progress.gameStatus === 'completed') {
+				finish(
+					message.type === 'PUZZLE_PROGRESS' ||
+						message.completedCorrectly === true,
+				);
+			}
 		};
 
 		window.addEventListener('message', onMessage);
 		return () => window.removeEventListener('message', onMessage);
-	}, [isAmuseLabs, movieGrid, progressIdentity, iframeRef]);
+	}, [
+		isAmuseLabs,
+		movieGrid,
+		progressIdentity,
+		iframeRef,
+		iframeSrc,
+		gameId,
+		series,
+		puzzleDate,
+	]);
 };
+
+/**
+ * Load PZLR's resize script, and report when its embed cannot show the game.
+ * Returns whether the game has sized its frame yet: until then the frame
+ * keeps its reserved `min-height`, which must not stop it shrinking after.
+ */
+const usePzlrEmbed = (
+	puzzleConfig: PuzzleConfig,
+	iframeRef: React.RefObject<HTMLIFrameElement>,
+	onError: () => void,
+): boolean => {
+	const isPzlr = puzzleConfig.iframe.provider === 'pzlr';
+	const [sized, setSized] = useState(false);
+
+	useEffect(() => {
+		if (!isPzlr) return;
+		loadPzlrResizeScript();
+
+		const onMessage = (event: MessageEvent<unknown>) => {
+			if (event.origin !== PZLR_ORIGIN) return;
+			if (event.source !== iframeRef.current?.contentWindow) return;
+			if (isPzlrError(event.data)) onError();
+			if (isPzlrResize(event.data)) setSized(true);
+		};
+
+		window.addEventListener('message', onMessage);
+		return () => window.removeEventListener('message', onMessage);
+	}, [isPzlr, iframeRef, onError]);
+
+	return sized;
+};
+
+/** Once the game sizes its frame, the reserve no longer applies at any width. */
+const sizedByProviderStyles = css`
+	min-height: 0;
+
+	${until.desktop} {
+		min-height: 0;
+	}
+
+	${until.tablet} {
+		min-height: 0;
+	}
+`;
 
 const postContextMessage = (
 	iframe: HTMLIFrameElement,
@@ -397,7 +515,7 @@ const postContextMessage = (
  * The provider-specific portion of the URL (e.g. AmuseLabs' `uid`/
  * `darkMode=0|1` query params) is resolved separately per provider, see
  * `buildPuzzleIframeSrc`'s doc comment. Because `src` is derived from the
- * reactive `usePuzzleUserId()`/`usePuzzleDarkMode()` results, the iframe is
+ * reactive `usePuzzleGame()`/`usePuzzleDarkMode()` results, the iframe is
  * automatically reloaded by the browser (a fresh `src` triggers a new
  * navigation) whenever the reader's sign-in state or OS colour-scheme
  * preference changes while on the page - no manual reload fallback is
@@ -411,37 +529,91 @@ const postContextMessage = (
 export const PuzzleIframe = ({
 	gameUrl,
 	progressIdentity,
+	tracking,
 	puzzleConfig,
 	title,
 	darkModeAvailable,
 	puzzleDate,
 }: Props) => {
-	const { userId, isResolved } = usePuzzleUserId();
+	const game = usePuzzleGame(puzzleConfig.slug, puzzleDate, gameUrl);
+	const {
+		userId,
+		isResolved,
+		hasError,
+		gameStatus,
+		gameUrl: resolvedGameUrl,
+	} = game;
 	const darkMode = usePuzzleDarkMode(darkModeAvailable);
 	const context = buildPuzzleContext(userId, darkMode, puzzleDate);
-	const iframeSrc = buildPuzzleIframeSrc(puzzleConfig, context, gameUrl);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
+	const [providerError, setProviderError] = useState(false);
+	const onProviderError = useCallback(() => setProviderError(true), []);
 
-	usePuzzleMessages(puzzleConfig, iframeRef, progressIdentity);
+	// API-backed puzzles wait for authentication and their personalised game URL.
+	const shouldLoad =
+		isResolved ||
+		(process.env.NODE_ENV === 'development' && gameUrl === undefined);
+	const iframeSrc =
+		shouldLoad && !hasError
+			? buildPuzzleIframeSrc(puzzleConfig, context, resolvedGameUrl)
+			: undefined;
 
-	// In development the islands do not hydrate when the page is opened
-	// straight from the local `frontend` (its `/assets/` cannot serve this
-	// repo's chunks), so the server-rendered `src` is all there is. Waiting
-	// for the auth check there would leave the puzzle blank. The one extra
-	// load this allows is accepted locally: CODE and PROD wait as below.
-	const shouldLoad = isResolved || process.env.NODE_ENV === 'development';
+	const reportOpen = tracking?.reportOpen;
+	useEffect(() => {
+		if (isResolved) reportOpen?.(gameStatus);
+	}, [isResolved, gameStatus, reportOpen]);
+
+	usePuzzleMessages(
+		{ puzzleConfig, progressIdentity, puzzleDate, tracking },
+		iframeRef,
+		iframeSrc,
+		game,
+	);
+	const sizedByProvider = usePzlrEmbed(
+		puzzleConfig,
+		iframeRef,
+		onProviderError,
+	);
+
+	if (hasError || providerError) {
+		return (
+			<p role="alert">
+				Unable to load this puzzle. Please reload the page to try again.
+			</p>
+		);
+	}
 
 	return (
 		<iframe
 			ref={iframeRef}
-			css={buildFrameStyles(puzzleConfig.slug)}
+			css={[
+				buildFrameStyles(puzzleConfig.slug),
+				sizedByProvider && sizedByProviderStyles,
+			]}
+			// Align the puzzle's own light/dark theme with the page. AmuseLabs
+			// follows `prefers-color-scheme` inside the frame (it ignores the
+			// `darkMode` URL param), and Safari only applies the page's
+			// `color-scheme` to the frame when it is set on the iframe itself.
+			style={{ colorScheme: darkMode ? 'dark' : 'light' }}
 			// No `src` until the reader is known, so the puzzle loads once, with
 			// the right `uid`, instead of loading anonymously and then again.
 			// The frame keeps its `min-height`, so nothing shifts when it loads.
-			src={shouldLoad ? iframeSrc : undefined}
+			src={iframeSrc}
 			title={title}
 			loading="lazy"
-			sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+			// As in PZLR's CMS embed code: its share button copies or shares the reader's result.
+			allow={
+				puzzleConfig.iframe.provider === 'pzlr'
+					? 'autoplay; clipboard-write; web-share'
+					: undefined
+			}
+			sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals"
+			// The min-heights above are sized so the puzzle never needs to
+			// scroll. Without this, browsers whose scrollbars take up space (for
+			// example Windows) show scrollbars inside the frame, because the
+			// player lays out slightly larger than the frame. Obsolete, but
+			// there is no CSS equivalent for a frame's own document.
+			scrolling="no"
 			onLoad={(event) => {
 				if (shouldLoad) {
 					postContextMessage(event.currentTarget, context);

@@ -90,6 +90,10 @@ export type PuzzlesArchivePuzzle = {
 	puzzleType: string;
 	slug?: string;
 	set: string;
+	/** Path of this puzzle's own archive page, e.g. `/puzzles-and-games/crosswords/quick/archive`. */
+	path: string;
+	/** First publication date, inclusive (YYYY-MM-DD). */
+	startDate?: string;
 };
 
 export type PuzzlesArchiveItem = {
@@ -98,6 +102,9 @@ export type PuzzlesArchiveItem = {
 	progress: number;
 	/** The Puzzles API's state for the reader; absent when it reports none. */
 	gameStatus?: GameStatus;
+	/** Optional while Frontend and Puzzle API deploy independently. */
+	isWithinFreeWindow?: boolean;
+	hasPremiumEntitlement?: boolean;
 	setterName?: string;
 	url: string;
 };

@@ -1,12 +1,30 @@
 import '@testing-library/jest-dom';
 import { palette } from '@guardian/source/foundations';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { puzzlesBranding } from '../../fixtures/manual/puzzlesBranding';
+import { createPuzzlesPage } from '../../fixtures/manual/puzzlesPage';
 import { Island } from '../components/Island';
+import { SubNav } from '../components/Masthead/Titlepiece/SubNav';
+import { puzzlesHubV3Participation } from '../lib/puzzlesHubVersionExperiment';
+import { extractNAV, type NavType } from '../model/extract-nav';
 import { PuzzlesArchiveLayout } from './PuzzlesArchiveLayout';
+import archiveStories, {
+	LogicPuzzles,
+	WordGames,
+} from './PuzzlesArchiveLayout.stories';
 
 jest.mock('../components/Masthead/Masthead', () => ({
-	Masthead: () => <header data-testid="masthead" />,
+	Masthead: ({ nav }: { nav: NavType }) => (
+		<header data-testid="masthead">
+			{nav.subNavSections && (
+				<SubNav
+					subNavSections={nav.subNavSections}
+					currentNavLink={nav.currentNavLink}
+				/>
+			)}
+		</header>
+	),
 }));
 jest.mock('../components/Footer', () => ({
 	Footer: () => <div data-testid="footer" />,
@@ -28,7 +46,7 @@ const page = (isAdFreeUser = false) => ({
 	isAdFreeUser,
 	editionId: 'UK',
 	contributionsServiceUrl: '',
-	config: { switches: {} },
+	config: { switches: {}, serverSideABTests: {} },
 	pageFooter: {},
 	layout: { containers: [] },
 	archive: {
@@ -42,7 +60,86 @@ const slotIds = () =>
 	Array.from(document.querySelectorAll('.js-ad-slot'), (slot) => slot.id);
 
 describe('PuzzlesArchiveLayout', () => {
-	const nav = { pillars: [], readerRevenueLinks: { footer: [] } } as never;
+	const nav = extractNAV(createPuzzlesPage().nav);
+
+	it.each([
+		['variant', true],
+		['control', false],
+		[undefined, false],
+	] as const)('gates premium indicators for v3=%s', (v3, expected) => {
+		jest.mocked(Island).mockClear();
+		const { puzzlesPage } = archiveStories.args;
+		render(
+			<PuzzlesArchiveLayout
+				NAV={nav}
+				puzzlesPage={{
+					...puzzlesPage,
+					config: {
+						...puzzlesPage.config,
+						serverSideABTests: {
+							...(v3 === undefined
+								? {}
+								: puzzlesHubV3Participation(v3)),
+						},
+					},
+				}}
+			/>,
+		);
+
+		expect(Island).toHaveBeenCalledWith(
+			expect.objectContaining({
+				children: expect.objectContaining({
+					props: expect.objectContaining({
+						initialArchive: puzzlesPage.archive,
+						showPremiumIndicators: expected,
+					}),
+				}),
+			}),
+			expect.anything(),
+		);
+	});
+
+	it.each([
+		['Crosswords', archiveStories.args],
+		['Word games', { ...archiveStories.args, ...WordGames.args }],
+		['Logic puzzles', { ...archiveStories.args, ...LogicPuzzles.args }],
+	] as const)(
+		'shows all subnav links and keeps %s selected in the archive story',
+		(title, args) => {
+			render(<PuzzlesArchiveLayout {...args} />);
+			const masthead = within(screen.getByTestId('masthead'));
+
+			expect(
+				masthead.getAllByRole('link').map((link) => ({
+					title: link.textContent,
+					url: link.getAttribute('href'),
+				})),
+			).toEqual([
+				{ title: 'Puzzles & games', url: '/puzzles-and-games' },
+				{
+					title: 'Crosswords',
+					url: '/puzzles-and-games/crosswords/archive',
+				},
+				{
+					title: 'Word games',
+					url: '/puzzles-and-games/word-games/archive',
+				},
+				{
+					title: 'Logic puzzles',
+					url: '/puzzles-and-games/logic-puzzles/archive',
+				},
+				{
+					title: 'Trivia & quizzes',
+					url: '/puzzles-and-games/trivia-and-quizzes/archive',
+				},
+			]);
+			expect(
+				masthead
+					.getByRole('link', { name: title })
+					.querySelector('span'),
+			).toHaveTextContent(title);
+		},
+	);
 
 	it('renders the trivia archive with its Labs palette', () => {
 		const puzzlesPage = page(true);
@@ -97,6 +194,47 @@ describe('PuzzlesArchiveLayout', () => {
 				name: 'Word games',
 			}),
 		).toBeInTheDocument();
+	});
+
+	it('renders the sponsor and Learn more link under the title only when branding is provided', () => {
+		const { rerender } = render(
+			<PuzzlesArchiveLayout
+				NAV={nav}
+				puzzlesPage={page() as never}
+				branding={puzzlesBranding}
+			/>,
+		);
+		const header = within(
+			screen
+				.getByRole('heading', { level: 1, name: 'Word games' })
+				.closest('header')!,
+		);
+		expect(header.getByText('Supported by')).toBeInTheDocument();
+		expect(
+			header.getByRole('link', {
+				name: 'Visit the Example sponsor website',
+			}),
+		).toHaveAttribute('href', 'https://example.com');
+		expect(
+			header.getByRole('link', { name: 'Learn more' }),
+		).toHaveAttribute('href', puzzlesBranding.aboutThisLink);
+
+		rerender(
+			<PuzzlesArchiveLayout
+				NAV={nav}
+				puzzlesPage={page() as never}
+				branding={{ ...puzzlesBranding, aboutThisLink: '' }}
+			/>,
+		);
+		expect(screen.getByText('Supported by')).toBeInTheDocument();
+		expect(
+			screen.queryByRole('link', { name: 'Learn more' }),
+		).not.toBeInTheDocument();
+
+		rerender(
+			<PuzzlesArchiveLayout NAV={nav} puzzlesPage={page() as never} />,
+		);
+		expect(screen.queryByText('Supported by')).not.toBeInTheDocument();
 	});
 
 	it('passes the archive source into the More-from island', () => {

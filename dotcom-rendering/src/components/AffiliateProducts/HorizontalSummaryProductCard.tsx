@@ -12,6 +12,7 @@ import type { ArticleFormat } from '../../lib/articleFormat';
 import { palette } from '../../palette';
 import type { SummaryProduct } from '../../types/content';
 import { ProductLinkButton } from '../Button/ProductLinkButton';
+import { useConfig } from '../ConfigContext';
 import {
 	getProductCtaLivePrice,
 	getProductLinkLabelWithoutPrice,
@@ -88,6 +89,7 @@ export const HorizontalSummaryProductCard = ({
 	product: SummaryProduct;
 	format: ArticleFormat;
 }) => {
+	const { disableAffiliateStrikethrough = true } = useConfig();
 	const { productBlock, ctaIndex } = product;
 	const cardCta = productBlock.productCtas[ctaIndex];
 	if (!cardCta) {
@@ -122,7 +124,12 @@ export const HorizontalSummaryProductCard = ({
 				>
 					Read more
 				</Link>
-				<div css={price}>{getProductCtaLivePrice(cardCta)}</div>
+				<div css={price}>
+					{getProductCtaLivePrice(
+						cardCta,
+						disableAffiliateStrikethrough,
+					)}
+				</div>
 			</div>
 			<div css={buttonContainer}>
 				<ProductLinkButton

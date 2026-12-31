@@ -341,9 +341,10 @@ export const ArticleMetaApps = ({
 							layoutType={layoutType}
 						/>
 					)}
-					{shouldShowFollowButtons(
-						isComment || isAnalysis || isImmersive,
-					) &&
+					{!showContributor &&
+						shouldShowFollowButtons(
+							isComment || isAnalysis || isImmersive,
+						) &&
 						soleContributor && (
 							<Island
 								priority="feature"
@@ -380,7 +381,11 @@ export const ArticleMetaApps = ({
 				{format.design !== ArticleDesign.Gallery && (
 					<StraightLines
 						cssOverrides={[
-							stretchLines,
+							layoutType == 'interactiveTopHat'
+								? css`
+										grid-column: 3;
+									`
+								: stretchLines,
 							css`
 								grid-row: 4 / -4;
 							`,

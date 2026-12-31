@@ -45,7 +45,13 @@ const sectionLabelLink = css`
 	}
 `;
 
-const rowBelowLeftCol = (format: ArticleFormat) => {
+const rowBelowLeftCol = (format: ArticleFormat, layoutType?: LayoutType) => {
+	if (layoutType === 'interactiveTopHat') {
+		return css`
+			display: flex;
+			flex-direction: column;
+		`;
+	}
 	if (format.design === ArticleDesign.WeekendEssay) {
 		return css`
 			display: flex;
@@ -271,12 +277,6 @@ const sectionTitleBackground = css`
 		6px 0 0 0 ${themePalette('--series-title-background')};
 `;
 
-// Temporary until top hat has a format display hint
-const topHatTitleBackground = css`
-	padding: 3px 6px 4px 6px;
-	background-color: ${themePalette('--series-title-text')};
-`;
-
 type LinkProps = {
 	href: string;
 	format: ArticleFormat;
@@ -366,14 +366,10 @@ export const SeriesSectionLink = ({
 
 	const titleColour = isMatch
 		? themePalette('--series-title-match-text')
-		: isInteractiveTopHat
-			? '#ffffff'
-			: themePalette('--series-title-text');
+		: themePalette('--series-title-text');
 	const sectionTitleColour = isMatch
 		? themePalette('--series-title-match-text')
-		: isInteractiveTopHat
-			? '#ffffff'
-			: themePalette('--article-section-link-text');
+		: themePalette('--article-section-link-text');
 
 	const isImmersive = format.display === ArticleDisplay.Immersive;
 	const immersiveOpinion = isImmersiveOpinion(format);
@@ -384,7 +380,7 @@ export const SeriesSectionLink = ({
 	if (immersiveOpinion || isInteractiveTopHat) {
 		if (tag) {
 			return (
-				<div css={rowBelowLeftCol(format)}>
+				<div css={rowBelowLeftCol(format, layoutType)}>
 					<TitleLink
 						href={`${guardianBaseURL}/${tag.id}`}
 						format={format}
@@ -397,42 +393,48 @@ export const SeriesSectionLink = ({
 											'--series-title-background',
 										)};
 									`
-								: isInteractiveTopHat
-									? topHatTitleBackground
-									: seriesTitleBackground,
+								: seriesTitleBackground,
 						]}
 						data-component="series"
 						data-link-name="article series"
 					>
 						{tag.title}
 					</TitleLink>
-					<Hide when="below" breakpoint="tablet">
-						<TitleLink
-							href={`${guardianBaseURL}/${sectionUrl}`}
-							format={format}
-							colour={sectionTitleColour}
-							extraCss={[
-								displayBlock,
-								isWeekendEssay
-									? css`
-											${headlineMedium17};
-											color: ${themePalette(
-												'--series-title-background',
-											)};
-										`
-									: isInteractiveTopHat
-										? topHatTitleBackground
+					{immersiveOpinion && (
+						<Hide when="below" breakpoint="tablet">
+							<TitleLink
+								href={`${guardianBaseURL}/${sectionUrl}`}
+								format={format}
+								colour={sectionTitleColour}
+								fontCss={
+									isWeekendEssay
+										? secondaryFontStyles(format)
+										: undefined
+								}
+								extraCss={[
+									displayBlock,
+									isWeekendEssay
+										? css`
+												color: ${themePalette(
+													'--series-title-background',
+												)};
+											`
 										: seriesTitleBackground,
-							]}
-							data-component="section"
-							data-link-name="article section"
-						>
-							{sectionLabel}
-						</TitleLink>
-					</Hide>
+								]}
+								data-component="section"
+								data-link-name="article section"
+							>
+								{sectionLabel}
+							</TitleLink>
+						</Hide>
+					)}
 				</div>
 			);
 		}
+
+		const defaultLinkCss = [marginRight, sectionTitleBackground];
+
+		if (isInteractiveTopHat) return undefined;
 
 		return (
 			<div css={marginBottom}>
@@ -440,12 +442,7 @@ export const SeriesSectionLink = ({
 					href={`${guardianBaseURL}/${sectionUrl}`}
 					format={format}
 					colour={sectionTitleColour}
-					extraCss={[
-						marginRight,
-						isInteractiveTopHat
-							? topHatTitleBackground
-							: sectionTitleBackground,
-					]}
+					extraCss={defaultLinkCss}
 					data-component="section"
 					data-link-name="article section"
 				>
@@ -496,20 +493,6 @@ export const SeriesSectionLink = ({
 					colour={titleColour}
 					extraCss={[
 						invertedStyle(),
-						isImmersive &&
-							!hasLayoutType &&
-							css`
-								line-height: 28px;
-								${until.tablet} {
-									margin-left: 16px;
-									${from.mobileLandscape} {
-										margin-left: 24px;
-									}
-								}
-								${from.leftCol} {
-									line-height: 28px;
-								}
-							`,
 						isNotImmersivePortraitLayout && sectionPadding,
 						css`
 							background-color: ${themePalette(

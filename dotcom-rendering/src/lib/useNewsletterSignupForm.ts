@@ -35,6 +35,7 @@ const buildFormData = ({
 	marketingOptIn,
 	browserId,
 	marketingOptInHiddenForCountry,
+	registrationPlatform,
 }: {
 	emailAddress: string;
 	newsletterId: string;
@@ -42,6 +43,7 @@ const buildFormData = ({
 	marketingOptIn?: boolean;
 	browserId?: string;
 	marketingOptInHiddenForCountry?: boolean;
+	registrationPlatform?: string;
 }): FormData => {
 	const pageRef = window.location.origin + window.location.pathname;
 	const refViewId = window.guardian.ophan?.pageViewId ?? '';
@@ -67,6 +69,9 @@ const buildFormData = ({
 
 	if (browserId !== undefined) {
 		formData.append('browserId', browserId);
+	}
+	if (registrationPlatform !== undefined) {
+		formData.append('registration-platform', registrationPlatform);
 	}
 
 	return formData;
@@ -220,6 +225,7 @@ export const useNewsletterSignupForm = (
 	componentId: string,
 	abTest?: AbTest,
 	hideMarketingToggle = false,
+	registrationPlatform?: string,
 ): NewsletterSignupFormState => {
 	const recaptchaRef = useRef<ReactGoogleRecaptcha>(null);
 	const [captchaSiteKey, setCaptchaSiteKey] = useState<string>();
@@ -373,6 +379,7 @@ export const useNewsletterSignupForm = (
 				marketingOptInHiddenForCountry: marketingOptInHiddenForCountry
 					? true
 					: undefined,
+				registrationPlatform,
 			});
 
 			const response = await postFormData(
@@ -418,7 +425,14 @@ export const useNewsletterSignupForm = (
 					: undefined,
 			);
 		},
-		[abTest, componentId, isSignedIn, newsletterId, renderingTarget],
+		[
+			abTest,
+			componentId,
+			isSignedIn,
+			newsletterId,
+			registrationPlatform,
+			renderingTarget,
+		],
 	);
 
 	const handleCaptchaComplete = useCallback(

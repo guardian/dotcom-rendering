@@ -9,6 +9,7 @@ describe('getPuzzleGroupPalette', () => {
 	it('gives trivia the light Labs background and labs.200 headline', () => {
 		expect(getPuzzleGroupPalette('trivia')).toEqual({
 			tint: palette.labs[700],
+			pill: palette.labs[600],
 			primary: palette.labs[200],
 			accent: palette.labs[400],
 			theme: ArticleSpecial.Labs,
@@ -18,6 +19,7 @@ describe('getPuzzleGroupPalette', () => {
 	it('gives crosswords the news .300 colour and a news.550 dark accent', () => {
 		expect(getPuzzleGroupPalette('crosswords')).toEqual({
 			tint: palette.news[800],
+			pill: palette.news[700],
 			primary: palette.news[300],
 			accent: palette.news[550],
 			theme: Pillar.News,

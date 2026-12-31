@@ -9,6 +9,7 @@ import {
 import { SvgNewsletterFilled } from '@guardian/source/react-components';
 import { generateImageURL } from '../lib/image';
 import { palette as themePalette } from '../palette';
+import { sanitiseRrcp } from './marketing/lib/sanitiseRrcp';
 
 export type NewsletterSignupCardProps = {
 	name: string;
@@ -36,7 +37,7 @@ const dividerStyles = css`
 	clear: left;
 	border: none;
 	border-top: 1px solid ${themePalette('--newsletter-card-divider')};
-	margin: ${space[6]}px 0 ${space[2]}px;
+	margin: ${space[2]}px 0;
 `;
 
 const headerStyles = css`
@@ -140,13 +141,19 @@ const NewsletterSignupHeader = (
 				<span css={frequencyLabelStyles}>{props.frequency}</span>
 			</span>
 		</div>
-		<hr css={innerDividerStyles} />
+		<hr css={innerDividerStyles} aria-hidden="true" />
 		<div css={headerStyles}>
 			<div css={titleAndMetaStyles}>
-				<p css={titleStyles}>
-					{props.heading ? props.heading : `Sign up to ${props.name}`}
-				</p>
-				<p css={descriptionStyles}>{props.description}</p>
+				<p
+					css={titleStyles}
+					dangerouslySetInnerHTML={sanitiseRrcp(
+						props.heading ?? `Sign up to ${props.name}`,
+					)}
+				></p>
+				<p
+					css={descriptionStyles}
+					dangerouslySetInnerHTML={sanitiseRrcp(props.description)}
+				></p>
 			</div>
 			{!!props.illustrationSquare && (
 				<img
@@ -192,7 +199,7 @@ export const NewsletterSignupCard = ({
 
 	return (
 		<>
-			{!isModal && <hr css={dividerStyles} />}
+			{!isModal && <hr css={dividerStyles} aria-hidden="true" />}
 			{content}
 		</>
 	);

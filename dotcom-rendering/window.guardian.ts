@@ -20,8 +20,6 @@ declare global {
 	 */
 	interface Window {
 		guardian: Guardian & {
-			mustardCut: boolean;
-			onPolyfilled: () => void;
 			/**
 			 * **Do not edit this property**
 			 *
@@ -37,7 +35,13 @@ declare global {
 			 * into ad slots.
 			 */
 			commercial?: {
-				sdc?: { inline1?: { slotId: string; props: Inline1Props } };
+				sdc?: {
+					inline1?: {
+						slotId: string;
+						props: Inline1Props;
+						bid?: string;
+					};
+				};
 			};
 			// Olly N 10/01/2022:
 			// The 'emotionCache' property would better live as a singleton package/chunk, but we're currently limited
@@ -48,17 +52,6 @@ declare global {
 			weeklyArticleCount: WeeklyArticleHistory | undefined;
 			dailyArticleCount: DailyArticleHistory | undefined;
 		};
-		/**
-		 * ES6 module import, possibly polyfilled depending on the current
-		 * browser. There are three categories:
-		 *
-		 * 1. Full support out of the box
-		 * 2. ES6 module support but not dynamic modules
-		 * 3. No module support
-		 *
-		 * This gives support across all 3 cases.
-		 */
-		guardianPolyfilledImport: (url: string) => Promise<any>; // can't be nested beyond top level
 		guCmpHotFix: {
 			initialised?: boolean;
 			cmp: CMP;
@@ -74,7 +67,10 @@ declare global {
 		onYouTubeIframeAPIReady?: () => void;
 	}
 	interface WindowEventMap {
-		'commercial.sdc-render': CustomEvent<{ props: Inline1Props }>;
+		'commercial.sdc-render': CustomEvent<{
+			props: Inline1Props;
+			bid?: string;
+		}>;
 	}
 }
 /* ~ this line is required as per TypeScript's global-modifying-module.d.ts instructions */

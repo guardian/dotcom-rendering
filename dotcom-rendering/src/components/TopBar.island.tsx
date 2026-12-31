@@ -12,7 +12,6 @@ import { addTrackingCodesToUrl } from '../lib/acquisitions';
 import type { EditionId } from '../lib/edition';
 import { clearSubscriptionCache } from '../lib/newsletterSubscriptionCache';
 import { nestedOphanComponents } from '../lib/ophan-helpers';
-import { useAB } from '../lib/useAB';
 import { useAuthStatus } from '../lib/useAuthStatus';
 import { useHydrated } from '../lib/useHydrated';
 import { usePageViewId } from '../lib/usePageViewId';
@@ -34,7 +33,10 @@ interface Props {
 	tagIds?: string[];
 	sectionId?: string;
 	contentType?: string;
+	showReaderRevenueLinks?: boolean;
 }
+
+const SIGN_IN_FALLBACK_TIMEOUT_MS = 2000;
 
 const topBarStyles = css`
 	grid-column: content-start / main-column-end;
@@ -130,25 +132,34 @@ export const TopBar = ({
 	tagIds,
 	sectionId,
 	contentType,
+	showReaderRevenueLinks = true,
 }: Props) => {
 	const authStatus = useAuthStatus();
 	const { renderingTarget } = useConfig();
 	const pageViewId = usePageViewId(renderingTarget);
 
 	const [referrerUrl, setReferrerUrl] = useState('');
+	const [showSignInTextOnMobile, setShowSignInTextOnMobile] = useState<
+		boolean | undefined
+	>();
 	const hasHydrated = useHydrated();
-
-	const abTests = useAB();
-
-	const isSignInMobileVariant =
-		abTests?.isUserInTestGroup(
-			'martech-header-sign-in-header-optimisation',
-			'variant',
-		) ?? false;
 
 	useEffect(() => {
 		setReferrerUrl(window.location.origin + window.location.pathname);
 	}, []);
+
+	useEffect(() => {
+		if (!showReaderRevenueLinks || showSignInTextOnMobile !== undefined) {
+			return;
+		}
+
+		const timeout = window.setTimeout(() => {
+			console.warn('Support header timed out; showing sign-in text.');
+			setShowSignInTextOnMobile((current) => current ?? true);
+		}, SIGN_IN_FALLBACK_TIMEOUT_MS);
+
+		return () => window.clearTimeout(timeout);
+	}, [showReaderRevenueLinks, showSignInTextOnMobile]);
 
 	useEffect(() => {
 		if (authStatus.kind === 'SignedOut') {
@@ -169,18 +180,23 @@ export const TopBar = ({
 	return (
 		<Grid type="div" hasPageSkin={hasPageSkin}>
 			<div css={topBarStyles}>
-				<TopBarLinkContainer
-					showVerticalDivider={false}
-					alignLeft={true}
-				>
-					<TopBarSupport
-						contributionsServiceUrl={contributionsServiceUrl}
-						pageUrl={referrerUrl}
-						tagIds={tagIds}
-						sectionId={sectionId}
-						contentType={contentType}
-					/>
-				</TopBarLinkContainer>
+				{showReaderRevenueLinks && (
+					<TopBarLinkContainer
+						showVerticalDivider={false}
+						alignLeft={true}
+					>
+						<TopBarSupport
+							contributionsServiceUrl={contributionsServiceUrl}
+							pageUrl={referrerUrl}
+							tagIds={tagIds}
+							sectionId={sectionId}
+							contentType={contentType}
+							onShowSignInTextOnMobileChange={
+								setShowSignInTextOnMobile
+							}
+						/>
+					</TopBarLinkContainer>
+				)}
 
 				<Hide until="desktop">
 					<TopBarLinkContainer>
@@ -221,7 +237,11 @@ export const TopBar = ({
 						discussionApiUrl={discussionApiUrl}
 						idApiUrl={idApiUrl}
 						authStatus={authStatus}
-						showSignInTextOnMobile={!isSignInMobileVariant}
+						showSignInTextOnMobile={showSignInTextOnMobile ?? true}
+						isSignInReady={
+							!showReaderRevenueLinks ||
+							showSignInTextOnMobile !== undefined
+						}
 					/>
 				</TopBarLinkContainer>
 			</div>

@@ -3967,8 +3967,7 @@
                 "format",
                 "header",
                 "id",
-                "links",
-                "pages"
+                "links"
             ]
         },
         "CustomSubnavHeader": {
@@ -4715,7 +4714,6 @@
             "enum": [
                 "fixed/thrasher",
                 "flexible/general",
-                "flexible/special",
                 "nav/list",
                 "nav/media-list",
                 "news/most-popular",

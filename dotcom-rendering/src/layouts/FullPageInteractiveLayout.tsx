@@ -8,14 +8,13 @@ import { AdSlot, MobileStickyContainer } from '../components/AdSlot.web';
 import { AffiliateDisclaimer } from '../components/AffiliateProducts/AffiliateDisclaimer';
 import { Footer } from '../components/Footer';
 import { HeaderAdSlot } from '../components/HeaderAdSlot';
-import { InteractivesDisableArticleSwipe } from '../components/InteractivesDisableArticleSwipe.island';
+import { InteractivesDisableArticleSwipeInApps } from '../components/InteractivesDisableArticleSwipe.island';
 import { InteractivesNativePlatformWrapper } from '../components/InteractivesNativePlatformWrapper.island';
 import { Island } from '../components/Island';
 import { LabsHeader } from '../components/LabsHeader';
 import { Masthead } from '../components/Masthead/Masthead';
 import { Section } from '../components/Section';
 import { StickyBottomBanner } from '../components/StickyBottomBanner.island';
-import { SubNav } from '../components/SubNav.island';
 import { type ArticleFormat, ArticleSpecial } from '../lib/articleFormat';
 import { canRenderAds } from '../lib/canRenderAds';
 import type { EditionId } from '../lib/edition';
@@ -219,7 +218,7 @@ export const FullPageInteractiveLayout = (props: WebProps | AppsProps) => {
 						<InteractivesNativePlatformWrapper />
 					</Island>
 					<Island priority="critical">
-						<InteractivesDisableArticleSwipe />
+						<InteractivesDisableArticleSwipeInApps />
 					</Island>
 					<Global styles={temporaryBodyCopyColourOverride} />
 				</>
@@ -309,24 +308,6 @@ export const FullPageInteractiveLayout = (props: WebProps | AppsProps) => {
 					/>
 				</article>
 			</Section>
-
-			{isWeb && props.NAV.subNavSections && (
-				<Section
-					fullWidth={true}
-					padSides={false}
-					backgroundColour={themePalette('--article-background')}
-					element="aside"
-				>
-					<Island priority="enhancement" defer={{ until: 'visible' }}>
-						<SubNav
-							subNavSections={props.NAV.subNavSections}
-							currentNavLink={props.NAV.currentNavLink}
-							position="footer"
-							isInteractive={true}
-						/>
-					</Island>
-				</Section>
-			)}
 
 			{isWeb && (
 				<>

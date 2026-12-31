@@ -117,6 +117,7 @@ describe('PuzzlesDirectoryProgress', () => {
 
 	it.each([
 		['Mini', 'mini', 'CROSSWORD_MINI', '295', 'mini-crossword'],
+		['Maxi', 'maxi', 'CROSSWORD_MAXI', '1', 'maxi'],
 		['Weekend', 'weekend', 'CROSSWORD_WEEKEND', '821', 'weekend-crossword'],
 	])(
 		'preserves the API route for %s crossword URLs',
@@ -375,7 +376,7 @@ describe('PuzzlesDirectoryProgress', () => {
 			expect(card).toHaveAttribute('href', '/crosswords/quick/123');
 			expect(card).toHaveAttribute(
 				'data-link-name',
-				'puzzles | group-0 | card-@1 | card-quick',
+				'puzzles | group-0 | card-@1 | card-quick | puzzleTypeL1:word | puzzleTypeL2:crossword | puzzleTypeL3:quick_crossword',
 			);
 			expect(card.closest('[data-component]')).toHaveAttribute(
 				'data-component',

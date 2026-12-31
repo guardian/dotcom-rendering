@@ -18,7 +18,7 @@ type ResponsiveImageProps = {
 	images: ImageAttrs[];
 	baseImage: ImageAttrs;
 	bannerId?: BannerId;
-	cssOverrides?: SerializedStyles;
+	cssOverrides?: SerializedStyles | SerializedStyles[];
 };
 
 function createSource(image: ImageAttrs, index: number): ReactElement {

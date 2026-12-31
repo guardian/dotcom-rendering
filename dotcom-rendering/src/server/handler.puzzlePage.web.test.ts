@@ -40,18 +40,15 @@ describe('handlePuzzlePage', () => {
 		});
 	});
 
-	const withServerSideABTests = (
+	const withoutParticipation = (
 		page: ReturnType<typeof createPuzzlePage>,
-		serverSideABTests: Record<string, string>,
 	) => ({
 		...page,
-		config: { ...page.config, serverSideABTests },
+		config: { ...page.config, serverSideABTests: {} },
 	});
 
-	it('omits V2 recommendations from existing V1 puzzle pages', () => {
-		const page = withServerSideABTests(createPuzzlePage('sudoku-easy'), {
-			'puzzles-new-hub-v1': 'variant',
-		});
+	it('preserves trivia recommendations on existing puzzle pages without participation', () => {
+		const page = withoutParticipation(createPuzzlePage('sudoku-easy'));
 		const existing = page.instance.moreFromPuzzlesAndGames!;
 		page.instance.moreFromPuzzlesAndGames = [
 			...existing,
@@ -63,14 +60,12 @@ describe('handlePuzzlePage', () => {
 		expect(
 			mockedRenderPuzzlePage.mock.calls[0]![0].puzzlePage.instance
 				.moreFromPuzzlesAndGames,
-		).toEqual(existing);
+		).toEqual(page.instance.moreFromPuzzlesAndGames);
 	});
 
-	it('renders the page for a known slug when the puzzles-new-hub-v1 variant is active', () => {
+	it('renders the page for a known slug', () => {
 		const res = response();
-		const page = withServerSideABTests(createPuzzlePage('sudoku-easy'), {
-			'puzzles-new-hub-v1': 'variant',
-		});
+		const page = withoutParticipation(createPuzzlePage('sudoku-easy'));
 
 		invokeHandler(page, res);
 
@@ -97,11 +92,9 @@ describe('handlePuzzlePage', () => {
 		'sudoku-killer',
 		'word-wheel',
 		'wordiply',
-	])('renders V1 iframe-based slug %s when in variant', (slug) => {
+	])('renders iframe-based slug %s', (slug) => {
 		const res = response();
-		const page = withServerSideABTests(createPuzzlePage(slug), {
-			'puzzles-new-hub-v1': 'variant',
-		});
+		const page = withoutParticipation(createPuzzlePage(slug));
 
 		invokeHandler(page, res);
 
@@ -110,66 +103,23 @@ describe('handlePuzzlePage', () => {
 	});
 
 	it.each(['film-reveal', 'on-the-ball'])(
-		'gates %s behind cumulative V2 participation',
+		'renders %s without experiment participation',
 		(slug) => {
-			for (const [serverSideABTests, allowed] of [
-				[{ 'puzzles-new-hub-v1': 'variant' }, false],
-				[{ 'puzzles-new-hub-v2': 'variant' }, false],
-				[
-					{
-						'puzzles-new-hub-v1': 'variant',
-						'puzzles-new-hub-v2': 'control',
-					},
-					false,
-				],
-				[
-					{
-						'puzzles-new-hub-v1': 'variant',
-						'puzzles-new-hub-v2': 'unknown',
-					},
-					false,
-				],
-				[
-					{
-						'puzzles-new-hub-v1': 'variant',
-						'puzzles-new-hub-v2': 'variant',
-					},
-					true,
-				],
-			] as const) {
-				mockedRenderPuzzlePage.mockClear();
-				const res = response();
-				invokeHandler(
-					withServerSideABTests(
-						createPuzzlePage(slug),
-						serverSideABTests,
-					),
-					res,
-				);
-				if (allowed) {
-					expect(res.status).toHaveBeenCalledWith(200);
-					expect(mockedRenderPuzzlePage).toHaveBeenCalledTimes(1);
-				} else {
-					expect(res.sendStatus).toHaveBeenCalledWith(404);
-					expect(mockedRenderPuzzlePage).not.toHaveBeenCalled();
-				}
-			}
+			const res = response();
+			invokeHandler(withoutParticipation(createPuzzlePage(slug)), res);
+			expect(res.status).toHaveBeenCalledWith(200);
 		},
 	);
 
-	it.each(['film-reveal', 'on-the-ball'])(
+	it.each(['film-reveal', 'on-the-ball', 'wordbox', 'colour-connect-easy'])(
 		'requires a non-empty API gameUrl for %s',
 		(slug) => {
 			for (const gameUrl of [undefined, '', '   ']) {
 				const res = response();
-				const page = withServerSideABTests(
+				const page = withoutParticipation(
 					createPuzzlePage(slug, {
 						instance: { title: slug, gameUrl },
 					}),
-					{
-						'puzzles-new-hub-v1': 'variant',
-						'puzzles-new-hub-v2': 'variant',
-					},
 				);
 
 				invokeHandler(page, res);
@@ -180,51 +130,9 @@ describe('handlePuzzlePage', () => {
 		},
 	);
 
-	it('renders without experiment participation in local development', () => {
-		const previousNodeEnvironment = process.env.NODE_ENV;
-		process.env.NODE_ENV = 'development';
+	it('returns 404 for an unknown slug', () => {
 		const res = response();
-		const page = withServerSideABTests(createPuzzlePage('sudoku-easy'), {});
-
-		try {
-			invokeHandler(page, res);
-			expect(mockedRenderPuzzlePage).toHaveBeenCalled();
-			expect(res.status).toHaveBeenCalledWith(200);
-		} finally {
-			if (previousNodeEnvironment === undefined) {
-				delete process.env.NODE_ENV;
-			} else {
-				process.env.NODE_ENV = previousNodeEnvironment;
-			}
-		}
-	});
-
-	it.each([
-		['control', { 'puzzles-new-hub-v1': 'control' }],
-		['missing', {}],
-		['unknown group', { 'puzzles-new-hub-v1': 'unknown' }],
-		['unrelated', { 'another-test': 'variant' }],
-	])(
-		'returns 404 without mounting the renderer for %s',
-		(_, serverSideABTests) => {
-			const res = response();
-			const page = withServerSideABTests(
-				createPuzzlePage('sudoku-easy'),
-				serverSideABTests,
-			);
-
-			invokeHandler(page, res);
-
-			expect(res.sendStatus).toHaveBeenCalledWith(404);
-			expect(mockedRenderPuzzlePage).not.toHaveBeenCalled();
-		},
-	);
-
-	it('returns 404 for an unknown slug even when in variant', () => {
-		const res = response();
-		const page = withServerSideABTests(createPuzzlePage('sudoku-easy'), {
-			'puzzles-new-hub-v1': 'variant',
-		});
+		const page = withoutParticipation(createPuzzlePage('sudoku-easy'));
 		page.slug = 'not-a-real-puzzle';
 
 		invokeHandler(page, res);

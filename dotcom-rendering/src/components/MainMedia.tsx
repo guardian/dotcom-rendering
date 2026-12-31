@@ -8,6 +8,7 @@ import {
 } from '../lib/articleFormat';
 import type { EditionId } from '../lib/edition';
 import { RenderArticleElement } from '../lib/renderElement';
+import { palette } from '../palette';
 import type { Switches } from '../types/config';
 import type { FEElement } from '../types/content';
 
@@ -52,7 +53,13 @@ const immersiveWrapper = css`
 	overflow: hidden;
 `;
 
-const chooseWrapper = (format: ArticleFormat) => {
+const chooseWrapper = (
+	format: ArticleFormat,
+	articleArrangement?: LayoutType,
+) => {
+	if (articleArrangement === 'interactiveTopHat') {
+		return '';
+	}
 	switch (format.display) {
 		case ArticleDisplay.Immersive:
 			return immersiveWrapper;
@@ -92,18 +99,12 @@ const weekendReadFrame = css`
 	${from.wide} {
 		padding: 15px;
 	}
-	::before {
+	&::before {
 		content: '';
 		display: block;
-		background-image: url('https://uploads.guim.co.uk/2026/11/05/weekend-read-frame.png');
-		@media (prefers-color-scheme: dark) {
-			:root:not([data-color-scheme='light']) & {
-				filter: invert(1);
-			}
-		}
-		background-size: contain;
-		background-position: center;
-		background-repeat: no-repeat;
+		background: url('https://uploads.guim.co.uk/2026/11/05/weekend-read-frame.png')
+			center / contain no-repeat;
+		filter: ${palette('--weekend-read-frame-filter')};
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
@@ -149,7 +150,7 @@ export const MainMedia = ({
 		<div
 			css={[
 				mainMedia,
-				chooseWrapper(format),
+				chooseWrapper(format, articleArrangement),
 				articleArrangement === 'immersivePortrait' &&
 					format.design === ArticleDesign.WeekendEssay &&
 					weekendReadFrame,

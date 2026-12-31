@@ -10,6 +10,8 @@ export type PuzzleGroupKey =
 export type PuzzleGroupPalette = {
 	/** Light tint, used for card backgrounds and chip hover fills. */
 	tint: string;
+	/** Fill of the archive menu pill, a step stronger than `tint`. */
+	pill: string;
 	/** Main colour in light mode (chips, titles, setter). */
 	primary: string;
 	/** Lighter counterpart of `primary`, readable on dark backgrounds. */
@@ -27,24 +29,28 @@ export type PuzzleGroupPalette = {
 const puzzleGroupPalettes = {
 	crosswords: {
 		tint: palette.news[800],
+		pill: palette.news[700],
 		primary: palette.news[300],
 		accent: palette.news[550],
 		theme: Pillar.News,
 	},
 	'word-games': {
 		tint: palette.opinion[800],
+		pill: palette.opinion[700],
 		primary: palette.opinion[400],
 		accent: palette.opinion[550],
 		theme: Pillar.Opinion,
 	},
 	'logic-puzzles': {
 		tint: palette.sport[800],
+		pill: palette.sport[700],
 		primary: palette.sport[400],
 		accent: palette.sport[500],
 		theme: Pillar.Sport,
 	},
 	trivia: {
 		tint: palette.labs[700],
+		pill: palette.labs[600],
 		primary: palette.labs[200],
 		accent: palette.labs[400],
 		theme: ArticleSpecial.Labs,

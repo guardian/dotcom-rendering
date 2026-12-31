@@ -85,6 +85,9 @@ const indices = [
 	// Sticky table of contents element
 	'tableOfContents',
 
+	// Sticky topic navigation on the newsletters page
+	'newslettersPageTopicNav',
+
 	// Body
 	'bodyArea',
 	'rightColumnArea',

@@ -1,4 +1,4 @@
-import type { TAction } from '@guardian/ophan-tracker-js';
+import type { AbTest, TAction } from '@guardian/ophan-tracker-js';
 import { submitComponentEvent } from '../client/ophan/ophan';
 import type { RenderingTarget } from '../types/renderingTarget';
 
@@ -107,7 +107,7 @@ export const requestSingleSignUp = async (
 	);
 };
 
-type TrackingEventDescription =
+export type TrackingEventDescription =
 	| 'captcha-success'
 	| 'captcha-failure'
 	| 'captcha-error'
@@ -139,13 +139,16 @@ const trackingEventDescriptionToOphanAction = (
 	}
 };
 
+export type TrackingEventExtraDetails = Partial<
+	Record<string, string | string[] | number | number[]>
+>;
+
 export const reportTrackingEvent = (
 	componentName: string,
 	eventDescription: TrackingEventDescription,
 	renderingTarget: RenderingTarget,
-	extraDetails?: Partial<
-		Record<string, string | string[] | number | number[]>
-	>,
+	extraDetails?: TrackingEventExtraDetails,
+	abTest?: AbTest,
 ): void => {
 	const payload = {
 		...extraDetails,
@@ -160,6 +163,7 @@ export const reportTrackingEvent = (
 			},
 			action: trackingEventDescriptionToOphanAction(eventDescription),
 			value: JSON.stringify(payload),
+			...(abTest && { abTest }),
 		},
 		renderingTarget,
 	);

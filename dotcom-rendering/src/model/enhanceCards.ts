@@ -246,14 +246,8 @@ export const getFrontEditorialTestData = (
 		return undefined;
 	}
 
-	/*
-	 * Initial rollout of Editorial AB testing will be limited to the US and AU fronts only.
-	 * Removal of this front restriction will be covered by https://github.com/guardian/frontend/issues/29129
-	 */
-	const isAllowedNetworkFront = pageId === 'us' || pageId === 'au';
 	const testCanRunOnPage =
 		!isUndefined(pageId) &&
-		isAllowedNetworkFront &&
 		activeFrontEditorialTest.frontsThisTestCanRunOn.includes(pageId);
 
 	// don't return data if test cannot run on the current front

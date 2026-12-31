@@ -3,7 +3,7 @@ import type { FETagType, TagType } from '../types/tag';
 export const enhanceTags = (tags: FETagType[]): TagType[] =>
 	tags.map((tag) => enhanceTag(tag));
 
-const enhanceTag = ({
+export const enhanceTag = ({
 	properties: {
 		id,
 		tagType: type,

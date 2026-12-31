@@ -36,6 +36,8 @@ const archive: PuzzlesArchive = {
 		puzzleType: 'SUDOKU_EASY',
 		slug: 'logic-puzzles/sudoku-easy',
 		set: 'easy',
+		path: '/puzzles-and-games/logic-puzzles/sudoku-easy/archive',
+		startDate: '2025-05-07',
 	},
 	puzzles: [],
 	year: 2026,
@@ -55,9 +57,13 @@ const archive: PuzzlesArchive = {
 
 describe('archive calendar helpers', () => {
 	it('builds an archive URL that preserves the puzzle and month', () => {
-		expect(archivePageUrl('crosswords', 'archive-mini', 2026, 8)).toBe(
-			'/puzzles-and-games/crosswords/archive?puzzle=archive-mini&year=2026&month=8',
-		);
+		expect(
+			archivePageUrl(
+				{ path: '/puzzles-and-games/crosswords/mini/archive' },
+				2026,
+				8,
+			),
+		).toBe('/puzzles-and-games/crosswords/mini/archive?year=2026&month=8');
 	});
 
 	it('maps the API status, not the progress value, to the day status', () => {
@@ -68,6 +74,14 @@ describe('archive calendar helpers', () => {
 		expect(
 			archiveStatus({
 				...item,
+				progress: 100,
+				gameStatus: 'in-progress',
+			}),
+		).toBe('in-progress');
+		expect(
+			archiveStatus({
+				...item,
+				puzzleType: 'CROSSWORD_QUICK',
 				progress: 100,
 				gameStatus: 'in-progress',
 			}),
@@ -149,11 +163,231 @@ describe('PuzzlesArchiveCalendar', () => {
 		Reflect.deleteProperty(global, 'fetch');
 	});
 
+	it('loads a selected month through the archive endpoint and updates history', async () => {
+		const fetchMock = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...archive, month: 8 }),
+		});
+		global.fetch = fetchMock;
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: 'August' }));
+		await screen.findByText('August 2026');
+		expect(fetchMock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathname: expect.stringContaining(
+					'/archive-data/sudoku-easy/2026/8',
+				),
+			}),
+			expect.anything(),
+		);
+		expect(window.location.search).toBe('?year=2026&month=8');
+	});
+
+	it('browses years locally and disables months outside the publication range', async () => {
+		jest.useFakeTimers().setSystemTime(new Date('2026-11-30T12:00:00Z'));
+		const puzzle = { ...archive.selectedPuzzle, startDate: '2025-12-17' };
+		const initial = {
+			...archive,
+			selectedPuzzle: puzzle,
+			puzzles: [puzzle],
+		};
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...initial, year: 2025, month: 12 }),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={initial}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		expect(screen.getByTestId('archive-calendar')).not.toBeVisible();
+		expect(
+			screen.getByRole('button', { name: 'November (Current)' }),
+		).toHaveAttribute('aria-current', 'date');
+		expect(screen.getByRole('button', { name: 'December' })).toBeDisabled();
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		expect(
+			screen.queryByRole('button', { name: '« 2024' }),
+		).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'November' })).toBeDisabled();
+		expect(
+			screen.getByRole('button', { name: 'Current month' }),
+		).toBeVisible();
+		expect(global.fetch).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole('button', { name: 'December' }));
+		await screen.findByText('December 2025');
+		expect(global.fetch).toHaveBeenCalledWith(
+			expect.objectContaining({
+				pathname: expect.stringContaining('/2025/12'),
+			}),
+			expect.anything(),
+		);
+		expect(screen.getByLabelText('Previous month')).toHaveAttribute(
+			'aria-disabled',
+			'true',
+		);
+		expect(screen.getByLabelText('Previous month')).not.toHaveAttribute(
+			'href',
+		);
+		expect(window.location.search).toBe('?year=2025&month=12');
+	});
+
+	it('returns from a previous year to the current month', async () => {
+		jest.useFakeTimers().setSystemTime(new Date('2026-11-30T12:00:00Z'));
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ ...archive, month: 11 }),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Current month' }));
+		expect(
+			await screen.findByRole('button', { name: 'November 2026' }),
+		).toHaveFocus();
+		expect(window.location.search).toBe('?year=2026&month=11');
+	});
+
+	it('keeps the selected date and history when a month request fails', async () => {
+		global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: 'August' }));
+		expect(screen.getByRole('button', { name: 'August' })).toBeDisabled();
+		await screen.findByRole('alert');
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+		expect(
+			screen.getByRole('button', { name: 'September 2026' }),
+		).toHaveFocus();
+		expect(window.location.search).toBe('');
+	});
+
+	it('keeps the month picker after the signed-in refresh omits the archive start date', async () => {
+		mockedGetAuthStatus.mockResolvedValue({
+			kind: 'SignedIn',
+			accessToken: { accessToken: 'access-token' },
+			idToken: {},
+		} as never);
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({
+				...archive,
+				selectedPuzzle: {
+					...archive.selectedPuzzle,
+					startDate: undefined,
+				},
+				items: [{ ...archive.items[0]!, gameStatus: 'completed' }],
+			}),
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		await screen.findByLabelText('2026-09-02, completed');
+		fireEvent.click(screen.getByRole('button', { name: 'September 2026' }));
+		fireEvent.click(screen.getByRole('button', { name: '« 2025' }));
+		expect(screen.getByRole('button', { name: 'April' })).toBeDisabled();
+		expect(screen.getByRole('button', { name: 'May' })).toBeEnabled();
+	});
+
+	it('keeps the base controls for a V3 response without date metadata', async () => {
+		const initial = {
+			...archive,
+			selectedPuzzle: { ...archive.selectedPuzzle, startDate: undefined },
+		};
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={initial}
+				showPremiumIndicators={true}
+			/>,
+		);
+		await act(async () => undefined);
+		expect(
+			screen.queryByRole('button', { name: 'September 2026' }),
+		).not.toBeInTheDocument();
+		expect(screen.getByText('September 2026')).toBeVisible();
+	});
+
+	it('keeps the base calendar without dropdowns or a lower date bound outside V3', async () => {
+		const initial = {
+			...archive,
+			selectedPuzzle: {
+				...archive.selectedPuzzle,
+				startDate: '2026-09-01',
+			},
+		};
+		render(<PuzzlesArchiveCalendar initialArchive={initial} />);
+		await act(async () => undefined);
+		expect(
+			screen.queryByRole('button', { name: 'September 2026' }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByRole('link', { name: 'Previous month' }),
+		).toHaveAttribute('href', expect.stringContaining('month=8'));
+	});
+	it.each([
+		['America/Los_Angeles', 2026, 12, 'December 2026'],
+		['America/New_York', 2027, 1, 'January 2027'],
+		['UTC', 2026, 12, 'December 2026'],
+		['Asia/Tokyo', 2027, 1, 'January 2027'],
+	] as const)(
+		'keeps the month header aligned with the grid in %s for %s-%s',
+		(timeZone, year, month, label) => {
+			const DateTimeFormat = Intl.DateTimeFormat;
+			jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(
+				(locales, options) =>
+					new DateTimeFormat(locales, { timeZone, ...options }),
+			);
+			const date = `${year}-${String(month).padStart(2, '0')}-02`;
+			const { container } = render(
+				<PuzzlesArchiveCalendar
+					initialArchive={{
+						...archive,
+						year,
+						month,
+						items: [{ ...archive.items[0]!, date }],
+					}}
+				/>,
+			);
+
+			expect(
+				screen.getByText(label, { selector: 'strong' }),
+			).toHaveAttribute('aria-live', 'polite');
+			expect(container.querySelectorAll('.day')).toHaveLength(31);
+			expect(
+				screen.getByLabelText(`${date}, available`),
+			).toBeInTheDocument();
+		},
+	);
+
 	it('distinguishes type, recent-card and calendar-date selection context', () => {
 		const medium = {
 			...archive.selectedPuzzle,
 			id: 'sudoku-medium',
 			title: 'Medium sudoku',
+			slug: 'logic-puzzles/sudoku-medium',
+			set: 'medium',
+			path: '/puzzles-and-games/logic-puzzles/sudoku-medium/archive',
 		};
 		const { container } = render(
 			<PuzzlesArchiveCalendar
@@ -177,7 +411,7 @@ describe('PuzzlesArchiveCalendar', () => {
 		);
 		expect(type).toHaveAttribute(
 			'href',
-			'/puzzles-and-games/logic-puzzles/archive?puzzle=sudoku-medium&year=2026&month=9',
+			'/puzzles-and-games/logic-puzzles/sudoku-medium/archive?year=2026&month=9',
 		);
 
 		const recent = container.querySelectorAll(
@@ -397,6 +631,561 @@ describe('PuzzlesArchiveCalendar', () => {
 		);
 	});
 
+	it.each([false, true])(
+		'uses the appropriate completed icons for v3=%s',
+		(showPremiumIndicators) => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={{
+						...archive,
+						items: [
+							{ ...archive.items[0]!, gameStatus: 'completed' },
+						],
+					}}
+					showPremiumIndicators={showPremiumIndicators}
+				/>,
+			);
+
+			const day = screen.getByRole('link', {
+				name: '2026-09-02, completed',
+			});
+			const calendarIcon = day.querySelector('.completed-icon svg');
+			const legendIcon = screen
+				.getByText('Played', { selector: 'span.completed' })
+				.querySelector('svg');
+
+			expect(calendarIcon).toHaveAttribute(
+				'width',
+				showPremiumIndicators ? '16' : '18',
+			);
+			expect(calendarIcon).toHaveAttribute(
+				'height',
+				showPremiumIndicators ? '13.35119' : '15',
+			);
+			expect(legendIcon).toHaveAttribute(
+				'width',
+				showPremiumIndicators ? '10.28516' : '13.3',
+			);
+			expect(legendIcon).toHaveAttribute(
+				'height',
+				showPremiumIndicators ? '8.57096' : '13.3',
+			);
+			if (showPremiumIndicators) {
+				expect(calendarIcon?.querySelector('path')).toHaveAttribute(
+					'd',
+					'M1.2039 6.15452L4.62571 9.5552L14.7634 0L16 1.25435L4.76485 13.3512H4.08131L0 7.40697L1.2039 6.15452Z',
+				);
+				expect(legendIcon?.innerHTML).toBe(calendarIcon?.innerHTML);
+				expect(
+					legendIcon?.querySelector('mask'),
+				).not.toBeInTheDocument();
+			} else {
+				expect(legendIcon?.querySelector('mask')).toBeInTheDocument();
+			}
+		},
+	);
+
+	it.each([
+		[false, false, true],
+		[true, false, false],
+		[false, true, false],
+		[true, true, false],
+		[undefined, undefined, false],
+	])(
+		'for free window=%s and premium=%s shows a star=%s',
+		(isWithinFreeWindow, hasPremiumEntitlement, showStar) => {
+			render(
+				<PuzzlesArchiveCalendar
+					showPremiumIndicators={true}
+					initialArchive={{
+						...archive,
+						items: [
+							{
+								...archive.items[0]!,
+								isWithinFreeWindow,
+								hasPremiumEntitlement,
+							},
+						],
+					}}
+				/>,
+			);
+
+			const day = within(
+				screen.getByTestId('archive-calendar'),
+			).getByRole('link');
+			expect(day).toHaveAccessibleName(
+				`2026-09-02, ${showStar ? 'Supporter exclusive' : 'available'}`,
+			);
+			expect(day).toHaveAttribute('href', archive.items[0]!.url);
+			expect(
+				day.querySelector('.supporter-exclusive-icon') !== null,
+			).toBe(showStar);
+			if (showStar) {
+				expect(day).toHaveAttribute('data-supporter-exclusive', 'true');
+				expect(day.querySelector('svg')).toHaveAttribute('width', '14');
+				expect(day.querySelector('svg')).toHaveAttribute(
+					'height',
+					'14',
+				);
+			} else {
+				expect(day).not.toHaveAttribute('data-supporter-exclusive');
+			}
+			expect(
+				screen
+					.getByText('Supporter exclusive', {
+						selector: 'span.supporter-exclusive',
+					})
+					.querySelector('svg'),
+			).toHaveAttribute('aria-hidden', 'true');
+		},
+	);
+
+	it.each([false, undefined])(
+		'hides premium indicators when the experiment is off (%s)',
+		(showPremiumIndicators) => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={{
+						...archive,
+						items: [
+							{
+								...archive.items[0]!,
+								isWithinFreeWindow: false,
+								hasPremiumEntitlement: false,
+							},
+						],
+					}}
+					showPremiumIndicators={showPremiumIndicators}
+				/>,
+			);
+
+			const day = screen.getByRole('link', {
+				name: '2026-09-02, available',
+			});
+			expect(day).not.toHaveAttribute('data-supporter-exclusive');
+			expect(
+				day.querySelector('.supporter-exclusive-icon'),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText('Supporter exclusive'),
+			).not.toBeInTheDocument();
+			expect(
+				screen.getByText('Available', { selector: 'span.available' }),
+			).toBeInTheDocument();
+		},
+	);
+
+	it('hides the played indicator on a supporter-exclusive puzzle', () => {
+		render(
+			<PuzzlesArchiveCalendar
+				showPremiumIndicators={true}
+				initialArchive={{
+					...archive,
+					items: [
+						{
+							...archive.items[0]!,
+							gameStatus: 'completed',
+							isWithinFreeWindow: false,
+							hasPremiumEntitlement: false,
+						},
+					],
+				}}
+			/>,
+		);
+
+		const day = screen.getByRole('link', {
+			name: '2026-09-02, Supporter exclusive',
+		});
+		expect(day).toHaveAttribute('data-status', 'available');
+		expect(day.querySelector('.completed-icon')).not.toBeInTheDocument();
+		expect(
+			day.querySelector('.supporter-exclusive-icon'),
+		).toBeInTheDocument();
+	});
+
+	it.each([true, false])(
+		'refreshes access indicators using the signed-in user’s entitlement=%s',
+		async (premium) => {
+			mockedGetAuthStatus.mockResolvedValue({
+				kind: 'SignedIn',
+				accessToken: { accessToken: 'access-token' },
+				idToken: {},
+			} as never);
+			const initialArchive = {
+				...archive,
+				items: [
+					{
+						...archive.items[0]!,
+						isWithinFreeWindow: false,
+						hasPremiumEntitlement: false,
+					},
+				],
+			};
+			const fetchMock = jest.fn().mockResolvedValue({
+				ok: true,
+				json: async () => ({
+					...initialArchive,
+					items: [
+						{
+							...initialArchive.items[0],
+							hasPremiumEntitlement: premium,
+						},
+					],
+				}),
+			});
+			Object.defineProperty(global, 'fetch', {
+				configurable: true,
+				value: fetchMock,
+			});
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={initialArchive}
+					showPremiumIndicators={true}
+				/>,
+			);
+
+			await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+			await waitFor(() =>
+				expect(screen.getByTestId('archive-calendar')).toHaveAttribute(
+					'aria-busy',
+					'false',
+				),
+			);
+			expect(fetchMock).toHaveBeenCalledWith(
+				expect.any(URL),
+				expect.objectContaining({
+					headers: {
+						Accept: 'application/json',
+						Authorization: 'Bearer access-token',
+					},
+				}),
+			);
+			const day = within(
+				screen.getByTestId('archive-calendar'),
+			).getByRole('link');
+			expect(
+				day.querySelector('.supporter-exclusive-icon') !== null,
+			).toBe(!premium);
+			expect(screen.queryByText('Supporter exclusive') !== null).toBe(
+				!premium,
+			);
+			expect(
+				screen.queryByText(
+					'Supporter exclusive - you have ad-free access to the puzzles archive',
+				) !== null,
+			).toBe(premium);
+			expect(
+				screen.queryByRole('link', {
+					name: 'Sign in or create an account',
+				}),
+			).not.toBeInTheDocument();
+		},
+	);
+
+	it.each([
+		['mini', 'daily'],
+		['maxi', 'every Monday'],
+		['quick', 'from Monday to Saturday'],
+		['cryptic', 'from Monday to Friday'],
+		['quick-cryptic', 'every Saturday'],
+		['weekend', 'every Saturday'],
+		['prize', 'every Saturday'],
+		['quiptic', 'every Sunday'],
+		['sunday-quick', 'every Sunday'],
+		['genius', 'daily'],
+		['special', 'daily'],
+	])('shows the V3 publication schedule for %s', async (set, frequency) => {
+		await act(async () => {
+			render(
+				<PuzzlesArchiveCalendar
+					showPremiumIndicators={true}
+					initialArchive={{
+						...archive,
+						category: 'crosswords',
+						selectedPuzzle: { ...archive.selectedPuzzle, set },
+					}}
+				/>,
+			);
+		});
+		expect(
+			screen.getByText(`This puzzle is published ${frequency}.`),
+		).toBeInTheDocument();
+	});
+
+	it('defaults other puzzle categories to daily publication', async () => {
+		await act(async () => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={archive}
+					showPremiumIndicators={true}
+				/>,
+			);
+		});
+		expect(
+			screen.getByText('This puzzle is published daily.'),
+		).toBeInTheDocument();
+	});
+
+	it.each([
+		'https://profile.code.dev-theguardian.com',
+		'https://profile.theguardian.com',
+	])(
+		'shows the signed-out V3 progress prompt with the configured identity URL %s',
+		async (idUrl) => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={archive}
+					showPremiumIndicators={true}
+					idUrl={idUrl}
+				/>,
+			);
+			const link = await screen.findByRole('link', {
+				name: 'Sign in or create an account',
+			});
+			expect(link.getAttribute('href')).toMatch(`${idUrl}/signin?`);
+			expect(link.parentElement).toHaveTextContent(
+				'Want to track your progress? Sign in or create an account',
+			);
+			expect(link).toHaveTextContent(/^Sign in or create an account$/);
+			const icon = link.closest('[data-component]')?.querySelector('svg');
+			expect(icon).toHaveAttribute('width', '20');
+			expect(icon).toHaveAttribute('height', '20');
+			expect(icon).toHaveAttribute('aria-hidden', 'true');
+			expect(screen.getByText('Supporter exclusive')).toBeInTheDocument();
+		},
+	);
+
+	it('does not show a sign-in prompt while authentication is pending', () => {
+		mockedGetAuthStatus.mockReturnValue(new Promise(() => undefined));
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		expect(
+			screen.queryByRole('link', {
+				name: 'Sign in or create an account',
+			}),
+		).not.toBeInTheDocument();
+	});
+
+	it('does not claim subscriber access when the authenticated response has no entitlement', async () => {
+		mockedGetAuthStatus.mockResolvedValue({
+			kind: 'SignedIn',
+			accessToken: { accessToken: 'access-token' },
+			idToken: {},
+		} as never);
+		Object.defineProperty(global, 'fetch', {
+			configurable: true,
+			value: jest
+				.fn()
+				.mockResolvedValue({ ok: true, json: async () => archive }),
+		});
+		await act(async () => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={archive}
+					showPremiumIndicators={true}
+				/>,
+			);
+		});
+		expect(screen.getByText('Supporter exclusive')).toBeInTheDocument();
+		expect(
+			screen.queryByText(
+				'Supporter exclusive - you have ad-free access to the puzzles archive',
+			),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole('link', {
+				name: 'Sign in or create an account',
+			}),
+		).not.toBeInTheDocument();
+	});
+
+	it.each([true, false])(
+		'does not add V3 messages or a subtitle outside V3 (signed in=%s)',
+		async (signedIn) => {
+			if (signedIn) {
+				mockedGetAuthStatus.mockResolvedValue({
+					kind: 'SignedIn',
+					accessToken: { accessToken: 'access-token' },
+					idToken: {},
+				} as never);
+			}
+			Object.defineProperty(global, 'fetch', {
+				configurable: true,
+				value: jest.fn().mockResolvedValue({
+					ok: true,
+					json: async () => ({
+						...archive,
+						items: archive.items.map((item) => ({
+							...item,
+							hasPremiumEntitlement: true,
+						})),
+					}),
+				}),
+			});
+			await act(async () => {
+				render(
+					<PuzzlesArchiveCalendar
+						initialArchive={archive}
+						showPremiumIndicators={false}
+					/>,
+				);
+			});
+			expect(
+				screen.queryByText(/This puzzle is published/),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByText(/Supporter exclusive/),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole('link', {
+					name: 'Sign in or create an account',
+				}),
+			).not.toBeInTheDocument();
+		},
+	);
+
+	it('updates the publication subtitle when the selected puzzle changes', async () => {
+		const quick = {
+			...archive.selectedPuzzle,
+			id: 'quick',
+			set: 'quick',
+			title: 'Quick',
+		};
+		const cryptic = {
+			...quick,
+			id: 'cryptic',
+			set: 'cryptic',
+			title: 'Cryptic',
+			path: '/puzzles-and-games/crosswords/cryptic/archive',
+		};
+		const initialArchive: PuzzlesArchive = {
+			...archive,
+			category: 'crosswords',
+			selectedPuzzle: quick,
+			puzzles: [quick, cryptic],
+		};
+		const selectedArchive = { ...initialArchive, selectedPuzzle: cryptic };
+		Object.defineProperty(global, 'fetch', {
+			configurable: true,
+			value: jest.fn().mockResolvedValue({
+				ok: true,
+				json: async () => selectedArchive,
+			}),
+		});
+		await act(async () => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={initialArchive}
+					showPremiumIndicators={true}
+				/>,
+			);
+		});
+		expect(
+			screen.getByText(
+				'This puzzle is published from Monday to Saturday.',
+			),
+		).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('link', { name: 'Cryptic' }));
+		expect(
+			await screen.findByText(
+				'This puzzle is published from Monday to Friday.',
+			),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText(
+				'This puzzle is published from Monday to Saturday.',
+			),
+		).not.toBeInTheDocument();
+	});
+
+	it('uses recent puzzle entitlement for an empty month and resets the message after signing out', async () => {
+		mockedGetAuthStatus.mockResolvedValue({
+			kind: 'SignedIn',
+			accessToken: { accessToken: 'access-token' },
+			idToken: {},
+		} as never);
+		const premiumArchive = {
+			...archive,
+			items: [],
+			recentItems: archive.items.map((item) => ({
+				...item,
+				hasPremiumEntitlement: true,
+			})),
+		};
+		const fetchMock = jest
+			.fn()
+			.mockResolvedValue({ ok: true, json: async () => premiumArchive });
+		Object.defineProperty(global, 'fetch', {
+			configurable: true,
+			value: fetchMock,
+		});
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={archive}
+				showPremiumIndicators={true}
+			/>,
+		);
+		expect(
+			await screen.findByText(
+				'Supporter exclusive - you have ad-free access to the puzzles archive',
+			),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText('Supporter exclusive', { exact: true }),
+		).not.toBeInTheDocument();
+		mockedGetAuthStatus.mockResolvedValue({ kind: 'SignedOut' });
+		fetchMock.mockResolvedValue({ ok: true, json: async () => archive });
+		await act(async () => {
+			window.dispatchEvent(
+				new PageTransitionEvent('pageshow', { persisted: true }),
+			);
+		});
+		expect(
+			screen.queryByText(
+				'Supporter exclusive - you have ad-free access to the puzzles archive',
+			),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByText('Supporter exclusive', { exact: true }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('link', { name: 'Sign in or create an account' }),
+		).toBeInTheDocument();
+	});
+
+	it.each(['isWithinFreeWindow', 'hasPremiumEntitlement'])(
+		'rejects a non-boolean %s in a fetched archive',
+		async (field) => {
+			mockedGetAuthStatus.mockResolvedValue({
+				kind: 'SignedIn',
+				accessToken: { accessToken: 'access-token' },
+				idToken: {},
+			} as never);
+			Object.defineProperty(global, 'fetch', {
+				configurable: true,
+				value: jest.fn().mockResolvedValue({
+					ok: true,
+					json: async () => ({
+						...archive,
+						items: [{ ...archive.items[0]!, [field]: 'false' }],
+					}),
+				}),
+			});
+			render(<PuzzlesArchiveCalendar initialArchive={archive} />);
+
+			expect(await screen.findByRole('alert')).toHaveTextContent(
+				'The archive could not be loaded.',
+			);
+			expect(
+				screen.getByRole('link', { name: '2026-09-02, available' }),
+			).toBeInTheDocument();
+		},
+	);
+
 	it.each([
 		'',
 		'https://api.nextgen.guardianapps.co.uk',
@@ -494,6 +1283,7 @@ describe('PuzzlesArchiveCalendar', () => {
 					puzzleType,
 					slug: `trivia-and-quizzes/${slug}`,
 					set: 'all',
+					path: `/puzzles-and-games/trivia-and-quizzes/${slug}/archive`,
 				},
 				items: [{ ...archive.items[0]!, puzzleType }],
 			};
@@ -594,7 +1384,7 @@ describe('PuzzlesArchiveCalendar', () => {
 		expect(screen.getByText('Sat 3 Oct')).toBeInTheDocument();
 	});
 
-	it('shows Played on the recent cards from the API state only', () => {
+	it('shows Played and In progress on the recent cards from the API state only', () => {
 		jest.useFakeTimers().setSystemTime(new Date('2026-10-07T12:00:00Z'));
 		const statuses = ['completed', 'in-progress', 'not-started'] as const;
 		const recentArchive: PuzzlesArchive = {
@@ -623,10 +1413,102 @@ describe('PuzzlesArchiveCalendar', () => {
 				'Played',
 			),
 		).toBeInTheDocument();
-		expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+		const inProgressCards = Array.from(
+			document.querySelectorAll<HTMLElement>('a[href$="/2026-10-06"]'),
+		);
+		expect(
+			within(
+				inProgressCards.find((card) => card.querySelector('time'))!,
+			).getByText('In progress'),
+		).toBeInTheDocument();
+		expect(
+			within(
+				document.querySelector<HTMLElement>(
+					'[data-component="puzzles-archive-recent"]',
+				)!,
+			).getAllByText('In progress'),
+		).toHaveLength(1);
 		expect(
 			screen.getAllByText('Played', { selector: '.played' }),
 		).toHaveLength(1);
+	});
+
+	describe('progress bar on the recent cards', () => {
+		const renderRecent = (progress: number, puzzleType = 'SUDOKU_EASY') => {
+			jest.useFakeTimers().setSystemTime(
+				new Date('2026-10-07T12:00:00Z'),
+			);
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={{
+						...archive,
+						selectedPuzzle: {
+							...archive.selectedPuzzle,
+							puzzleType,
+						},
+						year: 2026,
+						month: 10,
+						items: [
+							{
+								...archive.items[0]!,
+								puzzleType,
+								date: '2026-10-07',
+								progress,
+								gameStatus: 'in-progress',
+								url: '/puzzles-and-games/logic-puzzles/sudoku-easy/2026-10-07',
+							},
+						],
+					}}
+				/>,
+			);
+		};
+		const bar = () =>
+			document.querySelector<HTMLElement>(
+				'[data-component="puzzles-archive-recent"] .progress-track > span',
+			);
+
+		it.each([Number.NaN, -5, 0, 10, 50, 90, 100, 150])(
+			'is always half full, whatever the API progress value (%s)',
+			(progress) => {
+				renderRecent(progress);
+				expect(bar()?.style.width).toBe('50%');
+				expect(bar()?.parentElement).toHaveAttribute(
+					'aria-hidden',
+					'true',
+				);
+			},
+		);
+
+		it('is not drawn for a crossword', () => {
+			renderRecent(40, 'CROSSWORD_QUICK');
+			expect(bar()).toBeNull();
+			expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+		});
+	});
+
+	it('never shows In progress on the recent cards of a crossword', () => {
+		jest.useFakeTimers().setSystemTime(new Date('2026-10-07T12:00:00Z'));
+		const crosswordArchive: PuzzlesArchive = {
+			...archive,
+			selectedPuzzle: {
+				...archive.selectedPuzzle,
+				puzzleType: 'CROSSWORD_QUICK',
+			},
+			year: 2026,
+			month: 10,
+			items: ['2026-10-07', '2026-10-06'].map((date) => ({
+				...archive.items[0]!,
+				puzzleType: 'CROSSWORD_QUICK',
+				date,
+				progress: 50,
+				gameStatus: 'in-progress' as const,
+				url: `/crosswords/quick/${date}`,
+			})),
+		};
+
+		render(<PuzzlesArchiveCalendar initialArchive={crosswordArchive} />);
+
+		expect(screen.queryByText('In progress')).not.toBeInTheDocument();
 	});
 
 	it('keeps the calendar mounted and announces loading in the month controls', async () => {
@@ -697,6 +1579,7 @@ describe('PuzzlesArchiveCalendar', () => {
 				title: 'Weekend',
 				set: 'weekend',
 				puzzleType: 'CROSSWORD_WEEKEND',
+				path: '/puzzles-and-games/crosswords/weekend/archive',
 			},
 			items: [
 				{
@@ -966,6 +1849,7 @@ describe('PuzzlesArchiveCalendar', () => {
 			puzzleType: 'SUDOKU_MEDIUM',
 			slug: 'logic-puzzles/sudoku-medium',
 			set: 'medium',
+			path: '/puzzles-and-games/logic-puzzles/sudoku-medium/archive',
 		};
 		const initialArchive = {
 			...archive,
@@ -1013,7 +1897,9 @@ describe('PuzzlesArchiveCalendar', () => {
 		expect(pushState).toHaveBeenCalledWith(
 			{},
 			'',
-			expect.stringContaining('puzzle=sudoku-medium'),
+			expect.stringContaining(
+				'/puzzles-and-games/logic-puzzles/sudoku-medium/archive',
+			),
 		);
 		expect(
 			screen.getByRole('link', { name: /Latest Medium sudoku/ }),
@@ -1043,6 +1929,7 @@ describe('PuzzlesArchiveCalendar', () => {
 			...archive.selectedPuzzle,
 			id: 'sudoku-medium',
 			title: 'Medium sudoku',
+			path: '/puzzles-and-games/logic-puzzles/sudoku-medium/archive',
 		};
 		const initialArchive = {
 			...archive,
@@ -1065,7 +1952,7 @@ describe('PuzzlesArchiveCalendar', () => {
 		window.history.replaceState(
 			{},
 			'',
-			'?puzzle=sudoku-medium&year=2020&month=8',
+			'/puzzles-and-games/logic-puzzles/sudoku-medium/archive?year=2020&month=8',
 		);
 		render(<PuzzlesArchiveCalendar initialArchive={initialArchive} />);
 		await waitFor(() =>
@@ -1139,4 +2026,173 @@ describe('PuzzlesArchiveCalendar', () => {
 			expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 		},
 	);
+});
+
+describe('PuzzlesArchiveCalendar in-progress days', () => {
+	const withItem = (
+		overrides: Partial<PuzzlesArchive['items'][number]>,
+		puzzleType = 'SUDOKU_EASY',
+	): PuzzlesArchive => ({
+		...archive,
+		selectedPuzzle: { ...archive.selectedPuzzle, puzzleType },
+		items: [{ ...archive.items[0]!, puzzleType, ...overrides }],
+	});
+
+	it.each([false, true])(
+		'marks a game in progress with the dashed icon for v3=%s',
+		(showPremiumIndicators) => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={withItem({ gameStatus: 'in-progress' })}
+					showPremiumIndicators={showPremiumIndicators}
+				/>,
+			);
+
+			const day = screen.getByRole('link', {
+				name: '2026-09-02, in progress',
+			});
+			const icon = day.querySelector('.in-progress-icon svg');
+
+			expect(day).toHaveAttribute('data-status', 'in-progress');
+			expect(day.querySelector('.in-progress-icon')).toHaveAttribute(
+				'aria-hidden',
+				'true',
+			);
+			expect(icon).toHaveAttribute('width', '16');
+			expect(icon).toHaveAttribute('height', '16');
+			expect(icon?.querySelectorAll('path')).toHaveLength(8);
+			icon?.querySelectorAll('path').forEach((path) => {
+				expect(path).toHaveAttribute('fill', '#C74600');
+			});
+			expect(day.querySelector('.completed-icon')).toBeNull();
+		},
+	);
+
+	it.each([
+		[true, '3px'],
+		[false, ''],
+	])(
+		'rounds the day tiles only with the supporter exclusive calendar (v3=%s)',
+		(showPremiumIndicators, radius) => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={withItem({ gameStatus: 'in-progress' })}
+					showPremiumIndicators={showPremiumIndicators}
+				/>,
+			);
+
+			const days = Array.from(
+				document.querySelectorAll<HTMLElement>('.day'),
+			);
+
+			expect(days.length).toBeGreaterThan(1);
+			for (const day of days) {
+				expect(getComputedStyle(day).borderRadius).toBe(radius);
+			}
+		},
+	);
+
+	it('shows only the lock on a supporter exclusive day in progress', () => {
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={withItem({
+					gameStatus: 'in-progress',
+					isWithinFreeWindow: false,
+					hasPremiumEntitlement: false,
+				})}
+				showPremiumIndicators={true}
+			/>,
+		);
+
+		const day = screen.getByRole('link', {
+			name: '2026-09-02, Supporter exclusive',
+		});
+
+		expect(day).toHaveAttribute('data-status', 'available');
+		expect(day.querySelector('.supporter-exclusive-icon')).not.toBeNull();
+		expect(day.querySelector('.in-progress-icon')).toBeNull();
+	});
+
+	it.each(['not-started', 'completed'] as const)(
+		'has no in progress icon for a day that is %s',
+		(gameStatus) => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={withItem({ gameStatus })}
+				/>,
+			);
+
+			expect(
+				document.querySelector('.in-progress-icon'),
+			).not.toBeInTheDocument();
+			expect(
+				document.querySelector('[data-status="in-progress"]'),
+			).not.toBeInTheDocument();
+		},
+	);
+
+	it('never marks a crossword day in progress', () => {
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={withItem(
+					{ gameStatus: 'in-progress' },
+					'CROSSWORD_QUICK',
+				)}
+			/>,
+		);
+
+		expect(
+			screen.getByRole('link', { name: '2026-09-02, available' }),
+		).toHaveAttribute('data-status', 'available');
+		expect(document.querySelector('.in-progress-icon')).toBeNull();
+	});
+
+	it.each([
+		[false, '13.3'],
+		[true, '11'],
+	])(
+		'lists In progress in the legend for a game, v3=%s',
+		(showPremiumIndicators, size) => {
+			render(
+				<PuzzlesArchiveCalendar
+					initialArchive={withItem({})}
+					showPremiumIndicators={showPremiumIndicators}
+				/>,
+			);
+
+			const legend = screen.getByText('In progress', {
+				selector: 'span.in-progress',
+			});
+			const icon = legend.querySelector('svg');
+
+			expect(icon).toHaveAttribute('width', size);
+			expect(icon).toHaveAttribute('height', size);
+			expect(
+				legend.compareDocumentPosition(
+					screen.getByText('Played', { selector: 'span.completed' }),
+				) & Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy();
+			expect(
+				screen
+					.getByText('Available', { selector: 'span.available' })
+					.compareDocumentPosition(legend) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			).toBeTruthy();
+		},
+	);
+
+	it('leaves In progress out of the legend for a crossword', () => {
+		render(
+			<PuzzlesArchiveCalendar
+				initialArchive={withItem({}, 'CROSSWORD_QUICK')}
+			/>,
+		);
+
+		expect(
+			screen.queryByText('In progress', { selector: 'span.in-progress' }),
+		).not.toBeInTheDocument();
+		expect(
+			screen.getByText('Played', { selector: 'span.completed' }),
+		).toBeInTheDocument();
+	});
 });

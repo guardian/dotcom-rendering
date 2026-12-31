@@ -1,3 +1,4 @@
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import { palette } from '@guardian/source/foundations';
 import type { GroupedNewsletters } from '../types/newslettersPage';
 import { CarouselForNewsletters } from './CarouselForNewsletters.island';
@@ -6,9 +7,14 @@ import { Section } from './Section';
 
 interface Props {
 	groupedNewsletters: GroupedNewsletters;
+	/** Passed to each card's seen event. */
+	abTest?: AbTest;
 }
 
-export const GroupedNewslettersList = ({ groupedNewsletters }: Props) => {
+export const GroupedNewslettersList = ({
+	groupedNewsletters,
+	abTest,
+}: Props) => {
 	return (
 		<>
 			{groupedNewsletters.groups.map((group, index) => (
@@ -22,6 +28,7 @@ export const GroupedNewslettersList = ({ groupedNewsletters }: Props) => {
 							activeDotColour={palette.brand[400]}
 							titleHighlightColour={palette.neutral[7]}
 							carouselPosition={index}
+							abTest={abTest}
 						/>
 					</Island>
 				</Section>

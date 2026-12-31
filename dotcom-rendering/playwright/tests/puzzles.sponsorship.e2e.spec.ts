@@ -13,9 +13,10 @@ import { ADDITIONAL_REQUEST_PATH, interceptOphanRequest } from '../lib/ophan';
 
 const path = '/PuzzlesPage/https://www.theguardian.com/puzzles-and-games';
 
-// The hub returns a 404 outside this experiment's variant
+// The hub returns a 404 outside the editions it is available in. This is the
+// request's edition, separate from the fixture's `editionId` used for sponsorship.
 const configOverrides = {
-	serverSideABTests: { 'puzzles-new-hub-v1': 'variant' },
+	edition: 'INT',
 };
 
 const puzzlesPage = (editionId: EditionId) =>
@@ -43,8 +44,8 @@ test.describe('Puzzles hub sponsorship', () => {
 		});
 		await expect(sponsorLink).toBeVisible();
 		await expect(
-			page.getByRole('link', { name: 'About this content' }),
-		).toHaveAttribute('href', 'https://example.com/about');
+			page.getByRole('link', { name: 'Learn more' }),
+		).toHaveAttribute('href', puzzlesBranding.aboutThisLink);
 
 		const clickEvent = interceptOphanRequest({
 			page,
@@ -75,17 +76,26 @@ test.describe('Puzzles hub sponsorship', () => {
 	});
 });
 
+/** Wider than the 140px cap, so the rendered logo is scaled down. */
+const wideLogoBranding = {
+	...puzzlesBranding,
+	logo: {
+		...puzzlesBranding.logo,
+		dimensions: { width: 280, height: 180 },
+	},
+};
+
 test.describe('Puzzle game sponsorship', () => {
 	for (const { editionId, isAdFreeUser, aboutThisLink } of [
 		{
 			editionId: 'AU',
 			isAdFreeUser: false,
-			aboutThisLink: 'https://example.com/about',
+			aboutThisLink: puzzlesBranding.aboutThisLink,
 		},
 		{
 			editionId: 'UK',
 			isAdFreeUser: false,
-			aboutThisLink: 'https://example.com/about',
+			aboutThisLink: puzzlesBranding.aboutThisLink,
 		},
 		{ editionId: 'AU', isAdFreeUser: true, aboutThisLink: '' },
 	] as const) {
@@ -104,7 +114,10 @@ test.describe('Puzzle game sponsorship', () => {
 						commercialProperties: {
 							AU: {
 								adTargeting: [],
-								branding: { ...puzzlesBranding, aboutThisLink },
+								branding: {
+									...wideLogoBranding,
+									aboutThisLink,
+								},
 							},
 						},
 					}),
@@ -133,11 +146,11 @@ test.describe('Puzzle game sponsorship', () => {
 			);
 			if (aboutThisLink) {
 				await expect(
-					page.getByRole('link', { name: 'About this content' }),
+					page.getByRole('link', { name: 'Learn more' }),
 				).toHaveAttribute('href', aboutThisLink);
 			} else {
 				await expect(
-					page.getByRole('link', { name: 'About this content' }),
+					page.getByRole('link', { name: 'Learn more' }),
 				).toHaveCount(0);
 			}
 			if (isAdFreeUser) {
@@ -210,9 +223,6 @@ test.describe('Puzzles container sponsorship', () => {
 			await expect(
 				page.locator('[data-component="puzzles-branding"]'),
 			).toHaveCount(0);
-			await expect(
-				page.getByRole('link', { name: 'About this content' }),
-			).toHaveCount(0);
 			const sponsorLink = sponsoredContainer.getByRole('link', {
 				name: 'Visit the Example sponsor website',
 			});
@@ -227,6 +237,9 @@ test.describe('Puzzles container sponsorship', () => {
 				'href',
 				'https://example.com',
 			);
+			await expect(
+				sponsoredContainer.getByRole('link', { name: 'Learn more' }),
+			).toHaveAttribute('href', puzzlesBranding.aboutThisLink);
 			await expect
 				.poll(() =>
 					sponsorLink

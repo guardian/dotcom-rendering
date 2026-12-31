@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { isUndefined } from '@guardian/libs';
+import { formatPrice } from '../../lib/formatPrice';
 import type { AffiliateProductPrice, ProductCta } from '../../types/content';
 
 const strikeThroughRegex = /~([^~]+)~(.*)/;
@@ -78,17 +79,20 @@ export const getProductLinkLabelWithPrice = (cta: ProductCta): string => {
 
 	Always silently replace the price if it goes up
 
-	If the price drops by at least 10% and at least £5/$5 show in strikethrough
+	If strikethrough is enabled and the price drops by at least 10% and at least
+	£5/$5 show in strikethrough
 */
 export const shouldPutOldPriceInStrikethrough = (
 	latestPrice: number,
 	articlePrice: number,
-) => latestPrice <= articlePrice * 0.9 && articlePrice - latestPrice >= 5;
+	strikethroughDisabled: boolean = false,
+) => {
+	if (strikethroughDisabled) {
+		return false;
+	}
 
-const priceFormatter = new Intl.NumberFormat('en-GB', {
-	minimumFractionDigits: 2,
-	maximumFractionDigits: 2,
-});
+	return latestPrice <= articlePrice * 0.9 && articlePrice - latestPrice >= 5;
+};
 
 const getFormattedLatestPrice = (
 	latestPrice: AffiliateProductPrice,
@@ -103,9 +107,6 @@ const getFormattedLatestPrice = (
 		formattedPrice: `${latestPrice.currencySymbol}${formatPrice(numericPrice)}`,
 	};
 };
-
-export const formatPrice = (price: number): string =>
-	priceFormatter.format(price).replace(/\.00$/, '');
 
 const priceRegex = /([£$])(\d+,?\d*(\.\d{2})?)/;
 export const extractPriceFromLabel = (
@@ -142,6 +143,7 @@ const priceAtRetailerRegex = new RegExp(`^${priceRegex.source} at .+$`);
 export const rewriteLabelWithLatestPrice = (
 	latestPrice: AffiliateProductPrice | undefined,
 	label: string,
+	strikethroughDisabled: boolean = false,
 ) => {
 	if (isUndefined(latestPrice) || !priceAtRetailerRegex.test(label)) {
 		return label;
@@ -163,6 +165,7 @@ export const rewriteLabelWithLatestPrice = (
 		shouldPutOldPriceInStrikethrough(
 			formattedLatestPrice.numericPrice,
 			extractedPrice.numericPrice,
+			strikethroughDisabled,
 		)
 	) {
 		return label.replace(
@@ -177,7 +180,10 @@ export const rewriteLabelWithLatestPrice = (
 	}
 };
 
-export const getProductCtaLivePrice = ({ price, latestPrice }: ProductCta) => {
+export const getProductCtaLivePrice = (
+	{ price, latestPrice }: ProductCta,
+	strikethroughDisabled: boolean = false,
+) => {
 	if (isUndefined(latestPrice)) {
 		return price;
 	}
@@ -196,6 +202,7 @@ export const getProductCtaLivePrice = ({ price, latestPrice }: ProductCta) => {
 		shouldPutOldPriceInStrikethrough(
 			formattedLatestPrice.numericPrice,
 			numericArticlePrice,
+			strikethroughDisabled,
 		)
 	) {
 		return (

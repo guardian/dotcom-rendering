@@ -17,6 +17,7 @@ const easy: PuzzlesArchive['selectedPuzzle'] = {
 	puzzleType: 'SUDOKU_EASY',
 	slug: 'logic-puzzles/sudoku-easy',
 	set: 'easy',
+	path: '/puzzles-and-games/logic-puzzles/sudoku-easy/archive',
 };
 const medium: PuzzlesArchive['selectedPuzzle'] = {
 	id: 'sudoku-medium',
@@ -24,6 +25,7 @@ const medium: PuzzlesArchive['selectedPuzzle'] = {
 	puzzleType: 'SUDOKU_MEDIUM',
 	slug: 'logic-puzzles/sudoku-medium',
 	set: 'medium',
+	path: '/puzzles-and-games/logic-puzzles/sudoku-medium/archive',
 };
 const archiveFor = (puzzle = easy, month = 9): PuzzlesArchive => ({
 	category: 'logic-puzzles',
@@ -53,7 +55,7 @@ const archiveFor = (puzzle = easy, month = 9): PuzzlesArchive => ({
 	moreFrom: [],
 });
 const configOverrides = {
-	serverSideABTests: { 'puzzles-new-hub-v1': 'variant' },
+	edition: 'INT',
 };
 const menuItem = (id: string, title: string, slug: string): PuzzleItem => ({
 	id,
@@ -102,7 +104,11 @@ const loadArchive = async (page: Page, archive = archiveFor()) => {
 		path: '/PuzzlesPage/https://www.theguardian.com/puzzles-and-games/logic-puzzles/archive',
 		overrides: {
 			feFixture: createPuzzlesPage({ archive, isAdFreeUser: true }),
-			configOverrides,
+			configOverrides: {
+				...configOverrides,
+				// Only development enables premium access checks by default.
+				serverSideABTests: { 'puzzles-new-hub-v3': 'variant' },
+			},
 		},
 	});
 	await impression;
@@ -284,7 +290,9 @@ test.describe('Puzzle archive click tracking', () => {
 			});
 		}
 		expect(clicks).toHaveLength(3);
-		await expect(page).toHaveURL(/puzzle=sudoku-easy&year=2026&month=10$/);
+		await expect(page).toHaveURL(
+			/\/sudoku-easy\/archive\?year=2026&month=10$/,
+		);
 	});
 
 	test('preserves click attribution after a persisted pageshow refresh', async ({
@@ -414,7 +422,14 @@ test.describe('Puzzle archive click tracking', () => {
 			page,
 		}) => {
 			const clicks = recordClicks(page);
-			await loadArchive(page);
+			const archive = archiveFor();
+			await loadArchive(page, {
+				...archive,
+				recentItems: archive.recentItems?.map((item) => ({
+					...item,
+					isWithinFreeWindow: true,
+				})),
+			});
 			const destination =
 				'/puzzles-and-games/logic-puzzles/sudoku-easy/2026-09-02';
 			await page.route(`**${destination}`, async (route) =>
@@ -423,6 +438,14 @@ test.describe('Puzzle archive click tracking', () => {
 					body: '<h1>Puzzle destination</h1>',
 				}),
 			);
+			const selection = interceptOphanRequest({
+				page,
+				path: ADDITIONAL_REQUEST_PATH,
+				searchParamMatcher: (params) =>
+					params
+						.get('componentEvent')
+						?.includes('puzzles-archive-selection') === true,
+			});
 			const click = nextClick(page);
 			if (surface === 'date') {
 				await page
@@ -438,7 +461,27 @@ test.describe('Puzzle archive click tracking', () => {
 					.locator('time')
 					.click();
 			}
-			await click;
+			const [request] = await Promise.all([selection, click]);
+			expect(
+				JSON.parse(
+					new URL(request.url()).searchParams.get('componentEvent') ??
+						'null',
+				),
+			).toMatchObject({
+				action: 'CLICK',
+				value: destination.slice(1),
+				component: {
+					id: 'puzzles-archive-selection',
+					labels: [
+						'puzzleTypeL1:number',
+						'puzzleTypeL2:sudoku',
+						'puzzleTypeL3:easy_sudoku',
+						...(surface === 'recent'
+							? ['allowed_to_play:true']
+							: []),
+					],
+				},
+			});
 			await expect(page).toHaveURL(new RegExp(`${destination}$`));
 			await expect(
 				page.getByRole('heading', { name: 'Puzzle destination' }),
@@ -607,7 +650,7 @@ test.describe('Puzzle archive click tracking', () => {
 		const clicks = recordClicks(page);
 		await loadArchive(page);
 		await context.route(
-			'**/puzzles-and-games/logic-puzzles/archive?*',
+			'**/puzzles-and-games/logic-puzzles/*/archive?*',
 			async (route) =>
 				route.fulfill({
 					contentType: 'text/html',
@@ -623,7 +666,7 @@ test.describe('Puzzle archive click tracking', () => {
 		const destination = await popup;
 		await click;
 		await expect(destination).toHaveURL(
-			/puzzle=sudoku-medium&year=2026&month=9$/,
+			/\/sudoku-medium\/archive\?year=2026&month=9$/,
 		);
 		expect(page.url()).toBe(originalUrl);
 		expect(clicks).toEqual([

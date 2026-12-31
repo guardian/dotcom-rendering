@@ -13,6 +13,7 @@ import {
 	createStrikeThroughProductLabel,
 	rewriteLabelWithLatestPrice,
 } from '../AffiliateProducts/livePriceUtils';
+import { useConfig } from '../ConfigContext';
 import { heightAutoStyle, wrapButtonTextStyle } from './styles';
 import { getPropsForLinkUrl } from './utils';
 
@@ -70,6 +71,7 @@ export const ProductLinkButton = ({
 	xCustComponentId,
 	themeOverrides,
 }: ProductLinkButtonProps) => {
+	const { disableAffiliateStrikethrough = true } = useConfig();
 	const cssOverrides: SerializedStyles[] = [
 		heightAutoStyle,
 		...(fullwidth ? [fullWidthStyle] : []),
@@ -79,6 +81,7 @@ export const ProductLinkButton = ({
 	const labelWithLatestPrice = rewriteLabelWithLatestPrice(
 		latestPrice,
 		label,
+		disableAffiliateStrikethrough,
 	);
 
 	return (

@@ -92,6 +92,8 @@ To open the tests in the Playwright UI, with hot reloading:
 
 `make playwright-open`
 
+note: in a dev container, the browser won't auto-launch, you may need to manually open it.
+
 ### Location
 
 Playwright tests are located in the [playwright](../playwright/) directory and should end with the suffix `e2e.spec.ts`.

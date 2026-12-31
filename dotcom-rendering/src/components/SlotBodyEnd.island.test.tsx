@@ -1,8 +1,11 @@
 import { render, waitFor } from '@testing-library/react';
+import { buildBrazeBannersSystemConfig } from '../lib/braze/BrazeBannersSystem';
 import { pickMessage } from '../lib/messagePicker';
 import { useAB } from '../lib/useAB';
 import { useCountryCode } from '../lib/useCountryCode';
+import type { TagType } from '../types/tag';
 import { ConfigProvider } from './ConfigContext';
+import { canShowBrazeEpic } from './SlotBodyEnd/BrazeEpic';
 import { SlotBodyEnd } from './SlotBodyEnd.island';
 
 jest.mock('../lib/messagePicker', () => ({
@@ -72,7 +75,7 @@ const defaultProps = {
 	shouldHideReaderRevenue: false,
 	isMinuteArticle: false,
 	isPaidContent: false,
-	tags: [],
+	tags: [] as TagType[],
 	contributionsServiceUrl: 'https://contributions.example.com',
 	idApiUrl: 'https://idapi.example.com',
 	pageId: 'test/article',
@@ -111,6 +114,40 @@ const mockInArticleEndHeaderBiddingTest = () => {
 describe('SlotBodyEnd', () => {
 	afterEach(() => {
 		jest.clearAllMocks();
+	});
+
+	it('passes the full content context to every Braze eligibility check', async () => {
+		mockPickMessage.mockResolvedValue({ type: 'NoMessageSelected' });
+		const tags = [{ id: 'film/film', type: 'Keyword', title: 'Film' }];
+		const expectedContext = {
+			contentType: 'Article',
+			tags,
+			pageId: 'test/article',
+			sectionId: 'news',
+		};
+
+		renderSlotBodyEnd({ tags });
+		await waitFor(() => expect(mockPickMessage).toHaveBeenCalled());
+
+		expect(buildBrazeBannersSystemConfig).toHaveBeenCalledWith(
+			'braze-banners-system_SlotBodyEnd',
+			'EndOfArticle',
+			null,
+			'https://idapi.example.com',
+			false,
+			expectedContext,
+			undefined,
+		);
+		const candidate = mockPickMessage.mock.calls[0]![0].candidates.find(
+			(config) => config.candidate.id === 'braze-epic',
+		);
+		await candidate!.candidate.canShow();
+		expect(canShowBrazeEpic).toHaveBeenCalledWith(
+			expect.anything(),
+			{ section: 'news' },
+			false,
+			expectedContext,
+		);
 	});
 
 	it('renders the SelectedMessage component when pickMessage resolves with MessageSelected', async () => {

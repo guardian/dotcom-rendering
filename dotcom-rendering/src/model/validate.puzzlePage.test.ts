@@ -60,6 +60,28 @@ describe('validateAsPuzzlePageType', () => {
 		).toEqual(page.instance.progressIdentity);
 	});
 
+	it('preserves requiresSubscription and accepts older payloads without it', () => {
+		const page = createPuzzlePage('sudoku-easy');
+		expect(
+			validateAsPuzzlePageType(page).instance.requiresSubscription,
+		).toBeUndefined();
+		page.instance.requiresSubscription = true;
+		expect(
+			validateAsPuzzlePageType(page).instance.requiresSubscription,
+		).toBe(true);
+	});
+
+	it.each(['true', 1, null, {}])(
+		'rejects a non-boolean requiresSubscription: %j',
+		(requiresSubscription) => {
+			const page = createPuzzlePage('sudoku-easy');
+			expectInvalid({
+				...page,
+				instance: { ...page.instance, requiresSubscription },
+			});
+		},
+	);
+
 	it.each([
 		null,
 		[],
@@ -113,6 +135,24 @@ describe('validateAsPuzzlePageType', () => {
 		) as unknown as Record<string, unknown>;
 		delete page.isAdFreeUser;
 		expect(validateAsPuzzlePageType(page).isAdFreeUser).toBeUndefined();
+	});
+
+	it('accepts a payload with contributionsServiceUrl absent, matching frontend\u2019s current /PuzzlePage requests', () => {
+		const page = createPuzzlePage('sudoku-easy') as {
+			contributionsServiceUrl?: string;
+		};
+		delete page.contributionsServiceUrl;
+		expect(
+			validateAsPuzzlePageType(page).contributionsServiceUrl,
+		).toBeUndefined();
+	});
+
+	it('preserves contributionsServiceUrl and rejects a non-string one', () => {
+		const page = createPuzzlePage('sudoku-easy');
+		expect(validateAsPuzzlePageType(page).contributionsServiceUrl).toBe(
+			'https://contributions.guardianapis.com',
+		);
+		expectInvalid({ ...page, contributionsServiceUrl: 42 });
 	});
 
 	it('rejects a non-boolean isAdFreeUser', () => {
