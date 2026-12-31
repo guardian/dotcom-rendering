@@ -579,6 +579,8 @@ TitleAndContributor.decorators = [
 	]),
 ];
 
+// Stories for structured Bylines
+
 export const BylineWithUntaggedContibutor = () => {
 	const block: Block = {
 		...liveBlock,
@@ -653,6 +655,51 @@ export const BylineWithTaggedContibutor = () => {
 };
 BylineWithTaggedContibutor.storyName = 'byline with tagged contributor';
 
+export const BylineWithTaggedContributorWithoutImage = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					tag: {
+						properties: {
+							...exampleContributorTags[0].properties,
+							bylineImageUrl: undefined,
+							contributorLargeImagePath: undefined,
+						},
+					},
+				},
+				{ text: ', Deputy Editor' },
+			],
+			context: 'Reporting from the moon',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithTaggedContributorWithoutImage.storyName =
+	'byline with tagged contributor without image';
+
 export const BylineWithTwoTaggedContibutors = () => {
 	const block: Block = {
 		...liveBlock,
@@ -698,6 +745,96 @@ export const BylineWithTwoTaggedContibutors = () => {
 BylineWithTwoTaggedContibutors.storyName =
 	'byline with two tagged contributors';
 
+export const BylineWithOneTaggedAndOneUntaggedContibutors = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					tag: exampleContributorTags[1],
+				},
+				{
+					text: ' and ',
+				},
+				{
+					name: 'Marcel Proust',
+				},
+				{ text: ', Freelancer' },
+			],
+			context: 'Both reporting from the scene',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithOneTaggedAndOneUntaggedContibutors.storyName =
+	'byline with one tagged contributor and then one untagged';
+
+export const BylineWithOneUntaggedAndOneTaggedContibutors = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{
+					name: 'Marcel Proust',
+				},
+				{ text: ', Freelancer' },
+				{
+					text: ' and ',
+				},
+				{
+					tag: exampleContributorTags[1],
+				},
+			],
+			context: 'Both reporting from the scene',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithOneUntaggedAndOneTaggedContibutors.storyName =
+	'byline with one untagged contributor and then one tagged';
+
 export const BylineWithThreeContibutors = () => {
 	const block: Block = {
 		...liveBlock,
@@ -742,3 +879,86 @@ export const BylineWithThreeContibutors = () => {
 	);
 };
 BylineWithThreeContibutors.storyName = 'byline with three contributors';
+
+export const BylineWithVeryLongText = () => {
+	const block: Block = {
+		...liveBlock,
+		byline: {
+			fragments: [
+				{ name: 'Joe Bloggs' },
+				{
+					text: ', Senior Executive Vice President of Editorial Management',
+				},
+				{ text: ' and ' },
+				{ name: 'Andrea Elizabeth Georgina Harricout-Dusseldorf' },
+				{
+					text: ', San Fernando del Valle de Catamarca correspondent',
+				},
+			],
+			context: 'Taking over from Jane Doe',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.News,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+BylineWithVeryLongText.storyName = 'byline with very long text';
+
+export const TitleAndBylineWithTaggedContibutor = () => {
+	const block: Block = {
+		...liveBlock,
+		title: 'Afternoon summary',
+		byline: {
+			fragments: [
+				{
+					tag: exampleContributorTags[0],
+				},
+				{ text: ', Deputy Editor' },
+			],
+			context: 'Reporting from the moon',
+		},
+	};
+	return (
+		<Wrapper>
+			<LiveBlock
+				format={{
+					theme: Pillar.Sport,
+					design: ArticleDesign.LiveBlog,
+					display: ArticleDisplay.Standard,
+				}}
+				block={block}
+				pageId=""
+				webTitle=""
+				ajaxUrl=""
+				switches={{}}
+				isPinnedPost={false}
+				isAdFreeUser={false}
+				isSensitive={false}
+				editionId={'UK'}
+				shouldHideAds={false}
+				idApiUrl="https://idapi.theguardian.com"
+			/>
+		</Wrapper>
+	);
+};
+TitleAndBylineWithTaggedContibutor.storyName =
+	'Byline with a tagged contributor and a title';
