@@ -130,7 +130,7 @@
                     "$ref": "#/definitions/Switches"
                 },
                 "serverSideABTests": {
-                    "$ref": "#/definitions/Record<string,string>"
+                    "$ref": "#/definitions/Record%3Cstring%2Cstring%3E"
                 },
                 "dfpAccountId": {
                     "type": "string"

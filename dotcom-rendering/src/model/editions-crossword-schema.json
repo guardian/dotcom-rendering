@@ -188,7 +188,7 @@
                             "type": "number"
                         },
                         "separatorLocations": {
-                            "$ref": "#/definitions/Record<string,number[]>",
+                            "$ref": "#/definitions/Record%3Cstring%2Cnumber%5B%5D%3E",
                             "description": "Separators for multi-part solutions e.g.\n- ready,steady,go\n- tofu-eating"
                         }
                     },

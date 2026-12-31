@@ -46,7 +46,7 @@
             "type": "object",
             "properties": {
                 "filters": {
-                    "$ref": "#/definitions/Record<string,FEFootballCompetition[]>"
+                    "$ref": "#/definitions/Record%3Cstring%2CFEFootballCompetition%5B%5D%3E"
                 },
                 "tables": {
                     "type": "array",
@@ -457,7 +457,7 @@
         "FESportPageConfig": {
             "allOf": [
                 {
-                    "$ref": "#/definitions/Omit<FEFrontConfig,\"keywordIds\"|\"keywords\"|\"isFront\">"
+                    "$ref": "#/definitions/Omit%3CFEFrontConfig%2C%22keywordIds%22%7C%22keywords%22%7C%22isFront%22%3E"
                 },
                 {
                     "type": "object",
@@ -564,7 +564,7 @@
                     "type": "string"
                 },
                 "serverSideABTests": {
-                    "$ref": "#/definitions/Record<string,string>"
+                    "$ref": "#/definitions/Record%3Cstring%2Cstring%3E"
                 },
                 "stage": {
                     "$ref": "#/definitions/StageType"

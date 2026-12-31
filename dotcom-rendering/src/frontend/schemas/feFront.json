@@ -29,7 +29,7 @@
             "$ref": "#/definitions/FEFrontConfig"
         },
         "commercialProperties": {
-            "$ref": "#/definitions/Record<string,unknown>"
+            "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E"
         },
         "pageFooter": {
             "$ref": "#/definitions/FooterType"
@@ -1216,7 +1216,7 @@
                                             "type": "string"
                                         },
                                         "eventData": {
-                                            "$ref": "#/definitions/{components:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};}|{kind:\"sideBySide\";left:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};right:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};})[];}"
+                                            "$ref": "#/definitions/%7Bcomponents%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22sideBySide%22%3Bleft%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3Bright%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3B%7D)%5B%5D%3B%7D"
                                         }
                                     },
                                     "required": [
@@ -2287,7 +2287,7 @@
                                             "type": "string"
                                         },
                                         "eventData": {
-                                            "$ref": "#/definitions/{components:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};}|{kind:\"sideBySide\";left:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};right:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};})[];}"
+                                            "$ref": "#/definitions/%7Bcomponents%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22sideBySide%22%3Bleft%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3Bright%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3B%7D)%5B%5D%3B%7D"
                                         }
                                     },
                                     "required": [
@@ -3358,7 +3358,7 @@
                                             "type": "string"
                                         },
                                         "eventData": {
-                                            "$ref": "#/definitions/{components:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};}|{kind:\"sideBySide\";left:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};right:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};})[];}"
+                                            "$ref": "#/definitions/%7Bcomponents%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22sideBySide%22%3Bleft%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3Bright%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3B%7D)%5B%5D%3B%7D"
                                         }
                                     },
                                     "required": [
@@ -4103,28 +4103,28 @@
                     "items": {
                         "anyOf": [
                             {
-                                "$ref": "#/definitions/{kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"heading\";props:{text:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"sideBySide\";left:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};right:{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22sideBySide%22%3Bleft%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3Bright%3A%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D%3B%7D"
                             }
                         ]
                     }
@@ -4142,7 +4142,7 @@
                     "const": "changeBars"
                 },
                 "props": {
-                    "$ref": "#/definitions/{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];}"
+                    "$ref": "#/definitions/%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D"
                 }
             },
             "required": [
@@ -4156,7 +4156,7 @@
                 "changes": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/{name:string;abbreviation:string;change:number;colour:{name:string;};}"
+                        "$ref": "#/definitions/%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D"
                     }
                 }
             },
@@ -4177,7 +4177,7 @@
                     "type": "number"
                 },
                 "colour": {
-                    "$ref": "#/definitions/{name:string;}"
+                    "$ref": "#/definitions/%7Bname%3Astring%3B%7D"
                 }
             },
             "required": [
@@ -4206,7 +4206,7 @@
                     "const": "heading"
                 },
                 "props": {
-                    "$ref": "#/definitions/{text:string;}"
+                    "$ref": "#/definitions/%7Btext%3Astring%3B%7D"
                 }
             },
             "required": [
@@ -4233,7 +4233,7 @@
                     "const": "onwardLink"
                 },
                 "props": {
-                    "$ref": "#/definitions/{link:string;text:string;description:string;}"
+                    "$ref": "#/definitions/%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D"
                 }
             },
             "required": [
@@ -4268,7 +4268,7 @@
                     "const": "progressNumber"
                 },
                 "props": {
-                    "$ref": "#/definitions/{progress:number;total:number;copy:string;additionalCopy:string|null;}"
+                    "$ref": "#/definitions/%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D"
                 }
             },
             "required": [
@@ -4310,7 +4310,7 @@
                     "const": "stackedProgress"
                 },
                 "props": {
-                    "$ref": "#/definitions/{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;}"
+                    "$ref": "#/definitions/%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D"
                 }
             },
             "required": [
@@ -4324,7 +4324,7 @@
                 "sections": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}"
+                        "$ref": "#/definitions/%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D"
                     }
                 },
                 "total": {
@@ -4358,7 +4358,7 @@
             "type": "object",
             "properties": {
                 "colour": {
-                    "$ref": "#/definitions/{name:string;}"
+                    "$ref": "#/definitions/%7Bname%3Astring%3B%7D"
                 },
                 "value": {
                     "type": "number"
@@ -4393,7 +4393,7 @@
                     "const": "valuesWithChange"
                 },
                 "props": {
-                    "$ref": "#/definitions/{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;}"
+                    "$ref": "#/definitions/%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D"
                 }
             },
             "required": [
@@ -4407,7 +4407,7 @@
                 "values": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/{name:string;value:number;change:number;colour:{name:string;};}"
+                        "$ref": "#/definitions/%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D"
                     }
                 },
                 "valueDescription": {
@@ -4436,7 +4436,7 @@
                     "type": "number"
                 },
                 "colour": {
-                    "$ref": "#/definitions/{name:string;}"
+                    "$ref": "#/definitions/%7Bname%3Astring%3B%7D"
                 }
             },
             "required": [
@@ -4454,7 +4454,7 @@
                     "const": "versus"
                 },
                 "props": {
-                    "$ref": "#/definitions/{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;}"
+                    "$ref": "#/definitions/%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D"
                 }
             },
             "required": [
@@ -4470,20 +4470,20 @@
                         {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}"
+                                    "$ref": "#/definitions/%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D"
                                 },
                                 {
-                                    "$ref": "#/definitions/{change:number;}"
+                                    "$ref": "#/definitions/%7Bchange%3Anumber%3B%7D"
                                 }
                             ]
                         },
                         {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}"
+                                    "$ref": "#/definitions/%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D"
                                 },
                                 {
-                                    "$ref": "#/definitions/{description:string;}"
+                                    "$ref": "#/definitions/%7Bdescription%3Astring%3B%7D"
                                 }
                             ]
                         }
@@ -4494,20 +4494,20 @@
                         {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}"
+                                    "$ref": "#/definitions/%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D"
                                 },
                                 {
-                                    "$ref": "#/definitions/{change:number;}"
+                                    "$ref": "#/definitions/%7Bchange%3Anumber%3B%7D"
                                 }
                             ]
                         },
                         {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}"
+                                    "$ref": "#/definitions/%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D"
                                 },
                                 {
-                                    "$ref": "#/definitions/{description:string;}"
+                                    "$ref": "#/definitions/%7Bdescription%3Astring%3B%7D"
                                 }
                             ]
                         }
@@ -4554,7 +4554,7 @@
                 "image": {
                     "anyOf": [
                         {
-                            "$ref": "#/definitions/{url:string;alt:string;}"
+                            "$ref": "#/definitions/%7Burl%3Astring%3Balt%3Astring%3B%7D"
                         },
                         {
                             "type": "null"
@@ -4562,7 +4562,7 @@
                     ]
                 },
                 "colour": {
-                    "$ref": "#/definitions/{name:string;}"
+                    "$ref": "#/definitions/%7Bname%3Astring%3B%7D"
                 }
             },
             "required": [
@@ -4618,10 +4618,10 @@
                     "const": "sideBySide"
                 },
                 "left": {
-                    "$ref": "#/definitions/{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];}"
+                    "$ref": "#/definitions/%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D"
                 },
                 "right": {
-                    "$ref": "#/definitions/{heading:string;children:({kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}|{kind:\"heading\";props:{text:string;};}|{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}|{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}|{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}|{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}|{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};})[];}_1"
+                    "$ref": "#/definitions/%7Bheading%3Astring%3Bchildren%3A(%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D%7C%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D%7C%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D%7C%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D)%5B%5D%3B%7D_1"
                 }
             },
             "required": [
@@ -4641,25 +4641,25 @@
                     "items": {
                         "anyOf": [
                             {
-                                "$ref": "#/definitions/{kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"heading\";props:{text:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D"
                             }
                         ]
                     }
@@ -4681,25 +4681,25 @@
                     "items": {
                         "anyOf": [
                             {
-                                "$ref": "#/definitions/{kind:\"changeBars\";props:{changes:{name:string;abbreviation:string;change:number;colour:{name:string;};}[];};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22changeBars%22%3Bprops%3A%7Bchanges%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"heading\";props:{text:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22heading%22%3Bprops%3A%7Btext%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"onwardLink\";props:{link:string;text:string;description:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22onwardLink%22%3Bprops%3A%7Blink%3Astring%3Btext%3Astring%3Bdescription%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"progressNumber\";props:{progress:number;total:number;copy:string;additionalCopy:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22progressNumber%22%3Bprops%3A%7Bprogress%3Anumber%3Btotal%3Anumber%3Bcopy%3Astring%3BadditionalCopy%3Astring%7Cnull%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"stackedProgress\";props:{sections:{colour:{name:string;};value:number;name:string;align:\"left\"|\"right\";exclude:boolean;}[];total:number;label:string|null;calculateWinner:boolean;excludedCopy:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22stackedProgress%22%3Bprops%3A%7Bsections%3A%7Bcolour%3A%7Bname%3Astring%3B%7D%3Bvalue%3Anumber%3Bname%3Astring%3Balign%3A%22left%22%7C%22right%22%3Bexclude%3Aboolean%3B%7D%5B%5D%3Btotal%3Anumber%3Blabel%3Astring%7Cnull%3BcalculateWinner%3Aboolean%3BexcludedCopy%3Astring%7Cnull%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"valuesWithChange\";props:{values:{name:string;value:number;change:number;colour:{name:string;};}[];valueDescription:string;changeDescription:string;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22valuesWithChange%22%3Bprops%3A%7Bvalues%3A%7Bname%3Astring%3Bvalue%3Anumber%3Bchange%3Anumber%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%5B%5D%3BvalueDescription%3Astring%3BchangeDescription%3Astring%3B%7D%3B%7D"
                             },
                             {
-                                "$ref": "#/definitions/{kind:\"versus\";props:{left:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});right:{name:string;abbreviation:string;value:number;image:{url:string;alt:string;}|null;colour:{name:string;};}&({change:number;}|{description:string;});colour:\"name\"|\"value\"|\"none\";faded:boolean;banner:string|null;};}"
+                                "$ref": "#/definitions/%7Bkind%3A%22versus%22%3Bprops%3A%7Bleft%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bright%3A%7Bname%3Astring%3Babbreviation%3Astring%3Bvalue%3Anumber%3Bimage%3A%7Burl%3Astring%3Balt%3Astring%3B%7D%7Cnull%3Bcolour%3A%7Bname%3Astring%3B%7D%3B%7D%26(%7Bchange%3Anumber%3B%7D%7C%7Bdescription%3Astring%3B%7D)%3Bcolour%3A%22name%22%7C%22value%22%7C%22none%22%3Bfaded%3Aboolean%3Bbanner%3Astring%7Cnull%3B%7D%3B%7D"
                             }
                         ]
                     }
@@ -5012,7 +5012,7 @@
                             "type": "string"
                         },
                         "serverSideABTests": {
-                            "$ref": "#/definitions/Record<string,string>"
+                            "$ref": "#/definitions/Record%3Cstring%2Cstring%3E"
                         },
                         "sharedAdTargeting": {
                             "$ref": "#/definitions/SharedAdTargeting"

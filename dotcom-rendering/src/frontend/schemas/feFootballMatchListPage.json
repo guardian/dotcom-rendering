@@ -46,7 +46,7 @@
             "type": "object",
             "properties": {
                 "filters": {
-                    "$ref": "#/definitions/Record<string,FEFootballCompetition[]>"
+                    "$ref": "#/definitions/Record%3Cstring%2CFEFootballCompetition%5B%5D%3E"
                 },
                 "matchesList": {
                     "type": "array",
@@ -96,16 +96,16 @@
                                             "items": {
                                                 "anyOf": [
                                                     {
-                                                        "$ref": "#/definitions/{type:\"Fixture\";competition?:{id:string;name:string;}|undefined;id:string;date:string;stage:{stageNumber:string;};round:{roundNumber:string;name?:string|undefined;};leg:string;homeTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};awayTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};venue?:{id:string;name:string;}|undefined;comments?:string|undefined;}"
+                                                        "$ref": "#/definitions/%7Btype%3A%22Fixture%22%3Bcompetition%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bid%3Astring%3Bdate%3Astring%3Bstage%3A%7BstageNumber%3Astring%3B%7D%3Bround%3A%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D%3Bleg%3Astring%3BhomeTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3BawayTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3Bvenue%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bcomments%3F%3Astring%7Cundefined%3B%7D"
                                                     },
                                                     {
-                                                        "$ref": "#/definitions/{type:\"MatchDay\";liveMatch:boolean;result:boolean;previewAvailable:boolean;reportAvailable:boolean;lineupsAvailable:boolean;matchStatus:string;attendance?:string|undefined;referee?:{id:string;name:string;}|undefined;competition?:{id:string;name:string;}|undefined;id:string;date:string;stage:{stageNumber:string;};round:{roundNumber:string;name?:string|undefined;};leg:string;homeTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};awayTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};venue?:{id:string;name:string;}|undefined;comments?:string|undefined;}"
+                                                        "$ref": "#/definitions/%7Btype%3A%22MatchDay%22%3BliveMatch%3Aboolean%3Bresult%3Aboolean%3BpreviewAvailable%3Aboolean%3BreportAvailable%3Aboolean%3BlineupsAvailable%3Aboolean%3BmatchStatus%3Astring%3Battendance%3F%3Astring%7Cundefined%3Breferee%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bcompetition%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bid%3Astring%3Bdate%3Astring%3Bstage%3A%7BstageNumber%3Astring%3B%7D%3Bround%3A%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D%3Bleg%3Astring%3BhomeTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3BawayTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3Bvenue%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bcomments%3F%3Astring%7Cundefined%3B%7D"
                                                     },
                                                     {
-                                                        "$ref": "#/definitions/{type:\"Result\";reportAvailable:boolean;attendance?:string|undefined;referee?:{id:string;name:string;}|undefined;id:string;date:string;stage:{stageNumber:string;};round:{roundNumber:string;name?:string|undefined;};leg:string;homeTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};awayTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};venue?:{id:string;name:string;}|undefined;comments?:string|undefined;}"
+                                                        "$ref": "#/definitions/%7Btype%3A%22Result%22%3BreportAvailable%3Aboolean%3Battendance%3F%3Astring%7Cundefined%3Breferee%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bid%3Astring%3Bdate%3Astring%3Bstage%3A%7BstageNumber%3Astring%3B%7D%3Bround%3A%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D%3Bleg%3Astring%3BhomeTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3BawayTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3Bvenue%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bcomments%3F%3Astring%7Cundefined%3B%7D"
                                                     },
                                                     {
-                                                        "$ref": "#/definitions/{type:\"LiveMatch\";status:string;attendance?:string|undefined;referee?:{id:string;name:string;}|undefined;id:string;date:string;stage:{stageNumber:string;};round:{roundNumber:string;name?:string|undefined;};leg:string;homeTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};awayTeam:{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;};venue?:{id:string;name:string;}|undefined;comments?:string|undefined;}"
+                                                        "$ref": "#/definitions/%7Btype%3A%22LiveMatch%22%3Bstatus%3Astring%3Battendance%3F%3Astring%7Cundefined%3Breferee%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bid%3Astring%3Bdate%3Astring%3Bstage%3A%7BstageNumber%3Astring%3B%7D%3Bround%3A%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D%3Bleg%3Astring%3BhomeTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3BawayTeam%3A%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D%3Bvenue%3F%3A%7Bid%3Astring%3Bname%3Astring%3B%7D%7Cundefined%3Bcomments%3F%3Astring%7Cundefined%3B%7D"
                                                     }
                                                 ]
                                             }
@@ -464,7 +464,7 @@
         "FESportPageConfig": {
             "allOf": [
                 {
-                    "$ref": "#/definitions/Omit<FEFrontConfig,\"keywordIds\"|\"keywords\"|\"isFront\">"
+                    "$ref": "#/definitions/Omit%3CFEFrontConfig%2C%22keywordIds%22%7C%22keywords%22%7C%22isFront%22%3E"
                 },
                 {
                     "type": "object",
@@ -571,7 +571,7 @@
                     "type": "string"
                 },
                 "serverSideABTests": {
-                    "$ref": "#/definitions/Record<string,string>"
+                    "$ref": "#/definitions/Record%3Cstring%2Cstring%3E"
                 },
                 "stage": {
                     "$ref": "#/definitions/StageType"
@@ -856,7 +856,7 @@
                     "const": "Fixture"
                 },
                 "competition": {
-                    "$ref": "#/definitions/{id:string;name:string;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D"
                 },
                 "id": {
                     "type": "string"
@@ -865,22 +865,22 @@
                     "type": "string"
                 },
                 "stage": {
-                    "$ref": "#/definitions/{stageNumber:string;}"
+                    "$ref": "#/definitions/%7BstageNumber%3Astring%3B%7D"
                 },
                 "round": {
-                    "$ref": "#/definitions/{roundNumber:string;name?:string|undefined;}"
+                    "$ref": "#/definitions/%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "leg": {
                     "type": "string"
                 },
                 "homeTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "awayTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "venue": {
-                    "$ref": "#/definitions/{id:string;name:string;}_1"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D_1"
                 },
                 "comments": {
                     "type": "string"
@@ -1011,10 +1011,10 @@
                     "type": "string"
                 },
                 "referee": {
-                    "$ref": "#/definitions/{id:string;name:string;}_2"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D_2"
                 },
                 "competition": {
-                    "$ref": "#/definitions/{id:string;name:string;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D"
                 },
                 "id": {
                     "type": "string"
@@ -1023,22 +1023,22 @@
                     "type": "string"
                 },
                 "stage": {
-                    "$ref": "#/definitions/{stageNumber:string;}"
+                    "$ref": "#/definitions/%7BstageNumber%3Astring%3B%7D"
                 },
                 "round": {
-                    "$ref": "#/definitions/{roundNumber:string;name?:string|undefined;}"
+                    "$ref": "#/definitions/%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "leg": {
                     "type": "string"
                 },
                 "homeTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "awayTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "venue": {
-                    "$ref": "#/definitions/{id:string;name:string;}_1"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D_1"
                 },
                 "comments": {
                     "type": "string"
@@ -1090,7 +1090,7 @@
                     "type": "string"
                 },
                 "referee": {
-                    "$ref": "#/definitions/{id:string;name:string;}_2"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D_2"
                 },
                 "id": {
                     "type": "string"
@@ -1099,22 +1099,22 @@
                     "type": "string"
                 },
                 "stage": {
-                    "$ref": "#/definitions/{stageNumber:string;}"
+                    "$ref": "#/definitions/%7BstageNumber%3Astring%3B%7D"
                 },
                 "round": {
-                    "$ref": "#/definitions/{roundNumber:string;name?:string|undefined;}"
+                    "$ref": "#/definitions/%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "leg": {
                     "type": "string"
                 },
                 "homeTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "awayTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "venue": {
-                    "$ref": "#/definitions/{id:string;name:string;}_1"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D_1"
                 },
                 "comments": {
                     "type": "string"
@@ -1146,7 +1146,7 @@
                     "type": "string"
                 },
                 "referee": {
-                    "$ref": "#/definitions/{id:string;name:string;}_2"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D_2"
                 },
                 "id": {
                     "type": "string"
@@ -1155,22 +1155,22 @@
                     "type": "string"
                 },
                 "stage": {
-                    "$ref": "#/definitions/{stageNumber:string;}"
+                    "$ref": "#/definitions/%7BstageNumber%3Astring%3B%7D"
                 },
                 "round": {
-                    "$ref": "#/definitions/{roundNumber:string;name?:string|undefined;}"
+                    "$ref": "#/definitions/%7BroundNumber%3Astring%3Bname%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "leg": {
                     "type": "string"
                 },
                 "homeTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "awayTeam": {
-                    "$ref": "#/definitions/{id:string;name:string;score?:number|undefined;htScore?:number|undefined;aggregateScore?:number|undefined;scorers?:string|undefined;teamUrl?:string|undefined;}"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3Bscore%3F%3Anumber%7Cundefined%3BhtScore%3F%3Anumber%7Cundefined%3BaggregateScore%3F%3Anumber%7Cundefined%3Bscorers%3F%3Astring%7Cundefined%3BteamUrl%3F%3Astring%7Cundefined%3B%7D"
                 },
                 "venue": {
-                    "$ref": "#/definitions/{id:string;name:string;}_1"
+                    "$ref": "#/definitions/%7Bid%3Astring%3Bname%3Astring%3B%7D_1"
                 },
                 "comments": {
                     "type": "string"
