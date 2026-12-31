@@ -86,12 +86,13 @@ const schemas = [
  * @param {Schema} schema
  * @returns {string} A JSON schema as a string
  */
-const getSchema = (schema) =>
-	JSON.stringify(
-		TJS.generateSchema(program, schema.typeName, settings),
-		null,
-		4,
-	);
+const getSchema = (schema) => {
+	const generated = TJS.generateSchema(program, schema.typeName, settings);
+	if (generated === null) {
+		throw new Error(`Failed to generate schema for ${schema.typeName}`);
+	}
+	return JSON.stringify(generated, null, 4);
+};
 
 /**
  * Reads a JSON schema from a file.
