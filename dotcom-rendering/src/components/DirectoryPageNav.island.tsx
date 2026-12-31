@@ -235,6 +235,80 @@ const configs = [
 			wide: 'https://uploads.guim.co.uk/2026/03/03/winter-paralympics-980px.jpg',
 		},
 	},
+	// Bookclub 2027 fronts
+	{
+		pageIds: ['books'],
+		tagIds: [],
+		textColor: palette.neutral[100],
+		backgroundColor: palette.brand[400],
+		borderColor: themePalette('--masthead-nav-lines'),
+		title: {
+			label: 'Book club',
+			id: 'books',
+		},
+		links: [
+			{
+				label: 'This month',
+				id: 'books',
+			},
+			{
+				label: 'Discussion',
+				id: 'books',
+			},
+			{
+				label: 'Past club picks',
+				id: 'books',
+			},
+			{
+				label: 'Saved books',
+				id: 'books',
+			},
+		],
+		// TODO - add images
+		backgroundImages: {
+			mobile: '',
+			mobileLandscape: '',
+			phablet: '',
+			tablet: '',
+			desktop: '',
+			wide: '',
+		},
+		primaryLinkColor: palette.neutral[100],
+		textHoverColor: '#8fc7ec',
+	},
+	// Bookclub 2027 articles
+	{
+		pageIds: [],
+		tagIds: ['books/books'],
+		textColor: palette.neutral[100],
+		backgroundColor: palette.brand[400],
+		borderColor: themePalette('--masthead-nav-lines'),
+		title: {
+			label: 'Book club',
+			id: 'books',
+		},
+		links: [
+			{
+				label: 'This month',
+				id: 'books',
+			},
+			{
+				label: 'Discussion',
+				id: 'books',
+			},
+			{
+				label: 'Past club picks',
+				id: 'books',
+			},
+			{
+				label: 'Saved books',
+				id: 'books',
+			},
+		],
+		primaryLinkColor: palette.neutral[100],
+		textHoverColor: '#8fc7ec',
+		slimNav: true,
+	},
 ] satisfies DirectoryPageNavConfig[];
 
 const getPlatformColour = (
@@ -521,7 +595,7 @@ const BackgroundImage = (props: {
 					imageWidth: breakpoints.mobileMedium,
 					resolution: 'low',
 				})}
-				alt="Winter Olympics background graphic"
+				alt=""
 				css={{
 					width: '100%',
 					height: 'auto',
