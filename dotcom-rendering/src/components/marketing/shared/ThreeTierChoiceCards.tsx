@@ -21,10 +21,10 @@ import type { HexColour } from '@guardian/support-dotcom-components/dist/shared/
 import type { ChoiceCard as _ChoiceCard } from '@guardian/support-dotcom-components/dist/shared/types/props/choiceCards';
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect } from 'react';
-import sanitise from 'sanitize-html';
 import { transparentColour } from '../../../lib/transparentColour';
 import { useIsInView } from '../../../lib/useIsInView';
 import type { ChoiceCardDesignSettings } from '../banners/designableBanner/settings';
+import { sanitiseRrcp } from '../lib/sanitiseRrcp';
 import { contentTransitionEasing } from './transitions';
 
 export type ChoiceCard = _ChoiceCard & { defaultExpanded?: boolean };
@@ -129,9 +129,7 @@ const SupportingBenefits = ({
 					css={benefitsLabelStyles(
 						choiceCardDesignSettings?.buttonSelectTextColour,
 					)}
-					dangerouslySetInnerHTML={{
-						__html: sanitise(benefitsLabel),
-					}}
+					dangerouslySetInnerHTML={sanitiseRrcp(benefitsLabel)}
 				/>
 			)}
 			<ul css={benefitsStyles}>
@@ -152,9 +150,7 @@ const SupportingBenefits = ({
 							css={benefitsLabelStyles(
 								choiceCardDesignSettings?.buttonSelectTextColour,
 							)}
-							dangerouslySetInnerHTML={{
-								__html: sanitise(benefit.copy),
-							}}
+							dangerouslySetInnerHTML={sanitiseRrcp(benefit.copy)}
 						/>
 					</li>
 				))}
@@ -407,6 +403,7 @@ export const ThreeTierChoiceCards = ({
 								pill,
 							} = card;
 							const { supportTier } = product;
+							const labelHtml = sanitiseRrcp(label);
 
 							const selected = index === selectedIndex;
 
@@ -447,11 +444,9 @@ export const ThreeTierChoiceCards = ({
 														css={styles.labelOpacity(
 															!selected,
 														)}
-														dangerouslySetInnerHTML={{
-															__html: sanitise(
-																label,
-															),
-														}}
+														dangerouslySetInnerHTML={
+															labelHtml
+														}
 													/>
 													<span
 														aria-hidden="true"
@@ -461,11 +456,9 @@ export const ThreeTierChoiceCards = ({
 																selected,
 															),
 														]}
-														dangerouslySetInnerHTML={{
-															__html: sanitise(
-																label,
-															),
-														}}
+														dangerouslySetInnerHTML={
+															labelHtml
+														}
 													/>
 												</span>
 											}

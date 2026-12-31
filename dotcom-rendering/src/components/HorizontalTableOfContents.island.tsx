@@ -334,9 +334,17 @@ const scrollByOneItem = (nav: HTMLElement, direction: ScrollDirection) => {
 	});
 };
 
-/** Tracks the section of the article that the reader is in. */
-const useCurrentSectionId = (
+const getScrollMargin = () => HORIZONTAL_TABLE_OF_CONTENTS_SCROLL_MARGIN;
+
+/**
+ * Tracks the section of the article that the reader is in.
+ *
+ * @param getSelectionLine Returns the line that a heading has to reach for its
+ * section to become the current one.
+ */
+export const useCurrentSectionId = (
 	tableOfContents: TableOfContentsItem[],
+	getSelectionLine = getScrollMargin,
 ): string | undefined => {
 	const [currentSectionId, setCurrentSectionId] = useState<string>();
 
@@ -354,7 +362,7 @@ const useCurrentSectionId = (
 						id: heading.id,
 						top: heading.getBoundingClientRect().top,
 					})),
-					HORIZONTAL_TABLE_OF_CONTENTS_SCROLL_MARGIN,
+					getSelectionLine(),
 				),
 			);
 		const { schedule, cancel } = throttleToAnimationFrame(
@@ -370,7 +378,7 @@ const useCurrentSectionId = (
 			window.removeEventListener('resize', schedule);
 			cancel();
 		};
-	}, [tableOfContents]);
+	}, [tableOfContents, getSelectionLine]);
 
 	return currentSectionId;
 };
@@ -380,7 +388,7 @@ const useCurrentSectionId = (
  * scroll position, so it stays right however it was scrolled: swipe,
  * trackpad, arrow or focus.
  */
-const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
+export const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
 	const [canScrollPrev, setCanScrollPrev] = useState(false);
 	const [canScrollNext, setCanScrollNext] = useState(false);
 
@@ -430,7 +438,7 @@ const useScrollableSides = (navRef: RefObject<HTMLElement>) => {
  * Keeps the current section's link centred in the nav. This scrolls the nav
  * only, unlike `scrollIntoView`, which would also scroll the page.
  */
-const useCentredCurrentLink = (
+export const useCentredCurrentLink = (
 	navRef: RefObject<HTMLElement>,
 	currentSectionId: string | undefined,
 ) => {

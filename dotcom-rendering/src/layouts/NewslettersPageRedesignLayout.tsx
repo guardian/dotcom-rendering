@@ -1,6 +1,7 @@
 import { palette as sourcePalette } from '@guardian/source/foundations';
 import { Footer } from '../components/Footer';
 import { Masthead } from '../components/Masthead/Masthead';
+import { NewslettersPageGroups } from '../components/NewslettersPageGroups';
 import { NewslettersPageHeader } from '../components/NewslettersPageHeader';
 import { Section } from '../components/Section';
 import { getContributionsServiceUrl } from '../lib/contributions';
@@ -46,13 +47,20 @@ export const NewslettersPageRedesignLayout = ({
 					showReaderRevenueLinks={false}
 				/>
 			</div>
-			<main data-layout="NewslettersPageRedesignLayout" id="maincontent">
+			<main
+				data-layout="NewslettersPageRedesignLayout"
+				data-testid="newsletters-page-redesign"
+				id="maincontent"
+			>
 				<NewslettersPageHeader
 					newsletterCount={newslettersPage.groupedNewsletters.groups.reduce(
 						(count, group) => count + group.newsletters.length,
 						0,
 					)}
 					mmaUrl={config.mmaUrl}
+				/>
+				<NewslettersPageGroups
+					groupedNewsletters={newslettersPage.groupedNewsletters}
 				/>
 			</main>
 

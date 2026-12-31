@@ -52,6 +52,9 @@ const pillarPalette = (
 	}
 };
 
+/** Pale blue background shared by the newsletters surfaces. */
+const newslettersLightBlue = '#F3F7FF';
+
 const labsMediaDesigns: ArticleDesign[] = [
 	ArticleDesign.Video,
 	ArticleDesign.Audio,
@@ -4033,6 +4036,12 @@ const pullQuoteIconDark: PaletteFunction = (format: ArticleFormat) => {
 		: text;
 };
 
+const puzzlesPromotionBackground: PaletteFunction = ({ design, theme }) => {
+	return design === ArticleDesign.Analysis || theme === Pillar.Opinion
+		? sourcePalette.neutral[100]
+		: '#fef6f0';
+};
+
 const shareButtonLiveBlogMobileMetaLight: PaletteFunction = ({
 	design,
 	theme,
@@ -4647,6 +4656,8 @@ const interactiveBlockBackgroundLight: PaletteFunction = ({
 	switch (design) {
 		case ArticleDesign.Letter:
 			return sourcePalette.opinion[800];
+		case ArticleDesign.WeekendEssay:
+			return sourcePalette.news[800];
 		case ArticleDesign.Comment:
 			switch (theme) {
 				case ArticleSpecial.SpecialReportAlt:
@@ -8074,7 +8085,7 @@ const paletteColours = {
 		dark: () => sourcePalette.neutral[100],
 	},
 	'--newsletter-card-background': {
-		light: () => '#F3F7FF',
+		light: () => newslettersLightBlue,
 		dark: () => sourcePalette.brand[100],
 	},
 	'--newsletter-card-badge-background': {
@@ -8129,8 +8140,44 @@ const paletteColours = {
 		light: () => sourcePalette.neutral[20],
 		dark: () => sourcePalette.neutral[73],
 	},
+	'--newsletters-page-card-background': {
+		light: () => newslettersLightBlue,
+		dark: () => sourcePalette.brand[100],
+	},
+	'--newsletters-page-card-border': {
+		light: () => sourcePalette.neutral[86],
+		dark: () => sourcePalette.neutral[38],
+	},
+	'--newsletters-page-card-button': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-button-hover': {
+		light: () => sourcePalette.brand[800],
+		dark: () => sourcePalette.brand[300],
+	},
+	'--newsletters-page-card-description': {
+		light: () => sourcePalette.neutral[20],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-card-frequency': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-image-fallback-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.brand[600],
+	},
+	'--newsletters-page-card-image-fallback-icon': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[100],
+	},
+	'--newsletters-page-card-title': {
+		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[100],
+	},
 	'--newsletters-page-header-background': {
-		light: () => '#F3F7FF',
+		light: () => newslettersLightBlue,
 		dark: () => sourcePalette.brand[100],
 	},
 	'--newsletters-page-header-badge-background': {
@@ -8151,6 +8198,30 @@ const paletteColours = {
 	},
 	'--newsletters-page-header-text': {
 		light: () => sourcePalette.neutral[7],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-topic-nav-background': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[10],
+	},
+	'--newsletters-page-topic-pill-active-background': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[86],
+	},
+	'--newsletters-page-topic-pill-active-text': {
+		light: () => sourcePalette.neutral[100],
+		dark: () => sourcePalette.neutral[7],
+	},
+	'--newsletters-page-topic-pill-border': {
+		light: () => sourcePalette.brand[400],
+		dark: () => sourcePalette.neutral[60],
+	},
+	'--newsletters-page-topic-pill-hover-background': {
+		light: () => sourcePalette.neutral[93],
+		dark: () => sourcePalette.neutral[20],
+	},
+	'--newsletters-page-topic-pill-text': {
+		light: () => sourcePalette.brand[400],
 		dark: () => sourcePalette.neutral[86],
 	},
 	'--numbered-list-heading': {
@@ -8324,6 +8395,10 @@ const paletteColours = {
 	'--pullquote-text': {
 		light: pullQuoteTextLight,
 		dark: pullQuoteTextDark,
+	},
+	'--puzzles-promotion-background': {
+		light: puzzlesPromotionBackground,
+		dark: puzzlesPromotionBackground,
 	},
 	'--quiz-atom-answers-background': {
 		light: () => sourcePalette.neutral[97],

@@ -7,9 +7,9 @@ import {
 	textSansBold15,
 } from '@guardian/source/foundations';
 import { SvgNewsletterFilled } from '@guardian/source/react-components';
-import sanitize from 'sanitize-html';
 import { generateImageURL } from '../lib/image';
 import { palette as themePalette } from '../palette';
+import { sanitiseRrcp } from './marketing/lib/sanitiseRrcp';
 
 export type NewsletterSignupCardProps = {
 	name: string;
@@ -128,10 +128,6 @@ const illustrationStyles = css`
 	}
 `;
 
-// This is used to sanitize the HTML for the title
-// and description to allow for custom styling in RRCP
-const allowedHTMLTags = ['s', 'em', 'strong', 'a'];
-
 const NewsletterSignupHeader = (
 	props: Omit<NewsletterSignupCardProps, 'children'>,
 ) => (
@@ -150,20 +146,13 @@ const NewsletterSignupHeader = (
 			<div css={titleAndMetaStyles}>
 				<p
 					css={titleStyles}
-					dangerouslySetInnerHTML={{
-						__html: sanitize(
-							props.heading ?? `Sign up to ${props.name}`,
-							{ allowedTags: allowedHTMLTags },
-						),
-					}}
+					dangerouslySetInnerHTML={sanitiseRrcp(
+						props.heading ?? `Sign up to ${props.name}`,
+					)}
 				></p>
 				<p
 					css={descriptionStyles}
-					dangerouslySetInnerHTML={{
-						__html: sanitize(props.description, {
-							allowedTags: allowedHTMLTags,
-						}),
-					}}
+					dangerouslySetInnerHTML={sanitiseRrcp(props.description)}
 				></p>
 			</div>
 			{!!props.illustrationSquare && (

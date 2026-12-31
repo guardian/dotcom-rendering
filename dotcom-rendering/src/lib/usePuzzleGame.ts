@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { getAuthStatus, subscribeToAuthStateChange } from './identity';
+import { isGameStatus } from './puzzleCardProgress';
+import type { GameStatus } from './puzzleProgress/types';
 
 interface PuzzleGame {
 	slug: string;
 	puzzleDate: string | null;
 	sourceUrl?: string;
 	gameUrl?: string;
+	gameStatus?: GameStatus;
 	userId?: string;
 	hasError: boolean;
 }
@@ -17,6 +20,7 @@ export const usePuzzleGame = (
 	sourceUrl?: string,
 ): {
 	gameUrl?: string;
+	gameStatus?: GameStatus;
 	userId?: string;
 	isResolved: boolean;
 	hasError: boolean;
@@ -34,6 +38,7 @@ export const usePuzzleGame = (
 				const auth = await getAuthStatus();
 				if (current !== generation) return;
 				let gameUrl = sourceUrl;
+				let gameStatus: GameStatus | undefined;
 				if (sourceUrl !== undefined && puzzleDate !== null) {
 					const headers: Record<string, string> = {
 						Accept: 'application/json',
@@ -68,6 +73,9 @@ export const usePuzzleGame = (
 						throw new Error('Invalid puzzle game URL');
 					}
 					gameUrl = data.gameUrl;
+					if ('gameStatus' in data && isGameStatus(data.gameStatus)) {
+						gameStatus = data.gameStatus;
+					}
 				}
 				if (current !== generation) return;
 				setGame({
@@ -75,6 +83,7 @@ export const usePuzzleGame = (
 					puzzleDate,
 					sourceUrl,
 					gameUrl,
+					gameStatus,
 					userId:
 						auth.kind === 'SignedIn'
 							? auth.idToken.claims.legacy_identity_id
@@ -105,6 +114,7 @@ export const usePuzzleGame = (
 			: undefined;
 	return {
 		gameUrl: current?.gameUrl,
+		gameStatus: current?.gameStatus,
 		userId: current?.userId,
 		isResolved: current !== undefined,
 		hasError: current?.hasError ?? false,

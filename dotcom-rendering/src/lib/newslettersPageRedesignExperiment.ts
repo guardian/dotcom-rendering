@@ -1,3 +1,4 @@
+import type { AbTest } from '@guardian/ophan-tracker-js';
 import type { ConfigType } from '../types/config';
 
 /**
@@ -30,3 +31,17 @@ export const newslettersPageRedesignParticipation = (
 ): Record<string, string> => ({
 	[newslettersPageRedesignExperiment.name]: group,
 });
+/**
+ * The test name and group to attach to Ophan component events, so they can be
+ * split by group. `undefined` for readers who aren't in the test, so their
+ * events stay exactly as they were.
+ */
+export const getNewslettersPageRedesignAbTest = ({
+	serverSideABTests,
+}: NewslettersPageRedesignConfig): AbTest | undefined => {
+	const group = serverSideABTests[newslettersPageRedesignExperiment.name];
+	return group === newslettersPageRedesignExperiment.control ||
+		group === newslettersPageRedesignExperiment.variant
+		? { name: newslettersPageRedesignExperiment.name, variant: group }
+		: undefined;
+};

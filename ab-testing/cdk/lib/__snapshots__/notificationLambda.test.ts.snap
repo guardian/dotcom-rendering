@@ -332,7 +332,7 @@ exports[`The AB testing notification lambda stack > matches the CODE snapshot 1`
             "Arn"
           ]
         },
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs26.x",
         "Tags": [
           {
             "Key": "App",
@@ -826,7 +826,7 @@ exports[`The AB testing notification lambda stack > matches the PROD snapshot 1`
             "Arn"
           ]
         },
-        "Runtime": "nodejs22.x",
+        "Runtime": "nodejs26.x",
         "Tags": [
           {
             "Key": "App",

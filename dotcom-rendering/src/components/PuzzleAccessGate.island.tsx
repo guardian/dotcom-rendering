@@ -1,13 +1,13 @@
 import { css } from '@emotion/react';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useEffect } from 'react';
 import { getPuzzleIntcmp } from '../lib/puzzlesAcquisition';
 import { renderInModalRoot, usePuzzleAccess } from '../lib/usePuzzleAccess';
 import { palette as themePalette } from '../palette';
 import { buildFrameStyles, PuzzleIframe } from './PuzzleIframe.island';
-import { usePuzzleOpenTracking } from './PuzzleOpenTracking.island';
+import { useReportPuzzleOpen } from './PuzzleOpenTracking.island';
 import { UnlockPremiumPuzzlesModal } from './UnlockPremiumPuzzlesModal';
 
-type Props = ComponentProps<typeof PuzzleIframe> &
+type Props = Omit<ComponentProps<typeof PuzzleIframe>, 'tracking'> &
 	Pick<
 		ComponentProps<typeof UnlockPremiumPuzzlesModal>,
 		'idUrl' | 'returnToArchivePath'
@@ -67,10 +67,20 @@ export const PuzzleAccessGate = ({
 		series: iframeProps.puzzleConfig.slug,
 		gameId: pageId.replace(/^\//, '').replace(/\.json$/, ''),
 	};
-	usePuzzleOpenTracking(puzzle, trackingAccess);
+	const reportOpen = useReportPuzzleOpen(puzzle, trackingAccess);
+	// Blocked readers never mount the iframe or receive a game status.
+	useEffect(() => {
+		if (view === 'modal') reportOpen();
+	}, [view, reportOpen]);
 
 	if (view === 'board') {
-		return <PuzzleIframe {...iframeProps} puzzleDate={puzzleDate} />;
+		return (
+			<PuzzleIframe
+				{...iframeProps}
+				puzzleDate={puzzleDate}
+				tracking={{ gameId: puzzle.gameId, reportOpen }}
+			/>
+		);
 	}
 
 	return (

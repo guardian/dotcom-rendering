@@ -111,7 +111,7 @@ describe('handlePuzzlePage', () => {
 		},
 	);
 
-	it.each(['film-reveal', 'on-the-ball'])(
+	it.each(['film-reveal', 'on-the-ball', 'wordbox', 'colour-connect-easy'])(
 		'requires a non-empty API gameUrl for %s',
 		(slug) => {
 			for (const gameUrl of [undefined, '', '   ']) {

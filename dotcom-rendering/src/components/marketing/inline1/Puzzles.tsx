@@ -6,6 +6,7 @@ import {
 	SvgGuardianLogo,
 } from '@guardian/source/react-components';
 import type { Inline1Props } from '@guardian/support-dotcom-components/dist/shared/types';
+import { palette as themePalette } from '../../../palette';
 import { InlineSkipToWrapper } from '../../InlineSkipToWrapper';
 import type { ReactComponent } from '../lib/ReactComponent';
 import { useInline1Tracking } from './utils/useInline1Tracking';
@@ -20,10 +21,8 @@ const outerContainerStyles = css`
 	}
 `;
 
-const innerContainerStyles = (shouldHaveWhiteBackground: boolean) => css`
-	background-color: ${shouldHaveWhiteBackground
-		? palette.neutral[100]
-		: '#fef6f0'};
+const innerContainerStyles = css`
+	background-color: ${themePalette('--puzzles-promotion-background')};
 	position: relative;
 `;
 
@@ -134,17 +133,6 @@ export const Puzzles: ReactComponent<Inline1Props> = ({
 		return null;
 	}
 
-	// This tells typescript that tones and pillar exist on
-	// the page object, by default it doesn't know that.
-	const page = window.guardian.config
-		.page as typeof window.guardian.config.page & {
-		tones: string;
-		pillar: string;
-	};
-
-	const isAnalysis = page.tones.split(',').includes('Analysis');
-	const isOpinion = page.pillar === 'Opinion';
-	const shouldHaveWhiteBackground = isAnalysis || isOpinion;
 	const puzzleCtaUrl = `https://www.theguardian.com/puzzles-and-games?${new URLSearchParams(
 		{
 			INTCMP: tracking.campaignCode,
@@ -164,7 +152,7 @@ export const Puzzles: ReactComponent<Inline1Props> = ({
 				data-testid={tracking.campaignCode}
 				ref={setNode}
 			>
-				<div css={innerContainerStyles(shouldHaveWhiteBackground)}>
+				<div css={innerContainerStyles}>
 					<div css={guardianLogoContainerStyles}>
 						<SvgGuardianLogo aria-hidden="true" />
 					</div>

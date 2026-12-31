@@ -1,5 +1,8 @@
 import type { RequestHandler } from 'express';
-import { getPuzzleConfig } from '../model/puzzles/puzzleConfigs';
+import {
+	getPuzzleConfig,
+	requiresApiGameUrl,
+} from '../model/puzzles/puzzleConfigs';
 import { validateAsPuzzlePageType } from '../model/validate.puzzlePage';
 import { makePrefetchHeader } from './lib/header';
 import { renderPuzzlePage } from './render.puzzlePage.web';
@@ -11,7 +14,7 @@ export const handlePuzzlePage: RequestHandler = ({ body }, res) => {
 
 	if (
 		!puzzleConfig ||
-		(puzzleConfig.iframe.provider === 'moviegrid' &&
+		(requiresApiGameUrl(puzzleConfig) &&
 			!puzzlePage.instance.gameUrl?.trim())
 	) {
 		res.sendStatus(404);

@@ -383,15 +383,12 @@ describe('PuzzlePageLayout', () => {
 	});
 
 	describe('print button (Sudoku-only, per PR #16700 review)', () => {
-		it('renders the print button for a sudoku puzzle', () => {
+		it('does not render the print button for a sudoku puzzle', () => {
 			const { container } = renderPuzzlePageLayout('sudoku-easy');
 
 			expect(
-				screen.getByRole('button', { name: 'Print version' }),
-			).toHaveAttribute(
-				'data-link-name',
-				'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
-			);
+				screen.queryByRole('button', { name: 'Print version' }),
+			).not.toBeInTheDocument();
 			const props = container
 				.querySelector('gu-island[name="ShareButton"]')
 				?.getAttribute('props');
@@ -404,6 +401,33 @@ describe('PuzzlePageLayout', () => {
 					},
 				}),
 			);
+		});
+
+		describe('when `printEnabled` is turned back on', () => {
+			let printEnabled: { restore: () => void };
+
+			beforeEach(() => {
+				printEnabled = jest.replaceProperty(
+					getPuzzleConfig('sudoku-easy')!,
+					'printEnabled',
+					true,
+				);
+			});
+
+			afterEach(() => {
+				printEnabled.restore();
+			});
+
+			it('renders the print button with its tracking name', () => {
+				renderPuzzlePageLayout('sudoku-easy');
+
+				expect(
+					screen.getByRole('button', { name: 'Print version' }),
+				).toHaveAttribute(
+					'data-link-name',
+					'puzzles | print-request | slug-sudoku-easy | date-2026-09-11 | provider-amuselabs | puzzleTypeL1:number | puzzleTypeL2:sudoku | puzzleTypeL3:easy_sudoku',
+				);
+			});
 		});
 
 		it('does not render the print button for word-wheel', () => {

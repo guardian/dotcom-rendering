@@ -11,7 +11,8 @@ import { formatPuzzleDateShort } from '../../lib/puzzleDate';
  * `docs/puzzle-page.md` for the full picture.
  *
  * The registry contains sudoku (4 difficulties), word wheel, Wordiply,
- * and MovieGrid's Film reveal and On the ball. MovieGrid games require an
+ * MovieGrid's Film reveal and On the ball, and PZLR's Wordbox, Colour
+ * connect (3 difficulties) and Impostors. MovieGrid and PZLR games require an
  * API-provided `instance.gameUrl`; DCR does not construct their URLs.
  *
  * `iframe` is a discriminated union keyed by `provider`, each entry holds
@@ -32,7 +33,7 @@ export type PuzzleGroup = (typeof puzzleGroups)[number];
  * Adding a provider means adding a `PuzzleIframeConfig` union variant and
  * handling its URLs in `src/lib/puzzleIframeUrl.ts`.
  */
-export type PuzzleProvider = 'amuselabs' | 'wordiply' | 'moviegrid';
+export type PuzzleProvider = 'amuselabs' | 'wordiply' | 'moviegrid' | 'pzlr';
 
 /**
  * AmuseLabs-hosted puzzles (the sudoku variants, word-wheel) are
@@ -82,10 +83,23 @@ export interface MovieGridIframeConfig {
 	provider: 'moviegrid';
 }
 
+/**
+ * PZLR's dated URLs (game, tenant, level and, when signed in,
+ * `game-user-id`) are supplied by the Puzzles API, never derived here.
+ */
+export interface PzlrIframeConfig {
+	provider: 'pzlr';
+}
+
 export type PuzzleIframeConfig =
 	| AmuseLabsIframeConfig
 	| WordiplyIframeConfig
-	| MovieGridIframeConfig;
+	| MovieGridIframeConfig
+	| PzlrIframeConfig;
+
+/** Providers whose pages cannot render without the Puzzles API's `gameUrl`. */
+export const requiresApiGameUrl = (config: PuzzleConfig): boolean =>
+	config.iframe.provider === 'moviegrid' || config.iframe.provider === 'pzlr';
 
 export interface PuzzleConfig {
 	slug: string;
@@ -145,6 +159,20 @@ export interface PuzzleConfig {
 	image?: string;
 }
 
+const colourConnect = (
+	difficulty: 'easy' | 'medium' | 'hard',
+	label: string,
+): PuzzleConfig => ({
+	slug: `colour-connect-${difficulty}`,
+	puzzleGroup: 'logic-puzzles',
+	iframe: { provider: 'pzlr' },
+	shareEnabled: true,
+	printEnabled: false,
+	hasArchive: true,
+	title: `${label} colour connect {date} - logic puzzle | The Guardian`,
+	description: `Play ${label.toLowerCase()} colour connect for {date}, the Guardian’s daily logic puzzle.`,
+});
+
 const amuseLabsPuzzle = (
 	slug: string,
 	puzzleGroup: PuzzleGroup,
@@ -190,7 +218,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Easy sudoku {date} - logic puzzle | The Guardian',
 		'Easy sudoku {date}. Ease yourself in with this easy sudoku. Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-easy',
-		true,
+		false,
 		{ idPrefix: 'guardian-sudoku-easy', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
@@ -201,7 +229,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Medium sudoku {date} - logic puzzle | The Guardian',
 		'Medium sudoku {date}. Ready to master the medium sudoku? Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-medium',
-		true,
+		false,
 		{ idPrefix: 'guardian-sudoku-medium', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
@@ -212,7 +240,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Hard sudoku {date} - logic puzzle | The Guardian',
 		'Hard sudoku {date}. Ready to take on the hard sudoku? Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-sudoku-hard',
-		true,
+		false,
 		{ idPrefix: 'guardian-sudoku-hard', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
@@ -231,7 +259,7 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		'Killer sudoku {date} - logic puzzle | The Guardian',
 		'Killer sudoku {date}. Killer sudoku adds a twist. Fill the grid with the numbers 1 to 9, appearing only once in every column, row and 3x3 box.',
 		'guardian-killer-sudoku-medium',
-		true,
+		false,
 		{ idPrefix: 'guardian-ksudoku-medium', playerPath: 'sudoku' },
 	),
 	// Target search terms (reference only, not implemented as a meta tag):
@@ -290,6 +318,31 @@ export const puzzleConfigs: Record<string, PuzzleConfig> = {
 		title: 'On the ball {date} - football quiz | The Guardian',
 		description:
 			'Play On the ball for {date}, the Guardian’s daily football quiz.',
+	},
+	// PZLR copy is placeholder until the SEO spreadsheet covers these games.
+	wordbox: {
+		slug: 'wordbox',
+		puzzleGroup: 'word-games',
+		iframe: { provider: 'pzlr' },
+		shareEnabled: true,
+		printEnabled: false,
+		hasArchive: true,
+		title: 'Wordbox {date} - word game | The Guardian',
+		description: 'Play Wordbox for {date}, the Guardian’s daily word game.',
+	},
+	'colour-connect-easy': colourConnect('easy', 'Easy'),
+	'colour-connect-medium': colourConnect('medium', 'Medium'),
+	'colour-connect-hard': colourConnect('hard', 'Hard'),
+	impostors: {
+		slug: 'impostors',
+		puzzleGroup: 'trivia',
+		iframe: { provider: 'pzlr' },
+		shareEnabled: true,
+		printEnabled: false,
+		hasArchive: true,
+		title: 'Impostors {date} - trivia game | The Guardian',
+		description:
+			'Play Impostors for {date}, the Guardian’s daily trivia game.',
 	},
 };
 
@@ -356,6 +409,7 @@ const isValidPuzzleIframeConfig = (iframe: PuzzleIframeConfig): boolean => {
 		case 'wordiply':
 			return !!iframe.baseUrl.trim() && isAbsoluteUrl(iframe.baseUrl);
 		case 'moviegrid':
+		case 'pzlr':
 			return true;
 		default: {
 			// Exhaustiveness check: adding a new PuzzleProvider without also

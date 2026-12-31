@@ -661,6 +661,36 @@ export const DoubleTrouble = meta.story({
 	},
 });
 
+export const ManyContributors = meta.story({
+	args: {
+		...DoubleTrouble.input.args,
+		tags: [
+			{
+				id: '',
+				type: 'Contributor',
+				title: 'Jane First',
+			},
+			{
+				id: '',
+				type: 'Contributor',
+				title: 'Joe Second',
+			},
+			{
+				id: '',
+				type: 'Contributor',
+				title: 'Jo Third',
+			},
+			{
+				id: '',
+				type: 'Contributor',
+				title: 'Jim Fourth',
+			},
+		],
+	},
+	render: DoubleTrouble.input.render,
+	parameters: DoubleTrouble.input.parameters,
+});
+
 export const Crossword = meta.story({
 	args: {
 		richLinkIndex: 1,
